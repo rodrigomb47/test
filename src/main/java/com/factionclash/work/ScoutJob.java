@@ -213,7 +213,8 @@ public class ScoutJob extends Job {
 
     /**
      * On its lookout pillar (or jumping up onto it): no fight or creeper dodge moves it off before it has taken the
-     * pillar down. A hit's knock-back can (it does not {@link #resistsKnockback}): thrown off, it falls as a player would.
+     * pillar down. A hit's knock-back can, as it can any NPC's ({@code FactionNpc.knockback}): thrown off, it falls as a
+     * player would.
      */
     @Override
     public boolean onScaffold() {

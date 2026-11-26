@@ -35,6 +35,17 @@ public final class FCEvents {
         CampaignManager.tick(event.getServer());
     }
 
+    /**
+     * An explosion's blast pushes an NPC as it pushes a player (it does not go through {@code knockback}): on a pillar or a
+     * scaffold nothing holds it still while the push plays out ({@link FactionNpc#pushed}).
+     */
+    @SubscribeEvent
+    public void onExplosionKnockback(net.neoforged.neoforge.event.level.ExplosionKnockbackEvent event) {
+        if (event.getAffectedEntity() instanceof FactionNpc n && event.getKnockbackVelocity().horizontalDistanceSqr() > 0) {
+            n.pushed();
+        }
+    }
+
     @SubscribeEvent
     public void onCommands(RegisterCommandsEvent event) {
         FCCommands.register(event.getDispatcher());

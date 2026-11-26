@@ -403,24 +403,40 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
     /**
      * A hit's knock-back, as a player takes it: on a 1 x 1 pillar it can throw the NPC off (the review of the focused
      * reconnaissance round, finding 7: the recon scout on its lookout pillar took none, which a player there never has).
-     * Only a job that says so resists it ({@link com.factionclash.work.Job#resistsKnockback}: a woodcutter on its
-     * scaffold, for now). While the push plays out nothing holds it still ({@link #reelingFromKnockback}).
+     * No job resists it: the woodcutter on its scaffold kept the old guard until the owner's answer of 2026-11-26
+     * ("remove"), so a woodcutter up a tree is knocked off as a player up there is. While the push plays out nothing holds
+     * it still ({@link #reelingFromKnockback}).
      */
     @Override
     public void knockback(double strength, double x, double z) {
-        if (job != null && job.resistsKnockback()) {
-            return;
-        }
         super.knockback(strength, x, z);
-        knockedAt = level().getGameTime();
+        pushed();
     }
 
-    /** When it last took a knock-back (game time; long ago at first). Not saved: a push does not outlive a reload. */
+    /** A push that does not go through {@link #knockback} (a Punch arrow's, a wind charge's, another body's): as a player's. */
+    @Override
+    public void push(double x, double y, double z) {
+        super.push(x, y, z);
+        if (x != 0 || z != 0) {
+            pushed();
+        }
+    }
+
+    /** When it last took a knock-back or another push (game time; long ago at first). Not saved: a push does not outlive a reload. */
     private long knockedAt = -10_000;
 
     /**
-     * Thrown by a knock-back it took a moment ago and not landed yet: nothing that holds a climber still over its column
-     * ({@code Scaffold.holdStill}) undoes the push meanwhile, as nothing undoes a player's.
+     * Something pushed it just now (a knock-back, or a push that does not go through {@link #knockback}: an explosion's
+     * blast, a Punch arrow's, seen by {@code Scaffold.holdStill} as a sideways speed it did not make): the push plays out
+     * as a player's would ({@link #reelingFromKnockback}).
+     */
+    public void pushed() {
+        knockedAt = level().getGameTime();
+    }
+
+    /**
+     * Thrown by a knock-back or a push it took a moment ago and not landed yet: nothing that holds a climber still over its
+     * column ({@code Scaffold.holdStill}) undoes the push meanwhile, as nothing undoes a player's.
      */
     public boolean reelingFromKnockback() {
         long since = level().getGameTime() - knockedAt;

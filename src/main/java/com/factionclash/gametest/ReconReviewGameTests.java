@@ -342,4 +342,38 @@ public final class ReconReviewGameTests {
             t.succeed();
         });
     }
+
+    // ------------------------------------------------------------------ pushes that are not a knock-back
+
+    /**
+     * The owner's answer of 2026-11-26 ("remove", equal treatment): nothing spares an NPC on a pillar or a scaffold a push a
+     * player would take. A knock-back went through {@code FactionNpc.knockback} already; a Punch arrow's or a wind
+     * charge's push ({@code Entity.push}) and an explosion's blast (its own push, with no knock-back) did not, so holding
+     * still over a column ({@code Scaffold.holdStill}) took their sideways speed away. Now both count as a push: the NPC
+     * reels, and holding still leaves the push to play out.
+     */
+    @GameTest(template = "platform", timeoutTicks = 40, batch = "workers_static")
+    public static void aPushThatIsNotAKnockBackIsNotUndoneOnAPillar(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, FactionType.EMBER_LEGION, 2, 11, 40);
+        try {
+            FactionNpc n = t.npc(8, 8, NpcRole.WOODCUTTER);
+            BlockPos column = n.blockPosition();
+            t.assertTrue(!n.reelingFromKnockback(), "nothing has pushed it yet");
+            n.push(0.5, 0.0, 0.0); // a Punch arrow's push
+            t.assertTrue(n.reelingFromKnockback(), "a push that is not a knock-back should make it reel");
+            Scaffold.holdStill(n, column);
+            t.assertTrue(n.getDeltaMovement().x > 0.4, "holding still over the column undid the push: " + n.getDeltaMovement());
+            FactionNpc m = t.npc(20, 20, NpcRole.WOODCUTTER);
+            BlockPos at = m.blockPosition();
+            t.assertTrue(!m.reelingFromKnockback(), "nothing has pushed the second one yet");
+            h.getLevel().explode(null, at.getX() + 2.5, at.getY() + 0.5, at.getZ() + 0.5, 1.5F, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+            t.assertTrue(m.reelingFromKnockback(), "an explosion's blast should make it reel: " + m.getDeltaMovement());
+            Scaffold.holdStill(m, at);
+            t.assertTrue(m.getDeltaMovement().horizontalDistance() > 0.05, "holding still undid the blast's push: " + m.getDeltaMovement());
+            t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
 }

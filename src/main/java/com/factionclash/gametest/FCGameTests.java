@@ -4138,6 +4138,98 @@ public final class FCGameTests {
     }
 
     /**
+     * The owner's answer of 2026-11-26 ("remove"): a woodcutter on its scaffold is knocked off by a hit, as a player up a
+     * tree is (before, it took no knock-back up there). A zombie's hit, from beyond the trunk so the push goes away from the
+     * tree, throws it off its pillar up a 24-log jungle tree, 10 or more blocks up (higher than it reaches from the ground)
+     * once the top of the tree is felled; it falls and takes vanilla fall damage. Then it copes as a player would: with
+     * every block it has standing in that pillar (its spare dirt taken
+     * from it at the hit), none stored and no ground on the stone platform to dig, it breaks the blocks it reaches from the
+     * ground, takes the rest down from a short pillar beside them, and finishes the tree from the ground: no scaffold block
+     * and no log left, the pillar's dirt back. (Before the stray cleanup's ground pass, short of dirt it gave the blocks up
+     * and left them standing for good.)
+     */
+    @GameTest(template = "platform", timeoutTicks = 6000, batch = "wood_tall_knocked", skyAccess = true)
+    public static void woodcutterKnockedOffItsScaffoldTakesItDownAndFinishesTheTree(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, FactionType.EMBER_LEGION, 2, 11, 6000);
+        FactionNpc n;
+        BlockPos stump;
+        try {
+            stump = tallTestTree(h, 18, 18, Blocks.JUNGLE_LOG, Blocks.JUNGLE_LEAVES, 24, false);
+            FactionStorage.insert(h.getLevel(), t.base, new ItemStack(Items.BREAD, 4));
+            n = testWoodcutter(t, 8, 12, new ItemStack(Items.STONE_AXE));
+            n.inventory().setItem(0, new ItemStack(Items.JUNGLE_SAPLING, 1));
+            n.inventory().setItem(1, new ItemStack(Items.DIRT, 24));
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+        long[] hitAt = {-1}, offAt = {-1};
+        int[] standing = {0};
+        BlockPos[] column = {null};
+        boolean[] fell = {false};
+        t.onEachTick(() -> {
+            var job = woodJob(n);
+            var pillar = job == null ? null : job.pillar();
+            long now = h.getLevel().getGameTime();
+            if (hitAt[0] < 0) {
+                // high on its scaffold (above what it can reach again from the ground), the top of the tree felled: what is
+                // left of the trunk is cut from the ground
+                if (pillar == null || pillar.strays || pillar.phase == com.factionclash.work.Scaffold.Phase.CLIMB || pillar.height < 10
+                        || !n.onGround()) {
+                    return;
+                }
+                int top = 0;
+                for (int k = 0; k < 24; k++) {
+                    top = h.getLevel().getBlockState(stump.above(k)).is(Blocks.JUNGLE_LOG) ? k : top;
+                }
+                if (top > com.factionclash.logic.TreeShape.MAX_FELL_DY - 2) {
+                    return;
+                }
+                column[0] = pillar.base;
+                for (int k = 0; k < 30; k++) {
+                    standing[0] += com.factionclash.work.Scaffold.isBlock(h.getLevel().getBlockState(column[0].above(k))) ? 1 : 0;
+                }
+                // its spare blocks gone: every block it has stands in the scaffold it is about to be thrown off
+                com.factionclash.work.Inv.remove(n.inventory(), x -> x.is(Items.DIRT) || x.is(Items.COARSE_DIRT), 64);
+                // beyond the trunk from the pillar, on the ground: the hit pushes the woodcutter away from the tree
+                int sx = Integer.signum(stump.getX() - column[0].getX()), sz = Integer.signum(stump.getZ() - column[0].getZ());
+                Zombie zombie = new Zombie(EntityType.ZOMBIE, h.getLevel());
+                zombie.moveTo(stump.getX() + 2 * sx + 0.5, stump.getY(), stump.getZ() + 2 * sz + 0.5, 0, 0);
+                zombie.setNoAi(true);
+                h.getLevel().addFreshEntity(zombie);
+                t.track(zombie);
+                n.invulnerableTime = 0;
+                n.hurt(n.damageSources().mobAttack(zombie), 1.0F);
+                zombie.discard();
+                hitAt[0] = now;
+                return;
+            }
+            double dx = n.getX() - (column[0].getX() + 0.5), dz = n.getZ() - (column[0].getZ() + 0.5);
+            if (offAt[0] < 0 && dx * dx + dz * dz > 0.8 * 0.8) {
+                offAt[0] = now;
+            }
+            if (now - hitAt[0] == 100) {
+                t.assertTrue(offAt[0] > 0, "a hit's knock-back should throw the woodcutter off its scaffold, as it would a player: "
+                        + String.format(java.util.Locale.ROOT, "%.2f, %.2f from the column", dx, dz));
+            }
+            if (!fell[0] && offAt[0] > 0 && n.onGround() && n.getY() < column[0].getY() + 0.5) {
+                t.assertTrue(n.getLastDamageSource() != null && n.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.FALL),
+                        "it should take fall damage: " + (n.getLastDamageSource() == null ? null : n.getLastDamageSource().getMsgId()));
+                fell[0] = true;
+            }
+            var w = woodlandOf(t);
+            if (!fell[0] || w == null || w.felled < 1 || pillar != null || !h.getLevel().getBlockState(stump).is(Blocks.JUNGLE_SAPLING)) {
+                return;
+            }
+            t.assertTrue(!anyIn(h, 15, 2, 15, 21, 28, 21, x -> x.is(Blocks.JUNGLE_LOG)), "no jungle log may be left");
+            t.assertTrue(!scaffoldIn(h, 13, 13, 23, 23, 30), "no scaffold block may be left standing");
+            t.assertTrue(heldOrStored(t, n, Items.DIRT) == standing[0], "the " + standing[0] + " dirt of its scaffold should be back: "
+                    + heldOrStored(t, n, Items.DIRT));
+            t.succeed();
+        });
+    }
+
+    /**
      * Without blocks for a scaffold (none carried, none stored) and no open ground to dig dirt from (the platform is
      * stone; the only grass lies under the two trunks), a woodcutter leaves a tall tree standing exactly as before: it
      * fells the ordinary birch beside it and never touches the 13-log jungle tree or builds anything.

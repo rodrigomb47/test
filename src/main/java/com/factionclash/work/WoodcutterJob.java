@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -281,17 +282,13 @@ public class WoodcutterJob extends Job {
 
     /**
      * True while it stands on its scaffold pillar (or jumps up onto it): fights, flight from them and creepers leave
-     * it there, and nothing knocks it off. Hurt up there, it comes down first (see {@link #interruption}).
+     * it there. Hurt up there, it comes down first (see {@link #interruption}); a hit's knock-back can throw it off, as it
+     * would a player up there (the owner's answer of 2026-11-26), and then it takes its scaffold down from beside
+     * ({@link #strayPillar}) before it finishes the tree.
      */
     @Override
     public boolean onScaffold() {
         return pillar != null && (pillar.height > 0 || pillar.phase == Scaffold.Phase.CLIMB && !npc.onGround());
-    }
-
-    /** On its scaffold a hit does not knock it off (the guard every scaffold had before the recon scout's was lifted). */
-    @Override
-    public boolean resistsKnockback() {
-        return onScaffold();
     }
 
     @Override
@@ -1792,6 +1789,10 @@ public class WoodcutterJob extends Job {
                 return false; // later, when the place is loaded
             }
         }
+        if (npc.hurtTime > 0 || !npc.onGround()) {
+            waitFor(10); // still falling, or hurt a moment ago (knocked off its scaffold): it starts once it stands again
+            return true;
+        }
         if (++strayTries > MAX_STRAY_TRIES) {
             giveUpStrays(wp);
             return false;
@@ -1806,20 +1807,43 @@ public class WoodcutterJob extends Job {
         }
         TreeShape.Pillar plan = ForestScan.pillarSpot(level(), data(), b, foot, false, strays, false);
         int need = plan == null || plan.height() == 0 ? 0 : plan.height() + TreeShape.PILLAR_SPARE;
+        int height = plan == null ? 0 : plan.height();
         if (plan == null || Scaffold.carried(npc) < need) {
-            if (plan != null && fetchScaffold(need, true)) {
+            // short of blocks (most of them stand in the scaffold it was knocked off): as a player would, it first breaks
+            // the blocks it can reach from the ground beside them (they come back into its pack and the ones above stay
+            // where they are), then fetches more from the storehouse, or digs them for the tree it was felling
+            BlockPos column = plan == null ? null : new BlockPos(plan.x(), foot.getY(), plan.z());
+            if (column != null && strayInReachFrom(column)) {
+                height = 0;
+                strayTries--;
+            } else if (plan != null && fetchScaffold(need, true)) {
                 strayTries--;
                 return true;
+            } else if (plan != null && felling != null && startDig(need, felling)) {
+                strayTries--;
+                return true;
+            } else {
+                giveUpStrays(wp); // nowhere to stand beside them, or no blocks to be had anywhere: left (rare)
+                return false;
             }
-            giveUpStrays(wp); // nowhere to stand beside them, or no blocks to reach them: left (rare)
-            return false;
         }
-        pillar = new Scaffold.Pillar(new BlockPos(plan.x(), foot.getY(), plan.z()), plan.height(), true);
+        pillar = new Scaffold.Pillar(new BlockPos(plan.x(), foot.getY(), plan.z()), height, true);
         startWalk(pillar.base, ForestRules.WALK_BASE_TICKS);
         breaker.reset(npc);
         markBusy();
         state = State.SCAFFOLD;
         return true;
+    }
+
+    /** Whether a scaffold block left standing is within reach of a woodcutter standing on the ground at {@code column}. */
+    private boolean strayInReachFrom(BlockPos column) {
+        Vec3 eye = new Vec3(column.getX() + 0.5, column.getY() + npc.getEyeHeight(), column.getZ() + 0.5);
+        for (BlockPos q : strays) {
+            if (eye.distanceToSqr(Vec3.atCenterOf(q)) <= TRUNK_REACH * TRUNK_REACH) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Scaffold blocks left standing are given up (rare: nowhere to stand beside them); the woodland forgets their columns. */

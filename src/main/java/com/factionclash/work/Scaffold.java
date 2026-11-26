@@ -92,7 +92,7 @@ public final class Scaffold {
      */
     public static void holdStill(FactionNpc npc, BlockPos column) {
         if (npc.reelingFromKnockback()) {
-            return; // a hit's push plays out as a player's would: off the column it falls ({@code PillarClimb.offColumn})
+            return; // a hit's or a blast's push plays out as a player's would: off the column it falls ({@code PillarClimb.offColumn})
         }
         npc.getNavigation().stop();
         // no step left over from a walk: the move control's last order is to stand at the middle, at no speed
