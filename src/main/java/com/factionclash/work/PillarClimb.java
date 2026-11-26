@@ -58,6 +58,14 @@ public final class PillarClimb {
         }
 
         /**
+         * True while the look at this height is still under way (a recon scout holds its spyglass to its eye for a moment
+         * before the look counts): the climber stands still on its pillar meanwhile, and the climb goes on once it is false.
+         */
+        default boolean looking(Scaffold.Pillar p) {
+            return false;
+        }
+
+        /**
          * Each tick it works at the block underfoot on the way down, before the blow (and before it gives up on a block it
          * cannot break): {@code p.height} is still the height it stands at.
          */
@@ -79,6 +87,8 @@ public final class PillarClimb {
         CLEARING,
         /** It jumped. */
         JUMP,
+        /** It stands still on its pillar while its look at this height is under way ({@link Climber#looking}). */
+        LOOKING,
         /** At its planned height: the climb is over and the work from the top begins ({@link Scaffold.Phase#WORK}). */
         REACHED,
         /**
@@ -158,6 +168,9 @@ public final class PillarClimb {
         if (p.looked != p.height) {
             p.looked = p.height;
             climber.look(p);
+        }
+        if (climber.looking(p)) {
+            return Climb.LOOKING;
         }
         if (p.height >= p.goal || p.misses >= MAX_MISSES || Scaffold.carried(npc) == 0) {
             Climb why = p.height >= p.goal ? Climb.REACHED : Climb.STOPPED;

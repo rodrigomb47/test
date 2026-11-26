@@ -222,12 +222,21 @@ public class ScoutJob extends Job {
     }
 
     /**
-     * While it watches through a spyglass held in its hand (task R12), as a player holds one up: its weapon waits in its
-     * backpack meanwhile, and comes back into its hand as the watch ends ({@link #putAwayOptic}).
+     * While it holds its spyglass at a settlement's column (task R12), as a player has one in hand to raise to the eye:
+     * from the climb's start through the watch ({@link #holdsOptic}). Its weapon waits in its backpack meanwhile, and comes
+     * back into its hand as it starts down ({@link #putAwayOptic}).
      */
     @Override
     protected boolean usesOtherTool() {
-        return watching() && ReconOptics.of(npc.getMainHandItem()) != null;
+        return holdsOptic() && ReconOptics.of(npc.getMainHandItem()) != null;
+    }
+
+    /**
+     * At a settlement's column, climbing or watching (not yet on the way down): its spyglass, when it carries one, is in its
+     * hand, raised to its eye for each look of the climb and all through the watch (the owner's answer of 2026-11-26).
+     */
+    private boolean holdsOptic() {
+        return reconAtColumn() && recon.step != ReconTrip.Step.DOWN && !recon.lair();
     }
 
     /** On its pillar (or at a lair's ground vantage) watching the yard now. */
@@ -377,8 +386,8 @@ public class ScoutJob extends Job {
             waitFor(400);
             return;
         }
-        if (!watching()) {
-            putAwayOptic(); // (a spyglass in its hand only while it watches)
+        if (!holdsOptic()) {
+            putAwayOptic(); // (a spyglass in its hand only at its column, climbing or watching)
         }
         switch (state) {
             case HOME -> home(b);
@@ -1789,6 +1798,9 @@ public class ScoutJob extends Job {
             r.firstGood = -1;
             r.lookedAt = -1;
             breaker.reset(npc);
+            if (!r.lair()) {
+                holdOptic(tripOptic(r)); // its spyglass in hand at the foot, a tick before its first look
+            }
             return;
         }
         double d = Math.sqrt(npc.distanceToSqr(Vec3.atBottomCenterOf(r.foot)));
@@ -1869,8 +1881,13 @@ public class ScoutJob extends Job {
             @Override
             public void look(Scaffold.Pillar q) {
                 if (ReconRules.looksAt(q.height)) {
-                    reconLook(r, t, q);
+                    beginLook(r, t, q);
                 }
+            }
+
+            @Override
+            public boolean looking(Scaffold.Pillar q) {
+                return glancing(r, t, q);
             }
 
             @Override
@@ -1881,15 +1898,46 @@ public class ScoutJob extends Job {
     }
 
     /**
-     * One look from where it stands (a recon sample, {@link BaseWatch#reconSample}): the trip keeps its best; the first
-     * good one ({@link ReconRules#goodLook}) sets the pillar's stop {@link ReconRules#CLIMB_PAST} blocks higher, never past
+     * The look at a height of its climb begins: with the eyes it is taken at once; with a spyglass it raises it to its eye
+     * first, as a player checks the view, and the look is taken {@link #GLANCE_TICKS} later with it still raised
+     * ({@link #glancing}), the climb waiting meanwhile.
+     */
+    private void beginLook(ReconTrip r, BaseState t, Scaffold.Pillar q) {
+        if (r.lair() || tripOptic(r).none() || !raiseOptic(r, t)) {
+            reconLook(r, t, q);
+            return;
+        }
+        glanceAt = now() + GLANCE_TICKS;
+    }
+
+    /**
+     * While the spyglass is at its eye for a look of the climb: true until the look is taken (it holds it raised and faces
+     * the yard meanwhile); then the look, through the spyglass in use at that moment, and it lowers it again.
+     */
+    private boolean glancing(ReconTrip r, BaseState t, Scaffold.Pillar q) {
+        if (glanceAt < 0) {
+            return false;
+        }
+        if (now() < glanceAt) {
+            raiseOptic(r, t);
+            return true;
+        }
+        glanceAt = -1;
+        reconLook(r, t, q);
+        lowerOptic();
+        return false;
+    }
+
+    /**
+     * One look from where it stands (a recon sample, {@link BaseWatch#reconSample}, reaching as far as the instrument it has
+     * raised to its eye this moment, the eyes' 72 when none): the trip keeps its best; the first good one
+     * ({@link ReconRules#goodLook}) sets the pillar's stop {@link ReconRules#CLIMB_PAST} blocks higher, never past
      * {@link ReconRules#PILLAR_MAX}; with no good look at the cap it stops there (the next side).
      */
     private void reconLook(ReconTrip r, BaseState t, Scaffold.Pillar q) {
-        ReconOptic o = tripOptic(r);
-        r.optic = o.id();
-        ReconWatch.Sample s = BaseWatch.reconSample(level(), npc, t, now(), o);
-        r.looked(s, q.height);
+        ReconOptic o = ReconOptics.inUse(npc);
+        ReconWatch.Sample s = BaseWatch.reconSample(level(), npc, t, now());
+        r.looked(s, q.height, o.id());
         if (s != null && r.firstGood < 0 && ReconRules.goodLook(s.points(), s.middle())) {
             r.firstGood = q.height;
             q.goal = Math.max(q.height, ReconRules.stopHeight(q.height));
@@ -1907,7 +1955,14 @@ public class ScoutJob extends Job {
         switch (r.step) {
             case CLIMB -> {
                 if (r.lookedAt != p.height && ReconRules.looksAt(p.height) && r.end == ReconTrip.End.NONE) {
-                    reconLook(r, t, p); // the look from the ground at a lair (no climb), or where a climb stopped short
+                    // the look from the ground at a lair (no climb), or where a climb stopped short: through its spyglass
+                    // raised for it at a settlement, as on the climb
+                    if (glanceAt < 0) {
+                        beginLook(r, t, p);
+                    }
+                    if (glancing(r, t, p)) {
+                        return;
+                    }
                 }
                 if (r.end == ReconTrip.End.NONE && r.firstGood >= 0) {
                     startWatch(r, t, p);
@@ -1956,10 +2011,11 @@ public class ScoutJob extends Job {
         r.watch = new ReconWatch();
         r.watchStartedAt = now();
         r.vantage = ReconRules.vantage(p.height, r.rise);
-        ReconOptic o = tripOptic(r);
-        r.optic = o.id();
-        holdOptic(o);
-        r.watch.add(BaseWatch.reconSample(level(), npc, t, now(), o));
+        r.optic = "";
+        if (!r.lair()) {
+            raiseOptic(r, t); // raised to its eye for the whole watch (the eyes need nothing)
+        }
+        watchSample(r, t, now());
         com.factionclash.FactionClash.LOGGER.info("[{}] Scout {} watches {} from {} ({} of the yard's points in view at first)",
                 npc.getFaction().displayName, npc.npcName(), r.what(), r.vantage, r.watch.points());
     }
@@ -1971,13 +2027,17 @@ public class ScoutJob extends Job {
      */
     private void reconWatch(ReconTrip r, BaseState t, Scaffold.Pillar p) {
         long now = now(), end = r.watchStartedAt + ReconRules.WATCH_TICKS, last = r.watch.last();
+        if (last < end && !r.lair()) {
+            raiseOptic(r, t); // kept at its eye while samples are due; raised again should its use run out (1200 ticks)
+        }
         if (last < end && (last < 0 || now - last >= SAMPLE_TICKS || now >= end)) {
-            r.watch.add(BaseWatch.reconSample(level(), npc, t, now, tripOptic(r)));
+            watchSample(r, t, now);
             // the heroes it sees, and the target's soldiers outside its box (a party leaving, a patrol below): sightings
             // told with its report (recon.md 5.5)
             EnemySightings.watch(level(), npc, t, carriedSightings, now);
             if (now >= end) {
                 r.endTruth = BaseWatch.truth(level(), t); // truth: the operators' log line at the last sample, never the scout's report
+                lowerOptic(); // the watch is over: lowered (still in hand while it holds, put away as it starts down)
             }
         }
         ReconRules.Perch perch = ReconRules.perch(now, r.watchStartedAt, ReconRules.WATCH_TICKS, enemyNear(), false, false);
@@ -2017,7 +2077,69 @@ public class ScoutJob extends Job {
         return false;
     }
 
-    // ---- the spyglass (task R12, recon.md 5.6)
+    /**
+     * One sample of the watch, through the instrument at its eye this moment ({@link ReconOptics#inUse}): the watch's report
+     * is tagged with the instrument in use for the samples that saw the base ({@link ReconTrip#optic}).
+     */
+    private void watchSample(ReconTrip r, BaseState t, long now) {
+        ReconOptic o = ReconOptics.inUse(npc);
+        ReconWatch.Sample s = BaseWatch.reconSample(level(), npc, t, now);
+        r.watch.add(s);
+        if (s != null && !o.none()) {
+            r.optic = o.id();
+        }
+    }
+
+    // ---- the spyglass (task R12, recon.md 5.6; used as a player uses it since the owner's answers of 2026-11-26)
+
+    /**
+     * PROPOSED: how long the scout holds its spyglass to its eye for each look of its climb before it takes the look, as a
+     * player raises one to check the view (a second); the climb waits meanwhile. The watch keeps it raised throughout.
+     */
+    public static final int GLANCE_TICKS = 20;
+
+    /**
+     * When the look of the climb it raised its spyglass for is taken (game time; -1: none). Not saved: after a load the
+     * look is taken again where it next stands (as the climb's looks always were).
+     */
+    private long glanceAt = -1;
+
+    /**
+     * It raises the trip's instrument to its eye, as a player uses a spyglass ({@code LivingEntity.startUsingItem} on the
+     * hand that holds it: every client sees the vanilla spyglass pose, and the vanilla sound plays as it is raised),
+     * facing the yard: taken into its hand first when it is in its backpack; raised again when its use ran out (vanilla's
+     * lasts 1200 ticks). True while it is in use; false for the eyes, or with no room to take it in hand.
+     */
+    private boolean raiseOptic(ReconTrip r, BaseState t) {
+        ReconOptic o = tripOptic(r);
+        if (o.none()) {
+            return false;
+        }
+        holdOptic(o);
+        if (!o.equals(ReconOptics.of(npc.getMainHandItem()))) {
+            return false;
+        }
+        if (!o.equals(ReconOptics.inUse(npc)) || npc.getUsedItemHand() != InteractionHand.MAIN_HAND) {
+            if (npc.isUsingItem()) {
+                npc.stopUsingItem();
+            }
+            npc.startUsingItem(InteractionHand.MAIN_HAND);
+            npc.playSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE, 1.0F, 1.0F);
+        }
+        npc.getLookControl().setLookAt(t.center.getX() + 0.5, t.center.getY() + 1.0, t.center.getZ() + 0.5, 30.0F, 90.0F);
+        return o.equals(ReconOptics.inUse(npc));
+    }
+
+    /**
+     * It lowers the instrument at its eye: the spyglass's own release ({@code LivingEntity.releaseUsingItem}, which plays
+     * vanilla's sound as it is lowered). A look taken after this reaches the eyes' 72 only.
+     */
+    private void lowerOptic() {
+        glanceAt = -1;
+        if (npc.isUsingItem() && !ReconOptics.inUse(npc).none()) {
+            npc.releaseUsingItem();
+        }
+    }
 
     /**
      * The instrument this trip looks through: the best it carries ({@link ReconOptics#carried}: a spyglass reaches 96
@@ -2031,6 +2153,11 @@ public class ScoutJob extends Job {
     /** The best instrument it carries now (the eyes when none), for the GameTests and the station's lines. */
     public ReconOptic optic() {
         return ReconOptics.carried(npc);
+    }
+
+    /** The instrument it has raised to its eye this moment (the eyes when none), for the GameTests. */
+    public ReconOptic opticInUse() {
+        return ReconOptics.inUse(npc);
     }
 
     /**
@@ -2068,6 +2195,7 @@ public class ScoutJob extends Job {
      * (the way down, leaving its column) and each tick it is not watching.
      */
     private void putAwayOptic() {
+        lowerOptic(); // (lowered first: swapping it out of its hand ends its use without a sound)
         ItemStack hand = npc.getMainHandItem();
         if (ReconOptics.of(hand) == null) {
             opticSlot = -1;

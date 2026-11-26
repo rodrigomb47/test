@@ -100,10 +100,13 @@ final class ReconTrip {
     long watchStartedAt;
     String vantage = "";
     /**
-     * The instrument its looks were taken through ({@link ReconOptic#id}: "spyglass", empty for the eyes; task R12), for
-     * the report's tag: set at each look and at the watch's start.
+     * The instrument raised to its eye for the watch's samples that counted ({@link ReconOptic#id}: "spyglass", empty for
+     * the eyes; task R12, and since the owner's rule of 2026-11-26 only an instrument in use at the sample): the watch's
+     * report's tag. Cleared at the watch's start, set by each sample taken that saw the base.
      */
     String optic = "";
+    /** The instrument in use at the trip's best single look (the tag of a blind report from it; empty for the eyes). */
+    String bestOptic = "";
     End end = End.NONE;
     String why = "";
     /**
@@ -160,8 +163,11 @@ final class ReconTrip {
         return side < sides.size() ? sides.get(side) : null;
     }
 
-    /** A look from height {@code height}: kept when it is the best of the trip (most points, then the middle). */
-    void looked(ReconWatch.Sample s, int height) {
+    /**
+     * A look from height {@code height}, taken through {@code optic} (the instrument in use at that moment, {@link ReconOptic#id};
+     * empty for the eyes): kept when it is the best of the trip (most points, then the middle).
+     */
+    void looked(ReconWatch.Sample s, int height, String optic) {
         lookedAt = height;
         if (s == null) {
             return;
@@ -172,6 +178,7 @@ final class ReconTrip {
             bestMiddle = s.middle();
             bestAt = Math.max(1, s.at());
             bestHeight = height;
+            bestOptic = optic == null ? "" : optic;
         }
     }
 
@@ -187,7 +194,7 @@ final class ReconTrip {
         }
         if (bestAt > 0) {
             String v = ReconRules.vantage(bestHeight, rise);
-            return new Intel.Recon(0, 0, Map.of(), Intel.coverage(bestPoints), bestMiddle, 0, bestAt, v, by, Set.of(), optic);
+            return new Intel.Recon(0, 0, Map.of(), Intel.coverage(bestPoints), bestMiddle, 0, bestAt, v, by, Set.of(), bestOptic);
         }
         return null;
     }
@@ -256,6 +263,9 @@ final class ReconTrip {
             t.putLong("watchStartedAt", watchStartedAt);
         }
         t.putString("vantage", vantage);
+        if (!bestOptic.isEmpty()) {
+            t.putString("bestOptic", bestOptic);
+        }
         if (!optic.isEmpty()) {
             t.putString("optic", optic);
         }
@@ -311,6 +321,7 @@ final class ReconTrip {
         }
         r.vantage = t.getString("vantage");
         r.optic = ReconOptic.byId(t.getString("optic")).id();
+        r.bestOptic = ReconOptic.byId(t.getString("bestOptic")).id();
         r.end = valueOf(End.class, t.getString("end"), End.NONE);
         r.why = t.getString("why");
         r.noDirt = t.getBoolean("noDirt");

@@ -108,7 +108,7 @@ public final class ReconOpticGameTests {
      * column to the eyes and one to the spyglass, after the eyes' columns; once a canopy of leaves covers the whole of
      * the eyes' band (no open sky anywhere in it), the eyes find no vantage on that side and the spyglass takes the
      * hill's near edge on the axis. The samples' reach is the same reach: 15 blocks from the centre a sample with the
-     * eyes is none and one through a spyglass is taken; at 18 neither is.
+     * eyes (or a spyglass held lowered) is none and one through a spyglass in use is taken; at 18 neither is.
      */
     @GameTest(template = FIELD, timeoutTicks = 60, batch = "workers_static", skyAccess = true)
     public static void aSpyglassFindsTheHillBeyondTheEyesReach(GameTestHelper h) {
@@ -180,16 +180,61 @@ public final class ReconOpticGameTests {
             n.moveTo(at15.x, at15.y, at15.z, 0F, 0F);
             long now = level.getGameTime();
             t.assertTrue(BaseWatch.reconSample(level, n, target, now) == null, "15 out the eyes' sample should be none");
-            t.assertTrue(BaseWatch.reconSample(level, n, target, now, ReconOptic.SPYGLASS) != null, "15 out a spyglass's sample is taken");
+            n.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.SPYGLASS));
+            t.assertTrue(BaseWatch.reconSample(level, n, target, now) == null, "15 out a spyglass held lowered reaches no farther");
+            n.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+            t.assertTrue(BaseWatch.reconSample(level, n, target, now) != null, "15 out a spyglass's sample is taken while it is in use");
             Vec3 at18 = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(tx, 2, tz - 18)));
             n.moveTo(at18.x, at18.y, at18.z, 0F, 0F);
-            t.assertTrue(BaseWatch.reconSample(level, n, target, now, ReconOptic.SPYGLASS) == null, "18 out: beyond the spyglass's 17");
+            t.assertTrue(BaseWatch.reconSample(level, n, target, now) == null, "18 out: beyond the spyglass's 17");
+            n.stopUsingItem();
             t.assertTrue(BaseWatch.reconSight(target, ReconOptic.SPYGLASS) == 17 && BaseWatch.reconSight(target, ReconOptic.NONE) == 13,
                     "the scaled reach");
             // a real settlement: 72 and 96
             target.testSight = -1;
             t.assertTrue(BaseWatch.reconSight(target, ReconOptic.NONE) == 72 && BaseWatch.reconSight(target, ReconOptic.SPYGLASS) == 96,
                     "the real reach: 72 and 96");
+            t.succeed();
+        }).run();
+    }
+
+    /**
+     * The owner's rule of 2026-11-26 ("spyglass shouldnt be a passive increase in vision, only when using it"): a focused
+     * look reaches past the eyes' 72 blocks only while a spyglass is raised to the eye ({@code ReconOptics.inUse}, the
+     * vanilla use of the item). An enemy settlement 80 blocks from a scout: no sample with the eyes, none with a spyglass
+     * in its backpack (carried) or in its hand lowered; one while it uses the spyglass in either hand, and none again once
+     * it lowers it. At 70 blocks the eyes see it. The report's tag follows the instrument in use (task R12's tag).
+     */
+    @GameTest(template = "platform", timeoutTicks = 40, batch = "workers_static")
+    public static void aLookReachesPastTheEyesOnlyWhileTheSpyglassIsInUse(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 11, 40);
+        t.guard(() -> {
+            ServerLevel level = h.getLevel();
+            FactionNpc n = t.npc(6, 6, NpcRole.SCOUT);
+            n.setNoAi(true);
+            BlockPos at = n.blockPosition();
+            BaseState far = KnowledgeGameTests.enemyBase(t, ENEMY, at.offset(80, 0, 0));
+            t.assertTrue(far.testSight < 0 && BaseWatch.reconSight(far, ReconOptic.SPYGLASS) == 96, "a real settlement's reach");
+            long now = level.getGameTime();
+            t.assertTrue(BaseWatch.reconSample(level, n, far, now) == null, "80 blocks off the eyes see nothing of it");
+            n.inventory().setItem(3, new ItemStack(Items.SPYGLASS));
+            t.assertTrue(ReconOptics.carried(n) == ReconOptic.SPYGLASS && ReconOptics.inUse(n).none(), "carried, not in use");
+            t.assertTrue(BaseWatch.reconSample(level, n, far, now) == null, "a spyglass carried in its backpack is no passive sight");
+            n.inventory().setItem(3, ItemStack.EMPTY);
+            n.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.SPYGLASS));
+            t.assertTrue(BaseWatch.reconSample(level, n, far, now) == null, "a spyglass held lowered is no passive sight either");
+            n.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+            t.assertTrue(n.isUsingItem() && ReconOptics.inUse(n) == ReconOptic.SPYGLASS, "the spyglass raised: " + ReconOptics.inUse(n));
+            t.assertTrue(BaseWatch.reconSample(level, n, far, now) != null, "80 blocks off, through the spyglass in use, the sample counts");
+            n.releaseUsingItem();
+            t.assertTrue(!n.isUsingItem() && BaseWatch.reconSample(level, n, far, now) == null, "lowered again: the eyes' 72 only");
+            n.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            n.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(Items.SPYGLASS));
+            n.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+            t.assertTrue(BaseWatch.reconSample(level, n, far, now) != null, "raised in its off hand it counts the same");
+            n.stopUsingItem();
+            BaseState near = KnowledgeGameTests.enemyBase(t, ENEMY, at.offset(0, 0, 70));
+            t.assertTrue(BaseWatch.reconSample(level, n, near, now) != null, "70 blocks off the eyes see it");
             t.succeed();
         }).run();
     }
@@ -236,7 +281,7 @@ public final class ReconOpticGameTests {
             throw e;
         }
         ReconTripGameTests.Trip trip = new ReconTripGameTests.Trip();
-        int[] watchTicks = {0};
+        int[] watchTicks = {0}, lowered = {0}, glances = {0};
         boolean[] down = {false}, reloaded = {false};
         FactionNpc[] scout = {fl.scout()};
         t.onEachTick(() -> {
@@ -256,13 +301,28 @@ public final class ReconOpticGameTests {
                 t.assertTrue(s.getMainHandItem().is(Items.SPYGLASS), "loaded with the spyglass in its hand: " + s.getMainHandItem());
                 reloaded[0] = true;
             }
+            if (phase.equals("PILLAR/CLIMB") && s.isUsingItem()) {
+                // each look of the climb is taken through the spyglass raised to its eye, as a player checks the view
+                t.assertTrue(s.getUseItem().is(Items.SPYGLASS) && now.job().opticInUse() == ReconOptic.SPYGLASS,
+                        "on the climb it raises the spyglass, nothing else: " + s.getUseItem());
+                glances[0]++;
+            }
             if (phase.equals("PILLAR/WATCH")) {
                 watchTicks[0]++;
                 t.assertTrue(s.getMainHandItem().is(Items.SPYGLASS), "it watches with the spyglass in its hand: " + s.getMainHandItem());
                 t.assertTrue(Inv.count(s.inventory(), x -> x.is(Items.IRON_SWORD)) == 1, "its sword waits in its backpack");
+                // the owner's answers of 2026-11-26: it uses the spyglass as a player does, raised to its eye through the watch
+                // (the vanilla use and pose), and only that use gives it the spyglass's reach; a tick or two after the load
+                // it has not raised it again yet
+                if (w != null && w.last() < w.first() + ReconRules.WATCH_TICKS && !(s.isUsingItem() && s.getUseItem().is(Items.SPYGLASS))) {
+                    lowered[0]++;
+                }
             } else if (phase.equals("PILLAR/DOWN") && watchTicks[0] > 0 && !down[0]) {
                 down[0] = true;
                 t.assertTrue(s.getMainHandItem().is(Items.IRON_SWORD), "the spyglass put away as it starts down: " + s.getMainHandItem());
+            }
+            if (down[0]) {
+                t.assertTrue(!s.isUsingItem(), "the spyglass is lowered once the watch is over: " + s.getUseItem());
             }
             if (trip.filed == null) {
                 return;
@@ -276,6 +336,9 @@ public final class ReconOpticGameTests {
                     + trip.column);
             t.assertTrue(reloaded[0], "the scout was never saved and loaded midway through the watch");
             t.assertTrue(watchTicks[0] >= ReconRules.WATCH_TICKS - 40 && down[0], "watched with it in hand: " + watchTicks[0] + " ticks");
+            t.assertTrue(lowered[0] <= 3, "the spyglass should be raised all through the watch: lowered " + lowered[0] + " ticks");
+            t.assertTrue(glances[0] >= ScoutJob.GLANCE_TICKS, "the climb's looks should be taken with the spyglass raised: " + glances[0]
+                    + " ticks in use");
             t.assertTrue(s.getMainHandItem().is(Items.IRON_SWORD), "its sword back in its hand: " + s.getMainHandItem());
             t.assertTrue(Inv.count(s.inventory(), x -> x.is(Items.SPYGLASS)) == 1, "the spyglass in its backpack");
             t.assertTrue(FactionStorage.count(h.getLevel(), t.base, x -> x.is(Items.SPYGLASS)) == 0, "it took the spyglass from the storehouse");

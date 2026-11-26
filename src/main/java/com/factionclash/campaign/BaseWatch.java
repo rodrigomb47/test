@@ -98,20 +98,16 @@ public final class BaseWatch {
      * 5 x 5 grid, bit x * 5 + z, the middle at {@link ReconWatch#MIDDLE}), the soldiers in sight by UUID with their visible
      * power (armour worn and weapon held), the heroes in sight by hero id with their war power at full strength (a lair:
      * its hostile monsters in sight, power 1 each, and no heroes), and the time. The same rays and the same
-     * {@code hasLineOfSight} as a passing look ({@link #look}), but out to {@link #RECON_SIGHT} and, at a lair, over the
-     * monsters' ground ({@link #LAIR_REACH}). A sample counts nothing by itself: {@link ReconWatch} counts each face once
-     * over the watch. Null when the base is beyond {@link #RECON_SIGHT} or in another level; otherwise a sample, even with
-     * nothing in view (behind a hill: an empty mask).
+     * {@code hasLineOfSight} as a passing look ({@link #look}), but out to {@link #reconSight} for the instrument the
+     * observer has raised to its eye now ({@code ReconOptics.inUse}: 96 blocks through a spyglass in use, else the eyes'
+     * 72) and, at a lair, over the monsters' ground ({@link #LAIR_REACH}). A sample counts nothing by itself:
+     * {@link ReconWatch} counts each face once over the watch. Null when the base is beyond that reach or in another level;
+     * otherwise a sample, even with nothing in view (behind a hill: an empty mask).
      */
     public static ReconWatch.Sample reconSample(ServerLevel level, LivingEntity observer, BaseState b, long now) {
-        return reconSample(level, observer, b, now, ReconOptic.NONE);
-    }
-
-    /**
-     * {@link #reconSample(ServerLevel, LivingEntity, BaseState, long)} through the instrument {@code optic} (task R12): the
-     * sample is taken out to {@link #reconSight} for it, 96 blocks with a spyglass rather than the eyes' 72. Null beyond.
-     */
-    public static ReconWatch.Sample reconSample(ServerLevel level, LivingEntity observer, BaseState b, long now, ReconOptic optic) {
+        // the reach is the instrument at its eye this moment (task R12; the owner's rule of 2026-11-26: a spyglass reaches 96
+        // blocks only while it is used, raised to the eye, never because it is carried or held lowered): the eyes' 72 else
+        ReconOptic optic = com.factionclash.work.ReconOptics.inUse(observer);
         if (b == null || b.center == null || observer.level() != level || horizontal(observer.position(), b.center) > reconSight(b, optic)) {
             return null;
         }
