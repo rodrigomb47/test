@@ -107,6 +107,17 @@ final class ReconTrip {
     End end = End.NONE;
     String why = "";
     /**
+     * The trip ended at a settlement's column it could not climb for want of dirt (recon.md 3.8): it brings nothing of the
+     * target home ({@link #brought} is null), and at the station its order is given back with no side tried and no failure.
+     */
+    boolean noDirt;
+    /**
+     * Its order had been given back for want of dirt once already when this trip took it: a climb short of dirt then counts
+     * as any (the side tried, the blind look a failure), so a faction with no dirt to be had in its home area does not send
+     * its scout out for ever on an order that never ends.
+     */
+    boolean dirtRetry;
+    /**
      * The operators' record of the hold after the watch (recon.md 3.5, task R6; read by {@code /fc admin dump} and the watch's
      * {@code FC_RECON} line, never by the trip): how often it held still for an enemy close below, for how many ticks in
      * all, and since when it holds now (-1: it does not).
@@ -183,10 +194,14 @@ final class ReconTrip {
 
     /**
      * The report it brings to the station: its target at the reported position, with what it found ({@link #result}) and
-     * the sides it tried; null when it found nothing and tried no side (it never got there). Only one with a recon is
-     * filed among the faction's reports; one without tells the order its sides ({@code ReconOrders.atStation}).
+     * the sides it tried; null when it found nothing and tried no side (it never got there), or when it could not climb for
+     * want of dirt ({@link #noDirt}). Only one with a recon is filed among the faction's reports; one without tells the order
+     * its sides ({@code ReconOrders.atStation}).
      */
     Report brought(String by, long now) {
+        if (noDirt) {
+            return null;
+        }
         Intel.Recon r = result(by);
         if (r == null && tried == 0) {
             return null;
@@ -246,6 +261,12 @@ final class ReconTrip {
         }
         t.putString("end", end.name());
         t.putString("why", why);
+        if (noDirt) {
+            t.putBoolean("noDirt", true);
+        }
+        if (dirtRetry) {
+            t.putBoolean("dirtRetry", true);
+        }
         if (holds > 0) {
             t.putInt("holds", holds);
             t.putLong("heldTicks", heldTicks);
@@ -292,6 +313,8 @@ final class ReconTrip {
         r.optic = ReconOptic.byId(t.getString("optic")).id();
         r.end = valueOf(End.class, t.getString("end"), End.NONE);
         r.why = t.getString("why");
+        r.noDirt = t.getBoolean("noDirt");
+        r.dirtRetry = t.getBoolean("dirtRetry");
         r.holds = t.getInt("holds");
         r.heldTicks = t.getLong("heldTicks");
         r.holdSince = t.contains("holdSince") ? t.getLong("holdSince") : -1;

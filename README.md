@@ -537,7 +537,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1172 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
+* `./gradlew test` — 1173 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
   presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
   minute's watch) and fresh (half a day), the faces counted with no extrapolation, the plan of half again the count
@@ -609,9 +609,11 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 465 GameTests on a real headless server, including **focused reconnaissance** (a
+* `./gradlew runGameTestServer` — 467 GameTests on a real headless server, including **focused reconnaissance** (a
   scout takes its council's recon order only at home, at the station or the storehouse, with its 22 dirt, dug from
-  open ground at home when the storehouse has none; walks round
+  open ground at home when the storehouse has none, round the far side of home when its own sapling plot fills the
+  target's side; a trip that could not climb a block for want of dirt gives its order back, no side tried and no
+  failure counted, and digs again; walks round
   to the gate side facing home, climbs on the axis at the standoff looking after each block, stops two above its first
   good look, watches a minute counting each soldier once by its face, also across a save and reload midway, and not one
   shut indoors; takes the pillar down with every block back in its pack and tells its report first at the station; a

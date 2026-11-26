@@ -513,11 +513,27 @@ above differ, the code is the truth:
   settlement's gates west and east, a lair's on every side) and the kept report's `reconSidesTried`.
 * **Dirt.** Its keep rule holds 22 dirt (coarse dirt tops it up) through every unloading. Short of 22 at the storehouse
   it takes dirt, then coarse dirt, from there, then digs the rest once a trip under `DirtDig`'s rules within its own
-  base's home area (`RollCall.homeRadius`, outside every walls box plus 4), round a point 12 blocks outside its walls
-  toward the target; it stops after 2 searches without ground or 2400 ticks (`ScoutJob.DIG_GIVE_UP_TICKS`) and sets
-  out with what it has. (As built, a search that finds no patch at all ends the dig at once; a second search runs only
-  once the first patch's cells are used up or out of reach. The live check met it: section 18, "The dirtless trip".)
-  A lair needs no dirt.
+  base's home area (`RollCall.homeRadius`, outside every walls box plus 4). Its first search is round a point 12 blocks
+  outside its walls toward the target (`ScoutJob.digSeed`); once a search finds no patch worth digging, the next one
+  goes over the whole home area (`DirtPatch.homeSeeds`: seeds 5 apart round the base's centre whose 7 x 7 windows reach
+  every cell that may be dug there, nearest that first point first, so round both sides of home from the target's
+  side). A patch dug out is followed by another search of the same kind; ground it could not get to (the walk took
+  three times the plan's pace for its length and 400 ticks, or 3 route failures) and a patch that gave it nothing are
+  kept out of the dig's later searches. It stops with 22 carried, with a full pack, after 2 searches without ground
+  (`ScoutJob.MAX_DIG_SEARCHES`) or after 2400 ticks (`ScoutJob.DIG_GIVE_UP_TICKS`), and sets out with what it has. So
+  its own tree farm, a field or water on the target's side no longer sends it out short while open ground lies on
+  another side of home (the follow-up to section 18's "dirtless trip", 2026-11-26; before it, the first search that
+  found no patch ended the dig at once). A lair needs no dirt.
+* **A trip that cannot climb for want of dirt** (the lead's default of 2026-11-26 for the rule question section 18
+  left; the owner may revisit it). A climb at a settlement's column that stops below the cap with no good look and no
+  block left to place ends the trip there: the side is not judged, only its dirt ran out. It comes down its pillar (the
+  blocks back in its pack) and walks home by the corners as from any watch, bringing nothing of the target. At the
+  station its order is given back (`ReconOrders.noDirt`: open again, ending `REOPENED`, as for a trip lost to a reload,
+  `ReconOrders.release`; the `FC_RECON order_end` line says `why` "no dirt"): no side is marked tried, no failure is
+  counted, nothing is filed, and its trip's other reports are told as usual. The scout takes the order again at once
+  and digs before it sets out. Only an order's first such return is free (`ReconOrder.noDirtReturns`, saved): a later
+  trip on it counts a dirtless climb as any (the side tried, the blind look a failure), so a base with no dirt to be had
+  does not send its scout out for ever on an order that never ends.
 * **The way there, round and home.** To each side's axis just beyond the standoff, by the corners of the standoff's
   square when it comes from another side (`ReconRules.round`: one corner for a side next to it, two for the opposite
   side, round by the side facing home); and when it is done, round by those corners to the side facing home before it
@@ -534,7 +550,7 @@ above differ, the code is the truth:
 * **Climb and look.** A look is one recon sample: good when it has 8 points and the middle (`ReconRules.goodLook`). The
   trip keeps its best single look (points, then the middle) and that look's time for a blind report. The climb's looks
   are not part of the watch; the watch starts afresh at the stop height. A climb stopped short (no blocks left) watches
-  from there if it had a good look, else the side is done.
+  from there if it had a good look, else the trip ends for want of dirt (above).
 * **The watch.** A sample every 40 ticks from the stop height, the last at 1200 ticks; the report is
   `ReconWatch.recon` ("pillar N", "high ground", "ground"). A hit (any damage) or a block of its pillar gone ends it at
   once: down block by block, then home in a retreat. An errand home (food, a tool) brings it down first too, and a
@@ -1477,6 +1493,14 @@ The climb, look, watch, descent and report run for real.
     and no hero; the plan holds the hero and the launch line names it.
 18. **aScoutCarriesItsSightingsHome**: a scout meets an enemy soldier in the field; the faction's sightings stay empty
     until it reports at the station; a scout killed before it reports brings nothing.
+19. The follow-up to the live check's dirtless trip (section 18, 3.8; `ReconDirtGameTests`, as built):
+    **reconDirtDugRoundTheHomeArea**: our base in the middle of `mobility_field` with a home area of 15, no dirt stored
+    or carried; the point its dig is seeded at lies in a plot of grass with a sapling every 3 blocks (nothing may be
+    dug there), and open grass lies north-west, beyond the first search's reach and off the road strip. The scout sets
+    out with dirt from that grass, every block one cell of it, the plot untouched. **reconDirtShortTripGivesItsOrderBack**:
+    the recon field with a 14-high ring, no dirt anywhere: the first trip cannot climb a block; home, its order is given
+    back and taken again, the target's report untouched (no recon, no failure, no side tried), and it digs again before
+    it sets out; the second trip counts as any (both gate sides tried, a blind recon, one failure).
 
 ### 10.3 Sabotages (each must fail a test)
 
@@ -1494,7 +1518,11 @@ From the review of the update: the target chosen over every report inside the in
 `aCounterAttackIsNotBlockedByAWeakerBystander`); a waiting line written inside the interval with no strike (unit 5); the
 game side keying the accumulator by the runtime entity id (R4b's save-and-load watch GameTest; a pure unit test cannot
 see which id it is handed); the reserve left out of the decision (13's rewritten ten-soldier test, which then launches
-against 7); a hero's fall filed only for the killer's faction (R11's hero-fall test).
+against 7); a hero's fall filed only for the killer's faction (R11's hero-fall test). From the follow-up to the live
+check (19): the first search without ground ending the dig (the home-area test sets out with none); a dirtless climb
+counted as any trip (the short-trip test finds the failure and both sides at its first return); the bound on free
+returns removed (the same test never ends: its order is given back 12 times in 6000 ticks); the whole-area seeds
+reaching only the lattice points inside the home area, not their windows (unit `DirtPatchTest`).
 
 ### 10.4 Live acceptance (campaign check; `rolltrack.py` and `warcheck.py`)
 
@@ -1925,7 +1953,11 @@ Not fully confirmed (day 8's world, not 4.86's). Two things for the owner and th
 point, or a seed outside the faction's own belt, may have found ground, as the north-west one did); and whether a side
 the scout could not climb at all should count as tried and as a failure is a rule question, not a silent fix. No code
 was changed: a GameTest for it would need a home area larger than `mobility_field` (the search reaches 24 blocks from
-its seed), onto the flat world outside the template.
+its seed), onto the flat world outside the template. **Fixed since** by the recon follow-up (2026-11-26, section 3.8,
+"Dirt" and "A trip that cannot climb for want of dirt"): the dig's second search goes over the whole home area, and a
+trip that cannot climb for want of dirt gives its order back with no side tried and no failure counted. Both are
+checked by GameTests inside `mobility_field` after all (a home area of 15 round the field's middle, the first search
+held off by a sapling plot; 10.2 item 19), not yet in a campaign.
 
 **The spyglass (R12).** All four factions smelted copper ingots by day 0.74 to 0.96; only Grove found amethyst: its
 first shards and its first spyglass appeared in its storehouse at the same poll, day 3.65. Its scout

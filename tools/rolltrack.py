@@ -312,7 +312,8 @@ class War:
                                   f"{j.get('bestHeight')})\n")
                 elif j.get("ev") == "order_end":
                     self.rl.write(f"{jd:8.3f} {j['faction']:15s} ORDER {j.get('ending')}: recon of {j.get('subject')} at "
-                                  f"{j.get('target')} (scout {j.get('scoutName') or '-'}, reported {j.get('reported')})\n")
+                                  f"{j.get('target')} (scout {j.get('scoutName') or '-'}, reported {j.get('reported')}"
+                                  + (f", why {j['why']}" if j.get("why") else "") + ")\n")
                 continue
             if "[com.factionclash.FactionClash/]" in ln and ("]: [" in ln):
                 self.chat.write(f"{day:8.3f} {ln.split(']: ', 1)[1]}\n")

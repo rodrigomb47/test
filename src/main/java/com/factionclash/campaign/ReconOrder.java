@@ -37,6 +37,11 @@ public final class ReconOrder {
     public ReconRules.ScoutReport reported = ReconRules.ScoutReport.NONE;
     /** The sides its scout's trip tried, told with an empty-handed report (a mask of {@link ReconRules.Side} bits). */
     public int reportedSides;
+    /**
+     * Times a scout came home from it unable to climb for want of dirt ({@link ReconOrders#noDirt}, recon.md 3.8): the first
+     * gives the order back with no side tried and no failure; a later trip on it counts as any.
+     */
+    public int noDirtReturns;
 
     public ReconOrder() {
     }
@@ -90,6 +95,9 @@ public final class ReconOrder {
             t.putString("reported", reported.name()); // a taken order whose outcome a restart lost would never end
             t.putInt("reportedSides", reportedSides);
         }
+        if (noDirtReturns > 0) {
+            t.putInt("noDirtReturns", noDirtReturns);
+        }
         return t;
     }
 
@@ -114,6 +122,7 @@ public final class ReconOrder {
             o.reported = ReconRules.ScoutReport.NONE;
         }
         o.reportedSides = t.getInt("reportedSides");
+        o.noDirtReturns = t.getInt("noDirtReturns");
         return o;
     }
 
@@ -121,6 +130,7 @@ public final class ReconOrder {
     public String toString() {
         return (urgent ? "urgent " : "") + "recon of " + (subject == null ? "?" : subject.id) + " " + kind + " at " + target.toShortString()
                 + " (ordered " + orderedAt + (taken() ? ", taken " + takenAt + " by " + scout : ", not taken")
-                + (reported != ReconRules.ScoutReport.NONE ? ", reported " + reported : "") + ")";
+                + (reported != ReconRules.ScoutReport.NONE ? ", reported " + reported : "")
+                + (noDirtReturns > 0 ? ", given back for want of dirt " + noDirtReturns + "x" : "") + ")";
     }
 }

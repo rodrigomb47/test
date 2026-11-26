@@ -208,6 +208,9 @@ print(f"  placed {len(placed)} ({sum(1 for o in placed.values() if o['urgent'])}
 if waits:
     print(f"  wait from order to taking: median {waits[len(waits) // 2]:.0f} s, longest {waits[-1]:.0f} s")
 for e in ends:
+    if e["ending"] == "REOPENED" and e.get("why") == "no dirt":
+        print(f"  {e['t'] / 24000:7.3f} {e['faction']:15s} order given back for want of dirt: {e.get('scoutName') or '?'} "
+              f"(of {e['subject']} at {e['target']}, return {e.get('noDirtReturns', 1)})")
     if e["ending"] == "LOST":
         print(f"  {e['t'] / 24000:7.3f} {e['faction']:15s} scout lost on a recon: {e.get('scoutName') or '?'} (of {e['subject']} at {e['target']})")
 print(f"  {by_end.get('LOST', 0)} scouts lost on recons")

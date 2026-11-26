@@ -79,7 +79,29 @@ public final class ReconOrders {
         if (o == null || o.reported != ReconRules.ScoutReport.NONE) {
             return false;
         }
-        log(f, o, now, ReconRules.Ending.REOPENED); // the operators' log: as a retrained scout's order
+        return giveBack(f, o, now, "no trip");
+    }
+
+    /**
+     * A scout home from a trip that could not climb for want of dirt gives its order back at the station
+     * ({@code docs/design/recon.md} 3.8, the lead's default of 2026-11-26 for the live check's dirtless trip): open again
+     * ({@link ReconRules.Ending#REOPENED}), with no side marked tried and no failure counted, so the next trip goes to the
+     * same sides with the dirt its scout digs first; the order counts the return ({@link ReconOrder#noDirtReturns}) and a
+     * later trip on it counts as any (so a base with no dirt to be had does not send its scout out for ever). Returns
+     * whether it gave one back (none when the order had ended meanwhile, or its scout had answered it).
+     */
+    public static boolean noDirt(FactionState f, UUID scout, long now) {
+        ReconOrder o = takenBy(f, scout);
+        if (o == null || o.reported != ReconRules.ScoutReport.NONE) {
+            return false;
+        }
+        o.noDirtReturns++;
+        return giveBack(f, o, now, "no dirt");
+    }
+
+    /** The order open again, untaken, its scout's answer cleared; one {@code FC_RECON} line with {@code why}. */
+    private static boolean giveBack(FactionState f, ReconOrder o, long now, String why) {
+        log(f, o, now, ReconRules.Ending.REOPENED, why); // the operators' log: as a retrained scout's order
         o.scout = null;
         o.takenAt = 0;
         o.reported = ReconRules.ScoutReport.NONE;
@@ -156,6 +178,11 @@ public final class ReconOrders {
      * own records only; the operators read it, no faction does.
      */
     private static void log(FactionState f, ReconOrder o, long now, ReconRules.Ending ending) {
+        log(f, o, now, ending, "");
+    }
+
+    /** As {@link #log(FactionState, ReconOrder, long, ReconRules.Ending)}, with why an order was given back ({@code why}). */
+    private static void log(FactionState f, ReconOrder o, long now, ReconRules.Ending ending, String why) {
         com.google.gson.JsonObject j = new com.google.gson.JsonObject();
         j.addProperty("ev", "order_end");
         j.addProperty("t", now);
@@ -172,6 +199,12 @@ public final class ReconOrders {
         j.addProperty("reported", o.reported.name());
         j.addProperty("reportedSides", o.reportedSides);
         j.addProperty("ending", ending.name());
+        if (!why.isEmpty()) {
+            j.addProperty("why", why);
+        }
+        if (o.noDirtReturns > 0) {
+            j.addProperty("noDirtReturns", o.noDirtReturns);
+        }
         com.factionclash.FactionClash.LOGGER.info("FC_RECON {}", j);
     }
 

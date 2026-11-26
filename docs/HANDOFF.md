@@ -1255,6 +1255,19 @@ python3 tools/rcon.py "stop"
   Ember from its pillar with a spyglass are in `docs/screenshots/recon/` (taken after the measured run, the game frozen;
   section 4 says how).
 
+- **Focused reconnaissance, the follow-up of its live check** (2026-11-26, `docs/design/recon.md` 3.8, closing section
+  6's recon item 10): the dirtless trip fixed. `ScoutJob.dig` makes the searches 3.8 promised: the first round the point
+  toward the target, and once a search finds no patch the next over the whole home area (`DirtPatch.homeSeeds`, nearest
+  that point first, so round both sides of home), a patch dug out followed by another search, ground it could not reach
+  or that gave nothing kept out of the later ones; it ends with 22 carried, a full pack, the second search without
+  ground or 2400 ticks. A trip whose climb stops below the cap with no good look and no block left (the lead's default
+  for the rule question; the owner may revisit it) comes home with nothing of the target, and at the station its order
+  is given back (`ReconOrders.noDirt`, `REOPENED` with `why` "no dirt") with no side tried and no failure counted; the
+  scout takes it again and digs before it sets out. Only an order's first such return is free
+  (`ReconOrder.noDirtReturns`, saved; `ReconTrip.noDirt`/`dirtRetry` saved with the trip), so a base with no dirt to be
+  had does not loop. `tools/rolltrack.py` prints the order's `why`. New: `gametest/ReconDirtGameTests` (2) and a
+  `DirtPatchTest` case; checked by GameTest only, not yet in a campaign. **1173 unit tests, 467 GameTests.**
+
 ## 6. Known open items and ideas (none blocking)
 
 - Left open by the review of focused reconnaissance (2026-11-26, `docs/design/recon.md` 17): (1) the woodcutter on its
@@ -1306,14 +1319,12 @@ python3 tools/rcon.py "stop"
   home (its party rule; an operator recruited soldiers at day 3.1 to start them), Grove's recon scouts climbed only 8 to
   10 blocks (once 16) and never got a good look at Ember or Stoneguard (short of dirt, most likely: the trip and the
   dump do not show the dirt it carried; R8 found the same seat of trouble, below), and 9 of 28 reported orders came home
-  blind on every side tried. Seen in the live check R8 (recon.md 18): (10) a recon scout short of dirt digs once, round
-  a point 12 blocks outside its walls toward the target (`ScoutJob.digSeed`); when that point lies in its own faction's
-  woodland the dig rules (planted saplings and stumps kept clear by 3, the grove lattice, the road strip, any wood by 2)
-  most likely leave no patch, and `dig` sets out at the first empty search with what it has (recon.md 3.8 says after two
-  searches): Grove's new scout left with no dirt, climbed nothing, and the trip filed both gate sides as tried and
-  counted a failure, so the next trip went to the hard sides; a second search round another side (or outside the
-  faction's own belt, which may find ground) and whether a side the scout could not climb at all counts as tried are for
-  the owner or the next task (no GameTest fits it in `mobility_field`: the search reaches 24 blocks from its seed); (11)
+  blind on every side tried. Seen in the live check R8 (recon.md 18): (10) closed by the recon follow-up (2026-11-26,
+  section 5, recon.md 3.8): a recon scout short of dirt whose first dig search, round the point toward the target, finds
+  no patch (Grove's own woodland, most likely) now searches its whole home area before it sets out, and a trip that
+  cannot climb for want of dirt gives its order back with no side tried and no failure counted (the lead's default for
+  the rule question, which the owner may revisit: only an order's first such return is free); checked by GameTest only,
+  not yet live; (11)
   lairs on the coast stay blind: the bands without a vantage were mostly open water and the ground looks met a hill (4
   of 6 lair orders blind or empty-handed, one of them a scout cornered by a zombie on the way; Ember's lair never seen
   in 3 orders), and a scout needs a column on land; (12) what a recon cannot know decided both lost raids: recruits

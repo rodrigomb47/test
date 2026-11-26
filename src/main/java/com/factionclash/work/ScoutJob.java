@@ -128,18 +128,30 @@ public class ScoutJob extends Job {
     /** Breaks the pillar's blocks on the way down, and digs dirt at home. */
     private final BlockWork.Breaker breaker = new BlockWork.Breaker();
     /**
-     * Dirt it digs for its pillar at home when the storehouse is short (recon.md 3.5, under {@link DirtDig}'s rules, in
-     * its own base's home area): the search, the patch's cells and the one it digs now. Not saved: a reload goes back to
-     * the storehouse and looks again.
+     * Dirt it digs for its pillar at home when the storehouse is short (recon.md 3.5 and 3.8, under {@link DirtDig}'s
+     * rules, in its own base's home area): the search, the patch's cells and the one it digs now. Not saved: a reload goes
+     * back to the storehouse and looks again.
      */
     private DirtDig.Search digSearch;
     private final List<BlockPos> digCells = new ArrayList<>();
     private final Set<Long> digPatch = new HashSet<>();
     private BlockPos digTarget;
     private boolean digChecked, digTried;
-    private long digStart;
-    private int digSearches, digWalk;
-    /** PROPOSED: how long it digs dirt for a pillar before it sets out with what it has, and the searches it makes. */
+    private long digStart, digWalkBudget;
+    /**
+     * The searches of this dig that found no ground ({@link #MAX_DIG_SEARCHES} end it), the dirt it carried when the patch
+     * it digs now was found, the ticks of its walk to the cell it digs next and the route failures before that walk.
+     */
+    private int digEmpty, digFrom, digWalk, digFailBase;
+    /**
+     * Ground it could not get to, or a patch that gave it nothing (its cells' box and one round it: min x, min z, max x,
+     * max z), kept out of this dig's later searches, so the same patch is not found again and again.
+     */
+    private final List<int[]> digAvoid = new ArrayList<>();
+    /**
+     * PROPOSED: how long it digs dirt for a pillar before it sets out with what it has, and the searches without ground it
+     * makes (recon.md 3.8): the first round the point toward the target, the second over its whole home area.
+     */
     static final int DIG_GIVE_UP_TICKS = 2400, MAX_DIG_SEARCHES = 2;
     /** PROPOSED: vantage columns of one side it tries to walk to before it gives the side up. */
     static final int MAX_COLUMNS = 6;
@@ -1219,6 +1231,7 @@ public class ScoutJob extends Job {
                 ReconVantage.gates(settlement));
         ReconOrders.take(o, npc.getUUID(), now());
         recon = new ReconTrip(o.target, o.subject, o.kind, o.urgent, Math.sqrt(b.center.distSqr(o.target)), ReconRules.tripSides(order, tried));
+        recon.dirtRetry = o.noDirtReturns > 0; // given back once for want of dirt: this trip counts as any (recon.md 3.8)
         digTried = false;
         data().setDirty();
         com.factionclash.FactionClash.LOGGER.info("[{}] Scout {} takes the {}order to watch {}", npc.getFaction().displayName, npc.npcName(),
@@ -1279,8 +1292,9 @@ public class ScoutJob extends Job {
         digSearch = null;
         digCells.clear();
         digPatch.clear();
+        digAvoid.clear();
         digTarget = null;
-        digSearches = 0;
+        digEmpty = 0;
         breaker.reset(npc);
         npc.navigator().reset();
         status("Looking for open ground to dig dirt for a lookout pillar", "Digging");
@@ -1291,16 +1305,24 @@ public class ScoutJob extends Job {
         digTried = true;
         digSearch = null;
         digCells.clear();
+        digPatch.clear();
+        digAvoid.clear();
         digTarget = null;
         breaker.reset(npc);
         state = State.HOME;
     }
 
     /**
-     * One tick of digging dirt for its pillar (recon.md 3.5): a patch of open ground in its own base's home area, outside
-     * every base's walls box, under {@link DirtDig}'s rules (the woodcutter's), found round the gate facing the target;
-     * the top block of each cell dug by hand at player speed (grass drops dirt). It stops with {@link ReconRules#BLOCKS}
-     * carried, with no ground to dig, or after {@link #DIG_GIVE_UP_TICKS}, and sets out with what it has.
+     * One tick of digging dirt for its pillar (recon.md 3.5 and 3.8): a patch of open ground in its own base's home area,
+     * outside every base's walls box, under {@link DirtDig}'s rules (the woodcutter's); the top block of each cell dug by
+     * hand at player speed (grass drops dirt). Its first search is round a point 12 blocks outside its walls toward the
+     * target ({@link #digSeed}); once a search finds no ground, the next goes over its whole home area, nearest that point
+     * first and round both sides of home from there ({@link DirtPatch#homeSeeds}): so a tree farm, a field or water on the
+     * target's side does not send it out short while open ground lies on another side (the live check's dirtless trip,
+     * recon.md 18). A patch dug out is followed by another search of the same kind; ground it could not get to, or a patch
+     * that gave it nothing, is kept out of the later searches. It stops with {@link ReconRules#BLOCKS} carried, a full
+     * pack, after {@link #MAX_DIG_SEARCHES} searches without ground, or after {@link #DIG_GIVE_UP_TICKS}, and sets out with
+     * what it has.
      */
     private void dig(BaseState b) {
         int carried = Scaffold.carried(npc);
@@ -1311,12 +1333,22 @@ public class ScoutJob extends Job {
         int radius = RollCall.homeRadius(b);
         if (digCells.isEmpty()) {
             if (digSearch == null) {
-                if (digSearches >= MAX_DIG_SEARCHES) {
-                    endDig();
+                if (!digPatch.isEmpty()) {
+                    if (carried <= digFrom) {
+                        avoidDigPatch(); // dug out and nothing came of it: that ground is not looked at again
+                    }
+                    digPatch.clear();
+                }
+                if (digEmpty >= MAX_DIG_SEARCHES) {
+                    endDig(); // no ground left to dig in its home area: out with what it has
                     return;
                 }
-                digSearches++;
-                digSearch = new DirtDig.Search(level(), data(), b, digSeed(b), ReconRules.BLOCKS - carried, p -> false, radius);
+                BlockPos seed = digSeed(b);
+                int need = ReconRules.BLOCKS - carried;
+                digSearch = digEmpty == 0
+                        ? new DirtDig.Search(level(), data(), b, seed, need, this::keptFromDig, radius)
+                        : new DirtDig.Search(level(), data(), b, DirtPatch.homeSeeds(b.center.getX(), b.center.getZ(), radius,
+                        BaseZones.half(b) + DirtDig.WALLS_MARGIN, seed.getX(), seed.getZ()), need, this::keptFromDig, radius);
             }
             status("Looking for open ground to dig dirt for a lookout pillar", "Digging");
             List<BlockPos> found = digSearch.step();
@@ -1325,14 +1357,14 @@ public class ScoutJob extends Job {
             }
             digSearch = null;
             if (found.isEmpty()) {
-                endDig(); // no ground to dig: out with what it has
+                digEmpty++; // no ground there: the next search goes over the whole home area, or the dig ends
                 return;
             }
             digCells.addAll(found);
-            digPatch.clear();
             for (BlockPos p : found) {
                 digPatch.add(DirtPatch.key(p.getX(), p.getZ()));
             }
+            digFrom = carried;
             digTarget = null;
         }
         if (digTarget == null) {
@@ -1346,6 +1378,10 @@ public class ScoutJob extends Job {
                 }
             }
             digWalk = 0;
+            // the walk to it may take three times the plan's pace and 400 ticks, as a recon leg: a patch on the far side of
+            // a home area of 64 is a long walk from the storehouse
+            digWalkBudget = Whereabouts.walkTicks(Math.sqrt(best)) * 3 + 400;
+            digFailBase = routeFailures();
             digChecked = false;
         }
         if (!level().isLoaded(digTarget) || !DirtDig.earth(level().getBlockState(digTarget))) {
@@ -1353,9 +1389,15 @@ public class ScoutJob extends Job {
             return;
         }
         if (!BlockWork.inReach(npc, digTarget, 4.5)) {
-            if (++digWalk > 600) {
-                digCells.clear(); // cannot get to it: another search
+            if (routeFailures() < digFailBase) {
+                digFailBase = routeFailures(); // an arrival elsewhere reset the count
+            }
+            if (++digWalk > digWalkBudget || routeFailures() - digFailBase >= 3) {
+                avoidDigPatch(); // cannot get to it: that ground is left, and another search looks elsewhere
+                digCells.clear();
                 digTarget = null;
+                breaker.reset(npc);
+                npc.navigator().reset();
                 return;
             }
             goTo(digTarget.above(), 2.0, "open ground to dig dirt");
@@ -1363,7 +1405,7 @@ public class ScoutJob extends Job {
         }
         npc.getNavigation().stop();
         if (!digChecked) {
-            if (!DirtDig.mayDigNow(level(), data(), b, digPatch, digTarget, p -> false, radius)) {
+            if (!DirtDig.mayDigNow(level(), data(), b, digPatch, digTarget, this::keptFromDig, radius)) {
                 dropDigCell();
                 return;
             }
@@ -1379,6 +1421,31 @@ public class ScoutJob extends Job {
         digCells.remove(digTarget);
         digTarget = null;
         breaker.reset(npc);
+    }
+
+    /** The patch it digs now (its cells' box and one round it) is kept out of this dig's later searches. */
+    private void avoidDigPatch() {
+        int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (long k : digPatch) {
+            int x = (int) (k >> 32), z = (int) k;
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
+            z0 = Math.min(z0, z);
+            z1 = Math.max(z1, z);
+        }
+        if (x0 <= x1) {
+            digAvoid.add(new int[]{x0 - 1, z0 - 1, x1 + 1, z1 + 1});
+        }
+    }
+
+    /** Ground this dig keeps out of its searches ({@link #digAvoid}). */
+    private boolean keptFromDig(BlockPos p) {
+        for (int[] a : digAvoid) {
+            if (p.getX() >= a[0] && p.getX() <= a[2] && p.getZ() >= a[1] && p.getZ() <= a[3]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Where it looks for ground to dig: outside its walls, toward the base it will watch. */
@@ -1655,17 +1722,7 @@ public class ScoutJob extends Job {
      * side was given up goes into the operators' log ({@code FC_RECON side_over}, task R6).
      */
     private void nextSide(ReconTrip r, String why) {
-        if (r.current() != null) {
-            com.google.gson.JsonObject j = reconEvent("side_over", r, now());
-            j.addProperty("why", why);
-            j.addProperty("columns", r.columns == null ? 0 : r.columns.size());
-            j.addProperty("column", r.columnIndex);
-            j.addProperty("lookedAt", r.lookedAt);
-            j.addProperty("bestPoints", r.bestPoints);
-            j.addProperty("bestMiddle", r.bestMiddle);
-            j.addProperty("bestHeight", r.bestHeight);
-            com.factionclash.FactionClash.LOGGER.info("FC_RECON {}", j);
-        }
+        logSideOver(r, why);
         Side s = r.current();
         if (s != null && r.columns != null) {
             r.tried |= s.bit();
@@ -1683,6 +1740,22 @@ public class ScoutJob extends Job {
         } else {
             r.phase = ReconTrip.Phase.APPROACH;
         }
+    }
+
+    /** The operators' line ({@code FC_RECON side_over}, task R6) for the side it gives up now, with {@code why}. */
+    private void logSideOver(ReconTrip r, String why) {
+        if (r.current() == null) {
+            return;
+        }
+        com.google.gson.JsonObject j = reconEvent("side_over", r, now());
+        j.addProperty("why", why);
+        j.addProperty("columns", r.columns == null ? 0 : r.columns.size());
+        j.addProperty("column", r.columnIndex);
+        j.addProperty("lookedAt", r.lookedAt);
+        j.addProperty("bestPoints", r.bestPoints);
+        j.addProperty("bestMiddle", r.bestMiddle);
+        j.addProperty("bestHeight", r.bestHeight);
+        com.factionclash.FactionClash.LOGGER.info("FC_RECON {}", j);
     }
 
     /**
@@ -1837,6 +1910,8 @@ public class ScoutJob extends Job {
                 }
                 if (r.end == ReconTrip.End.NONE && r.firstGood >= 0) {
                     startWatch(r, t, p);
+                } else if (r.end == ReconTrip.End.NONE && outOfDirt(r, p)) {
+                    noDirt(r); // it could not climb for want of dirt: home, and the order back
                 } else {
                     startDown(r); // no good look under the cap: down, and the next side
                 }
@@ -1848,6 +1923,31 @@ public class ScoutJob extends Job {
                 }
             }
         }
+    }
+
+    /**
+     * Its climb at a settlement's column stopped below the cap with no good look because it had no block left to place
+     * (recon.md 3.8): the side was not judged, only its dirt ran out. Not for a lair (watched from the ground), nor on a
+     * trip whose order was given back for want of dirt once already ({@link ReconTrip#dirtRetry}): that one counts as any.
+     */
+    private boolean outOfDirt(ReconTrip r, Scaffold.Pillar p) {
+        return !r.lair() && !r.dirtRetry && p.height < ReconRules.PILLAR_MAX && Scaffold.carried(npc) == 0;
+    }
+
+    /**
+     * The trip ends for want of dirt (recon.md 3.8, the lead's default of 2026-11-26 for the live check's dirtless trip):
+     * down its pillar (the blocks back in its pack) and home by the corners as from any watch; it brings nothing of the
+     * target home, so no side is marked tried and no failure counted; at the station its order is given back
+     * ({@link ReconOrders#noDirt}) and it takes it again and digs before it sets out.
+     */
+    private void noDirt(ReconTrip r) {
+        logSideOver(r, "no dirt");
+        r.noDirt = true;
+        r.end = ReconTrip.End.HOME;
+        r.why = "no dirt to climb";
+        status("No dirt left to build a lookout pillar on the " + side(r.current()) + " side of " + r.what() + ": home for more",
+                "Scouting");
+        startDown(r);
     }
 
     private void startWatch(ReconTrip r, BaseState t, Scaffold.Pillar p) {
@@ -2038,6 +2138,16 @@ public class ScoutJob extends Job {
         ReconTrip r = recon;
         recon = null;
         long now = now();
+        if (r.noDirt) {
+            // it could not climb for want of dirt (recon.md 3.8): nothing of the target is filed, no side is marked tried and
+            // no failure counted; the order is given back, and it takes it again here and digs before it sets out
+            boolean back = ReconOrders.noDirt(f, npc.getUUID(), now);
+            data().setDirty();
+            Messages.toFaction(level().getServer(), npc.getFaction(), Component.literal("Scout " + npc.npcName() + " returned from "
+                    + r.what() + " without a look inside: no dirt left to build a lookout pillar" + (back ? "; the order is open again" : "")
+                    + "."));
+            return;
+        }
         Report brought = r.brought(npc.npcName(), now);
         boolean ordered = ReconOrders.atStation(f, npc.getUUID(), brought);
         String line;

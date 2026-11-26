@@ -278,7 +278,16 @@ public final class DirtDig {
          * woodcutter's forest radius). A recon scout digs within its base's home area ({@code docs/design/recon.md} 3.5).
          */
         Search(ServerLevel level, CampaignData data, BaseState own, BlockPos around, int need, Predicate<BlockPos> keepOut, int radius) {
-            this.seeds = DirtPatch.seeds(around.getX(), around.getZ(), DirtPatch.SEARCH_RADIUS, DirtPatch.SEED_SPACING);
+            this(level, data, own, DirtPatch.seeds(around.getX(), around.getZ(), DirtPatch.SEARCH_RADIUS, DirtPatch.SEED_SPACING),
+                    need, keepOut, radius);
+        }
+
+        /**
+         * A search over the given seeds (in the order given), digging no farther than {@code radius} from the own base's
+         * centre: a recon scout's second search, over its whole home area ({@link DirtPatch#homeSeeds}, recon.md 3.8).
+         */
+        Search(ServerLevel level, CampaignData data, BaseState own, List<int[]> seeds, int need, Predicate<BlockPos> keepOut, int radius) {
+            this.seeds = seeds;
             this.need = need;
             this.view = new View(level, data, own, keepOut, radius);
         }

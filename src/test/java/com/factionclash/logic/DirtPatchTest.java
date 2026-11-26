@@ -228,4 +228,67 @@ class DirtPatchTest {
         assertNotEquals(DirtPatch.key(1, 2), DirtPatch.key(2, 1));
         assertNotEquals(DirtPatch.key(-1, 0), DirtPatch.key(0, -1));
     }
+
+    /**
+     * The seeds of a recon scout's search over its whole home area (recon.md 3.8): every cell that may be dug there (past
+     * the walls box and its margin, within the home radius) lies in some seed's window, no seed's window lies wholly
+     * inside the box or wholly outside the radius, and they come nearest the first search's point first. A real home
+     * area (walls half 24, margin 4, radius 64) and a GameTest's (half 1, radius 15), round centres off the origin.
+     */
+    @Test
+    void homeSeedsCoverTheWholeHomeAreaNearestTheTargetSideFirst() {
+        int[][] cases = {{500, 150, 64, 28, 536, 150}, {-37, 1203, 64, 28, -62, 1178}, {16, 16, 15, 5, 29, 16}, {0, 0, 5, 5, 13, 0}};
+        for (int[] c : cases) {
+            int cx = c[0], cz = c[1], radius = c[2], inner = c[3], fx = c[4], fz = c[5];
+            List<int[]> s = DirtPatch.homeSeeds(cx, cz, radius, inner, fx, fz);
+            Set<Long> covered = new HashSet<>();
+            long last = -1;
+            for (int[] p : s) {
+                int dx = p[0] - cx, dz = p[1] - cz;
+                assertEquals(0, Math.floorMod(dx, DirtPatch.SEED_SPACING));
+                assertEquals(0, Math.floorMod(dz, DirtPatch.SEED_SPACING));
+                assertTrue(Math.max(Math.abs(dx), Math.abs(dz)) + DirtPatch.WINDOW > inner, "a window wholly inside the walls' box");
+                long nx = Math.max(0, Math.abs(dx) - DirtPatch.WINDOW), nz = Math.max(0, Math.abs(dz) - DirtPatch.WINDOW);
+                assertTrue(nx * nx + nz * nz <= (long) radius * radius, "a window wholly outside the home area");
+                long d = (long) (p[0] - fx) * (p[0] - fx) + (long) (p[1] - fz) * (p[1] - fz);
+                assertTrue(d >= last, "nearest the first search's point first");
+                last = d;
+                for (int wx = -DirtPatch.WINDOW; wx <= DirtPatch.WINDOW; wx++) {
+                    for (int wz = -DirtPatch.WINDOW; wz <= DirtPatch.WINDOW; wz++) {
+                        covered.add(DirtPatch.key(p[0] + wx, p[1] + wz));
+                    }
+                }
+            }
+            int cells = 0;
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) > inner && dx * dx + dz * dz <= radius * radius) {
+                        cells++;
+                        assertTrue(covered.contains(DirtPatch.key(cx + dx, cz + dz)), "a cell no seed reaches: " + dx + ", " + dz);
+                    }
+                }
+            }
+            assertTrue(cells == 0 || !s.isEmpty());
+        }
+        // the first search, round one point toward the target, reaches only a seventh of a real home area: the reason for
+        // the second (the live check's dirtless trip, recon.md 18)
+        Set<Long> near = new HashSet<>();
+        for (int[] p : DirtPatch.seeds(36, 0, DirtPatch.SEARCH_RADIUS, DirtPatch.SEED_SPACING)) {
+            for (int wx = -DirtPatch.WINDOW; wx <= DirtPatch.WINDOW; wx++) {
+                for (int wz = -DirtPatch.WINDOW; wz <= DirtPatch.WINDOW; wz++) {
+                    near.add(DirtPatch.key(p[0] + wx, p[1] + wz));
+                }
+            }
+        }
+        int cells = 0, reached = 0;
+        for (int dx = -64; dx <= 64; dx++) {
+            for (int dz = -64; dz <= 64; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) > 28 && dx * dx + dz * dz <= 64 * 64) {
+                    cells++;
+                    reached += near.contains(DirtPatch.key(dx, dz)) ? 1 : 0;
+                }
+            }
+        }
+        assertTrue(reached * 5 < cells, "the first search alone: " + reached + " of " + cells);
+    }
 }

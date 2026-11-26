@@ -808,6 +808,7 @@ public final class FCCommands {
                 oo.addProperty("takenAt", ro.takenAt);
                 oo.addProperty("reported", ro.reported.name());
                 oo.addProperty("reportedSides", ro.reportedSides);
+                oo.addProperty("noDirtReturns", ro.noDirtReturns); // given back for want of dirt (recon.md 3.8)
                 orders.add(oo);
             }
             o.add("reconOrders", orders);

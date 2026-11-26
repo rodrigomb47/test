@@ -764,8 +764,11 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   (saved, up to the far edge of the map); otherwise the explored sectors are forgotten and scouted again.
 * A scout's recon trip (PROPOSED, `docs/design/recon.md` 3.5 and 3.8, `ScoutJob`, `ReconRules`): the order taken at home
   (the station or the storehouse; the urgent one first); 22 dirt kept through every unloading (`ReconRules.BLOCKS`,
-  coarse dirt tops it up), fetched from the storehouse, else dug once a trip within the base's home area (2 searches
-  at most, 2400 ticks at most: `ScoutJob.DIG_GIVE_UP_TICKS`, `MAX_DIG_SEARCHES`), a lair needing none; at most 2 sides
+  coarse dirt tops it up), fetched from the storehouse, else dug once a trip within the base's home area (the first
+  search round a point 12 outside the walls toward the target, then over the whole home area; ended by 2 searches
+  without ground or 2400 ticks: `ScoutJob.MAX_DIG_SEARCHES`, `DIG_GIVE_UP_TICKS`), a lair needing none; a climb that
+  runs out of blocks below the cap with no good look gives its order back once (no side tried, no failure: recon.md 3.8),
+  a later one on the same order counting as any trip; at most 2 sides
   a trip (`ReconRules.SIDES`), round by the standoff's corners there and, when it is done, back to the side facing home
   before it walks home; each leg may take three times the plan's pace for its length and 400 ticks (`ScoutJob.legDone`);
   at most 6 columns of a side tried

@@ -180,4 +180,30 @@ public final class DirtPatch {
                 .thenComparingInt(p -> p[0]).thenComparingInt(p -> p[1]));
         return out;
     }
+
+    /**
+     * Seeds over a whole home area (a recon scout's dig after its first search found no ground, {@code docs/design/recon.md}
+     * 3.8): the lattice points {@link #SEED_SPACING} apart round the base's centre (cx, cz) whose patch window
+     * ({@link #WINDOW}) reaches a cell that may be dug there, one farther than {@code inner} (Chebyshev: the walls box and its
+     * margin) and within {@code radius} (horizontally), nearest (fx, fz) first (the point its first search was seeded at,
+     * toward the target), as {x, z}. Every such cell lies in the window of a seed: the nearest lattice point is at most
+     * {@code SEED_SPACING / 2} away along each axis.
+     */
+    public static List<int[]> homeSeeds(int cx, int cz, int radius, int inner, int fx, int fz) {
+        List<int[]> out = new ArrayList<>();
+        int n = (radius + WINDOW) / SEED_SPACING + 1;
+        for (int i = -n; i <= n; i++) {
+            for (int j = -n; j <= n; j++) {
+                int dx = i * SEED_SPACING, dz = j * SEED_SPACING;
+                // the window's nearest cell to the centre within the radius, and its farthest beyond the inner box
+                long nx = Math.max(0, Math.abs(dx) - WINDOW), nz = Math.max(0, Math.abs(dz) - WINDOW);
+                if (nx * nx + nz * nz <= (long) radius * radius && Math.max(Math.abs(dx), Math.abs(dz)) + WINDOW > inner) {
+                    out.add(new int[]{cx + dx, cz + dz});
+                }
+            }
+        }
+        out.sort(Comparator.comparingLong((int[] p) -> (long) (p[0] - fx) * (p[0] - fx) + (long) (p[1] - fz) * (p[1] - fz))
+                .thenComparingInt(p -> p[0]).thenComparingInt(p -> p[1]));
+        return out;
+    }
 }
