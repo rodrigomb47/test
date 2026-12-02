@@ -9,9 +9,10 @@ import net.minecraft.world.item.BowItem;
 import java.util.EnumSet;
 
 /**
- * Archer attack with the arrows in its backpack (spec 9; docs/design/arrows.md 2.2: since task T3 it shoots only while
- * it has an arrow it would shoot at its target). Draw time and shot are tied to the bow's real use animation so the
- * visible shot matches the damage.
+ * Archer attack with the arrows in its backpack (spec 9; docs/design/arrows.md 2.2: it shoots only while it has an arrow
+ * it would shoot at its target, task T3, and each shot uses one up as a player's does, task T4). Draw time and shot are
+ * tied to the bow's real use animation so the visible shot matches the damage; a crossbow takes its arrow when its
+ * charge completes and fires on that tick, and one already loaded fires at once.
  */
 public class NpcRangedAttackGoal extends Goal {
     private static final double RANGE = 16.0;
@@ -62,8 +63,9 @@ public class NpcRangedAttackGoal extends Goal {
     }
 
     /**
-     * A ranged fighter with a bow or crossbow and an arrow in its backpack it would shoot at its target (arrows.md 2.2,
-     * {@link com.factionclash.npc.Quiver#has}): none, or only arrows that would help it, and the melee goal takes it.
+     * A ranged fighter with a bow or crossbow and an arrow it would shoot at its target, in its backpack or loaded in its
+     * crossbow (arrows.md 2.2, {@link com.factionclash.npc.Quiver#has}): none, or only arrows that would help it, and the
+     * melee goal takes it.
      */
     private boolean armed() {
         return npc.rangedFighter() && (npc.getMainHandItem().getItem() instanceof BowItem || crossbow())
@@ -163,6 +165,16 @@ public class NpcRangedAttackGoal extends Goal {
                 npc.stopUsingItem();
                 npc.setAiming(false);
             }
+            return;
+        }
+        if (crossbow() && com.factionclash.npc.Quiver.loaded(npc, t)) {
+            // a crossbow already loaded (stored charged) fires at once, as a player's does when used (arrows.md 2.2)
+            if (npc.isUsingItem()) {
+                npc.stopUsingItem();
+            }
+            npc.setAiming(false);
+            npc.performRangedAttack(t, 1.0F);
+            cooldown = 20;
             return;
         }
         if (!npc.isUsingItem()) {

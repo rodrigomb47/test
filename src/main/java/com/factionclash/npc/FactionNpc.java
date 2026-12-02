@@ -620,8 +620,9 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
         if (!(bow.getItem() instanceof BowItem) && !crossbow) {
             return;
         }
-        // the arrow comes from its backpack, special before plain, never one that would help the target (arrows.md 2.2);
-        // still free in task T3: a copy, the stack keeps its count
+        // the arrow comes from a loaded crossbow, else its backpack, special before plain, never one that would help the
+        // target, and the shot uses it up as a player's does (arrows.md 2.2, task T4)
+        int before = Quiver.count(this);
         ItemStack shot = Quiver.draw(this, bow, target);
         if (shot.isEmpty()) {
             return;
@@ -630,7 +631,11 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
         if (bow.getItem() instanceof ProjectileWeaponItem w) {
             arrow = w.customArrow(arrow, shot, bow);
         }
-        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+        if (arrow.pickup == AbstractArrow.Pickup.DISALLOWED) {
+            // anyone may pick up a shot that used an arrow, as vanilla makes a player's (AbstractArrow.setOwner(Player));
+            // a free shot (Infinity, a hero's kit arrow) stays CREATIVE_ONLY, as the arrow's constructor marked it (2.3)
+            arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+        }
         arrow.setBaseDamage(arrow.getBaseDamage() * (1.0 + AffixRoller.total(affixes, Affix.MARKSMAN)));
         double dx = target.getX() - getX();
         double dy = target.getY(0.3333333333333333) - arrow.getY();
@@ -649,6 +654,29 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
         level().addFreshEntity(arrow);
         lastAttackTime = tickCount;
         wearWeapon(1);
+        countShot(before);
+    }
+
+    /**
+     * The faction's arrow counters for the operators ({@code FactionState.arrowStats}, arrows.md 6.10): the arrows this
+     * shot took from its backpack (none for a free shot or a crossbow's load), and a time out of arrows when it took the
+     * last one it would shoot. A faction the campaign does not know is not counted.
+     */
+    private void countShot(int before) {
+        int after = Quiver.count(this);
+        if (before <= after || level().getServer() == null) {
+            return;
+        }
+        CampaignData data = CampaignData.get(level().getServer());
+        FactionState f = data.factions.get(getFaction());
+        if (f == null) {
+            return;
+        }
+        f.countArrows(FactionState.ArrowStat.FIRED, before - after);
+        if (after == 0) {
+            f.countArrows(FactionState.ArrowStat.RAN_DRY, 1);
+        }
+        data.setDirty();
     }
 
     public boolean isAiming() {

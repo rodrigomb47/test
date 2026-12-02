@@ -305,7 +305,7 @@ public final class HeroRaidGameTests {
                 FactionNpc a = foe.npc(8 + 4 * i, 6, NpcRole.ARCHER);
                 a.goalSelector.removeAllGoals(g -> g instanceof WorkGoal);
                 a.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
-                GameTestBases.quiver(a, 1);
+                GameTestBases.quiver(a, 64); // arrows are used up (arrows.md T4): enough for the whole test
                 archers[i] = a;
             }
             FactionNpc soldier = HeroAbilityGameTests.noRegen(t.npc(3, 14, NpcRole.SWORDSMAN));

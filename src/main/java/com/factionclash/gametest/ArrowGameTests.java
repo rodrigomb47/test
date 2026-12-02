@@ -8,22 +8,36 @@ import com.factionclash.campaign.Logistics;
 import com.factionclash.command.FCCommands;
 import com.factionclash.config.FCConfig;
 import com.factionclash.faction.FactionType;
+import com.factionclash.hero.HeroEntity;
+import com.factionclash.hero.HeroKit;
+import com.factionclash.hero.HeroManager;
+import com.factionclash.hero.HeroRegistry;
 import com.factionclash.logic.campaign.Whereabouts;
 import com.factionclash.npc.FactionNpc;
 import com.factionclash.npc.NpcRole;
+import com.factionclash.npc.Quiver;
 import com.factionclash.storage.FactionStorage;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -35,7 +49,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * and restock (an NPC's arrows are in its backpack; no arrow, no shot; the quiver kept at an unload, topped up at the
  * storehouse, fetched at once below 16; a raider's quiver with the reserve left at home; an older save's arrow moved
  * from the old slot). Each base test runs on its own registered test base (four single chests: one food, three
- * general, 108 slots in all).
+ * general, 108 slots in all); T4, each shot uses its arrow up as a player's does (a bow's shot and a crossbow's bolt
+ * take one; a crossbow already loaded fires its load first; Infinity spares plain arrows; never an arrow that would help
+ * the target; a hero's kit arrow is never used up and its shots cannot be picked up). Every shooting test has a wall
+ * behind its targets and counts the arrows by their shooter.
  */
 @GameTestHolder(FactionClash.MODID)
 @PrefixGameTestTemplate(false)
@@ -347,9 +364,9 @@ public final class ArrowGameTests {
      * {@code anArcherWithNoArrowsDoesNotShoot} (arrows.md 9.2, task T3): the read side is the backpack. An archer with
      * no arrow in its backpack, one with only Healing arrows (never shot) and one with only Harming arrows facing a husk
      * (Harming heals the undead) fire no arrow in 200 ticks and fight in melee instead; one with plain arrows beside them
-     * shoots (the test can see shots). Arrows are counted by their shooter, each husk has a wall behind it, and a mixed
-     * backpack draws its plain arrow at a husk and its Harming arrow at a living enemy, the stack keeping its count while
-     * shots are free (T3).
+     * shoots (the test can see shots), one arrow a shot since task T4. Arrows are counted by their shooter, each husk has
+     * a wall behind it, and a mixed backpack draws its plain arrow at a husk and its Harming arrow at a living enemy,
+     * each draw taking its own arrow (T4).
      */
     @GameTest(template = "platform", timeoutTicks = 260, batch = "arrows_noarrows")
     public static void anArcherWithNoArrowsDoesNotShoot(GameTestHelper h) {
@@ -385,7 +402,8 @@ public final class ArrowGameTests {
         ItemStack atLiving = com.factionclash.npc.Quiver.draw(mixed, mixed.getMainHandItem(), plain);
         h.assertTrue(atHusk.is(Items.ARROW) && isPotion(atLiving, Potions.HARMING),
                 "the draw order: at a husk " + atHusk + ", at a living enemy " + atLiving);
-        h.assertTrue(com.factionclash.npc.Quiver.count(mixed) == 6, "a draw took an arrow while shots are free: " + com.factionclash.npc.Quiver.count(mixed));
+        h.assertTrue(countIn(mixed.inventory(), x -> x.is(Items.ARROW)) == 2 && countIn(mixed.inventory(), x -> isPotion(x, Potions.HARMING)) == 2,
+                "each draw takes its own arrow (task T4): " + mixed.inventory().getItem(0) + ", " + mixed.inventory().getItem(1));
         mixed.discard();
 
         java.util.Map<java.util.UUID, java.util.Set<java.util.UUID>> shots = new java.util.HashMap<>();
@@ -393,16 +411,18 @@ public final class ArrowGameTests {
             shots.put(a.getUUID(), new java.util.HashSet<>());
         }
         net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(h.absolutePos(net.minecraft.core.BlockPos.ZERO)).inflate(48);
-        h.onEachTick(() -> {
+        Runnable track = () -> {
             for (net.minecraft.world.entity.projectile.AbstractArrow arrow : level.getEntitiesOfClass(
                     net.minecraft.world.entity.projectile.AbstractArrow.class, box)) {
                 if (arrow.getOwner() != null && shots.containsKey(arrow.getOwner().getUUID())) {
                     shots.get(arrow.getOwner().getUUID()).add(arrow.getUUID());
                 }
             }
-        });
+        };
+        h.onEachTick(track);
         h.runAtTickTime(240, () -> {
             try {
+                track.run(); // a shot of this very tick is counted before the backpack is
                 h.assertTrue(shots.get(empty.getUUID()).isEmpty(), "the archer with an empty backpack shot " + shots.get(empty.getUUID()).size());
                 h.assertTrue(shots.get(healing.getUUID()).isEmpty(), "the archer with only Healing arrows shot " + shots.get(healing.getUUID()).size());
                 h.assertTrue(shots.get(harming.getUUID()).isEmpty(), "the archer with only Harming arrows shot at a husk: "
@@ -415,8 +435,10 @@ public final class ArrowGameTests {
                     }
                     h.assertTrue(struck, a.npcName() + " did not fight in melee (no husk struck by it)");
                 }
-                h.assertTrue(countIn(healing.inventory(), x -> isPotion(x, Potions.HEALING)) == 8
-                        && countIn(plain.inventory(), x -> x.is(Items.ARROW)) == 8, "a backpack's arrows changed while shots are free");
+                h.assertTrue(countIn(healing.inventory(), x -> isPotion(x, Potions.HEALING)) == 8, "a Healing arrow was taken");
+                h.assertTrue(countIn(plain.inventory(), x -> x.is(Items.ARROW)) == 8 - shots.get(plain.getUUID()).size(),
+                        "each shot uses one arrow (task T4): " + shots.get(plain.getUUID()).size() + " shots, "
+                                + countIn(plain.inventory(), x -> x.is(Items.ARROW)) + " of 8 left");
                 h.succeed();
             } finally {
                 for (FactionNpc a : archers) {
@@ -684,5 +706,343 @@ public final class ArrowGameTests {
                 }
             }
         });
+    }
+
+    // ---------------------------------------------------------------- task T4: each shot uses an arrow
+
+    /** A wall 4 high and 7 wide across x = {@code x}, z {@code z} - 3 to + 3: the backstop behind a target. */
+    private static void backstop(GameTestHelper h, int x, int z) {
+        for (int y = 2; y <= 5; y++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                h.setBlock(new BlockPos(x, y, z + dz), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+    }
+
+    /** The arrows {@code shooter} fired that are still in the world near the test, by UUID. */
+    private static java.util.Map<java.util.UUID, AbstractArrow> shotsOf(GameTestHelper h, net.minecraft.world.entity.Entity shooter) {
+        java.util.Map<java.util.UUID, AbstractArrow> out = new java.util.LinkedHashMap<>();
+        for (AbstractArrow a : h.getLevel().getEntitiesOfClass(AbstractArrow.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(48),
+                a -> a.getOwner() == shooter)) {
+            out.put(a.getUUID(), a);
+        }
+        return out;
+    }
+
+    /**
+     * One shot of {@code shooter} at {@code target}, as its ranged goal makes it ({@code performRangedAttack}): the one
+     * arrow it put in the world, read on the tick it flies, or null when it shot none.
+     */
+    private static AbstractArrow shoot(GameTestHelper h, FactionNpc shooter, LivingEntity target) {
+        java.util.Set<java.util.UUID> before = new java.util.HashSet<>(shotsOf(h, shooter).keySet());
+        shooter.performRangedAttack(target, 1.0F);
+        AbstractArrow fired = null;
+        for (var e : shotsOf(h, shooter).entrySet()) {
+            if (!before.contains(e.getKey())) {
+                h.assertTrue(fired == null, "one shot put two arrows in the world");
+                fired = e.getValue();
+            }
+        }
+        return fired;
+    }
+
+    /** An enemy soldier standing still (a living target: no arrow heals it). */
+    private static FactionNpc foe(GameTestHelper h, int x, int z) {
+        FactionNpc f = h.spawn(com.factionclash.registry.ModEntities.FACTION_NPC.get(), new BlockPos(x, 2, z));
+        f.faction(FactionType.STONEGUARD);
+        f.role(NpcRole.SWORDSMAN);
+        f.setNoAi(true);
+        return f;
+    }
+
+    /** A husk standing still (undead: Harming heals it, Poison does nothing to it; it does not burn in daylight). */
+    private static Husk husk(GameTestHelper h, int x, int z) {
+        Husk z0 = h.spawn(EntityType.HUSK, new BlockPos(x, 2, z));
+        z0.setNoAi(true);
+        z0.setPersistenceRequired();
+        return z0;
+    }
+
+    private static int stat(GameTestBases.Handle t, FactionState.ArrowStat st) {
+        FactionState f = t.data.factions.get(t.base.faction);
+        return f == null ? 0 : f.arrowStats[st.ordinal()];
+    }
+
+    /**
+     * {@code aBowShotUsesOneArrow} (arrows.md 2.2, 2.3, 9.2, task T4; it replaces the spec's acceptance 9, an arrow never
+     * used up, which the owner's request superseded). An archer with 5 Poison arrows: after its first shot 4 are left
+     * and one arrow flies that anyone may pick up ({@code ALLOWED}, as a player's shot), its pickup item the Poison
+     * arrow it drew; after three, 2; after five none, and a sixth shot fires nothing. Its faction counts 5 arrows fired
+     * and one time out of arrows.
+     */
+    @GameTest(template = "platform", timeoutTicks = 40, batch = "arrows_bowshot")
+    public static void aBowShotUsesOneArrow(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 3, 40);
+        try {
+            backstop(h, 15, 12);
+            FactionNpc archer = t.npc(3, 12, NpcRole.ARCHER); // a member: its faction's counters exist
+            archer.setNoAi(true);
+            archer.equip(new ItemStack(Items.BOW));
+            GameTestBases.quiver(archer, tipped(Potions.POISON, 5));
+            FactionNpc target = t.track(foe(h, 12, 12));
+            int fired = stat(t, FactionState.ArrowStat.FIRED), dry = stat(t, FactionState.ArrowStat.RAN_DRY);
+            int[] leftAfter = {4, 3, 2, 1, 0};
+            for (int i = 0; i < 5; i++) {
+                AbstractArrow a = shoot(h, archer, target);
+                int left = countIn(archer.inventory(), x -> isPotion(x, Potions.POISON));
+                t.assertTrue(a != null, "shot " + (i + 1) + " fired no arrow");
+                t.assertTrue(left == leftAfter[i], "after shot " + (i + 1) + " " + left + " arrows are left, not " + leftAfter[i]);
+                t.assertTrue(a.pickup == AbstractArrow.Pickup.ALLOWED, "shot " + (i + 1) + " cannot be picked up as a player's can: " + a.pickup);
+                ItemStack item = a.getPickupItemStackOrigin();
+                t.assertTrue(isPotion(item, Potions.POISON) && item.getCount() == 1, "shot " + (i + 1) + " is not the Poison arrow drawn: " + item);
+            }
+            t.assertTrue(shoot(h, archer, target) == null, "an archer with no arrow left shot one");
+            t.assertTrue(archer.ammo().isEmpty(), "the old arrow slot holds " + archer.ammo());
+            int dFired = stat(t, FactionState.ArrowStat.FIRED) - fired, dDry = stat(t, FactionState.ArrowStat.RAN_DRY) - dry;
+            t.assertTrue(dFired == 5 && dDry == 1, "the faction counted " + dFired + " arrows fired and " + dDry + " times out of arrows, not 5 and 1");
+            t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code aCrossbowLoadsOneArrow} (arrows.md 2.2, 9.2, task T4). A crossbowman with 5 arrows: each bolt takes one (2
+     * left after three), and each can be picked up. A crossbow stored charged (here with a spectral arrow) fires its load
+     * first and takes nothing from the backpack, and is then empty; a load it would not shoot at its target (a Healing
+     * arrow) stays in the crossbow and the bolt comes from the backpack. And a crossbowman whose crossbow is loaded fires
+     * at once, as a player's crossbow does when used, not after a 25-tick charge (an addition, named in arrows.md 11.1).
+     */
+    @GameTest(template = "platform", timeoutTicks = 60, batch = "arrows_crossbow")
+    public static void aCrossbowLoadsOneArrow(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 3, 60);
+        try {
+            backstop(h, 15, 18);
+            backstop(h, 15, 6);
+            FactionNpc xbow = t.npc(3, 18, NpcRole.CROSSBOWMAN);
+            xbow.setNoAi(true);
+            xbow.equip(new ItemStack(Items.CROSSBOW));
+            GameTestBases.quiver(xbow, 5);
+            FactionNpc target = t.track(foe(h, 12, 18));
+            for (int i = 0; i < 3; i++) {
+                AbstractArrow a = shoot(h, xbow, target);
+                t.assertTrue(a != null && a.shotFromCrossbow() && a.pickup == AbstractArrow.Pickup.ALLOWED,
+                        "bolt " + (i + 1) + " missing, not a crossbow's or not pickable: " + (a == null ? null : a.pickup));
+            }
+            t.assertTrue(Quiver.count(xbow) == 2, "after three bolts " + Quiver.count(xbow) + " of 5 arrows are left, not 2");
+            ItemStack crossbow = xbow.getMainHandItem();
+            crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(new ItemStack(Items.SPECTRAL_ARROW)));
+            AbstractArrow load = shoot(h, xbow, target);
+            t.assertTrue(load instanceof net.minecraft.world.entity.projectile.SpectralArrow && load.pickup == AbstractArrow.Pickup.ALLOWED,
+                    "the stored charge did not fire first: " + (load == null ? null : load.getPickupItemStackOrigin()));
+            t.assertTrue(Quiver.count(xbow) == 2 && !net.minecraft.world.item.CrossbowItem.isCharged(xbow.getMainHandItem()),
+                    "firing the load took " + (2 - Quiver.count(xbow)) + " from the backpack or left the crossbow charged");
+            xbow.getMainHandItem().set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(tipped(Potions.HEALING, 1)));
+            AbstractArrow plain = shoot(h, xbow, target);
+            t.assertTrue(plain != null && plain.getPickupItemStackOrigin().is(Items.ARROW) && Quiver.count(xbow) == 1
+                            && net.minecraft.world.item.CrossbowItem.isCharged(xbow.getMainHandItem()),
+                    "with a Healing load the bolt is not from the backpack, or the load was fired or lost");
+
+            // a loaded crossbow fires as soon as its goal shoots (a charge would take 25 ticks)
+            FactionNpc quick = h.spawn(com.factionclash.registry.ModEntities.FACTION_NPC.get(), new BlockPos(3, 2, 6));
+            t.track(quick);
+            quick.faction(SIDE);
+            quick.role(NpcRole.CROSSBOWMAN);
+            quick.equip(new ItemStack(Items.CROSSBOW));
+            quick.getMainHandItem().set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(new ItemStack(Items.ARROW)));
+            Husk z = t.track(husk(h, 11, 6));
+            quick.setTarget(z);
+            t.assertTrue(Quiver.has(quick, z) && Quiver.count(quick) == 0, "a crossbow loaded with an arrow is not something to shoot");
+            long start = h.getTick();
+            int[] firstBolt = {-1};
+            t.onEachTick(() -> {
+                if (firstBolt[0] < 0 && !shotsOf(h, quick).isEmpty()) {
+                    firstBolt[0] = (int) (h.getTick() - start);
+                }
+            });
+            h.runAtTickTime(start + 22, t.guard(() -> {
+                t.assertTrue(firstBolt[0] >= 0, "the loaded crossbow did not fire within 22 ticks (a charge takes 25)");
+                t.assertTrue(!net.minecraft.world.item.CrossbowItem.isCharged(quick.getMainHandItem()), "the crossbow is still charged after its bolt");
+                t.succeed();
+            }));
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code infinitySparesPlainArrowsOnly} (arrows.md 2.2, 2.3, 9.2, task T4): vanilla's rule, not the mod's. An archer
+     * with an Infinity bow and 1 plain arrow shoots four times and still has it; each shot is free and so cannot be
+     * picked up ({@code CREATIVE_ONLY}), and none is counted as fired. Given 2 Slowness arrows, it shoots one first
+     * (special before plain) and that one is used up, and pickable.
+     */
+    @GameTest(template = "platform", timeoutTicks = 40, batch = "arrows_infinity")
+    public static void infinitySparesPlainArrowsOnly(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 3, 40);
+        try {
+            backstop(h, 15, 12);
+            FactionNpc archer = t.npc(3, 12, NpcRole.ARCHER);
+            archer.setNoAi(true);
+            ItemStack bow = new ItemStack(Items.BOW);
+            bow.enchant(h.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.INFINITY), 1);
+            archer.equip(bow);
+            GameTestBases.quiver(archer, 1);
+            FactionNpc target = t.track(foe(h, 12, 12));
+            t.assertTrue(Quiver.freePlain(archer), "an Infinity bow does not spare a plain arrow");
+            int fired = stat(t, FactionState.ArrowStat.FIRED);
+            for (int i = 0; i < 4; i++) {
+                AbstractArrow a = shoot(h, archer, target);
+                t.assertTrue(a != null && a.pickup == AbstractArrow.Pickup.CREATIVE_ONLY,
+                        "Infinity shot " + (i + 1) + " missing or pickable: " + (a == null ? null : a.pickup));
+            }
+            t.assertTrue(Quiver.plainCount(archer) == 1, "Infinity used up the plain arrow: " + Quiver.plainCount(archer) + " left");
+            t.assertTrue(stat(t, FactionState.ArrowStat.FIRED) == fired, "free shots were counted as arrows fired");
+            GameTestBases.quiver(archer, tipped(Potions.SLOWNESS, 2));
+            AbstractArrow slow = shoot(h, archer, target);
+            t.assertTrue(slow != null && isPotion(slow.getPickupItemStackOrigin(), Potions.SLOWNESS) && slow.pickup == AbstractArrow.Pickup.ALLOWED,
+                    "the Slowness arrow was not shot first, or its shot is not pickable");
+            t.assertTrue(countIn(archer.inventory(), x -> isPotion(x, Potions.SLOWNESS)) == 1 && Quiver.plainCount(archer) == 1,
+                    "Infinity spared the Slowness arrow, or took the plain one");
+            t.assertTrue(stat(t, FactionState.ArrowStat.FIRED) == fired + 1, "the Slowness arrow was not counted as fired");
+            t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code arrowsThatWouldHelpTheTargetAreNotShot} (arrows.md 2.1, 9.2, task T4), with every shot costing its arrow.
+     * An archer with only Healing arrows shoots nothing at an enemy soldier and keeps them; one with Healing and plain
+     * arrows shoots its plain ones and keeps every Healing one (a Healing arrow is no special arrow). One with Harming
+     * and plain arrows shoots Harming first at an enemy soldier, plain ones at a husk (Harming would heal it), and with
+     * only Harming left has nothing to shoot at the husk. (The storehouse's Healing arrows are never taken:
+     * {@code anArcherRestocksFromTheStorehouse}, task T3.)
+     */
+    @GameTest(template = "platform", timeoutTicks = 40, batch = "arrows_helpful")
+    public static void arrowsThatWouldHelpTheTargetAreNotShot(GameTestHelper h) {
+        FactionNpc healer = archer(h, 3, 6), mixed = archer(h, 3, 12), harmer = archer(h, 3, 18);
+        FactionNpc[] archers = {healer, mixed, harmer};
+        backstop(h, 15, 9);
+        backstop(h, 15, 18);
+        FactionNpc soldier = foe(h, 12, 9);
+        Husk husk = husk(h, 12, 18);
+        try {
+            for (FactionNpc a : archers) {
+                a.setNoAi(true);
+            }
+            GameTestBases.quiver(healer, tipped(Potions.HEALING, 4));
+            GameTestBases.quiver(mixed, tipped(Potions.HEALING, 4));
+            GameTestBases.quiver(mixed, 4);
+            GameTestBases.quiver(harmer, tipped(Potions.HARMING, 3));
+            GameTestBases.quiver(harmer, 3);
+            h.assertTrue(shoot(h, healer, soldier) == null && countIn(healer.inventory(), x -> isPotion(x, Potions.HEALING)) == 4,
+                    "an archer with only Healing arrows shot one");
+            for (int i = 0; i < 4; i++) {
+                AbstractArrow a = shoot(h, mixed, soldier);
+                h.assertTrue(a != null && a.getPickupItemStackOrigin().is(Items.ARROW),
+                        "shot " + (i + 1) + " with Healing and plain arrows: " + (a == null ? "none" : a.getPickupItemStackOrigin()));
+            }
+            h.assertTrue(shoot(h, mixed, soldier) == null && countIn(mixed.inventory(), x -> isPotion(x, Potions.HEALING)) == 4,
+                    "a Healing arrow was shot once the plain ones were gone");
+            AbstractArrow first = shoot(h, harmer, soldier);
+            h.assertTrue(first != null && isPotion(first.getPickupItemStackOrigin(), Potions.HARMING),
+                    "at an enemy soldier the Harming arrow does not go first: " + (first == null ? "none" : first.getPickupItemStackOrigin()));
+            for (int i = 0; i < 3; i++) {
+                AbstractArrow a = shoot(h, harmer, husk);
+                h.assertTrue(a != null && a.getPickupItemStackOrigin().is(Items.ARROW),
+                        "at a husk shot " + (i + 1) + " is " + (a == null ? "none" : a.getPickupItemStackOrigin()) + ", not a plain arrow");
+            }
+            h.assertTrue(shoot(h, harmer, husk) == null, "with only Harming arrows left it shot one at a husk");
+            h.assertTrue(countIn(harmer.inventory(), x -> isPotion(x, Potions.HARMING)) == 2 && Quiver.plainCount(harmer) == 0,
+                    "the Harming archer's backpack: " + countIn(harmer.inventory(), x -> isPotion(x, Potions.HARMING)) + " Harming, "
+                            + Quiver.plainCount(harmer) + " plain");
+            h.succeed();
+        } finally {
+            for (FactionNpc a : archers) {
+                a.discard();
+            }
+            soldier.discard();
+            husk.discard();
+        }
+    }
+
+    /** A test hero of a weapon style given to the test base, its fixture removed by the cleanup. */
+    private static HeroEntity testHero(GameTestBases.Handle t, String id, String style, int x, int z) {
+        String visual = "{\"form\":\"adult\",\"build\":\"standard\",\"base\":\"adult_f\",\"style\":\"" + style + "\",\"height_px\":52,"
+                + "\"head_y\":42,\"render_scale\":0.56,\"scale\":1.0,\"animation_chain\":[\"_fallback\",\"_style_fists\",\"_core\"],"
+                + "\"texture\":{\"width\":256,\"height\":128}}";
+        HeroRegistry.Transient fx = HeroRegistry.registerTransient(id, visual,
+                HeroRegistry.fixtureDefinition(id, com.factionclash.logic.hero.HeroIdentity.nameFromId(id), style, ""));
+        net.minecraft.server.MinecraftServer server = t.helper.getLevel().getServer();
+        t.onCleanup(() -> {
+            HeroManager.forget(server, id);
+            fx.close();
+        });
+        HeroManager.Result r = HeroManager.give(server, id, t.base.faction, t.base, t.helper.absolutePos(new BlockPos(x, 2, z)));
+        t.assertTrue(r.ok(), "give failed: " + r.message());
+        r.hero().combat().boss().introPlayedToday(true);
+        r.hero().setNoAi(true);
+        return r.hero();
+    }
+
+    /** {@code HeroMovement.kind} (package-private): the air poise kind of a projectile's hit. */
+    private static Object airHit(net.minecraft.world.entity.Entity p) {
+        try {
+            var m = com.factionclash.hero.HeroMovement.class.getDeclaredMethod("kind", net.minecraft.world.entity.Entity.class);
+            m.setAccessible(true);
+            return m.invoke(null, p);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * {@code aBowHerosKitArrowStaysAndCannotBePickedUp} (arrows.md 6.7, 9.2, task T4; the owner's answer 2). A bow hero
+     * shoots its bound kit arrow three times and still holds it, and the 3 arrows in its backpack are untouched; each
+     * shot is free, so it cannot be picked up ({@code CREATIVE_ONLY}), its pickup item carries no kit mark, and it is
+     * the hero's basic hit. A crossbow hero's bolt is free too, and still weighs as one bolt in the air (30 poise), not
+     * as a multishot's free side bolt (15), which an untagged free bolt still does.
+     */
+    @GameTest(template = "platform", timeoutTicks = 60, batch = "arrows_herokit")
+    public static void aBowHerosKitArrowStaysAndCannotBePickedUp(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 11, 60);
+        try {
+            backstop(h, 15, 6);
+            backstop(h, 15, 18);
+            HeroEntity bow = testHero(t, "fx_arrows_bow", "bow", 3, 6);
+            HeroEntity xbow = testHero(t, "fx_arrows_xbow", "crossbow", 3, 18);
+            t.assertTrue(HeroKit.isKit(bow.ammo()) && bow.getMainHandItem().is(Items.BOW) && HeroKit.isKit(xbow.ammo())
+                    && xbow.getMainHandItem().is(Items.CROSSBOW), "precondition: the heroes' kits: " + bow.ammo() + ", " + xbow.getMainHandItem());
+            GameTestBases.quiver(bow, 3);
+            FactionNpc s1 = t.track(foe(h, 12, 6)), s2 = t.track(foe(h, 12, 18));
+            int fired = stat(t, FactionState.ArrowStat.FIRED);
+            for (int i = 0; i < 3; i++) {
+                AbstractArrow a = shoot(h, bow, s1);
+                t.assertTrue(a != null && a.pickup == AbstractArrow.Pickup.CREATIVE_ONLY,
+                        "the bow hero's shot " + (i + 1) + " is missing or pickable: " + (a == null ? null : a.pickup));
+                t.assertTrue(!HeroKit.isKit(a.getPickupItemStackOrigin()) && a.getPersistentData().getBoolean(HeroEntity.BASIC_ARROW_TAG),
+                        "its shot carries the kit mark or is not its basic hit");
+            }
+            t.assertTrue(HeroKit.isKit(bow.ammo()) && bow.ammo().getCount() == 1, "the kit arrow was used up: " + bow.ammo());
+            t.assertTrue(Quiver.plainCount(bow) == 3 && stat(t, FactionState.ArrowStat.FIRED) == fired,
+                    "the hero's backpack arrows were used (" + Quiver.plainCount(bow) + " of 3 left) or its shots were counted");
+            AbstractArrow bolt = shoot(h, xbow, s2);
+            t.assertTrue(bolt != null && bolt.shotFromCrossbow() && bolt.pickup == AbstractArrow.Pickup.CREATIVE_ONLY && HeroKit.isKit(xbow.ammo()),
+                    "the crossbow hero's bolt is missing, pickable, or used its kit arrow");
+            t.assertTrue(airHit(bolt) == com.factionclash.logic.hero.MovementRules.AirHit.BOLT,
+                    "the crossbow hero's free bolt weighs as " + airHit(bolt) + ", not as one bolt");
+            ItemStack free = new ItemStack(Items.ARROW);
+            free.set(DataComponents.INTANGIBLE_PROJECTILE, net.minecraft.util.Unit.INSTANCE);
+            AbstractArrow side = new net.minecraft.world.entity.projectile.Arrow(h.getLevel(), s2, free, new ItemStack(Items.CROSSBOW));
+            t.assertTrue(airHit(side) == com.factionclash.logic.hero.MovementRules.AirHit.MULTISHOT_BOLT,
+                    "an untagged free bolt weighs as " + airHit(side) + ", not as a multishot's side bolt");
+            t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
     }
 }

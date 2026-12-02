@@ -749,18 +749,19 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   interval); the rewritten goal keeps 20 so the war balance does not shift. Using the interval is an open choice.
 * Bows: full draw (20 ticks), shot speed 1.6, range 16, 20 ticks between shots. Crossbows: real charge time
   (25 ticks, shortened by Quick Charge), bolt speed 2.2 with less spread (more damage), range 20, 20 ticks
-  between shots. Both shoot the arrows in their backpack, special ones first and never one that would help the target
-  (section Arrows); until task T4 a shot does not use its arrow up.
+  between shots. Both shoot the arrows in their backpack, special ones first and never one that would help the target,
+  and each shot uses one up as a player's does (section Arrows).
 * Garrison mix: 40% ranged; every third ranged recruit is a crossbowman when a crossbow is stored or 2 iron
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1, T2 and T3 built (2026-12-02)
+## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T4 built (2026-12-02)
 The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
-T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), and carry and restock (T3):
-archers and crossbowmen carry their arrows in the backpack and shoot only while they have one they would shoot at
-their target, but a shot does not use its arrow up and cannot be picked up until tasks T4 and T5. The values marked
-"to come" are not read yet. All PROPOSED; each config key is added by the task that reads it.
+T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), carry and restock (T3), and
+consumption (T4): archers and crossbowmen carry their arrows in the backpack, shoot only while they have one they would
+shoot at their target, and use one up with each shot; anyone may pick their shots up, but NPCs do not pick arrows up
+until task T5. The values marked "to come" are not read yet. All PROPOSED; each config key is added by the task that
+reads it.
 * Starting stock (T2): `campaign.starterArrows` **512** (0-4096; the owner's answer 1), put in each starting
   settlement's storehouse with its starter supplies, in stacks of 64, in place of the old 4 arrows. A standing
   settlement of an older save is granted them once on the director's pass (`BaseState.arrowsGranted`). What does not
@@ -798,6 +799,13 @@ their target, but a shot does not use its arrow up and cannot be picked up until
 * Draw order (read since T3): special arrows (spectral; tipped with only harmful or neutral effects) before plain;
   never a tipped arrow with a beneficial effect; never Harming at the undead, and a Poison-only arrow after plain ones
   there. With no arrow it would shoot at its target an archer does not shoot; it fights in melee with its bow in hand.
+* One arrow a shot (T4): a bow's shot takes its arrow at the release, a crossbow's when its charge completes (it fires
+  on that tick). What a shot costs is vanilla's rule for any shooter (`ProjectileWeaponItem.useAmmo`:
+  `EnchantmentHelper.processAmmoUse`, NeoForge's `ArrowItem.isInfinite`), so Infinity spares plain arrows only. A
+  crossbow already loaded (stored charged) fires its load first, at once, taking nothing from the backpack; a load it
+  would not shoot at its target stays in the crossbow. A shot that used an arrow is `ALLOWED` (anyone may pick it up,
+  as a player's shot); a free shot (Infinity, a hero's kit arrow) is `CREATIVE_ONLY`, as vanilla marks it. The faction
+  counts the arrows taken (`arrowStats` fired) and each time an archer's shot takes its last arrow (ran dry).
 
 ## Golden apples
 * Soldiers take one golden apple from storage when one is stored. Any NPC carrying one eats it when its health
@@ -963,7 +971,9 @@ a faction with `/fc admin hero give`.
   takes a weapon (a thrown hero holds nothing either and throws its projectile, A3). A hero takes a storehouse shield only when its kit
   has one; a hero holding a kit weapon of another kind than its role's tool (a mace) keeps it. Bow and crossbow heroes
   carry the one never-used-up kit arrow (the owner's answer of 2026-11-26; the one-arrow slot holds nothing else since
-  `docs/design/arrows.md` task T3), and their shots cannot be picked up. A dormant hero gets its role's basic weapon as a plain soldier.
+  `docs/design/arrows.md` task T3), and their shots cannot be picked up (`CREATIVE_ONLY`, with no kit mark on the
+  arrow, since task T4); a crossbow hero's bolt still weighs as one bolt (30) on a hero in the air, not as a
+  multishot's free side bolt (15). A dormant hero gets its role's basic weapon as a plain soldier.
 * Name tag: `★ Name · title` in the hero's colour (its file's `color`, else its faction's), `[Fighting 80%]` while it
   has a target (its energy; `heroes.showEnergy`), `(dormant)`. Energy: see "Hero ability core" below; 0-100, saved,
   0 after a revival.

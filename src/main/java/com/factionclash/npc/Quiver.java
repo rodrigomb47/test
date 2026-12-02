@@ -4,13 +4,16 @@ import com.factionclash.hero.HeroKit;
 import com.factionclash.logic.combat.ArrowRules;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 import java.util.ArrayList;
@@ -25,9 +28,10 @@ import java.util.List;
  * with harmful or neutral effects) before plain, as a player loads its best arrows, and never one that would help its
  * target (a tipped arrow with a beneficial effect, or Harming at the undead, whom it heals).
  *
- * <p>Since T3 the read side is switched over: whether an archer can shoot ({@link #has}) and what it shoots
- * ({@link #draw}) come from here. Shots are still free in T3 (a copy, nothing taken from the stack); T4 makes each shot
- * cost what vanilla's {@code EnchantmentHelper.processAmmoUse} says.
+ * <p>Whether an archer can shoot ({@link #has}) and what it shoots ({@link #draw}) come from here (task T3), and since
+ * task T4 each shot costs what it costs a player ({@link #cost}, vanilla's {@code ProjectileWeaponItem.useAmmo} rule):
+ * one arrow taken from the stack, or nothing for a shot vanilla makes free (Infinity with a plain arrow), whose arrow
+ * is then marked intangible, as vanilla marks it. A hero's bound kit arrow is never used up and its shots are free.
  */
 public final class Quiver {
     private Quiver() {
@@ -130,14 +134,37 @@ public final class Quiver {
     }
 
     /**
-     * Whether it has an arrow it would shoot at this target (arrows.md 2.2): its kit arrow, or a backpack arrow that
-     * would not help the target ({@code null}: any target, so any arrow that is not {@link ArrowRules.Kind#NEVER}).
+     * Whether it has an arrow it would shoot at this target (arrows.md 2.2): its kit arrow, an arrow its crossbow is
+     * already loaded with ({@link #loaded}), or a backpack arrow that would not help the target ({@code null}: any
+     * target, so any arrow that is not {@link ArrowRules.Kind#NEVER}).
      */
     public static boolean has(FactionNpc npc, LivingEntity target) {
-        if (hasKitArrow(npc)) {
+        if (hasKitArrow(npc) || loaded(npc, target)) {
             return true;
         }
         return best(npc, target) >= 0;
+    }
+
+    /**
+     * The arrow a crossbow is already loaded with ({@code CHARGED_PROJECTILES}: a crossbow stored charged, say), as one
+     * shot, when it would shoot it at this target; empty otherwise. A load it would not shoot at this target (a
+     * firework, a tipped arrow that would help it) stays in the crossbow, and the shot comes from the backpack.
+     */
+    private static ItemStack load(ItemStack weapon, LivingEntity target) {
+        if (!(weapon.getItem() instanceof CrossbowItem)) {
+            return ItemStack.EMPTY;
+        }
+        ChargedProjectiles charged = weapon.get(DataComponents.CHARGED_PROJECTILES);
+        if (charged == null || charged.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack first = charged.getItems().get(0); // the loaded arrow (a multishot load's other two are its free copies)
+        return isArrow(first) && drawOrder(first, target) != ArrowRules.NOT_SHOT ? first.copyWithCount(1) : ItemStack.EMPTY;
+    }
+
+    /** Whether the crossbow in its hand is already loaded with an arrow it would shoot at this target (2.2). */
+    public static boolean loaded(FactionNpc npc, LivingEntity target) {
+        return !load(npc.getMainHandItem(), target).isEmpty();
     }
 
     /** The backpack slot of the arrow it draws first at this target, or -1 with none it would shoot. */
@@ -154,27 +181,75 @@ public final class Quiver {
     }
 
     /**
-     * The arrow for one shot at this target, or empty with none to shoot (arrows.md 2.2): a hero's kit arrow, else the
-     * first backpack arrow by draw order (special before plain; never one that would help the target). In T3 the shot
-     * is still free: this is a copy of one, and the stack keeps its count (T4 makes it cost an arrow).
+     * The arrow for one shot at this target, or empty with none to shoot (arrows.md 2.2), used up as a player's would be:
+     * <ol>
+     *   <li>a crossbow already loaded fires its load first and takes nothing from the backpack, as vanilla does; the
+     *       crossbow is then empty;</li>
+     *   <li>a hero's bound kit arrow is never used up: the shot is a copy without the kit mark, marked intangible (its
+     *       arrow cannot be picked up, so a kit is no source of arrows);</li>
+     *   <li>else the first backpack arrow by draw order (special before plain; never one that would help the target),
+     *       at vanilla's cost ({@link #cost}): with 0 (Infinity with a plain arrow) the shot is an intangible copy and
+     *       the stack keeps its count, as vanilla's {@code useAmmo} does; otherwise that many arrows are taken.</li>
+     * </ol>
      */
     public static ItemStack draw(FactionNpc npc, ItemStack weapon, LivingEntity target) {
+        ItemStack loaded = load(weapon, target);
+        if (!loaded.isEmpty()) {
+            weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+            return loaded;
+        }
         if (hasKitArrow(npc)) {
-            return npc.ammo().copyWithCount(1);
+            return intangible(HeroKit.unmark(npc.ammo().copyWithCount(1)));
         }
         int slot = best(npc, target);
-        return slot < 0 ? ItemStack.EMPTY : npc.inventory().getItem(slot).copyWithCount(1);
+        if (slot < 0) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack arrows = npc.inventory().getItem(slot);
+        int cost = cost(npc, weapon, arrows);
+        if (cost > arrows.getCount()) {
+            return ItemStack.EMPTY;
+        }
+        if (cost == 0) {
+            return intangible(arrows.copyWithCount(1));
+        }
+        ItemStack shot = arrows.split(cost);
+        if (arrows.isEmpty()) {
+            npc.inventory().setItem(slot, ItemStack.EMPTY);
+        }
+        npc.inventory().setChanged();
+        return shot;
+    }
+
+    /** A free shot's arrow: marked as vanilla marks one, so the arrow made from it cannot be picked up. */
+    private static ItemStack intangible(ItemStack shot) {
+        shot.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
+        return shot;
     }
 
     /**
-     * Whether its weapon spares plain arrows: vanilla's {@code processAmmoUse} on a plain arrow gives 0 (Infinity), the
-     * rule that decides a player's shot. Such an archer keeps 1 plain arrow, not a quiver (arrows.md 3.1).
+     * What one shot of this weapon costs from this arrow stack, by vanilla's rule for every shooter
+     * ({@code ProjectileWeaponItem.useAmmo}): nothing for a shooter with infinite materials (a creative player) or an
+     * arrow NeoForge's {@code ArrowItem.isInfinite} spares, else {@code EnchantmentHelper.processAmmoUse} (Infinity
+     * gives 0 for a plain arrow, 1 for any other).
+     */
+    public static int cost(FactionNpc npc, ItemStack weapon, ItemStack arrow) {
+        if (!(npc.level() instanceof ServerLevel level) || npc.hasInfiniteMaterials()
+                || (arrow.getItem() instanceof ArrowItem ai && ai.isInfinite(arrow, weapon, npc))) {
+            return 0;
+        }
+        return EnchantmentHelper.processAmmoUse(level, weapon, arrow, 1);
+    }
+
+    /**
+     * Whether its weapon spares plain arrows: a plain arrow's shot costs nothing ({@link #cost}, vanilla's rule for a
+     * player's shot: Infinity). Such an archer keeps 1 plain arrow, not a quiver (arrows.md 3.1).
      */
     public static boolean freePlain(FactionNpc npc) {
         ItemStack weapon = npc.getMainHandItem();
-        if (weapon.isEmpty() || !(npc.level() instanceof ServerLevel level)) {
+        if (weapon.isEmpty() || !(npc.level() instanceof ServerLevel)) {
             return false;
         }
-        return EnchantmentHelper.processAmmoUse(level, weapon, new ItemStack(Items.ARROW), 1) == 0;
+        return cost(npc, weapon, new ItemStack(Items.ARROW)) == 0;
     }
 }

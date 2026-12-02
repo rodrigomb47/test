@@ -237,8 +237,11 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   storehouse before it marches and leaves 64 there for the archers at home), topped up at the storehouse, and fetched
   at once when fewer than 16 are left and the storehouse had some when last seen. With no arrow they would shoot at
   their target they cannot shoot, and they never shoot an arrow that would help it (a tipped arrow with a beneficial
-  effect, or Harming at the undead); special arrows go first. For now a shot does not use its arrow up and cannot be
-  picked up (the next parts of `docs/design/arrows.md`); bow heroes keep their bound kit arrow.
+  effect, or Harming at the undead); special arrows go first. Each shot uses one arrow up, as a player's does: a
+  crossbow takes its arrow when the charge completes, a crossbow that is already loaded fires its load first, and
+  Infinity spares plain arrows only. Anyone can pick up a shot that used an arrow up; a free shot (Infinity's) cannot
+  be picked up. Bow and crossbow heroes keep their bound kit arrow, never used up, and their shots cannot be picked
+  up. NPCs do not pick arrows up yet (the next part of `docs/design/arrows.md`).
 * **Workers work like players.** Nothing is produced by a timer or a loot roll: every item comes from a block a
   worker really broke, an animal it really bred or killed, or a vanilla loot table a player would also roll.
   * Breaking uses the player formula (tool speed, Efficiency, Haste, underwater and in-air penalties, ×30 with the
@@ -501,7 +504,7 @@ not separately verified, **✗** not implemented.
 | Spec area | State | Verified |
 |---|---|---|
 | §1 Factions, bounded map, join/teleport/respawn, last-faction-standing victory | Implemented (victory rule proposed: faction heart) | S (bases destroyed, a faction eliminated); player join/respawn — (no client was connected) |
-| §2 No hunger, nutrition-weighted recruitment, no gear wear, equipment cost, one arrow, finished station at start | Implemented; hunger and gear wear were added later and are on by default (`survival.hunger`, `survival.toolWear` off restore the spec's rule); the one arrow became the arrows in the backpack, at the owner's request of 2026-11-25 (`docs/design/arrows.md`) | U, G, S |
+| §2 No hunger, nutrition-weighted recruitment, no gear wear, equipment cost, one arrow, finished station at start | Implemented; hunger and gear wear were added later and are on by default (`survival.hunger`, `survival.toolWear` off restore the spec's rule); the one arrow became the arrows in the backpack, each shot using one up, at the owner's request of 2026-11-25 (`docs/design/arrows.md`) | U, G, S |
 | §2/§16 Great People (HSR/ZZZ characters), starter hero, 10-minute revival | In development as original heroes (`docs/heroes-v2/`): the hero entity with the test model, given by an operator; it counts as a soldier of its role but is never drafted into a raid, fights with that role's basic attacks, keeps one entity per hero, saves, and returns 10 minutes after a death. It takes its definition from its hero file: boss health against anyone (the same whether a player or an NPC fights it), its stats, role and kit (a fists hero holds no weapon), a name tag `★ Name · title [Fighting 80%]`, lines in chat and in a speech bubble, its own revival time and the revival_rite talent (never under 30 s), and the war councils weigh it by its war power; a hero whose file breaks or goes is dormant (a plain soldier with the neutral look). Its model is animated (idle, walk, run, the katana swing, work clips) with a face that blinks, talks and shows 12 moods, a sash in its faction's colour, glowing phase looks, tools in its hands and less detail far away. Natsuho Komezaki and Hinae Shirasuzu ship with their kits, boss fights and mobility (an operator gives them to a faction), with the hero kill feed in chat; hero-led factions and the other heroes are still to come | U (size, synced fields, revival, face, clips, LOD, sway, mood, timings), G (files, fields, size, raids, uniqueness, a fight, saving, death and return, look, previews, poses, fight flags), S (a dedicated server: give, fight, restart), V (the Xvfb viewer: idle, walk, swing, blink, moods, talk, sash, tools, phase look, LOD) |
 | §3 Safe starting bases, roster, supplies once, animals, enchanting setup | Implemented | S (incl. save/reload) |
 | §4 Roles: builder, miner, farmer, woodcutter, blacksmith, chef, smelter, scout, swordsman, archer | Implemented | S |
@@ -629,13 +632,18 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 480 GameTests on a real headless server, including **carrying arrows** (an archer
+* `./gradlew runGameTestServer` — 484 GameTests on a real headless server, including **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
   archer restocks at the storehouse, special arrows first and never a Healing one, keeps 48 across every kind when it
   unloads, goes at once below 16 and only once to a storehouse it then finds empty; two drafted archers take 36
   between them and leave the reserve of 64; an older save's arrow moves from the old slot into the backpack once,
   even when its tag is loaded twice, and with a full backpack lies at its feet after its first tick, never lost),
+  **using arrows up** (each bow shot takes one arrow, the shot can be picked up and the faction counts it, and the
+  last one is counted as running dry; a crossbow takes one arrow per bolt, fires a stored charge first and at once,
+  and keeps a load it would not shoot at this target; Infinity makes plain arrows free and unpickable but a tipped
+  arrow still costs one; an archer never shoots a Healing arrow, nor Harming at the undead; a bow hero's kit arrow
+  stays and its shots, and a crossbow hero's, cannot be picked up),
   **the starting arrows** (a new
   campaign's storehouse holds its 512 in stacks of 64 and no later pass adds more; an older save's settlement gets
   them once on the director's pass, what does not fit owed across a save and delivered once there is room; a lair and

@@ -1,8 +1,8 @@
 # Arrows: archers use them up, and bases start with plenty
 
 Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
-the starting stock and the base's arrows, and T3, carry and restock (shots still free), built 2026-12-02 (section
-11.1); T4-T13 not built.**
+the starting stock and the base's arrows, T3, carry and restock, and T4, consumption (each shot uses its arrow up),
+built 2026-12-02 (section 11.1); T5-T13 not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -969,6 +969,74 @@ say, with these details and differences (the code is the truth):
   the write-back check (the NPC there is saved before it joins the world), not by the count at its feet.
 - Not covered by a GameTest: a raid called off during `RAID_STOCK`, the 600-tick cap, `RAID_RETURN`'s top-up, the
   Infinity quiver of 1, the hand-over and `/fc admin spawn`. The live check (T13) watches them.
+
+**T4 (2026-12-02): consumption, the shrink.** Each shot uses its arrow up as a player's does, and anyone may pick up a
+shot that used an arrow (NPCs pick arrows up from T5). Built as 2.2, 2.3 and 6.7 say, with these details and
+differences (the code is the truth):
+
+- `Quiver.draw(npc, weapon, target)` takes, in this order: (1) a crossbow's stored charge (`CHARGED_PROJECTILES`; its
+  first item, the real arrow, since a multishot load's other two are free copies), when the NPC would shoot that arrow
+  at this target: one arrow, the component cleared, nothing taken from the backpack; (2) a hero's kit arrow: a free
+  copy, with the kit mark stripped (`HeroKit.unmark`), so the slot keeps it; (3) the first backpack arrow by its draw
+  order at the target (special first, Poison-only after plain at the undead, never `NEVER` nor Harming at the undead).
+  A backpack arrow costs `Quiver.cost`, vanilla's rule for every shooter (`ProjectileWeaponItem.useAmmo`): 0 for a
+  shooter with infinite materials or an arrow NeoForge's `ArrowItem.isInfinite` spares, else
+  `EnchantmentHelper.processAmmoUse(level, weapon, arrow, 1)`. With 0 the shot is a copy marked
+  `INTANGIBLE_PROJECTILE`; otherwise the arrows are split off the stack. `Quiver.freePlain` now reads `cost` for a plain
+  arrow.
+- Difference: a stored charge the NPC would not shoot at this target (a Healing arrow, Harming at the undead, or a
+  firework rocket, which 6.13 leaves out) stays in the crossbow, and the shot comes from the backpack. Vanilla fires any
+  load; firing one that would heal the target would break 2.1's rule.
+- Addition: `NpcRangedAttackGoal` fires a crossbow that is already loaded at once, with no charge, as a player fires a
+  charged crossbow (before, the goal always charged first, and 2.2's "fires its loaded arrow first" would have waited a
+  charge). `Quiver.has` counts a usable load, so a crossbowman whose only arrow is its load still shoots.
+- The shot's `pickup` (2.3): after `customArrow`, a `DISALLOWED` arrow (what `getMobArrow` gives any mob) becomes
+  `ALLOWED`; a free shot is already `CREATIVE_ONLY`, because the arrow's constructor reads `INTANGIBLE_PROJECTILE` as
+  it does for a player. The pickup item is the arrow drawn, one of it, potion kept, no kit mark.
+- Heroes (6.7, owner answer 2): a bow or crossbow hero shoots its kit arrow, so every shot is free and `CREATIVE_ONLY`,
+  and the kit arrow is never used up; the kit comes before the backpack, so arrows a hero carries are not used either.
+  A dormant ranged hero keeps the kit arrow it is given (`HeroEntity` 499-500), unchanged. Because a kit bolt is now
+  `CREATIVE_ONLY`, `HeroMovement.kind` would weigh it as a multishot's free side bolt (15 poise); a bolt tagged as the
+  hero's basic arrow (`HeroEntity.BASIC_ARROW_TAG`) weighs as one bolt (30), as before.
+- Counters (6.10): `FactionNpc.countShot` adds to `arrowStats` `fired` the arrows the shot took from the backpack (none
+  for a free shot or a crossbow's load), and one to `ranDry` when that shot took the last shootable arrow. A faction
+  the campaign does not know is not counted, and no `FactionState` is made for it.
+- Multishot: one bolt a shot, as before (2.2's table, 6.13).
+- Tests: `oneArrowIsNeverConsumed` is gone (superseded by `aBowShotUsesOneArrow`); `crossbowmanChargesAndFires` counts
+  the bolts its crossbowman fired (by owner, every tick) and asserts the backpack holds 5 less that many. The archers
+  of `woundedSoldiersFallBackAndArchersKite`, `CombatReachGameTests.soldier` and `archersShootAirborneHeroFirst` that
+  had one arrow now carry 64, so they do not run dry. T3's `anArcherWithNoArrowsDoesNotShoot` now asserts what its
+  shots used (the plain archer 8 less its shots, the Healing arrows untouched, the mixed draw leaving 2 plain and 2
+  Harming). New in
+  `ArrowGameTests`, with NoAI shooters calling `performRangedAttack` (except one), a backstop behind each target and
+  the arrows counted by owner and UUID: `aBowShotUsesOneArrow` (5 Poison arrows: 4, 3, 2, 1, 0 left, each shot
+  `ALLOWED` with one Poison arrow as its pickup item, a sixth shot none, `fired` +5 and `ranDry` +1);
+  `aCrossbowLoadsOneArrow` (3 bolts, each from a crossbow and `ALLOWED`, 2 arrows left; a stored spectral charge fires
+  first as a spectral arrow and takes none, the crossbow empty after; a stored Healing charge stays and the bolt comes
+  from the backpack; a crossbowman with its AI, an empty backpack and a stored plain charge fires within 22 ticks of
+  facing a husk and is left uncharged); `infinitySparesPlainArrowsOnly` (an Infinity bow with 1 plain arrow: 4 shots,
+  each `CREATIVE_ONLY`, still 1, `fired` unchanged; given 2 Slowness arrows, a Slowness one goes first, `ALLOWED`, one
+  used, `fired` +1); `arrowsThatWouldHelpTheTargetAreNotShot` (only Healing arrows: no shot at an enemy soldier;
+  Healing and plain: the 4 plain go, then none; Harming and plain: Harming first at the soldier, plain at a husk, and
+  with only Harming left none at the husk); `aBowHerosKitArrowStaysAndCannotBePickedUp` (a bow hero and a crossbow
+  hero from `HeroRegistry.fixtureDefinition`: the bow hero, also carrying 3 plain arrows, shoots 3 times, each
+  `CREATIVE_ONLY` with no kit mark on its pickup item, its kit arrow and the 3 plain arrows still there, `fired`
+  unchanged; the crossbow hero's bolt is `CREATIVE_ONLY` and weighs as a bolt, while an untagged free crossbow arrow
+  still weighs as a side bolt).
+- 9.2's "the storehouse's Healing arrows are not taken" is not repeated in `arrowsThatWouldHelpTheTargetAreNotShot`:
+  T3's `anArcherRestocksFromTheStorehouse` asserts it. 9.3's "shots stay `DISALLOWED`" names T5's
+  `aPlayerPicksUpAnNpcArrow`; until T5, `aBowShotUsesOneArrow` asserts `ALLOWED` and catches it.
+- Sabotaged, each failing its test (9.3's rows that belong to T4, plus the rest of what T4 adds): the shot not
+  shrinking the stack (a copy taken), shots left `DISALLOWED` and the counters not counted, each failing
+  `aBowShotUsesOneArrow`; Infinity ignored (every shot costs one) and a free shot not marked intangible (`ALLOWED`),
+  each failing `infinitySparesPlainArrowsOnly`; `NEVER` arrows treated as special and Harming arrows drawn at the
+  undead, each failing `arrowsThatWouldHelpTheTargetAreNotShot`; the kit arrow used up (split off the slot), a kit
+  shot not free, the kit mark left on the shot and `HeroMovement.kind` without its kit-bolt exemption, each failing
+  `aBowHerosKitArrowStaysAndCannotBePickedUp`; and the stored charge ignored (the bolt taken from the backpack), a
+  load it would not shoot fired anyway, and the loaded crossbow charging again instead of firing at once, each failing
+  `aCrossbowLoadsOneArrow`.
+- Not covered by a GameTest: a dormant ranged hero's kit arrow (the code path it had), a multishot crossbow's stored
+  load, and a shooter with infinite materials (no NPC has them). The live check (T13) measures what fights cost.
 
 ## 12. Critique (2026-11-25)
 

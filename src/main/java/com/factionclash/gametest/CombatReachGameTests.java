@@ -101,7 +101,7 @@ public final class CombatReachGameTests {
         n.role(role);
         if (role == NpcRole.ARCHER) {
             n.equip(new ItemStack(Items.BOW));
-            GameTestBases.quiver(n, 1);
+            GameTestBases.quiver(n, 64); // arrows are used up (arrows.md T4): enough for the whole test
         } else {
             n.equip(new ItemStack(Items.IRON_SWORD));
         }

@@ -2100,7 +2100,10 @@ public final class HeroMovement {
         }
         if (p instanceof AbstractArrow a) {
             if (a.shotFromCrossbow()) {
-                return a.pickup == AbstractArrow.Pickup.CREATIVE_ONLY ? MovementRules.AirHit.MULTISHOT_BOLT
+                // a multishot's two extra bolts are the free ones (CREATIVE_ONLY); a crossbow hero's bolt from its kit
+                // arrow is free too since arrows are used up (docs/design/arrows.md 6.7, task T4), but it is its one bolt
+                boolean heroBolt = a.getPersistentData().getBoolean(HeroEntity.BASIC_ARROW_TAG);
+                return a.pickup == AbstractArrow.Pickup.CREATIVE_ONLY && !heroBolt ? MovementRules.AirHit.MULTISHOT_BOLT
                         : MovementRules.AirHit.BOLT;
             }
             return MovementRules.AirHit.ARROW;

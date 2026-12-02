@@ -12,7 +12,6 @@ import com.factionclash.registry.ModEntities;
 import com.factionclash.storage.FactionStorage;
 import com.factionclash.storage.StorageCategory;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +19,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Cow;
-import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Skeleton;
@@ -28,8 +26,6 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.ChunkPos;
@@ -316,7 +312,7 @@ public final class FCGameTests {
         wounded.setTarget(z1);
         FactionNpc archer = npc(h, 16, 16, FactionType.TIDE_ALLIANCE, NpcRole.ARCHER);
         archer.equip(new ItemStack(Items.BOW));
-        GameTestBases.quiver(archer, 1);
+        GameTestBases.quiver(archer, 64); // arrows are used up (arrows.md T4): enough to keep shooting to the end
         Zombie z2 = h.spawn(EntityType.ZOMBIE, new BlockPos(16, 2, 13));
         z2.setNoAi(true);
         archer.setTarget(z2);
@@ -504,36 +500,9 @@ public final class FCGameTests {
     }
 
     /**
-     * Acceptance 9, as it stands until arrows are used up (docs/design/arrows.md, task T4 replaces it): the archer's
-     * arrows are in its backpack (task T3), a shot does not use one up yet, and its special effect is carried by every
-     * shot.
-     */
-    @GameTest(template = "platform", timeoutTicks = 100)
-    public static void oneArrowIsNeverConsumed(GameTestHelper h) {
-        FactionNpc archer = npc(h, 3, 3, FactionType.EMBER_LEGION, NpcRole.ARCHER);
-        archer.equip(new ItemStack(Items.BOW));
-        GameTestBases.quiver(archer, PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.POISON).copyWithCount(5));
-        Pig pig = h.spawn(EntityType.PIG, new BlockPos(12, 2, 12));
-        pig.setNoAi(true);
-        for (int i = 0; i < 5; i++) {
-            archer.performRangedAttack(pig, 1.0F);
-        }
-        int left = com.factionclash.work.Inv.count(archer.inventory(), x -> x.is(Items.TIPPED_ARROW));
-        h.assertTrue(left == 5 && archer.ammo().isEmpty(), "arrows changed: " + left + " in the backpack, slot " + archer.ammo());
-        AABB box = new AABB(h.absolutePos(BlockPos.ZERO)).inflate(30);
-        List<AbstractArrow> arrows = h.getLevel().getEntitiesOfClass(AbstractArrow.class, box);
-        h.assertTrue(arrows.size() == 5, "expected 5 arrows, got " + arrows.size());
-        for (AbstractArrow a : arrows) {
-            h.assertTrue(a.pickup == AbstractArrow.Pickup.DISALLOWED, "arrow can be picked up (duplication)");
-            PotionContents pc = a.getPickupItemStackOrigin().get(DataComponents.POTION_CONTENTS);
-            h.assertTrue(pc != null && pc.is(Potions.POISON), "shot lost the arrow's special effect");
-        }
-        h.succeed();
-    }
-
-    /**
-     * A crossbowman charges and fires on its own at a target, with the arrows in its backpack not used up yet (task T3;
-     * T4 makes each bolt cost one); bolts fly faster than a bow's arrows.
+     * A crossbowman charges and fires on its own at a target, and each bolt uses one of the arrows in its backpack
+     * (docs/design/arrows.md task T4; the shot itself is counted in {@code ArrowGameTests.aCrossbowLoadsOneArrow}); bolts
+     * fly faster than a bow's arrows. Its bolts are counted by their shooter from the tick each flies.
      */
     @GameTest(template = "platform", timeoutTicks = 200)
     public static void crossbowmanChargesAndFires(GameTestHelper h) {
@@ -543,13 +512,19 @@ public final class FCGameTests {
         Zombie z = h.spawn(EntityType.ZOMBIE, new BlockPos(12, 2, 12));
         z.setNoAi(true);
         xbow.setTarget(z);
+        java.util.Set<java.util.UUID> bolts = new java.util.HashSet<>();
+        AABB box = new AABB(h.absolutePos(BlockPos.ZERO)).inflate(48);
+        Runnable seen = () -> {
+            for (AbstractArrow a : h.getLevel().getEntitiesOfClass(AbstractArrow.class, box, a -> a.getOwner() == xbow)) {
+                bolts.add(a.getUUID());
+            }
+        };
+        h.onEachTick(seen);
         h.succeedWhen(() -> {
-            AABB box = new AABB(h.absolutePos(BlockPos.ZERO)).inflate(30);
-            List<AbstractArrow> arrows = h.getLevel().getEntitiesOfClass(AbstractArrow.class, box);
-            h.assertTrue(!arrows.isEmpty(), "no bolt fired yet");
+            seen.run();
+            h.assertTrue(!bolts.isEmpty(), "no bolt fired yet");
             int left = com.factionclash.work.Inv.count(xbow.inventory(), x -> x.is(Items.ARROW));
-            h.assertTrue(left == 5, "an arrow was used up (shots are free until task T4): " + left);
-            h.assertTrue(arrows.get(0).getOwner() == xbow, "bolt not fired by the crossbowman");
+            h.assertTrue(left == 5 - bolts.size(), bolts.size() + " bolts fired, but " + left + " of 5 arrows left (one a bolt)");
         });
     }
 

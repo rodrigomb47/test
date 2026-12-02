@@ -87,6 +87,17 @@ public final class HeroKit {
         return s;
     }
 
+    /**
+     * This stack with its kit mark taken off (any other custom data kept): a hero's free shot from its kit arrow is an
+     * ordinary arrow, so no kit item ever leaves the hero ({@code docs/design/arrows.md} 6.7).
+     */
+    public static ItemStack unmark(ItemStack s) {
+        if (isKit(s)) {
+            CustomData.update(DataComponents.CUSTOM_DATA, s, t -> t.remove(TAG));
+        }
+        return s;
+    }
+
     /** Whether this item is some hero's kit item. */
     public static boolean isKit(ItemStack s) {
         if (s.isEmpty()) {
