@@ -543,7 +543,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1179 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
+* `./gradlew test` — 1195 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
   presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
   minute's watch) and fresh (half a day), the faces counted with no extrapolation, the plan of half again the count
@@ -612,7 +612,11 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   scaffold pillar's column and height for tall trees, the dirt patches a woodcutter digs for one (one block deep, a
   step out from every cell, never beside water, a drop or an earlier patch), branch ends in protected wood, replanting (2x2 for mega spruces and jungle trees) and the grove, fishing water and stand rules including vanilla's open-water test, work zones, scouts'
   escape routes and structure sightings, cave survey walk graph, vanilla experience levels, the vanilla food bar,
-  the logistics ledger, food payment, affix caps, XP curve, stuck-recovery selection, scout rules).
+  the logistics ledger, food payment, affix caps, XP curve, stuck-recovery selection, scout rules; and the rules of
+  arrows that are used up, which the game does not read yet (`docs/design/arrows.md`: the take that keeps a raid
+  reserve, the restock trip, the draw order that never shoots an arrow that would help its target, the blacksmith's
+  crafts, the trader's budget, the target that cannot stall the ranged hire, the sweep's safety, spare sidearms, a
+  raid party's shares of the stock, the shortage line).
 * `./gradlew verifyHeroAssets` — the hero asset checks alone (`HeroAssetsTest`, `BuiltinHeroesTest`) and, where
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of

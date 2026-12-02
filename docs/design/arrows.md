@@ -1,6 +1,7 @@
 # Arrows: archers use them up, and bases start with plenty
 
-Design of 2026-11-25. Status: **designed and critiqued, not built.**
+Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, built
+2026-12-02 (section 11.1); T2-T13 not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -111,7 +112,10 @@ Arrows are classed by `ArrowRules.kind` from the effect categories of their `Pot
 | `SPECIAL` | spectral arrows; tipped arrows whose effects are all harmful or neutral (Slowness, Poison, Weakness, Harming, Glowing) | yes, **first**, as a player loads its best arrows (the order today's equipment check already uses); but a Harming arrow is never drawn against a target with `isInvertedHealAndHarm()` (it would heal it), and a plain arrow is drawn before a Poison one there (the undead ignore poison: vanilla's `ignores_poison_and_regen` tag) |
 | `NEVER` | a tipped arrow with any beneficial effect (Healing, Regeneration, Strength, ...) | never. Soldiers do not take them, and they stay in the storehouse (a field medic, ROADMAP phase 2, could use them on allies later). This fixes today's latent fault of a Healing arrow equipped as an upgrade. |
 
-The pure rule is `ArrowRules.usable(kind, harming, poison, undeadTarget)`. An archer whose only arrows are Harming
+The pure rules are `ArrowRules.drawOrder(kind, harming, poisonOnly, undeadTarget)` (lower first, `NOT_SHOT` for an
+arrow it never shoots at this target) and `ArrowRules.usable(kind, harming, undeadTarget)` (as built in T1, 11.1;
+`undeadTarget` is vanilla's `inverted_healing_and_harm`, which holds the same `#undead` as
+`ignores_poison_and_regen`). An archer whose only arrows are Harming
 arrows has nothing to shoot at a zombie: for that target it is out of arrows (3.3).
 
 ### 2.2 One arrow per shot
@@ -213,7 +217,7 @@ The pure rule is `ArrowRules.take(carried, target, stored, reserve)`.
 | When | What | Rule |
 |---|---|---|
 | Every `STORAGE` visit (on arrival, and every 6000 ticks on patrol), and the storehouse stop of `RAID_RETURN` | tops up to the home quiver, `SPECIAL` first, then `PLAIN`; deposits what is above it | home archers may take the stock to 0 |
-| Below **16** arrows on patrol, not fighting | goes to the storehouse now (status "Low on arrows - going to the storehouse"), not at the next 6000-tick visit, **if the storehouse had arrows when it last saw it**; after a visit that found none it waits for the next regular visit (no loop on an empty storehouse) | `ArrowRules.restockNow(carried, 16, atHome, hasTarget, lastSeenStock)`; the stock it saw is kept in the job as `Job.storehouseFood` keeps food |
+| Below **16** arrows on patrol, not fighting | goes to the storehouse now (status "Low on arrows - going to the storehouse"), not at the next 6000-tick visit, **if the storehouse had arrows when it last saw it**; after a visit that found none it waits for the next regular visit (no loop on an empty storehouse) | `ArrowRules.restockNow(carried, target, atHome, hasTarget, lastSeen)`: below min(16, its quiver target), so a full quiver of 8 or an Infinity bow's 1 plain arrow is never low; `lastSeen` -1 (not looked since its job started) allows one trip to find out. The stock it saw is kept in the job as `Job.storehouseFood` keeps food |
 | Drafted into a raid | new first step `RAID_STOCK`: walks to the storehouse stand and tops up to 64, never taking the stock below the **reserve of 64** (`war.arrowReserve`); then `RAID_TRAVEL` | `GuardJob.run` must let `RAID_STOCK` stand (today it forces every non-raid state to `RAID_TRAVEL`), and a raid called off during `RAID_STOCK` goes to `STORAGE`, not `RAID_RETURN`. The stop takes a few hundred ticks and fits inside the muster's 6000-tick allowance (`Whereabouts.RAID_MUSTER_TICKS`, counted from the launch), so the council's raid plan is unchanged. A raider that cannot reach the stand in 600 ticks marches with what it has. |
 | A new recruit | pays 1 arrow (or its materials) as today, then starts in `STORAGE` and fills its quiver there | the director hires a ranged soldier only when the storehouse can fill a quiver after the bill (section 6.3) |
 | A member player hands it arrows (sneak + right-click) | the whole held stack goes into its backpack, up to room | as handing a friend a stack. Today one arrow replaces the old one. |
@@ -559,7 +563,7 @@ another player's. No rule here is for NPCs only or players only.
 | The pen's pair for an older save | `BaseState` `chickensGranted` (boolean) | absent means false: a pen with no chicken gets 2 once (5.3) |
 | Operator counters | `FactionState` `arrowStats` (int[5]: fired, picked up, crafted, bought, ran dry) | absent means zeros. No AI reads it. |
 | Raid stop | `GuardJob` state `RAID_STOCK` (enum name, appended) | never present |
-| Arrows seen at the storehouse | `GuardJob` `arrowsSeen` (int, -1 unknown) | absent means unknown: the next visit counts |
+| Arrows seen at the storehouse | `GuardJob` `arrowsSeen` (int, -1 unknown) | absent means unknown: the next visit counts, and a low quiver may make one trip to find out (`restockNow`) |
 | Trader budget | `TraderJob` `arrowBudget` | absent means 0 (next plan sets it) |
 | Arrow ledger | `BaseState.ledgers["ARROWS"]` | absent means a new ledger |
 
@@ -656,7 +660,8 @@ in this phase (the owner deferred the jar until heroes are playable).
 - `take`: tops up to the target; never below the reserve on a raid; home takes to 0; nothing when full; a stock smaller
   than the need gives what is above the reserve.
 - `quiverTarget`: 48 at home, 64 raiding, 1 plain with Infinity.
-- `restockNow`: below 16 at home with no target only; not while fighting; not away; not when the stock last seen was 0.
+- `restockNow`: below 16 at home with no target only; not while fighting; not away; not when the stock last seen was 0;
+  once when it is unknown (-1); never with a full quiver smaller than 16 (8, or Infinity's 1).
 - `kind`: plain, spectral, Slowness and Poison are `SPECIAL`, Healing and a mixed Strength + Poison are `NEVER`, an empty
   tipped arrow is `PLAIN`; draw order is special before plain.
 - `usable`: Harming is not usable against an undead target and is against a living one; against the undead a plain
@@ -738,7 +743,7 @@ Existing GameTests that change (section 1's list):
 | the sweep fetches arrows it cannot see | `soldiersSweepTheirArrowsAfterAFight` |
 | the sweep ignores enemies in sight | `ArrowRulesTest.sweepSafe` |
 | the trader reads the storehouse at the village | `theTraderBuysArrowsFromAFletcher` (the storehouse is filled after its budget is set) |
-| two archers counted on the same stock | `ArrowRulesTest.partyShares` |
+| two archers counted on the same stock | `ArrowRulesTest.partySharesNeverCountTheSameArrowsTwice` |
 | the hero kit arrow consumed | `aBowHerosKitArrowStaysAndCannotBePickedUp` |
 
 ### 9.4 Live acceptance (dedicated server, `docs/HANDOFF.md` 4)
@@ -786,6 +791,10 @@ Pass:
    NPCs get, against equal treatment. Recommended default: **no switch** (the tasks are built without one; the
    knowledge campaigns' logs are the comparison baseline).
 
+**The owner's answers (2026-11-26): all three recommendations accepted.** (1) Yes: 512 starting arrows, set by
+`campaign.starterArrows`. (2) Bow and crossbow heroes keep their bound kit arrow, never used up, and their shots cannot
+be picked up. (3) No off switch: arrows are always used up.
+
 ## 11. Tasks
 
 The owner's sentence comes first: stock, carry and restock land before any shot costs an arrow. Each task builds green
@@ -807,6 +816,37 @@ with its own tests and the full suites, updates the BALANCE/README lines of what
 | T11 | M | The trader: `arrowBudget` fixed at home and saved; buying plain arrows from `ItemsForEmeralds` offers within it; flint and feathers kept while below target; the shortage line's "the trader buys"; `arrowStats.bought`. | `theTraderBuysArrowsFromAFletcher` |
 | T12 | S | Docs: the README and BALANCE text of section 8 consolidated, the regenerated toml, `docs/HANDOFF.md` (history item 15, section 5 entry), `docs/ROADMAP.md` row "Archers use arrows up" with its Status. | doc review only |
 | T13 | L | Live acceptance (9.4): the 7-day campaign plus the old-save day; fix what it finds, with a test that fails first; report the measured fight costs and the stock curve to the owner. | 9.4's pass list |
+
+### 11.1 Built
+
+**T1 (2026-12-02): the pure rules.** `logic/combat/ArrowRules` with `ArrowRulesTest` (16 tests, 9.1). Nothing calls it
+yet, so no behaviour changed, and no config key was added: each key comes with the task that reads it, its default
+and range are `ArrowRules.DEFAULT_*`, `MIN_*` and `MAX_*` (section 7). Where the build differs from the text above,
+the text was corrected in place:
+
+- `usable(kind, harming, poison, undeadTarget)` became two rules (2.1): `drawOrder(kind, harming, poisonOnly,
+  undeadTarget)` gives the draw order (special 0, plain 1, a Poison-only arrow at the undead 2, `NOT_SHOT` for a
+  `NEVER` arrow and for Harming at the undead), and `usable(kind, harming, undeadTarget)` says whether it is shot at
+  all. One undead flag serves both vanilla rules: `inverted_healing_and_harm` and `ignores_poison_and_regen` are both
+  `#undead` in 1.21.1.
+- `restockNow(carried, target, atHome, hasTarget, lastSeen)` (3.2) takes the quiver target: the trip is below
+  min(16, target). Found while building: `war.quiverArrows` goes down to 8 and an Infinity bow's target is 1, and with
+  a flat 16 a full quiver of either would read as low and walk to the storehouse at every patrol tick. `lastSeen` -1
+  (not looked since its job started) allows one trip, which then records what it saw.
+- Helpers the 9.1 tests need: `rangedCap(rangedShare, maxSoldiers)` (the 5 that `effectiveTarget` reads; the
+  director's 12 is passed in), `takesSidearm` and `sidearmOrder` (the archer's and the blacksmith's sides of
+  `spareSidearms`), `armedForParty` (6.2's line of 16, shared by `effectiveTier` and the pick order).
+- `partyShares(carried[], stored, reserve, raidQuiver)` gives each ranged pick, in order, what `take` would give it at
+  its stock stop from what the picks before it left; a negative `carried` marks a pick that is not ranged.
+- `effectiveTier` answers on `ToolKind.tierOf`'s scale (-1 with no sidearm), so `power()`'s `max(0, tier)` counts that
+  as fists.
+- `sweepSafe(sinceFight, nearestSeenEnemy, raiding, night, insideWalls)`: an enemy in sight blocks the sweep when it
+  is nearer than 24 (`Pursuit.WATCH`, compared as `Pursuit` does); the window is under 1200 ticks (vanilla discards an
+  arrow that has lain 1200 ticks); a soldier that never fought (negative) does not sweep.
+
+Sabotaged, each failing its own test: 9.3's two T1 rows (the sweep ignoring enemies in sight; two archers counted on
+the same stock), plus Harming shot at the undead, the stock last seen ignored, the reserve ignored, and the flat 16 of
+the restock trip.
 
 ## 12. Critique (2026-11-25)
 

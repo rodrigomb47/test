@@ -751,6 +751,23 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
+## Arrows (`logic/combat/ArrowRules`; `docs/design/arrows.md`) — pure rules only (T1, 2026-12-02)
+The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
+T1-T13. T1 adds only the pure rules: **the game does not read these values yet**, and the Soldiers section above is
+still how archers behave. All PROPOSED; each config key is added by the task that reads it.
+* Config to come (default, range): `campaign.starterArrows` **512** (0-4096; the owner's answer 1); `war.quiverArrows`
+  **48** (8-64); `war.raidQuiverArrows` **64** (16-128); `war.arrowReserve` **64** (0-512); `war.arrowTarget` **256**
+  (0-2048), used as max(target, ranged places x quiver + 1), so 256 with quivers of 48 and 321 with 64.
+* Restock trip below **16** (below its quiver target when that is smaller: 8, or an Infinity bow's 1), only if the
+  storehouse had arrows when last seen; mid-fight run to the storehouse within **32** blocks, not with an enemy within
+  **4**; sweep **12** blocks for at most **600** ticks, within **1200** ticks of the last shot or blow, no enemy in sight
+  nearer than **24**.
+* Blacksmith: at most **16** crafts (64 arrows) a plan, flint sessions of **16** gravel. Trader: at most **128** arrows
+  a trip. Ranged hire: a quiver plus the recruit's 1 arrow in store (**49**). Shortage below **128**, recovered from
+  **192**.
+* Draw order: special arrows (spectral; tipped with only harmful or neutral effects) before plain; never a tipped arrow
+  with a beneficial effect; never Harming at the undead, and a Poison-only arrow after plain ones there.
+
 ## Golden apples
 * Soldiers take one golden apple from storage when one is stored. Any NPC carrying one eats it when its health
   drops below 40% while it has a target: 32 ticks of eating (as a player), then the apple's vanilla effects
