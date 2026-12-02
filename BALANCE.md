@@ -279,9 +279,12 @@ woodcutters fell the natural trees around the base, replant them, and keep a gro
   resumed later with a new pillar (3 cut-short climbs per tree at most, MAX_PILLARS_PER_TREE). A started tree that no
   pillar can finish (no column, no dirt, or 3 climbs cut short) is left standing as it is, its top already felled;
   it is never cut from its foot. Up there it ignores
-  fights, does not flee or dodge creepers and takes no knockback. Scaffold blocks left standing (it was moved off
-  its pillar) are taken down from beside, from a pillar of its own when out of reach (3 tries, MAX_STRAY_TRIES); a
-  block someone stands on is not broken. The woodland remembers every column where scaffold may stand
+  fights and does not flee or dodge creepers; a hit's knock-back throws it as it would a player (the owner's answer of
+  2026-11-26 removed the old guard: it falls with vanilla fall damage, then takes the blocks left standing down and
+  finishes the tree). Scaffold blocks left standing (it was moved or knocked off its pillar) are taken down from beside,
+  from a pillar of its own when out of reach (3 tries, MAX_STRAY_TRIES, counted only once it stands again); short of
+  blocks it first breaks those it reaches from the ground, then fetches dirt from the storehouse or digs; a block
+  someone stands on is not broken. The woodland remembers every column where scaffold may stand
   (WorkplaceState.scaffolds, at most 16, PROPOSED): a woodcutter taking the woodland over (the last one died or was
   retrained up there) takes what is left down, looking every 200 ticks. The pillar (column, height, phase) and the
   climbs per tree are saved with the job.
@@ -797,14 +800,22 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   (`LATERAL`); a lair's from **46** (`LAIR_STANDOFF`: the leash 10 + a zombie's follow range 35 + 1) to **64**
   (`LAIR_SIGHT`), its grid over the monsters' ground out to the leash **10** (`BaseWatch.LAIR_REACH`). The first look
   from **4** blocks up (`LOOK_FROM`). A sample's yard grid has **25** points (`POINTS`). The trip's plan allows
-  **4800** ticks at the target (`VANTAGE_TICKS`: two sides, the walk round, a hold) beside its walks and the watch.
+  **4800** ticks at the target (`VANTAGE_TICKS`: two sides, the walk round, a hold) beside its walks and the watch. A
+  settlement's column may stand in water up to **2** blocks deep (PROPOSED `ReconVantage.WADE_MAX`, the owner's answer
+  of 2026-11-26): the scout wades in and fills the water cells with its dirt as the pillar's first blocks (they count
+  toward its 22 and the cap of 20), and takes them back on the way down; deeper water is no vantage.
 * A scout's instrument (task R12, `docs/design/recon.md` 5.6 and 5.9; rows of `logic/campaign/ReconOptic`): the eyes
   reach **72** (`ReconRules.SIGHT`, the band 61 to 72), a vanilla spyglass (PROPOSED `ReconOptic.SPYGLASS`) **96**,
   so its band runs 61 to 96 and its samples are taken out to 96; the columns within 72 keep their order first, the
   deeper ones follow (`ReconRules.rank(found, eyes)`). A GameTest base's reach is its transient eyes' reach times
   96 / 72, rounded down. A scout keeps 1 spyglass through every unloading, takes one from the storehouse for a trip to
-  a settlement when it carries none, holds it in its main hand only while it watches (its weapon in its backpack
-  meanwhile) and puts it away as it starts down. A lair is watched with the eyes (band 46 to 64), spyglass or not.
+  a settlement when it carries none, holds it in its main hand from the climb's foot (its weapon in its backpack
+  meanwhile) and puts it away as it starts down. Since the owner's answers of 2026-11-26 it **uses** it as a player
+  does (vanilla's pose and sounds): raised for **20** ticks for each look of the climb (`ScoutJob.GLANCE_TICKS`,
+  PROPOSED), kept raised all through the watch (raised again when vanilla's 1200-tick use runs out), lowered after the
+  watch, when hit and as it comes down; a look reaches 96 only while the spyglass is raised to its eye at that moment
+  (carried or held lowered: the eyes' 72). Planning still reads the carried spyglass (the band out to 96). A lair is
+  watched with the eyes (band 46 to 64), spyglass or not.
   Each row has a share (both **0.5**, `Reserve.SHARE`) and a tech level (both **0**: the vanilla spyglass is never
   behind one; no faction has a tech level yet). The report's `optic` tag is "spyglass", or none for the eyes.
 * Scouts and structures (PROPOSED): a village (village tag), pillager outpost or woodland mansion is reported once
@@ -835,10 +846,16 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   and the heroes seen in that watch at full war power. Plan (`Reserve.plan`, PROPOSED `Reserve.SHARE` **0.5**,
   `SHARE_LAIR` **0**, `COUNTER_SHARE` **0**): the count plus a reserve, the larger of half again the count (rounded up;
   none at a lair or in a counter-attack) and the soldiers of that faction its people saw away from that base and did not
-  see fall, the heroes the watch saw and those its people know of from sightings, under the soldier backbone. Sightings
+  see fall, the heroes the watch saw and every hero of that faction its people know of, assumed home, under the soldier
+  backbone. Known heroes (the owner's answer of 2026-11-26; `Sightings.Known`, PROPOSED `Sightings.MAX_KNOWN` **64** a
+  faction, the one learnt longest ago dropped first): every hero seen with a faction in a sighting or a recon, never aged
+  out, the newest sighting deciding its faction; one seen to fall is out of the plan until `heroes.reviveSeconds`
+  (**600** s, 12000 ticks, the standard time every faction knows) has passed since the fall, then assumed home again;
+  the lines name it "NAME, known, assumed home". Sightings
   (task R11, `FactionState.sightings`, `campaign/EnemySightings`; PROPOSED `Sightings.MAX` **64** per faction, the
-  oldest dropped first, newest per face; each counts **12000** ticks, `Sightings.FRESH_TICKS`; a hero seen to fall from
-  its fall until 12000 after its expected return, the fall plus `heroes.reviveSeconds`; a soldier seen to fall never):
+  oldest dropped first, newest per face; each counts **12000** ticks, `Sightings.FRESH_TICKS`, for the reserve (a hero's
+  sighting is kept from its fall until 12000 after its expected return; the plan's heroes come from the known heroes
+  above); a soldier seen to fall never):
   at home, an enemy soldier or hero inside a home area that the alarm noticed or that one of the **4** nearest members
   standing in a home area sees within `campaign.witnessRange` (**32**), each second with the alarm's sweep; by a scout
   outside its home area, one in its sight within **64** blocks outside the walls box (half + **8**) of every base of that

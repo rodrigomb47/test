@@ -547,8 +547,21 @@ above differ, the code is the truth:
   2400-tick grace, so a live scout out of time is not reported missing.
 * **The column.** The side's columns are searched once at the side (`ReconVantage.columns`); it tries to walk to at most
   6 of them (`ScoutJob.MAX_COLUMNS`), then gives the side up. A barrier block is no ground (a GameTest's walls).
+* **In shallow water** (the owner's answer of 2026-11-26, section 16 item 3: the live check's blind sides were mostly
+  open water). As a player can, a scout builds its pillar standing in water up to 2 blocks deep
+  (`ReconVantage.WADE_MAX`). The land read stands a walker on the ground under at most 2 blocks of water, and the walk
+  between columns runs at the water's top (it swims there and climbs out a block onto a bank); a column in the water is
+  a vantage when its water cells take a block (water, or a plant in it that gives way; not kelp) and the sky is open
+  over the water's top. A settlement's band only: a lair is still watched from the ground. At the foot it is in the
+  water over the column (`PillarClimb.atFoot`), swims up holding jump and fills each water cell with its carried dirt
+  as its feet rise past it (`Scaffold.place` puts a block into water, never lava); those blocks count toward its 22
+  and the cap of 20 as any. On the way down, floating over its last blocks, it works at the block under it, so it takes
+  every block back and vanilla's water flows into the column again. Deeper water stays no vantage. GameTests
+  `ReconWaterGameTests` (a pond over the whole north band of the trip field: 1 and 2 deep found and climbed, 3 deep
+  refused).
 * **Climb and look.** A look is one recon sample: good when it has 8 points and the middle (`ReconRules.goodLook`). The
-  trip keeps its best single look (points, then the middle) and that look's time for a blind report. The climb's looks
+  trip keeps its best single look (points, then the middle) and that look's time for a blind report. With a spyglass
+  each look of the climb is a glance through it, raised for a second (5.9, "In use, not carried"). The climb's looks
   are not part of the watch; the watch starts afresh at the stop height. A climb stopped short (no blocks left) watches
   from there if it had a good look, else the trip ends for want of dirt (above).
 * **The watch.** A sample every 40 ticks from the stop height, the last at 1200 ticks; the report is
@@ -559,7 +572,10 @@ above differ, the code is the truth:
   the trip's own bound (it turns home at its departure plus its plan less the walk home). Knocked or moved off its column
   it retreats and the blocks stay. As built since the review (section 17, finding 7) a hit's knock-back applies on the
   pillar as it does to a player there: it can throw the scout off, and it falls with vanilla fall damage; before,
-  `onScaffold` made it immune and holding still over the column undid any push.
+  `onScaffold` made it immune and holding still over the column undid any push. Since the owner's answer of 2026-11-26
+  (section 16 item 1) no job resists knock-back (`Job.resistsKnockback` is gone, the woodcutter's guard too), and a push
+  that is not a knock-back (a Punch arrow's or a wind charge's, an explosion's blast) also marks the NPC as reeling, so
+  holding still never takes its sideways speed away. The watch's spyglass is lowered when it is hit (5.9).
 * **A lair** is watched from the ground on the gap's axis (no pillar); a monster that makes it step aside ends that
   watch, its report by the 600-tick rule.
 * **What it brings home** (`ReconTrip.brought`): the watch's recon, good or cut short (blind), else a blind recon from
@@ -614,7 +630,8 @@ station: "Scout Edrin Cole returned from watching the Stoneguard settlement: abo
 * Otherwise: `soldiers = r.soldiers` (the faces counted, no extrapolation: a floor, 5.5), `power = max(1, r.power)` (1, a
   bare soldier, when none was seen), `heroPower = the sum of the heroes' war power seen in that watch`.
 * No prior, no drift, no losses, no fading inside the freshness window, no hero carried over from an older report (the
-  plan takes known heroes from the sightings, 5.5, a watch's heroes among them). The estimate is what the scout
+  plan takes the heroes the faction knows of, 5.5, every watch's heroes among them, assumed home since the owner's
+  answer of 2026-11-26). The estimate is what the scout
   counted. What the council prepares for beyond it is the plan's reserve (5.5), which never lowers the estimate and
   never stands in for it.
 
@@ -811,14 +828,24 @@ fight's end; the urgent recon waits 600 ticks of quiet, then walks out at about 
 blocks, and climbs), so its survivors are counted at home by face. (A floor for an empty yard would change little
 anyway: two thirds of a plan of 3, a council's `homeDefenders`, is 2, below the smallest party of 3.)
 
-**Heroes known but unseen. Decision: they join the plan.** A hero of that faction our people saw within `RECON_FRESH`
-(at our walls, in the field, or in an earlier watch) and the watch missed is in the plan at its war power, by hero id,
-once (R11; before it, the plan's heroes are the watch's).
-One seen falling stays: it rises at home after `heroes.reviveSeconds` (600 s, 12000 ticks), sooner than a raid's plan
-runs out (about 15000 ticks). Its sighting is dated at its expected return (the fall plus `heroes.reviveSeconds`, the
-rule every faction knows, not a hero's own revival talent, which nobody of ours can see) and counts from the fall until
-`RECON_FRESH` after that return. A watch files every hero it saw as a sighting too, so a hero seen in an earlier watch
-and missed by the newest is still known. Why:
+**Heroes known but unseen. Decision: they join the plan.** As built since the owner's answer of 2026-11-26 (section 16,
+"yes" to the lead's question 2): **a council assumes every enemy hero it knows of is home and defends the target,
+unless its people saw that hero fall.** A hero is known when it was seen with that faction in any recon or sighting the
+faction holds, however long ago (at our walls, in the field, in a watch, or counted in a recon's yard); the newest
+sighting decides its faction, so a freed hero that joins another faction is that faction's once seen with it. One our
+people saw fall is out of the plan until the standard revival time (`heroes.reviveSeconds`, 600 s, 12000 ticks) has
+passed since the fall they saw; then it is assumed home again. The faction knows only that standard time, never a
+hero's own revival talent or a death ability, which nobody of ours can see (a faction that saw a death ability change
+it would need that seen, which nothing records yet). The rule holds for a hero the watch counted too: one seen to fall
+after the watch, or seen with another faction since, is out until then, the one case where a plan holds less than its
+watch saw. The lines name such a hero "NAME, known, assumed home" (two: "A and B, known, assumed home"). It is in the
+plan at the power it was last seen at, by hero id, once. Built in `Sightings.Known` (the faction's known heroes, kept by
+hero id beside the sightings, never aged out, at most 64, saved with the faction as `knownHeroes`), learnt from every
+hero sighting filed and from every hero a delivered recon saw (`FactionState.addReport`), read by
+`Reserve.plan(recon, now, share, sightings, known, faction, revive)`; `Sightings.assumedHome` is the rule.
+*Replaced* (R11 as first built): a hero counted only while a sighting of it was under `RECON_FRESH` old (half a day), a
+recon's heroes were no sighting at all, and one seen falling counted from the fall ("it rises at home after
+`heroes.reviveSeconds`, sooner than a raid's plan runs out") until `RECON_FRESH` after its expected return. Why:
 a hero is the largest single item in a defence (6.8 for a common hero at level 1, about four and a half soldiers) and
 the one most often away (Natsuho, above). The soldier backbone (`HeroRules.countedPower`, `HEROES_V2.md` 8.1) still caps
 heroes at 1.5 times the soldiers beside them: against an empty yard with no soldier seen away a known hero counts
@@ -1020,11 +1047,15 @@ truth:
   reports' positions, `FactionDirector.reportedSettlements`); a lair gets none. `forceRaid` does the same. The target is
   chosen by `Reserve.score` (the plan in soldiers, then the distance), unit-tested so that a base with the smaller count
   and the larger reserve seen away is not chosen over one whose plan is smaller. (Replaced by `Reserve.RANK` and a
-  verdict on every candidate since the review, section 17.)
+  verdict on every candidate since the review, section 17.) Its heroes come from the faction's known heroes since the
+  owner's answer of 2026-11-26 (5.5): every one known of that faction, not seen to fall within the revival time, however
+  old the sighting.
 * **The lines** use 5.4's form: the watch's heroes with the count, the reserve, then the heroes known only from
   sightings: "about 2 defenders (scout Edrin Cole, day 5) and a reserve of 3 (3 Stoneguard soldiers seen at our walls on
   day 4, not seen to fall) and Hinae Shirasuzu (seen at our walls on day 4)"; a hero seen falling, "(seen to fall at our
-  walls on day 4)"; alone, "(seen at our walls on day 4; alone: not counted)". A day is the chat lines' day.
+  walls on day 4)"; alone, "(seen at our walls on day 4; alone: not counted)". A day is the chat lines' day. Since the
+  owner's answer of 2026-11-26 (5.5) a hero the watch missed reads "Hinae Shirasuzu, known, assumed home" (alone, "...,
+  known, assumed home (alone: not counted)"), and one seen to fall is not in the line until its revival time has passed.
 * **Operators.** `/fc admin dump` lists each faction's `sightings` (id, faction, hero, power, time, place, source, by,
   base, fallen). `KnowledgeIsolationTest` lets the council read its own faction's `sightings` (`f.sightings`) and no
   other's, and checks that both the council and the operators' raid plan with them.
@@ -1081,6 +1112,23 @@ this list and the sections above differ, the code is the truth:
   rather than drop anything). At a **lair** it takes no instrument out: a lair is watched from the ground on a gap's
   axis (3.7), where it may have to step aside or fight, so it watches with the eyes, weapon in hand (a decision of this
   task; the design measured a lair's look only out to 64).
+* **In use, not carried** (the owner's answers of 2026-11-26, section 16 items 5 and 6). The scout uses its spyglass as
+  a player does: `LivingEntity.startUsingItem` on the hand that holds it, so every client sees vanilla's spyglass pose
+  (the arm raised to the eye, `UseAnim.SPYGLASS`), with vanilla's `SPYGLASS_USE` sound as it is raised and its own
+  release (`SPYGLASS_STOP_USING`) as it is lowered, its head turned to the yard. At a settlement's column it holds the
+  spyglass in hand from the climb's foot; for the look after each block it raises it for a second
+  (`ScoutJob.GLANCE_TICKS`, 20; the climb waits on `PillarClimb.Climber.looking`), takes the look and lowers it; through
+  the watch it keeps it raised, raising it again should vanilla's 1200-tick use run out; it lowers it after the watch's
+  last sample, when hit and as it starts down. `FactionNpcRenderer` maps a spyglass in use to
+  `HumanoidModel.ArmPose.SPYGLASS` on the arm of the hand using it and draws the spyglass at the eye as a player's item
+  layer does (a mob renderer does not map use animations to poses as `PlayerRenderer.getArmPose` does; the bow and
+  crossbow poses are kept). **The sight follows the use:** `BaseWatch.reconSample` reads the instrument the observer has
+  raised to its eye at that moment (`ReconOptics.inUse`: `isUsingItem` with the spyglass as its use item), never what it
+  carries or holds lowered; a look taken lowered (hit, coming down, between uses) reaches the eyes' 72 only. Planning
+  still reads the carried spyglass (`ReconTrip.bestOptic`, the band out to 96), because it will raise it there. The
+  report's tag is the instrument in use for the samples that counted (the watch's; for a blind report, the best look's).
+  Screenshots: `docs/screenshots/recon/05` to `08` (section 16). The text below on "takes the spyglass into its main
+  hand" at the watch's start is the first build's; the hand rule (what it held goes into the spyglass's slot) is the same.
 * **The report.** `Intel.Recon.optic`, an eleventh field ("spyglass", or empty for the eyes; the ten-field constructor
   is the eyes'); `ReconWatch.recon(vantage, by, optic)`. `Report.saveRecon` writes an `optic` tag only when there is one
   (campaign format 5 unchanged: a recon saved before R12 loads as the eyes'; an unknown tag, a row since removed, loads
@@ -1356,6 +1404,9 @@ faction's own `FactionState.sightings`).
 | `Sightings.FIELD_SIGHT` | **64** (`BaseWatch.SIGHT`; R11) | a scout's sightings in the field: in sight within 64 |
 | `Sightings.HOME_WITNESS` | **32** (the roll call's witness reach; R11) | an enemy in our home area is a sighting when a member within 32 sees it |
 | `Recon.SIGHT_SPYGLASS` | **96** (R12; as built `ReconOptic.SPYGLASS.sight()`, 5.9) | 5.6: vanilla's line of sight ends at 128; from 96 the yard's far side lies within about 120 |
+| `ScoutJob.GLANCE_TICKS` | **20** (the owner's answers of 2026-11-26, 16.1) | a look of the climb through a spyglass is taken a second after it is raised, as a player checks the view; only a spyglass raised at that moment reaches 96 |
+| `ReconVantage.WADE_MAX` | **2** (16.1) | the deepest water a vantage column may stand in, as a player wades; the water cells take the pillar's first blocks |
+| `Sightings.MAX_KNOWN` | **64** a faction (16.1) | the enemy heroes a faction knows of, by hero id, never aged out; far more than any campaign holds |
 | removed | `Intel.FORGET_TICKS` 48000, `SAME_VIEW` 0.1, the lair prior | no prior, no drift |
 
 **Docs the implementation rewrites:** `knowledge.md` section 1 (the whole estimate model becomes a pointer here),
@@ -1810,6 +1861,30 @@ The round that built R1 to R12 kept the owner's earlier rules as given: "Its fin
 tuning: the guards, walls and alarm are as they were) and the second scout for watching (the owner's "ok" of
 2026-11-25, built in R4b).
 
+### 16.1 The answers after the live check (2026-11-26, later the same day)
+
+After the live check (section 18) the round's lead asked the owner four questions: (1) whether the woodcutter's
+knock-back guard on its scaffold (section 17, finding 7) goes too; (2) whether a war council should assume every enemy
+hero it knows of is home and defends the target, unless its people saw that hero fall; (3) whether a scout may build its
+watch pillar standing in shallow water, as a player can (the live check's blind sides were mostly open water); (4)
+whether a hero dying with its faction keeps its own last words (HANDOFF section 6, the faction's fall). The owner's
+answers, verbatim: "1 remove / 2 yes / 3 yes / 4 yes / Also i couldnt confirm in your screenshot, but also add the
+spyglass animation for npcs like the player do", and later the same day: "Also spyglass shouldnt be a passive increase
+in vision, only when using it".
+
+| item | answer | what the code does now | sections | tests |
+|---|---|---|---|---|
+| 1 | "remove" | No job resists a hit's knock-back (`Job.resistsKnockback` and the woodcutter's override are gone). A push that is not a knock-back (a Punch arrow's or a wind charge's `Entity.push`, an explosion's blast through NeoForge's `ExplosionKnockbackEvent`) also marks the NPC as reeling, so holding still over a column never takes its sideways speed away. A woodcutter knocked off its scaffold falls with vanilla fall damage, then takes the blocks left standing down and finishes the tree; its stray cleanup waits until it stands again, and short of blocks it first breaks the blocks it reaches from the ground, then fetches from the storehouse or digs, instead of giving them up for good | 3.8, 17 | GameTests `woodcutterKnockedOffItsScaffoldTakesItDownAndFinishesTheTree`, `aPushThatIsNotAKnockBackIsNotUndoneOnAPillar` |
+| 2 | "yes" | A council assumes every enemy hero it knows of (seen with that faction in any recon or sighting, however long ago; the newest sighting decides its faction) is home and defends the target, unless its people saw it fall less than the standard revival time (`heroes.reviveSeconds`, 10 minutes) ago; the lines name it "NAME, known, assumed home". `Sightings.Known`, `Sightings.assumedHome`, `Reserve.plan(..., known, faction, revive)`; the faction's known heroes are saved (`knownHeroes`) and never aged out | 5.5, 5.8 | unit `SightingsTest` (4 new), `ReserveTest` (the fall, a watch hero seen to fall since, the newest faction, the lines); GameTests `aHeroSeenInAnEarlierReconIsAssumedHome`, `aHerosFallIsFiledByEveryFactionWhosePeopleSawIt` (rewritten: out until the revival time, in from it), `aHeroSeenAtOurWallsJoinsThePlan` (the new line), `aHeroAnOlderWatchSawIsAssumedHomeUntilSeenToFall` (task R5's `aHeroCountsOnlyInTheWatchThatSawHer`, whose rule the answer inverts), the save test; `KnowledgeIsolationTest` unchanged and passing |
+| 3 | "yes" | A vantage column may stand in water up to 2 blocks deep (`ReconVantage.WADE_MAX`): the scout wades in, fills the water cells with its dirt as the pillar's first blocks (they count toward its 22 and the cap of 20) and takes every block back on the way down; deeper water stays no vantage | 3.8 | GameTests `ReconWaterGameTests` (3) |
+| 4 | "yes" | No change: a hero dying with its faction keeps its own `fallen` line (its last words), as built in the faction's fall follow-up; it still mourns nobody of its faction's fall | HANDOFF 5 and 6 | `EliminationGameTests.elimAHeroDyingWithItsFactionMournsNobody` (as before) |
+| 5 | the spyglass animation | The scout uses its spyglass as a player does (`startUsingItem`: vanilla's pose on every client, vanilla's sounds), raised for a second for each look of the climb and all through the watch, lowered when the watch ends, when hit and as it comes down, raised again if its use runs out; `FactionNpcRenderer` maps the use to `ArmPose.SPYGLASS` and draws the spyglass at the eye. Checked in the client: `docs/screenshots/recon/05_scout_spyglass_raised_front.png`, `06_scout_spyglass_raised_side.png`, `07_scout_and_player_spyglass.png` (beside a player holding one up), `08_scout_spyglass_over_the_yard.png` | 5.9 | GameTest `aScoutWithASpyglassWatchesFromBeyondTheEyesReach` (in use on the climb's looks and all the watch, lowered after) |
+| 6 | the sight only in use | A look reaches past the eyes' 72 only through a spyglass raised to the eye at that moment (`ReconOptics.inUse`), never one carried or held lowered; planning may still choose a column out to 96 for a scout that carries one; the report's tag is the instrument in use at the samples that counted | 5.9 | GameTests `aLookReachesPastTheEyesOnlyWhileTheSpyglassIsInUse`, `aSpyglassFindsTheHillBeyondTheEyesReach` |
+
+Every item's test failed on the code before it, and each item's rule was sabotaged in the tree and caught (the commits
+list them). The items reach a live campaign in the next round's combined live check (HANDOFF section 6 says what to
+look at).
+
 ## 17. The review of the build (2026-11-26): eight findings, and what the code does now
 
 Two read-only reviews of R1 to R12 (one on the owner's rule and the knowledge rules, one on the scout in the world)
@@ -1825,7 +1900,7 @@ truth.
 | 4, 8 | A scout given up as lost (its order ended LOST: one failure) that walked home later with a blind recon of the same trip counted a second failure, doubling the back-off for one attempt | yes (both reviews) | at the station a recon whose order has already ended (`ReconOrders.atStation` finds none: it lapsed as lost) is filed with `Report.reconAttemptCounted`; a blind one then adds the sides its trip tried and no failure (`Intel.mergeRecon(..., attemptCounted)`, `Intel.reconSides`), whenever its best look was; a good one replaces the file as ever | `ReconTest.aTripGivenUpAsLostThatComesHomeBlindCountsOnce`; GameTest `aScoutGivenUpAsLostCountsItsAttemptOnce` |
 | 5 | `KnowledgeIsolationTest` let any `// truth:` line in the council through uncounted, scanned only the council methods it listed (not the helpers they call) and never scanned `EnemySightings` | yes (today's code was clean) | the council scan covers `lastAlarmAt`, `partySawRuins` (its `destroyed` guard now carries the mark), `heroNames` and `councilLine`, and counts the marked lines exactly (7: the party's roll on the spot twice, its won check, the operators' truth in `LAST_COUNCIL`, `forceRaid`'s two, `partySawRuins`' guard); a new scan of `EnemySightings` forbids the enemy truths and a record's truth and requires a seeing check (a line of sight, the alarm's noticed, a lookout at home, the roll call's witnesses) within six lines before each `file(` or `carry(` but in `load` | the test itself; sabotaged three ways (below) |
 | 6 | After an errand home (food or a tool) from its pillar, or while walking round the base when done, a scout walked back out to the enemy base's corners before it reported: a round trip late, exposed, and with its expected return set again on leaving, liable to be reported missing alive | yes | `ScoutJob.beforeErrand` ends a trip that is done at the target (phase DONE, once on the ground): its corners dropped, home now (`goHome`), so after the errand it goes to the station and reports | GameTests `anErrandHomeFromThePillarEndsInTheReport`, `anErrandHomeOnTheWayRoundEndsInTheReport` |
-| 7 | A recon scout on its pillar took no knock-back (`FactionNpc.knockback` returned on `onScaffold`), and holding still over its column (`Scaffold.holdStill`) undid any push: a player on the same 1 x 1 pillar is knocked off by a hit, sneaking or not | yes (an NPC-only protection, recorded as intended in 3.8) | knock-back is a job's choice (`Job.resistsKnockback`, no by default); the woodcutter on its scaffold keeps the old guard for now (an open question for the owner); while a knock-back plays out (`FactionNpc.reelingFromKnockback`: two ticks, then until it lands, at most three seconds) nothing holds the NPC still; off its column the scout's watch ends ("off its pillar") and it falls as a player would. Every ordinary hit carries vanilla's 0.4 knock-back, so a hit on a 12- to 20-block pillar now usually throws the scout off for 9 to 17 fall damage, often fatal; damage without a source (the GameTests' `generic`) has none | GameTest `aHitKnocksTheScoutOffItsPillar` (a zombie's hit: off the column, "off its pillar", fall damage, the blocks stay) |
+| 7 | A recon scout on its pillar took no knock-back (`FactionNpc.knockback` returned on `onScaffold`), and holding still over its column (`Scaffold.holdStill`) undid any push: a player on the same 1 x 1 pillar is knocked off by a hit, sneaking or not | yes (an NPC-only protection, recorded as intended in 3.8) | knock-back is a job's choice (`Job.resistsKnockback`, no by default); the woodcutter on its scaffold keeps the old guard for now (an open question for the owner; removed since by the owner's answer, section 16: no job resists knock-back); while a knock-back plays out (`FactionNpc.reelingFromKnockback`: two ticks, then until it lands, at most three seconds) nothing holds the NPC still; off its column the scout's watch ends ("off its pillar") and it falls as a player would. Every ordinary hit carries vanilla's 0.4 knock-back, so a hit on a 12- to 20-block pillar now usually throws the scout off for 9 to 17 fall damage, often fatal; damage without a source (the GameTests' `generic`) has none | GameTest `aHitKnocksTheScoutOffItsPillar` (a zombie's hit: off the column, "off its pillar", fall damage, the blocks stay) |
 
 **The GameTest world.** Running the new tests beside the old ones showed that the GameTest world (`run/world`) is kept
 from one run to the next and that a run stopped in the middle of a test leaves that test's base in the campaign data:

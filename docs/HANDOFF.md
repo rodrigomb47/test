@@ -141,7 +141,12 @@ commits, language and testing are in `/CLAUDE.md`.
     use the spyglass leaving potential for more advanced recon items made for this mod in the future that will require
     tech level, vanilla spyglass requires no tech level". Designed in `docs/design/recon.md` (reviewed twice, sections
     13 and 15) and built in tasks R1 to R12 (section 5, "Focused reconnaissance"); checked live in task R8 (section 5,
-    "Focused reconnaissance, the live check"; recon.md 18).
+    "Focused reconnaissance, the live check"; recon.md 18). After the live check the lead asked four questions (the
+    woodcutter's knock-back guard; a council assuming every enemy hero it knows of is home unless seen to fall; a watch
+    pillar in shallow water; a hero dying with its faction keeping its last words); the owner (2026-11-26): "1 remove /
+    2 yes / 3 yes / 4 yes / Also i couldnt confirm in your screenshot, but also add the spyglass animation for npcs like
+    the player do", and later the same day "Also spyglass shouldnt be a passive increase in vision, only when using it".
+    Built in the owner-answers round (section 5, "Focused reconnaissance, the owner's answers"; recon.md 16.1).
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
@@ -1153,8 +1158,8 @@ python3 tools/rcon.py "stop"
   mourns a death of its faction's fall: `HeroEvents.onDeath` skips the `ally_fallen` line and the `ally_hero_died`
   trigger when the dead one's faction has fallen (the fall is stamped before its first death), so a hero killed after a
   member in the same tick no longer says "Yara Flint... no!". Its own `fallen` line at its death is kept ("Ugh...",
-  Natsuho's "Tch... keep my spot warm."), heard by its faction's member players at home: whether a hero dying with its
-  faction keeps its last words is the owner's call. Tests (`EliminationGameTests`, each failed with its sabotage):
+  Natsuho's "Tch... keep my spot warm."), heard by its faction's member players at home: a hero dying with its faction
+  keeps its last words (the owner's answer of 2026-11-26, "yes"; recon.md 16.1 item 4). Tests (`EliminationGameTests`, each failed with its sabotage):
   `elimAMemberLoadingWhereNothingTicksDies` (three members join a chunk in the ring round the test's own force-loaded
   chunks, found by its state: in the level and alive right after the join, then never ticked yet the fallen one and the
   ended campaign's one dead with their iron on the ground, the standing faction's one alive) and
@@ -1268,11 +1273,63 @@ python3 tools/rcon.py "stop"
   had does not loop. `tools/rolltrack.py` prints the order's `why`. New: `gametest/ReconDirtGameTests` (2) and a
   `DirtPatchTest` case; checked by GameTest only, not yet in a campaign. **1173 unit tests, 467 GameTests.**
 
+- **Focused reconnaissance, the owner's answers** (2026-11-26 to 2026-12-02, `docs/design/recon.md` 16.1, section 2
+  item 15; one commit an item): (1) "remove": no job resists a hit's knock-back (`Job.resistsKnockback` and the
+  woodcutter's override are gone); a push that is not a knock-back (a Punch arrow, a wind charge, an explosion through
+  `ExplosionKnockbackEvent`) also marks the NPC as reeling; a woodcutter knocked off its scaffold falls with vanilla
+  fall damage, then takes the blocks left standing down (its stray cleanup waits until it stands, and short of blocks
+  breaks what it reaches from the ground first, then fetches or digs) and finishes the tree (62f8b0a). (5, 6) the
+  spyglass is **used** as a player uses it: `startUsingItem` on the hand holding it, so every client sees vanilla's
+  pose (`FactionNpcRenderer` maps the use to `ArmPose.SPYGLASS` and draws it at the eye; bow and crossbow poses kept),
+  vanilla's sounds, raised for a second (`ScoutJob.GLANCE_TICKS`) for each look of the climb and all through the watch
+  (again when its 1200-tick use runs out), lowered after the watch, when hit and as it comes down; a look reaches past
+  the eyes' 72 only through a spyglass raised at that moment (`ReconOptics.inUse`), never one carried or held lowered;
+  planning keeps the carried spyglass's band (a41ab21). Checked in the client with the Xvfb viewer on a copy of the R8
+  world: `docs/screenshots/recon/05` to `08` (front, side, beside a player holding one up, over the yard; ca6a39b). (3)
+  a watch pillar may stand in water up to 2 blocks deep (`ReconVantage.WADE_MAX`): the land read stands a wader on the
+  bottom and walks at the water's top, `Scaffold.place` puts a block into water, the climb swims up filling each water
+  cell with dirt, the descent works at the block under it while floating and takes every block back; deeper water stays
+  no vantage (6ffaf87). (2) a war council assumes every enemy hero it knows of is home and defends the target, unless
+  its people saw it fall less than the standard revival time (`heroes.reviveSeconds`) ago: `Sightings.Known` (the
+  faction's known heroes by hero id, learnt from every hero sighting and every delivered recon's heroes, the newest
+  deciding its faction, never aged out, at most 64, saved as `knownHeroes`; an older save learns them again from its
+  sightings and kept recons), `Sightings.assumedHome`, `Reserve.plan(..., known, faction, revive)`; it applies to a hero
+  the watch counted too (one seen to fall after the watch, or with another faction since, is out until then); the lines
+  say "NAME, known, assumed home" ("A and B, known, assumed home" for two). The raid's `raidReconHeroes` (task R9) still
+  holds only the launching recon's heroes. (4) "yes": a hero dying with its faction keeps its own last words (no code
+  change; the faction's fall entry above). New tests: GameTests `woodcutterKnockedOffItsScaffoldTakesItDownAndFinishesTheTree`,
+  `aPushThatIsNotAKnockBackIsNotUndoneOnAPillar`, `aLookReachesPastTheEyesOnlyWhileTheSpyglassIsInUse`,
+  `ReconWaterGameTests` (3), `aHeroSeenInAnEarlierReconIsAssumedHome`, the rewritten
+  `aHerosFallIsFiledByEveryFactionWhosePeopleSawIt`, and `aHeroCountsOnlyInTheWatchThatSawHer` (task R5's old rule,
+  which the answer inverts) rewritten as `aHeroAnOlderWatchSawIsAssumedHomeUntilSeenToFall`; unit `SightingsTest` (4) and `ReserveTest` (2 new, the fall
+  rewritten). Each failed on the code before it, and each item's rule was sabotaged and caught (the commits list them).
+  Checked by GameTest and, for the pose, in the client; not yet in a campaign (section 6 says what the next live check
+  must look at). **1179 unit tests, 474 GameTests.**
+
 ## 6. Known open items and ideas (none blocking)
 
-- Left open by the review of focused reconnaissance (2026-11-26, `docs/design/recon.md` 17): (1) the woodcutter on its
-  scaffold still takes no knock-back (`WoodcutterJob.resistsKnockback`), an NPC-only protection a player up a tree
-  lacks: the owner decides whether it goes too (a tall tree's scaffold is up to 30 blocks); (2) with knock-back on its
+- Left by the owner's answers round (2026-12-02, recon.md 16.1). **What the next live check (the lair energy round's
+  combined check) must look at:** (a) a woodcutter hit on its scaffold: it lands, takes the blocks left standing down
+  (no stray block left for good, no woodcutter stuck in its errand loop) and finishes the tree; count the scaffold
+  blocks left in the world at the end; (b) every watch through a spyglass: the scout's pose in a client or the
+  `FC_RECON` lines (the use started at the column, kept through the watch, lowered after it), the samples' `optic`
+  tag only for samples taken with it raised, a hit lowering it; (c) coastal sides: how many sides that were "no
+  vantage" in water now find a column 1 or 2 deep, the dirt they use (a pillar in 2 deep water costs 2 more blocks),
+  and that every such pillar comes down with the water back (no dirt left in ponds); (d) the plans' heroes: each
+  "known, assumed home" hero against the truth at the launch (was it home?), heroes seen to fall kept out until their
+  revival, the faction a freed hero is counted for, and whether assuming heroes home slows the war (launches per day
+  against R8's 6 in 8 days); (e) heroes' last words at a faction's fall still said. **Open:** (1) the raid's
+  `raidReconHeroes` (task R9, `HeroRaid`'s "a defending hero known to be home") still holds only the launching recon's
+  heroes, not the heroes the council assumed home: whether a raiding hero should plan on them too is for the lead;
+  (2) a hero removed by an operator (`/fc hero` commands) stays known to every faction that saw it and is assumed home
+  for good (the factions cannot know it is gone); (3) `Scaffold.place` puts a block into water for every scaffold, so
+  a woodcutter's pillar may now stand in a swamp's water too (not tested: the woodcutter's column search is its own);
+  (4) the wading descent is needed only in 2 deep water (in 1 deep the scout stands on the bottom), so its sabotage is
+  caught by the 2-deep trip alone; (5) the spyglass's glance waits 20 ticks a look on the climb, so a 20-block climb
+  with a spyglass takes about 340 ticks longer (inside `VANTAGE_TICKS`).
+
+- Left open by the review of focused reconnaissance (2026-11-26, `docs/design/recon.md` 17): (1) closed by the owner's
+  answer ("remove", recon.md 16.1): no job resists knock-back now, the woodcutter on its scaffold included; (2) with knock-back on its
   pillar a recon scout hit up there now usually falls 12 to 20 blocks, often fatally: the live check (R8) saw no scout
   hit on a pillar in 18 watches (none held, none lost on a recon), so hits stayed rare there; (3) vanilla's target search still
   does not pick an NPC 6 or more blocks up, so a soldier passing below ignores the scout where it would attack a player
@@ -1298,7 +1355,8 @@ python3 tools/rcon.py "stop"
   second drop), and one killed in a not ticking ring (at the fall, or now when it joins one) lies loaded and dead until
   the chunk ticks or unloads; (9) closed by the same follow-up: a hero dying with its faction said its "ally fallen" line
   for a member dying in the same tick ("Yara Flint... no!"); no hero mourns a death of its faction's fall now (its own
-  `fallen` line is still said, a question for the owner in that section 5 entry); (10) a scout's look of ruins whose
+  `fallen` line is still said, and stays: the owner's answer of 2026-11-26, "yes", a hero dying with its faction keeps
+  its own last words); (10) a scout's look of ruins whose
   heart's place it cannot see is reported as a standing base with an empty yard (Stoneguard's scout looked at Grove's ruins three times), so the first raid there finds them
   (since focused reconnaissance a passing look counts nobody, but a recon of ruins still watches an empty yard and the
   raid it allows finds them: recon.md 8);

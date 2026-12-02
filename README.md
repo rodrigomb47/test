@@ -177,8 +177,10 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   and with no fresh good recon of any target the council does not launch. It treats the count as a floor ("they can
   assume that what they saw is not the enemy mainforce", the owner's words) and plans against the count plus a
   **reserve**: half again the soldiers counted, or more when its own people saw more of that faction's soldiers away
-  from home in the last half day (at its walls, met by a scout, seen leaving from the pillar), with the heroes the watch
-  saw or its people met. It judges every target it may raid and picks one its party can beat now before any it must
+  from home in the last half day (at its walls, met by a scout, seen leaving from the pillar). It assumes every enemy
+  hero it knows of is home and defends the target, the watch's and any its people ever saw with that faction (its line
+  names such a hero "NAME, known, assumed home"), unless they saw that hero fall less than the standard revival time
+  (10 minutes) ago. It judges every target it may raid and picks one its party can beat now before any it must
   wait on, then the one that needs the fewest of its soldiers, then the nearest. The raid party is every soldier
   beyond a third of the garrison (at least `raidPartySize`), and it goes when it is at least two thirds of that plan,
   weighed by arms and armour (a soldier in diamond with a diamond sword counts almost three times one in leather with a
@@ -305,7 +307,8 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   log comes within reach, cuts away the vines in its way (a giant jungle trunk is hung with them), jumps and places a
   block under its feet until the top is in reach, fells the tree top down and clears the canopy within reach (its
   saplings go into the backpack), then breaks the pillar block under its feet one at a time on the way down, the dirt
-  going back into its backpack. Up there it ignores fights and is not knocked off; hurt, hungry, with a full backpack
+  going back into its backpack. Up there it ignores fights, but a hit knocks it off as it would a player (it falls,
+  then takes the blocks left standing down and finishes the tree); hurt, hungry, with a full backpack
   or at nightfall far out it comes down first, and a reload resumes the pillar exactly. The tree comes down strictly
   from the top, so even a climb cut short leaves no log hanging, and a pillar a woodcutter could not take down itself
   (it died up there) is taken down by the woodland's next woodcutter. With no dirt and no open ground to dig it from
@@ -421,11 +424,14 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   where a base is and that it stands; counting a garrison is a **recon trip**, ordered by the war council and taken at
   home (above): the scout keeps 22 dirt for its pillar (from the storehouse, or dug near home), walks round the target
   outside its guards' sight, tries up to two sides a trip, holds still on its pillar while an enemy passes below and
-  comes down at once when hit. The enemy soldiers and heroes any scout meets away from their bases come home with it as
+  comes down at once when hit. Its pillar may stand in water up to 2 blocks deep, as a player's could: it wades in and
+  fills the water with its dirt as the first blocks, and takes them all back on the way down. The enemy soldiers and heroes any scout meets away from their bases come home with it as
   sightings for the council's reserve. A base with one scout busy exploring hires a second for an order nobody took. A
-  scout sent to watch an enemy settlement takes a spyglass along when the storehouse has one and holds it up while it watches, as a player does: it
-  can then watch from up to 96 blocks away instead of 72, so trees or a hill near the walls blind it less often (a lair
-  is watched from the ground with the eyes). The spyglass is vanilla and needs no tech level; later instruments of
+  scout sent to watch an enemy settlement takes a spyglass along when the storehouse has one and uses it as a player
+  does, the spyglass raised to its eye in vanilla's pose: for a moment after each block of its climb and all through
+  the watch, lowered when the watch ends, when it is hit and as it comes down. Only while it is raised does its look
+  reach 96 blocks instead of 72 (carrying one gives no farther sight), so trees or a hill near the walls blind it less
+  often (a lair is watched from the ground with the eyes). The spyglass is vanilla and needs no tech level; later instruments of
   the mod's own (binoculars, drones) will need one.
 * **Soldiers**: swordsmen, axe fighters, archers and crossbowmen. The held weapon sets the real attack speed and
   damage (an axe hits harder and knocks shields down; so far every weapon swings every 20 ticks, see BALANCE);
@@ -537,12 +543,14 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1173 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
+* `./gradlew test` — 1179 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
   presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
   minute's watch) and fresh (half a day), the faces counted with no extrapolation, the plan of half again the count
   (none at a lair or in a counter-attack), raised by the soldiers seen away, the target chosen by its plan and not its
-  count, and the council's lines with what the sightings add; the recon scout's instruments as rows of data (the eyes
+  count, and the council's lines with what the sightings add; the enemy heroes a faction knows of (kept for good, the
+  newest sighting deciding a hero's faction, one seen to fall out until the standard revival time has passed, then
+  "known, assumed home", even one the watch counted and our people saw fall since); the recon scout's instruments as rows of data (the eyes
   72, the vanilla spyglass 96 and never behind a tech level, a later row waiting for its own), the band 61 to 96 a
   spyglass opens with the eyes' columns first and a lair's unchanged, the report's tag; a counter-attack only on a
   recon made since the strike, two thirds in whole soldiers (a party goes against as many counted as it sends,
@@ -609,7 +617,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 467 GameTests on a real headless server, including **focused reconnaissance** (a
+* `./gradlew runGameTestServer` — 474 GameTests on a real headless server, including **focused reconnaissance** (a
   scout takes its council's recon order only at home, at the station or the storehouse, with its 22 dirt, dug from
   open ground at home when the storehouse has none, round the far side of home when its own sapling plot fills the
   target's side; a trip that could not climb a block for want of dirt gives its order back, no side tried and no
@@ -625,18 +633,22 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   launch on a passing look, which counts nobody, only on a focused recon, "against an empty yard (scout Edrin Cole,
   day N) and no soldier of theirs seen away"; enemy soldiers killed at our walls move no estimate and bring an urgent
   recon, and the counter-attack goes 3 to 2 on it; a weaker bystander does not block it; a blind or stale recon is no
-  estimate; a raid party's look is none; ten soldiers send six against six counted and wait on seven; a hero counts
-  only in the watch that saw her; a lair is judged on its monsters with no reserve; an operator's raid says what it
+  estimate; a raid party's look is none; ten soldiers send six against six counted and wait on seven; a hero an older
+  watch saw is assumed home until our people see her fall; a lair is judged on its monsters with no reserve; an operator's raid says what it
   rests on; old reports load as positions; the sightings: enemy soldiers seen at our walls raise the reserve ("a reserve
   of 2 (2 Grove Covenant soldiers seen at our walls on day N, not seen to fall)"), but not one seen to fall there nor
   one the watch counted; six seen leaving an emptied base hold back a party of three and let four go; an enemy hero
-  seen at our walls holds a party back, one seen falling stays in the plan; a scout carries what it met and saw fall
+  seen at our walls holds a party back, and one an earlier recon saw though the newest did not, "known, assumed home";
+  one seen to fall stays out of the plan until its revival time has passed, then is assumed home again; a scout carries what it met and saw fall
   away, and from its pillar what it saw leaving, and tells it only at the station; a scout killed first tells nothing;
   a raiding hero hunts only the hero its raid's recon saw, or one it sees inside, and gives up a hunt for one it never
   sees after a minute; the spyglass: a hill just beyond the eyes' reach is a vantage only through a spyglass, after
   the eyes' own columns, and the one left when leaves cover the eyes' band; a scout takes the spyglass from the
-  storehouse, holds it in hand all through the watch (also across a save and reload) with its sword in its backpack,
-  puts it away as it climbs down and reports "with a spyglass" from the hill; at a lair it keeps it in its pack; it
+  storehouse, raises it to its eye for each look of its climb and all through the watch (also across a save and
+  reload) with its sword in its backpack, lowers it after, puts it away as it climbs down and reports "with a spyglass"
+  from the hill; a look at 80 blocks counts only while the spyglass is raised, not carried nor held lowered; at a lair
+  it keeps it in its pack; a scout wades into a pond 1 or 2 blocks deep to build its pillar from the bottom and takes
+  every block back, while 3 deep is no vantage; it
   keeps one through unloading and the tag survives a save; the blacksmith forges vanilla's recipe for a scout with
   none; a branch miner keeps the four shards of an amethyst cluster its tunnel uncovers; the operators' view: the dump
   lists each known base's recon, the open orders, the strikes and the plan the council last judged by, the station
@@ -645,7 +657,8 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   no longer holds it back; a scout whose trip was lost to a retraining takes its order again; a scout given up as lost
   that walks in blind counts its trip once; after an errand home a scout done at the target reports instead of walking
   back out to its corners; no urgent recon before the faction's first raid; a monster's hit knocks a scout off its
-  pillar as it would a player, and it falls), **what a faction knows**
+  pillar as it would a player, and it falls; a hit knocks a woodcutter off its scaffold as well, and it takes the
+  blocks left standing down and finishes the tree; a push that is not a knock-back is not undone on a pillar), **what a faction knows**
   (ruins seen stay ruins when only the yard is seen again; a raid party turns home by its plan and home never gives up a raider still fighting, nor
   pulls one off its party; a party that broke its target's heart brings the ruins home;
   a base razed by another faction is a target until a scout sees its ruins, and a raider sees a fall only near it; a raid

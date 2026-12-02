@@ -274,7 +274,8 @@ scout sees a monster). Five behaviour problems were found, each shown by a GameT
    losses stayed subtracted), and the council struck a garrison long rebuilt. Each loss now counts for less as it ages
    over `Intel.FORGET_TICKS` from the last one seen (`Intel.weight`).
 4. (Superseded 2026-11-26: a hero counts only in the watch that saw her, or as a sighting for half a day, recon.md 5.3
-   and 5.5.) **A hero seen once was counted for ever** (`aHeroSeenLongAgoCountsForLessAsTheSightingAges`): `Report.mergeBase`
+   and 5.5; and again by the owner's answer of 2026-11-26, recon.md 5.5 and 16.1: every hero a faction ever saw with
+   an enemy is assumed home unless its people saw it fall, out only until the standard revival time.) **A hero seen once was counted for ever** (`aHeroSeenLongAgoCountsForLessAsTheSightingAges`): `Report.mergeBase`
    kept every hero seen at full strength, so a council never struck a base where a strong hero had once been seen, even
    one passing through. A report now keeps each hero's newest sighting with its time (`id=power@time`; an old
    `id=power` entry is dated by its report's look) and the council counts each by `Intel.heroPower`, fading over
