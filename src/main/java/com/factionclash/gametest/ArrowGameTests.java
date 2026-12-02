@@ -31,6 +31,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -51,8 +52,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * from the old slot). Each base test runs on its own registered test base (four single chests: one food, three
  * general, 108 slots in all); T4, each shot uses its arrow up as a player's does (a bow's shot and a crossbow's bolt
  * take one; a crossbow already loaded fires its load first; Infinity spares plain arrows; never an arrow that would help
- * the target; a hero's kit arrow is never used up and its shots cannot be picked up). Every shooting test has a wall
- * behind its targets and counts the arrows by their shooter.
+ * the target; a hero's kit arrow is never used up and its shots cannot be picked up); T5, pickup by touch (a player
+ * picks up an NPC's shot, and every faction NPC picks up the arrows it touches by a survival player's rule). Every
+ * shooting test has a wall behind its targets and counts the arrows by their shooter.
  */
 @GameTestHolder(FactionClash.MODID)
 @PrefixGameTestTemplate(false)
@@ -1040,6 +1042,199 @@ public final class ArrowGameTests {
             t.assertTrue(airHit(side) == com.factionclash.logic.hero.MovementRules.AirHit.MULTISHOT_BOLT,
                     "an untagged free bolt weighs as " + airHit(side) + ", not as a multishot's side bolt");
             t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    // ---------------------------------------------------------------- task T5: pickup by touch
+
+    /** A survival player, as the game makes one for a mod (not in the level, never ticked): it only picks arrows up here. */
+    private static net.neoforged.neoforge.common.util.FakePlayer survivalPlayer(ServerLevel level, String name) {
+        return new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name)) {
+            @Override
+            public boolean isCreative() {
+                return false;
+            }
+
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+        };
+    }
+
+    /**
+     * {@code aPlayerPicksUpAnNpcArrow} (arrows.md 2.3, 9.2, 9.3, task T5). An archer's shot that used its arrow (a Poison
+     * one) lands in a wall between it and its target, with no NPC within reach of where it lands. Once it is in the
+     * ground and done shaking, a survival player touching it (vanilla's {@code AbstractArrow.playerTouch}) gets the
+     * Poison arrow it was, and the arrow is gone. A shot left {@code DISALLOWED}, as a mob's, would stay (9.3).
+     */
+    @GameTest(template = "platform", timeoutTicks = 100, batch = "arrows_playerpickup")
+    public static void aPlayerPicksUpAnNpcArrow(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 3, 100);
+        try {
+            backstop(h, 9, 12); // the shot lands here, 6 blocks from the archer and 4 from its target
+            backstop(h, 16, 12); // and a wall behind the target, should it fly over
+            FactionNpc archer = t.npc(3, 12, NpcRole.ARCHER);
+            archer.setNoAi(true);
+            archer.equip(new ItemStack(Items.BOW));
+            GameTestBases.quiver(archer, tipped(Potions.POISON, 2));
+            FactionNpc target = t.track(foe(h, 13, 12));
+            AbstractArrow a = shoot(h, archer, target);
+            t.assertTrue(a != null && a.pickup == AbstractArrow.Pickup.ALLOWED,
+                    "the archer's shot is missing or cannot be picked up: " + (a == null ? null : a.pickup));
+            t.track(a);
+            net.neoforged.neoforge.common.util.FakePlayer player = survivalPlayer(h.getLevel(), "arrows-pickup-player");
+            boolean[] done = {false};
+            t.onEachTick(() -> {
+                if (done[0]) {
+                    return;
+                }
+                t.assertTrue(a.isAlive(), "the archer's arrow was gone before the player touched it (taken by an NPC, or it hit something)");
+                t.assertTrue(h.getTick() < 80, "the archer's arrow never came to rest in the wall: in the ground " + a.inGround
+                        + ", shaking " + a.shakeTime + ", at " + a.blockPosition().toShortString());
+                if (!a.inGround || a.shakeTime > 0) {
+                    return;
+                }
+                done[0] = true;
+                a.playerTouch(player);
+                int got = countIn(player.getInventory(), x -> isPotion(x, Potions.POISON));
+                t.assertTrue(!a.isAlive() && got == 1, "a survival player touching the NPC's arrow in the ground got " + got
+                        + " Poison arrows (the arrow " + (a.isAlive() ? "is still there, " + a.pickup : "is gone") + ")");
+                t.assertTrue(countIn(archer.inventory(), x -> isPotion(x, Potions.POISON)) == 1,
+                        "the archer holds " + countIn(archer.inventory(), x -> isPotion(x, Potions.POISON)) + " Poison arrows, not 1");
+                t.succeed();
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /** Where a test arrow is put down: relative (x, y, z), falling from there to the floor unless it hovers. */
+    private static AbstractArrow putDown(GameTestBases.Handle t, AbstractArrow a, double x, double y, double z, boolean hovers) {
+        net.minecraft.world.phys.Vec3 p = t.helper.absoluteVec(new net.minecraft.world.phys.Vec3(x, y, z));
+        a.moveTo(p.x, p.y, p.z, 0F, 0F);
+        a.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        a.setNoGravity(hovers);
+        t.helper.getLevel().addFreshEntity(a);
+        return t.track(a);
+    }
+
+    /** A player's arrow, made as vanilla's bow makes one ({@code ArrowItem.createArrow}, owned by the player). */
+    private static AbstractArrow playersArrow(ServerLevel level, net.minecraft.world.entity.player.Player p, ItemStack arrow) {
+        return ((net.minecraft.world.item.ArrowItem) arrow.getItem()).createArrow(level, arrow, p, new ItemStack(Items.BOW));
+    }
+
+    /** An NPC's touch box, as a player's ({@code Player.aiStep}): its box grown by 1 x 0.5 x 1. */
+    private static AABB touchBox(FactionNpc n) {
+        return n.getBoundingBox().inflate(1.0, 0.5, 1.0);
+    }
+
+    /** Whether an arrow could be picked up now but for its {@code pickup}: in the ground and done shaking. */
+    private static boolean settled(AbstractArrow a) {
+        return a.isAlive() && a.inGround && a.shakeTime <= 0;
+    }
+
+    /**
+     * {@code anNpcPicksUpAPlayersArrowButNotASkeletons} (arrows.md 2.4, 9.2, 9.3, task T5). A worker (no AI: the test walks
+     * it 0.15 blocks a tick, a player's walking pace, along a line) passes over arrows lying in the ground. It takes a
+     * player's arrow (a Slowness tipped one, which it gets as it was) and its faction counts one arrow picked up. It
+     * leaves, as a survival player would: a skeleton's arrow ({@code DISALLOWED}), a player's Infinity shot
+     * ({@code CREATIVE_ONLY}), a player's arrow that is not in the ground (hovering in its touch box above its head), a
+     * player's arrow 3 blocks to the side of its line (outside the box), and a player's thrown trident (no arrow: vanilla
+     * lets only its thrower pick it up). A second worker with a full backpack walks over a
+     * player's arrow and leaves it where it is. Each arrow that must stay was in the ground (but the hovering one), done
+     * shaking, and inside the box (beside the line, for the one to the side) for at least 12 ticks, so the workers' checks
+     * every 10 ticks saw it.
+     */
+    @GameTest(template = "platform", timeoutTicks = 200, batch = "arrows_npcpickup")
+    public static void anNpcPicksUpAPlayersArrowButNotASkeletons(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 3, 200);
+        try {
+            ServerLevel level = h.getLevel();
+            net.neoforged.neoforge.common.util.FakePlayer player = survivalPlayer(level, "arrows-touch-player");
+            net.minecraft.world.entity.monster.Skeleton skeleton = EntityType.SKELETON.create(level); // never added to the level
+            t.assertTrue(skeleton != null, "precondition: no skeleton could be made");
+            FactionNpc walker = t.npc(3, 12, NpcRole.FARMER), full = t.npc(3, 6, NpcRole.FARMER);
+            walker.setNoAi(true);
+            full.setNoAi(true);
+            for (int i = 0; i < full.inventory().getContainerSize(); i++) {
+                full.inventory().setItem(i, new ItemStack(Items.DIRT, 64));
+            }
+            ItemStack infinite = new ItemStack(Items.ARROW);
+            infinite.set(DataComponents.INTANGIBLE_PROJECTILE, net.minecraft.util.Unit.INSTANCE); // as a bow with Infinity marks it
+            AbstractArrow players = putDown(t, playersArrow(level, player, tipped(Potions.SLOWNESS, 1)), 6.5, 2.3, 12.5, false);
+            AbstractArrow skeletons = putDown(t, ProjectileUtil.getMobArrow(skeleton, new ItemStack(Items.ARROW), 1.0F, new ItemStack(Items.BOW)),
+                    9.5, 2.3, 12.5, false);
+            AbstractArrow infinity = putDown(t, playersArrow(level, player, infinite), 12.5, 2.3, 12.5, false);
+            AbstractArrow hovering = putDown(t, playersArrow(level, player, new ItemStack(Items.ARROW)),
+                    15.5, 2 + walker.getBbHeight() + 0.35, 12.5, true);
+            AbstractArrow aside = putDown(t, playersArrow(level, player, new ItemStack(Items.ARROW)), 9.5, 2.3, 15.5, false);
+            AbstractArrow underFull = putDown(t, playersArrow(level, player, new ItemStack(Items.ARROW)), 6.5, 2.3, 6.5, false);
+            AbstractArrow trident = putDown(t, new net.minecraft.world.entity.projectile.ThrownTrident(level, player, new ItemStack(Items.TRIDENT)),
+                    17.5, 2.3, 12.5, false);
+            t.assertTrue(players.pickup == AbstractArrow.Pickup.ALLOWED && hovering.pickup == AbstractArrow.Pickup.ALLOWED
+                    && aside.pickup == AbstractArrow.Pickup.ALLOWED && underFull.pickup == AbstractArrow.Pickup.ALLOWED
+                    && trident.pickup == AbstractArrow.Pickup.ALLOWED,
+                    "precondition: a player's arrows and trident can be picked up (the trident by its thrower only)");
+            t.assertTrue(skeletons.pickup == AbstractArrow.Pickup.DISALLOWED, "precondition: a skeleton's arrow is " + skeletons.pickup);
+            t.assertTrue(infinity.pickup == AbstractArrow.Pickup.CREATIVE_ONLY, "precondition: an Infinity shot is " + infinity.pickup);
+            int picked = stat(t, FactionState.ArrowStat.PICKED_UP);
+            AbstractArrow[] stay = {skeletons, infinity, hovering, aside, underFull, trident};
+            String[] names = {"the skeleton's arrow", "the Infinity shot", "the arrow not in the ground", "the arrow beside its line",
+                    "the arrow under the worker with a full backpack", "the player's thrown trident"};
+            int[] streak = new int[stay.length], best = new int[stay.length];
+            double[] walkerX = {3.5}, fullX = {3.5};
+            boolean[] started = {false};
+            t.onEachTick(() -> {
+                if (!started[0]) {
+                    started[0] = settled(players) && settled(skeletons) && settled(infinity) && settled(aside) && settled(underFull)
+                            && settled(trident);
+                    t.assertTrue(h.getTick() < 60, "the test's arrows never came to rest on the floor");
+                    return;
+                }
+                for (int i = 0; i < stay.length; i++) {
+                    AbstractArrow a = stay[i];
+                    FactionNpc w = a == underFull ? full : walker;
+                    boolean seen = a == hovering ? a.isAlive() && !a.inGround && touchBox(w).intersects(a.getBoundingBox())
+                            : a == aside ? settled(a) && Math.abs(w.getX() - a.getX()) < 1.55
+                            : settled(a) && touchBox(w).intersects(a.getBoundingBox());
+                    streak[i] = seen ? streak[i] + 1 : 0;
+                    best[i] = Math.max(best[i], streak[i]);
+                }
+                if (walkerX[0] < 18.5) {
+                    walkerX[0] += 0.15;
+                    net.minecraft.world.phys.Vec3 p = h.absoluteVec(new net.minecraft.world.phys.Vec3(walkerX[0], 2, 12.5));
+                    walker.moveTo(p.x, p.y, p.z, -90F, 0F);
+                }
+                if (fullX[0] < 9.5) {
+                    fullX[0] += 0.15;
+                    net.minecraft.world.phys.Vec3 p = h.absoluteVec(new net.minecraft.world.phys.Vec3(fullX[0], 2, 6.5));
+                    full.moveTo(p.x, p.y, p.z, -90F, 0F);
+                }
+                if (walkerX[0] < 18.5 || fullX[0] < 9.5) {
+                    return;
+                }
+                int got = countIn(walker.inventory(), x -> isPotion(x, Potions.SLOWNESS));
+                int arrows = countIn(walker.inventory(), Quiver::isArrow);
+                t.assertTrue(!players.isAlive() && got == 1 && arrows == 1, "the worker walking over a player's Slowness arrow holds " + got
+                        + " Slowness arrows and " + arrows + " arrows in all, not 1 (the arrow " + (players.isAlive() ? "is still there" : "is gone") + ")");
+                for (int i = 0; i < stay.length; i++) {
+                    t.assertTrue(stay[i].isAlive(), names[i] + " was picked up");
+                }
+                for (int i = 0; i < stay.length; i++) {
+                    t.assertTrue(best[i] >= 12, "precondition: " + names[i] + " was within the worker's reach, pickable but for its rule, for "
+                            + best[i] + " ticks, not 12");
+                }
+                t.assertTrue(countIn(full.inventory(), Quiver::isArrow) == 0, "the worker with a full backpack holds an arrow");
+                t.assertTrue(countIn(walker.inventory(), x -> x.is(Items.TRIDENT)) == 0, "the worker holds the player's trident");
+                int dPicked = stat(t, FactionState.ArrowStat.PICKED_UP) - picked;
+                t.assertTrue(dPicked == 1, "the faction counted " + dPicked + " arrows picked up, not 1");
+                t.succeed();
+            });
         } catch (RuntimeException | Error e) {
             t.cleanup();
             throw e;

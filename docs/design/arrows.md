@@ -1,8 +1,8 @@
 # Arrows: archers use them up, and bases start with plenty
 
 Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
-the starting stock and the base's arrows, T3, carry and restock, and T4, consumption (each shot uses its arrow up),
-built 2026-12-02 (section 11.1); T5-T13 not built.**
+the starting stock and the base's arrows, T3, carry and restock, T4, consumption (each shot uses its arrow up), and
+T5, pickup by touch, built 2026-12-02 (section 11.1); T6-T13 not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -170,7 +170,7 @@ The pickup item is the arrow drawn (a tipped arrow keeps its potion), so an arro
 
 Reading `inGround` needs the project's first access transformer
 (`public net.minecraft.world.entity.projectile.AbstractArrow inGround` in `src/main/resources/META-INF/accesstransformer.cfg`,
-which ModDevGradle should pick up by its default path (confirm in T5), and an `[[accessTransformers]]` entry in
+which ModDevGradle picks up by its default path (confirmed in T5, 11.1), and an `[[accessTransformers]]` entry in
 `src/main/templates/META-INF/neoforge.mods.toml` for the built jar). A cached reflected field would work too (1.21.1
 NeoForge runs with Mojang names, as the GameTests' reflection already relies on). The AT is cleaner.
 
@@ -1025,7 +1025,8 @@ differences (the code is the truth):
   still weighs as a side bolt).
 - 9.2's "the storehouse's Healing arrows are not taken" is not repeated in `arrowsThatWouldHelpTheTargetAreNotShot`:
   T3's `anArcherRestocksFromTheStorehouse` asserts it. 9.3's "shots stay `DISALLOWED`" names T5's
-  `aPlayerPicksUpAnNpcArrow`; until T5, `aBowShotUsesOneArrow` asserts `ALLOWED` and catches it.
+  `aPlayerPicksUpAnNpcArrow`; until T5, `aBowShotUsesOneArrow` asserts `ALLOWED` and catches it (since T5, both
+  catch it).
 - Sabotaged, each failing its test (9.3's rows that belong to T4, plus the rest of what T4 adds): the shot not
   shrinking the stack (a copy taken), shots left `DISALLOWED` and the counters not counted, each failing
   `aBowShotUsesOneArrow`; Infinity ignored (every shot costs one) and a free shot not marked intangible (`ALLOWED`),
@@ -1037,6 +1038,55 @@ differences (the code is the truth):
   `aCrossbowLoadsOneArrow`.
 - Not covered by a GameTest: a dormant ranged hero's kit arrow (the code path it had), a multishot crossbow's stored
   load, and a shooter with infinite materials (no NPC has them). The live check (T13) measures what fights cost.
+
+**T5 (2026-12-02): pickup by touch.** Every faction NPC picks up the arrows it touches, by a survival player's rule.
+Built as 2.4's first paragraph (the touch) says, with these details and differences (the code is the truth):
+
+- The access transformer, the project's first: `src/main/resources/META-INF/accesstransformer.cfg` makes
+  `AbstractArrow.inGround` public, and `src/main/templates/META-INF/neoforge.mods.toml` lists it
+  (`[[accessTransformers]] file="META-INF/accesstransformer.cfg"`) for the built jar. ModDevGradle 2.0.148 takes that
+  default path from the main resources itself (its `DataFileCollections` reads `META-INF/accesstransformer.cfg`), so
+  the Minecraft the dev runs compile and run against has the field public. The built jar carries both files, and a
+  dedicated NeoForge 21.1.209 server running it (no dev classpath) loaded with no access error; there a faction NPC
+  with no AI took an `ALLOWED` arrow summoned onto it (its backpack then held the arrow) and left a `DISALLOWED` and
+  a `CREATIVE_ONLY` arrow beside it, both in the ground.
+- Where: `FactionNpc.tick`, beside the experience pickup, every 10 ticks and under that tick's guards (alive, on the
+  server, not a display copy), not `aiStep` as 2.4 says: it is the same tick, not a job's, so a fight does not pause
+  it, and heroes run it (`HeroEntity`'s server tick goes through it). The rule is `Quiver.pickable`, the touch
+  `Quiver.touch`, the count `FactionNpc.pickUpArrows`.
+- The rule is vanilla's `AbstractArrow.playerTouch` and `tryPickup` for a survival player: in the ground or without
+  physics, done shaking (`shakeTime <= 0`), and `ALLOWED` (a `CREATIVE_ONLY` arrow needs infinite materials, which no
+  NPC has). The box is `Player.aiStep`'s: its box grown by 1 x 0.5 x 1, or, riding, its and its mount's boxes together
+  grown by 1 x 0 x 1. The item is the arrow's pickup item (a tipped arrow keeps its potion), with the pickup animation
+  (`take`).
+- Difference: only arrows (a pickup item that is an `ArrowItem`). A thrown trident is an `AbstractArrow` too, but
+  vanilla lets only its thrower take it (anyone once its thrower is gone: `ThrownTrident.playerTouch`), and no NPC
+  throws one, so NPCs leave tridents.
+- Difference: an arrow is taken only when its whole pickup item fits in the backpack, else it stays. Vanilla's
+  `Inventory.add` would take part of a stack of several and lose the rest; a shot's pickup item is one arrow, so this
+  only differs for an arrow made by a command.
+- What it picks up goes where 2.4 says, with nothing new: a soldier keeps it up to its quiver (T3's keep rule), a
+  worker's is cargo for its next unload, a hero without a job carries it until it dies. Its faction counts it
+  (`arrowStats` picked up, 6.10); a faction the campaign does not know is not counted.
+- Tests (in `ArrowGameTests`): `aPlayerPicksUpAnNpcArrow` (an archer's Poison shot lands in a wall between it and its
+  target, with no NPC within reach of it; in the ground and done shaking, a survival `FakePlayer` touching it gets the
+  Poison arrow and the arrow is gone); `anNpcPicksUpAPlayersArrowButNotASkeletons` (a worker with no AI, which the
+  test walks 0.15 blocks a tick along a line, takes a player's Slowness arrow, made as a bow makes it, and its faction
+  counts one picked up; it leaves a skeleton's arrow (`DISALLOWED`), a player's Infinity shot (`CREATIVE_ONLY`), a
+  player's arrow hovering in its touch box above its head (not in the ground) and one 3 blocks beside its line; a
+  worker with a full backpack leaves a player's arrow under its feet, and the walker leaves a trident the player
+  threw; each arrow that stays was within reach, pickable but for its rule, for at least 12 ticks, so the 10-tick
+  check saw it).
+- Sabotaged, each failing its test (9.3's rows that belong to T5, plus the rest of what T5 adds): an NPC's shot left
+  `DISALLOWED` (`aPlayerPicksUpAnNpcArrow`, and T4's `aBowShotUsesOneArrow`); the touch ignoring `pickup` (the
+  skeleton's arrow and the Infinity shot taken); `CREATIVE_ONLY` taken as `ALLOWED` (the Infinity shot taken); the
+  touch ignoring whether the arrow is in the ground (the hovering arrow taken); a box grown by 4 (the arrow beside
+  its line taken); no room check (the arrow under the full worker taken and lost); the pickup not counted; the
+  pickup never run from the tick (the player's arrow stays); and any `AbstractArrow` taken (the trident taken), each
+  failing `anNpcPicksUpAPlayersArrowButNotASkeletons`.
+- Not covered by a GameTest: the riding box, a hero's pickup (the same tick as any NPC's) and an arrow without
+  physics (a returning loyalty trident is the vanilla case, and NPCs leave tridents). The live check (T13) counts
+  what NPCs pick up (`arrowStats`).
 
 ## 12. Critique (2026-11-25)
 

@@ -755,13 +755,13 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T4 built (2026-12-02)
+## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02)
 The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
-T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), carry and restock (T3), and
-consumption (T4): archers and crossbowmen carry their arrows in the backpack, shoot only while they have one they would
-shoot at their target, and use one up with each shot; anyone may pick their shots up, but NPCs do not pick arrows up
-until task T5. The values marked "to come" are not read yet. All PROPOSED; each config key is added by the task that
-reads it.
+T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), carry and restock (T3),
+consumption (T4) and pickup by touch (T5): archers and crossbowmen carry their arrows in the backpack, shoot only while
+they have one they would shoot at their target, and use one up with each shot; anyone may pick their shots up, and
+every faction NPC picks up the arrows it touches as a player does. The values marked "to come" are not read yet. All
+PROPOSED; each config key is added by the task that reads it.
 * Starting stock (T2): `campaign.starterArrows` **512** (0-4096; the owner's answer 1), put in each starting
   settlement's storehouse with its starter supplies, in stacks of 64, in place of the old 4 arrows. A standing
   settlement of an older save is granted them once on the director's pass (`BaseState.arrowsGranted`). What does not
@@ -806,6 +806,15 @@ reads it.
   would not shoot at its target stays in the crossbow. A shot that used an arrow is `ALLOWED` (anyone may pick it up,
   as a player's shot); a free shot (Infinity, a hero's kit arrow) is `CREATIVE_ONLY`, as vanilla marks it. The faction
   counts the arrows taken (`arrowStats` fired) and each time an archer's shot takes its last arrow (ran dry).
+* Pickup by touch (T5): every faction NPC (workers, soldiers, heroes), every **10** ticks from its own tick (not its
+  job, which a fight pauses), takes each arrow in its box grown by **1 x 0.5 x 1** (riding: its and its mount's boxes
+  grown by 1 x 0 x 1), a player's touch box, that is in the ground (or has no physics), done shaking and `ALLOWED`,
+  by vanilla's rule for a survival player (`AbstractArrow.playerTouch`; the access transformer opens
+  `AbstractArrow.inGround`). It gets the arrow it was (a tipped arrow keeps its potion), into its backpack, when it
+  fits there; with no room the arrow stays. A skeleton's arrow (`DISALLOWED`) and a free shot (`CREATIVE_ONLY`) stay;
+  a thrown trident is no arrow and stays (vanilla lets only its thrower take it). Soldiers keep what they pick up up
+  to their quiver; anything above it, and a worker's, goes to the storehouse at the next unload. The faction counts
+  them (`arrowStats` picked up).
 
 ## Golden apples
 * Soldiers take one golden apple from storage when one is stored. Any NPC carrying one eats it when its health

@@ -996,6 +996,7 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
         shieldTick();
         if (tickCount % 10 == 0) {
             pickUpExperience();
+            pickUpArrows();
         }
         blindRange();
         if (tickCount % 200 == 0) {
@@ -1087,6 +1088,26 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
         }
         level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP,
                 net.minecraft.sounds.SoundSource.NEUTRAL, 0.1F, 0.55F + random.nextFloat() * 0.7F);
+    }
+
+    /**
+     * Arrows it touches go into its backpack, as a player's go into its inventory ({@link Quiver#touch},
+     * {@code docs/design/arrows.md} 2.4, task T5): its own shots and anyone's that anyone may pick up. Here in its tick,
+     * not in a job, which is paused while it fights. Its faction counts them ({@code arrowStats} picked up); a faction the
+     * campaign does not know is not counted.
+     */
+    private void pickUpArrows() {
+        int n = Quiver.touch(this);
+        if (n <= 0 || level().getServer() == null) {
+            return;
+        }
+        CampaignData data = CampaignData.get(level().getServer());
+        FactionState f = data.factions.get(getFaction());
+        if (f == null) {
+            return;
+        }
+        f.countArrows(FactionState.ArrowStat.PICKED_UP, n);
+        data.setDirty();
     }
 
     @Override

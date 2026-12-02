@@ -8,6 +8,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,8 @@ import java.util.List;
  * task T4 each shot costs what it costs a player ({@link #cost}, vanilla's {@code ProjectileWeaponItem.useAmmo} rule):
  * one arrow taken from the stack, or nothing for a shot vanilla makes free (Infinity with a plain arrow), whose arrow
  * is then marked intangible, as vanilla marks it. A hero's bound kit arrow is never used up and its shots are free.
+ *
+ * <p>Since task T5 every faction NPC picks up the arrows it touches ({@link #touch}), by a survival player's rule.
  */
 public final class Quiver {
     private Quiver() {
@@ -251,5 +255,44 @@ public final class Quiver {
             return false;
         }
         return cost(npc, weapon, new ItemStack(Items.ARROW)) == 0;
+    }
+
+    /**
+     * Whether a shooter without infinite materials may pick this arrow up by touch now (arrows.md 2.4, task T5), by
+     * vanilla's rule for a survival player ({@code AbstractArrow.playerTouch} and {@code tryPickup}): in the ground (or
+     * without physics), done shaking, and {@code ALLOWED}. A {@code CREATIVE_ONLY} arrow (a free shot: Infinity, a hero's
+     * kit arrow) needs infinite materials, which no NPC has, and nobody takes a {@code DISALLOWED} one (a skeleton's). Only
+     * arrows: a thrown trident's pickup item is no arrow, and vanilla lets only its thrower take it.
+     */
+    public static boolean pickable(AbstractArrow a) {
+        return a.isAlive() && (a.inGround || a.isNoPhysics()) && a.shakeTime <= 0
+                && a.pickup == AbstractArrow.Pickup.ALLOWED && isArrow(a.getPickupItemStackOrigin());
+    }
+
+    /**
+     * Picks up the arrows it touches (arrows.md 2.4, task T5), as {@code Player.aiStep} touches them: every
+     * {@link #pickable} arrow in its box grown by 1 x 0.5 x 1 (riding, its box and its mount's together grown by 1 x 0 x
+     * 1) goes into its backpack, the arrow it was (a tipped arrow keeps its potion), with the pickup animation, when it
+     * fits there; with no room it stays where it is, as for a player whose inventory is full. Returns the arrows taken.
+     */
+    public static int touch(FactionNpc npc) {
+        AABB box = npc.isPassenger() && !npc.getVehicle().isRemoved()
+                ? npc.getBoundingBox().minmax(npc.getVehicle().getBoundingBox()).inflate(1.0, 0.0, 1.0)
+                : npc.getBoundingBox().inflate(1.0, 0.5, 1.0);
+        int taken = 0;
+        for (AbstractArrow a : npc.level().getEntitiesOfClass(AbstractArrow.class, box, Quiver::pickable)) {
+            ItemStack item = a.getPickupItemStackOrigin().copy();
+            if (!com.factionclash.work.Inv.fits(npc.inventory(), item)) {
+                continue;
+            }
+            taken += item.getCount();
+            com.factionclash.work.Crafting.addAll(npc.inventory(), item);
+            npc.take(a, 1);
+            a.discard();
+        }
+        if (taken > 0) {
+            npc.inventory().setChanged();
+        }
+        return taken;
     }
 }

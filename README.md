@@ -241,7 +241,10 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   crossbow takes its arrow when the charge completes, a crossbow that is already loaded fires its load first, and
   Infinity spares plain arrows only. Anyone can pick up a shot that used an arrow up; a free shot (Infinity's) cannot
   be picked up. Bow and crossbow heroes keep their bound kit arrow, never used up, and their shots cannot be picked
-  up. NPCs do not pick arrows up yet (the next part of `docs/design/arrows.md`).
+  up. Every faction member (workers, soldiers, heroes) picks up the arrows it walks over, as a player does: an arrow
+  in the ground, done shaking, that anyone may pick up (its own shots, other NPCs', players'), never a skeleton's
+  or a free shot, and only with room in its backpack. Soldiers keep them in their quiver; workers carry them to the
+  storehouse.
 * **Workers work like players.** Nothing is produced by a timer or a loot roll: every item comes from a block a
   worker really broke, an animal it really bred or killed, or a vanilla loot table a player would also roll.
   * Breaking uses the player formula (tool speed, Efficiency, Haste, underwater and in-air penalties, ×30 with the
@@ -632,7 +635,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 484 GameTests on a real headless server, including **carrying arrows** (an archer
+* `./gradlew runGameTestServer` — 486 GameTests on a real headless server, including **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
   archer restocks at the storehouse, special arrows first and never a Healing one, keeps 48 across every kind when it
@@ -643,7 +646,10 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   last one is counted as running dry; a crossbow takes one arrow per bolt, fires a stored charge first and at once,
   and keeps a load it would not shoot at this target; Infinity makes plain arrows free and unpickable but a tipped
   arrow still costs one; an archer never shoots a Healing arrow, nor Harming at the undead; a bow hero's kit arrow
-  stays and its shots, and a crossbow hero's, cannot be picked up),
+  stays and its shots, and a crossbow hero's, cannot be picked up), **picking arrows up** (a player touching an
+  archer's shot in a wall gets the arrow it was; a worker walking over arrows takes a player's and its faction counts
+  it, but leaves a skeleton's, an Infinity shot, one still in the air, one beside its path, a thrown trident, and any
+  arrow when its backpack is full),
   **the starting arrows** (a new
   campaign's storehouse holds its 512 in stacks of 64 and no later pass adds more; an older save's settlement gets
   them once on the director's pass, what does not fit owed across a save and delivered once there is room; a lair and
