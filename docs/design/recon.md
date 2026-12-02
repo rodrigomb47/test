@@ -294,6 +294,22 @@ Other vantages:
 | a flying hero hovering N blocks up | as a pillar of N | later (section 8) |
 | a tree top | as high ground, if it can stand there; leaves stop rays | not sought: NPCs do not climb trees, and woodcutters thin the trees near a base |
 
+**Note of 2026-12-02.** The owner answered "only for towers" to the lead's sent item 1 ("Height bonus only from built
+towers? Default: yes, so no bonus from hills, dirt pillars, trees or flying heroes"; `strategic_buildings.md` 12,
+question 1). So the pillars, high ground, tree tops and hovering heroes of this section only give line of sight over
+obstacles, as the rays above measure; none of them raises a sight range, and the tables stand. The code read on
+2026-12-02 agrees (`ScoutJob`, `ReconVantage`, `ReconRules`, `BaseWatch`, `EnemySightings`, `StructureSightings` and
+the hero lookout talent in `HeroTalents`): none of its looks gives a sight range bonus from height.
+`BaseWatch.reconSight` and `ReconVantage.band` use the optic's fixed range across the ground, `EnemySightings` and
+`StructureSightings.look` use fixed boxes, and the hero lookout talent a fixed `alarm_radius`. One dormant
+data entry names such a bonus: the lookout talent's `sight_alarm_plus` 16 with `from_height` 6
+(`logic/hero/WorkMastery.java`, its `personal(TalentId.LOOKOUT, ...)` line), which no game code or test reads yet.
+By sent item 1 ("only for towers"), when that talent is built its `from_height` counts only on a built tower, never
+on a pillar, hill or tree. A tower's factor on a recon comes with `strategic_buildings.md` (task ST6). The
+owner also said yes to NPC sight through glass and panes (sent item 7; `vanilla_coverage.md` U3, wave 1A). The base's
+buildings have glass pane windows (`BaseLayout.building`), so the coverage tables of this section must be re-run when
+U3 lands.
+
 ### 3.4 Watching over time: counting faces
 
 `GuardJob` sends each guard to a random post (the inner side of each gate, the plaza, the station stand **indoors**, the

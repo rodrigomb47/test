@@ -165,40 +165,63 @@ commits, language and testing are in `/CLAUDE.md`.
     of eight questions (from `docs/design/strategic_buildings.md` 12 and `docs/design/vanilla_coverage.md` 6) and to the
     art options A to E of `docs/heroes-v2/notes/reference-study-2.md` 4: "a b c d e you can do all that but no need to
     rework the heroes already made / 1 only for towers / 2 lookout soldier / 3 yes / 4 allow them / 5 default / 6 yes
-    to all / 7 Yes / 8 default". Docs only; nothing is built yet. What each settles:
+    to all / 7 Yes / 8 default". The owner saw the lead's shorter merged text, not the documents' own question texts;
+    only what that text says is the owner's decision, and it is quoted in `strategic_buildings.md` 12 and
+    `vanilla_coverage.md` 6. Docs only; nothing is built yet. What each settles:
     - 1: the watchtower's vision bonus comes only from a built tower's open platform, never from hills, pillars, trees
       or flying heroes (`strategic_buildings.md` 12, question 1).
-    - 2: the lookout soldier, inside the garrison cap and never drafted (question 3). The tower warning (question 2) was
-      asked in the same item and got no answer of its own; the owner named only the lookout and raised no objection to
-      the warning, so its default stands: workers outside come in, guards take the gate on that side, nobody leaves the
-      walls, and an enemy standing on a tower gives only a line.
+    - 2: the lookout soldier: it counts toward the garrison limit, is never sent on raids, and shoots into the yard from
+      16 up (question 3). The tower warning (question 2, sent as 2b) was asked in the same item and got no answer of
+      its own: the default stands, not confirmed by the owner, and the lead will mention it. Workers outside come in,
+      guards take the gate on that side, nobody leaves the walls; the watcher rule (an enemy standing on a tower gives
+      only a line) and the lookout noticing intruders at 36 are the documents' design, not in the sent text.
     - 3: after a short focused look, a council may send a small party to break an enemy post's standard, never before a
       ready settlement raid (question 4).
-    - 4: defence buildings (gatehouses, wall walks, traps, golems, moats) are allowed at outposts and towers now, and at
-      the main base only together with an attack tool that counters each one, in the same wave, checked in a campaign
-      (question 5 and `vanilla_coverage.md` Q4); golems may take the faction's side. Item 14's hard defence holds.
+    - 4: defence buildings (gatehouses, wall walks, archers outranging from height, traps, golems, moats) are allowed at
+      outposts and towers now, and at the main base only together with an attack tool that counters each one (the
+      owner's "allow them" to option (b) of sent item 4; question 5 and `vanilla_coverage.md` Q4). Item 14's hard
+      defence holds. The plan reads "together with" as a counter landing in the same wave or already there, checked in a
+      campaign. Lead defaults the owner may overrule (`strategic_buildings.md` 13, the one list): the home watchtower is
+      a tower for defence on the tower itself, the base's walls, gates and ground are main base (the lead will ask);
+      "traps" covers pit traps, tripwire traps that fire dispensers and dispenser traps; archers reach farther from
+      height through ranged parity, never the tower factor. Golems taking the faction's side is the plan reading of
+      "golems" (owner may overrule). Not settled, still the owner's pick (`breaching.md` 13 and its dated note): lava in
+      any form, a defender's lava pours included; buried TNT under a plate or a wire; powder snow traps, cobweb traps,
+      piston and obsidian-faced gates; every attack-side tactic (a TNT cannon, a raider's lava pour, ender pearls thrown
+      over a wall, scaling a wall with dirt or ladders); dogs in a garrison and cats in the yard. So a main-base wall
+      walk has no settled counter yet, and neither has a main-base moat (the TNT breach is no counter to it:
+      `strategic_buildings.md` 13).
     - 5: portals and End gateways yes, ender pearls with a player's costs, chorus fruit no (`vanilla_coverage.md` Q1).
-    - 6: ranged parity (the player's arrow speed and range, three Multishot bolts) lands with the TNT expert (Phase 2)
-      and is judged by the launch table; the undead's half damage to NPCs ends when structure raids start; the
+      This settles pearls as an item and for travel; a raider throwing one over an enemy wall stays the owner's pick.
+    - 6: ranged parity (the player's arrow speed and range, three Multishot bolts) lands with the TNT expert (Phase 2;
+      the plan judges it by the launch table); the undead's half damage to NPCs ends when structure raids start; the
       experience pool opens to member players; villager reputation is ported to NPC traders and Haggler stays (Q2, Q5).
-    - 7: NPC eyes see through glass, panes and iron bars now (arrows still stop; the recon coverage tables are re-run);
-      Glowing shows its holder through walls to NPCs as to players; darkness waits for the towers' lights (Q3).
-    - 8: members count as players for monster spawning only at a structure they raid or explore and at a spawner
-      within 16; creepers, endermen, slimes and ghasts stay round the player (Q6, answer (c), gate G4 at the start of
-      structure raids).
+    - 7: NPC eyes see through glass and panes (in batch 1A, the plan's placing; iron bars too, the plan reading;
+      arrows still stop; the recon coverage tables of `recon.md` 3.3 are re-run when it lands); Glowing shows its
+      holder through walls to NPCs as to players, in wave 1 (the batch is the plan's choice); darkness waits for the
+      towers' lights (Q3).
+    - 8: members count as players for monster spawning only at a structure they raid or explore and next to a spawner
+      (within 16, vanilla's spawner range: the plan reading); creepers, endermen, slimes and ghasts stay round the
+      player (Q6, answer (c), gate G4 at the start of structure raids).
     - a to e: the five art options are adopted for heroes made from now on; the heroes already made (the eight slice
       heroes and the Wither and Ender Dragon looks) keep their art. B (emote symbols) is built as a shared overlay the
       renderer draws above any hero head, so it reaches the made heroes too (the lead's choice, not the owner's words).
-      The next art round builds A, C, D, E and B's geometry in `tools/herogen`, opt-in per hero source so the made
-      heroes build byte-identical; a later Java round draws the overlay.
+      The art round after the one now running (the C2 to C4 review gate) builds A, C, D, E and B's geometry in
+      `tools/herogen`, opt-in per hero source so the made heroes build byte-identical; a later Java round draws the B
+      overlay.
     Recorded in `strategic_buildings.md` 12, `vanilla_coverage.md` 6 (every row that waited for a question now has its
-    wave), `reference-study-2.md` 4 and `docs/ROADMAP.md`. What the answers leave to the lead is in
-    `strategic_buildings.md` 13 and `vanilla_coverage.md` 6 (Q4). The standing decisions from this item: the height
-    bonus from towers only; the lookout soldier; strikes on enemy posts; defence buildings allowed, each main-base one
-    paired with a counter; portals, End gateways and ender pearls (with a player's costs) allowed to NPCs beside the
-    stuck recovery, chorus fruit not; ranged parity with the TNT expert; sight through glass; monsters round members
-    only at structures and spawners; art options A to E for heroes made from now on, the made heroes not reworked (B's
-    shared overlay, the lead's choice, reaches them without changing their files).
+    wave), `reference-study-2.md` 4, `breaching.md` 13 (a dated note) and `docs/ROADMAP.md`. What the answers leave open
+    is one list, `strategic_buildings.md` 13, which `vanilla_coverage.md` 6 (Q4) follows with the same numbers. The
+    standing decisions from this item: the height bonus from towers only; the lookout soldier; strikes on enemy posts;
+    defence buildings allowed at outposts and towers, each main-base one only together with a counter; portals, End
+    gateways and ender pearls (with a player's costs) allowed to NPCs beside the stuck recovery, chorus fruit not;
+    ranged parity with the TNT expert; sight through glass; monsters round members only at structures and spawners; art
+    options A to E for heroes made from now on, the made heroes not reworked (B's shared overlay, the lead's choice,
+    reaches them without changing their files). Not decided by the owner: the tower warning's default (it stands, not
+    confirmed); the lead defaults of `strategic_buildings.md` 13 (the home watchtower, what "traps" covers, archers from
+    height) and the plan readings (golems taking the faction's side, "together with", a spawner's 16 blocks); lava,
+    buried TNT and the other `breaching.md` 13 tactics outside the moats and the traps that reading covers; pearls over
+    a wall; dogs and cats as defence.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 

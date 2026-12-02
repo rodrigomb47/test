@@ -4,8 +4,9 @@
 after the request it answers). This is a plan; nothing in it is built. It answers the owner's request of 2026-11-26.
 It merges five category audits made on 2026-11-26 (combat, tools, blocks, mobs and structures, food and environment).
 Those audits were working notes and are not kept in the repository, so this document stands on its own.
-The owner answered its six questions on 2026-12-02 (section 6): every row that waited for one now has its wave, and no
-row waits for a question.
+The owner answered its six questions on 2026-12-02 (section 6), as the shorter merged list the lead sent: every row
+that waited for one now has its wave, and no row waits for a question. Only what the sent text says is the owner's
+decision; what the defence answer leaves open is `strategic_buildings.md` 13's one list (section 6, Q4).
 
 **Sources:**
 - The code was re-read on 2026-12-02 and is cited by file and symbol. Line numbers drift while other workflows edit
@@ -60,14 +61,20 @@ stays out of the plan until the owner decides.
    of them carries it home (4.5). The war council still judges an enemy only by a focused recon (`docs/design/recon.md`).
    Nothing in this plan lets the council read what an enemy holds in its packs.
 5. **A hard defence, no defence tuning** (owner, 2026-11-25). Two markers apply:
-   - **(D)** marks a row that makes a base harder to take. These rows waited for Q4. The owner allowed them on
-     2026-12-02 ("allow them"): at outposts and towers now, as those are built; at the main base only together with an
-     attack tool that counters each one, in the same wave, checked in a campaign. Section 6 (Q4) lists what that
-     answer leaves to the lead.
+   - **(D)** marks a row that makes a base harder to take. These rows waited for Q4. The owner answered it on
+     2026-12-02 ("allow them") as sent item 4, which named six things: gatehouses, wall walks, archers outranging from
+     height, traps, golems and moats. Those are allowed "at outposts and towers now, and at the main base only together
+     with an attack tool that counters each one". The plan reads "together with" as a counter landing in the same wave
+     or already there, each pairing checked in a campaign. A (D) row the six do not name (dogs in a garrison, M13;
+     cats, M14; a magma gateway floor, U8; falling blocks, X12) keeps its wave as its place, and its defence use stays
+     the owner's pick. What the answer leaves open is `strategic_buildings.md` 13's one list (section 6, Q4).
    - **(T)** marks one of the further tactics proposed in `docs/design/breaching.md` 13. These stay the owner's
-     picks, except those the answers of 2026-12-02 took: the defence tactics Q4 named (moats, a defender's lava pours,
-     dispenser, tripwire and pit traps), allowed under the (D) rule above, and ender pearls over a wall, taken with Q1.
-     This plan only gives each one its place and prerequisites (3.7).
+     picks, except the defence side of the moats and traps that sent item 4 named, allowed under the (D) rule above.
+     Moats are named. Pit traps, tripwire traps that fire dispensers and dispenser traps are what "traps" covers as
+     `strategic_buildings.md` 13, reading 3, reads it (a lead default, owner may overrule). A defender's lava pours,
+     buried TNT, powder snow traps, cobweb traps, piston and obsidian-faced gates and every attack-side tactic stay the
+     owner's pick. So do ender pearls thrown over a wall: Q1's answer settled pearls as an item and for travel, not a
+     raider's throw over a wall. This plan only gives each one its place and prerequisites (3.7).
 6. **Additions are named.** Things the owner did not ask for are marked *(addition)*.
 
 **The plan at a glance:**
@@ -102,7 +109,8 @@ stays out of the plan until the owner decides.
 - tripwire alarms at outposts (3A);
 - the Nether trader's bartering (3E);
 - golems taking the faction's side against enemy soldiers (M17, M18): vanilla's built golems fight only monsters, so
-  this goes beyond vanilla ((D); allowed by the owner's answer to Q4, 2026-12-02);
+  this goes beyond vanilla ((D); the plan reading of the "golems" that Q4's answer allowed on 2026-12-02, which the
+  owner may overrule);
 - the cave explorer's archaeology errand (3D);
 - the building parts proposed to `strategic_buildings.md`: kennel, stable, dock, trading post, portal post,
   expedition camp and waystation (3A to 3E).
@@ -154,10 +162,10 @@ What factions already use, from the code as of 2026-12-02. A hero on a worker du
   - `no`: not for factions, with the reason;
   - `Q1`-`Q6`: waited for that question. The owner answered all six on 2026-12-02 (section 6), so no row carries one
     now;
-  - (D): a defence boost, allowed by the owner's answer to Q4 (section 0, rule 5): at outposts and towers now, at the
-    main base only with an attack tool that counters it, in the same wave;
-  - (T): a `breaching.md` 13 tactic, the owner's pick, except those the answers to Q1 and Q4 took (section 0, rule 5;
-    3.7).
+  - (D): a defence boost; the six things Q4's answer named are allowed at outposts and towers now, and at the main
+    base only together with an attack tool that counters each one; the rest stay the owner's pick (section 0, rule 5);
+  - (T): a `breaching.md` 13 tactic, the owner's pick, except the defence side of the traps and moats Q4's answer
+    named, as a lead default reads them (section 0, rule 5; 3.7).
 - **V/E** is value (H, M, L) and effort (S, M, L).
 - **G1-G4** are the gating prerequisites of 3.0.
 - **Roles:** existing roles by name. Phase 2's roles are the field medic, the TNT expert and the rail engineer. The
@@ -171,7 +179,7 @@ What factions already use, from the code as of 2026-12-02. A hero on a worker du
 |---|---|---|---|---|---|---|---|---|
 | W1 | Swords: tiers, the jump critical, the sweep | Role tool of swordsman, scout, butcher, cave explorer. The blacksmith forges iron ones and one diamond sword at a time, and replaces worn ones. Jump critical +50%; sweep on enemies only (`FactionNpc.doHurtTarget`) | no netherite | keep; netherite at the smithing table (B8) | blacksmith | the Nether | built; 3E | L/S |
 | W2 | Axes as weapons; knocking a shield aside | One melee hire in three is an axe fighter. An axe knocks a raised shield aside for 5 s, the same on an NPC and a player | A player aims the axe at a raised shield on purpose. Note: the 20-tick swing beats a player's stone or iron axe (25 or 22 ticks) | An axe fighter takes the enemy with a raised shield first. A swordsman carrying an axe swaps to it for one blow after its target has blocked twice, then swaps back | swordsmen, axe fighters | none | 1E | M/S |
-| W3 | Bows | 20-tick draw, speed 1.6, a mob's base damage, 16 blocks; one arrow never spent | A player's full draw flies at 3.0 and reaches as far as the arrow flies; height adds reach | The player's speed and the arrow's real flight, aiming for the drop (Q2: yes, owner 2026-12-02; it lands with the TNT expert and is judged with the launch table). Archers on towers then outrange the ground, as a player there does (3A) | archers | arrows.md | 2B; 3A | H/M |
+| W3 | Bows | 20-tick draw, speed 1.6, a mob's base damage, 16 blocks; one arrow never spent | A player's full draw flies at 3.0 and reaches as far as the arrow flies; height adds reach | The player's speed and the arrow's real flight, aiming for the drop (Q2: yes, owner 2026-12-02, with the TNT expert; judging it with the launch table is the plan's check). Archers on towers then outrange the ground, as a player there does (3A) | archers | arrows.md | 2B; 3A | H/M |
 | W4 | Crossbows: charge, Quick Charge, a held load; the recipe | Charge from vanilla (Quick Charge works); a bolt at 2.2 within 20 blocks; fires as the charge ends. The blacksmith's recipe is 3 sticks, 2 string and 2 iron, with no tripwire hook | A player's bolt flies at 3.15, and a player keeps a crossbow loaded | (1) The recipe becomes vanilla's: 3 sticks, 2 string, 1 iron and a tripwire hook (iron, stick, planks make 2 hooks). (2) A crossbowman on watch keeps its crossbow loaded; the load spends an arrow, as in arrows.md. (3) The player's bolt speed with ranged parity (Q2: yes, owner 2026-12-02), in 2B | blacksmith, crossbowmen | arrows.md for the load | 1A; 1E; 2B | M/S |
 | W5 | Arrows; spectral and tipped arrows | Being built by arrows.md: spent, picked up, 512 at the start, fletching, a Harming arrow never shot at the undead, a beneficial one never shot | A player crafts spectral arrows (glowstone) and tipped arrows (8 arrows and a lingering potion) | Found ones are used under arrows.md's rules. Spectral arrows are crafted once glowstone comes home (3E). Tipped arrows need lingering potions, so dragon's breath, so the End (3F) | archers, field medic | arrows.md; the Nether; the End | arrows.md; 3E; 3F | M/S |
 | W6 | Firework rockets as crossbow ammunition | none | A rocket with stars hits everyone within 5 blocks in sight | (T) A garrison crossbowman fires a star rocket at three or more raiders bunched at a gate, never with its own side within 6 blocks of the aim. Rockets come from paper and gunpowder, stars from gunpowder and a dye | crossbowmen; the TNT expert crafts | gunpowder, paper (C3) | 2B (T) | M/M |
@@ -210,7 +218,7 @@ What factions already use, from the code as of 2026-12-02. A hero on a worker du
 | X8 | Respawn anchor as a bomb | none | A charged anchor used outside the Nether blows up at power 5 | (T) An Overworld charge when TNT is short but crying obsidian and glowstone are in store. Its respawn half is not for factions (I9) | TNT expert | the Nether | 3E (T) | L/M |
 | X9 | Lava bucket as a weapon | Nothing pours lava; the smelter refuses it as fuel on purpose | A player pours lava on raiders and picks it up again | (T)(D) A defender in a gatehouse pours it on raiders massed outside the gate, never inside its own walls, and takes the source back. A raider never pours into what it means to loot | defenders | a gatehouse (`strategic_buildings.md`); buckets (K1) | 3A (T)(D) | M/M |
 | X10 | Powder snow as a trap | Read only as terrain: NPC paths never step in | A pit of powder snow freezes anyone without leather boots | (T)(D) A trench before an outpost's gate, its own soldiers in leather boots. Equal treatment: NPC paths read the block itself, so such a trap catches players and never NPCs. It stays unbuilt until NPCs avoid only powder snow they have seen (5.1) | builder | buckets, a snowy base | 3A (T)(D) | L/M |
-| X11 | Dispenser traps, piston gates, TNT cannons | none | Redstone traps and gates | (T)(D) Vanilla, so never behind a tech level: `breaching.md` 13 wrongly puts piston gates and TNT cannons with Phase 6 (7.2). Outposts first, since they have no walls | builder | redstone (R-rows) | 3A (T)(D) | L/M |
+| X11 | Dispenser traps, piston gates, TNT cannons | none | Redstone traps and gates | (T)(D) Vanilla, so never behind a tech level: `breaching.md` 13 put piston gates and TNT cannons with Phase 6 until its fix of 2026-12-02 (7.2). Outposts first, since they have no walls | builder | redstone (R-rows) | 3A (T)(D) | L/M |
 | X12 | Falling blocks as weapons: an anvil or pointed dripstone dropped on a foe, sand or gravel to bury one | none | A player drops anvils and dripstone on foes below | (D) Not planned: a defender's trick of little value beside archers. If ever built, the blocks fall as vanilla's do for anyone | defenders | — | 5 (D) | L/M |
 
 ### 2.4 Throwables, signals and banners (S)
@@ -219,7 +227,7 @@ What factions already use, from the code as of 2026-12-02. A hero on a worker du
 |---|---|---|---|---|---|---|---|---|
 | S1 | Snowballs | No NPC throws one. A snowball triggers a hero's snowball weak point from anyone, and on a flier it adds air poise | A player knocks a foe off a ledge, hits blazes for 3, triggers a hero's weak point | Soldiers of a snowy base carry 16, dug with a shovel or left by snow golems. They throw at blazes and at an enemy hero whose snowball weak point their side has seen work. Throwing at an enemy on an edge or pillar, to knock it off, is (T). A thrown snowball flies at vanilla's 1.5 | soldiers | a weak point is known only once seen to trigger (4.5) | 1E; (T) | M/S |
 | S2 | Eggs | none; on a flier an egg counts as a snowball | A tiny push, a chance of a chick | Thrown as snowballs are, when the pen's hens lay | soldiers | chickens (arrows.md 5.3) | 1E; (T) | L/S |
-| S3 | Ender pearls | none | A player throws one to cross a wall or escape, and takes 5 damage | Yes, with a player's costs (Q1, owner 2026-12-02): a raider crosses a wall, a scout escapes a corner. Vanilla moves a non-player thrower too, but the 5 damage and the endermite chance are only in the player branch (`ThrownEnderpearl.onHit`), so a port adds them. Pearls also make eyes of ender (O7). Wave 3D is the earliest wave 3.7 gives pearls over a wall | raiders, scouts | Pearls come from endermen (no player kill needed, but they spawn only near a player, G4, under the owner's answer (c) too) and bartering (N4, 3E; bastion piglins come with the structure) | 3D | M/M |
+| S3 | Ender pearls | none | A player throws one to cross a wall or escape, and takes 5 damage | Yes as an item and for travel, with a player's costs (Q1, owner 2026-12-02). A scout escapes a corner with one (the plan reading of that yes). (T) A raider throws one over an enemy wall: a `breaching.md` 13 tactic, still the owner's pick, not settled by Q1. Vanilla moves a non-player thrower too, but the 5 damage and the endermite chance are only in the player branch (`ThrownEnderpearl.onHit`), so a port adds them. Pearls also make eyes of ender (O7). Wave 3D is the earliest wave 3.7 gives pearls over a wall, once the owner picks it | raiders, scouts | Pearls come from endermen (no player kill needed, but they spawn only near a player, G4, under the owner's answer (c) too) and bartering (N4, 3E; bastion piglins come with the structure) | 3D; (T) | M/M |
 | S4 | Goat horns | none | A blown horn is heard 256 blocks off; 7 s cooldown | A lookout on a tower or post blows its horn when it sees enemy soldiers. Every member within 256 blocks hears "a horn at the north tower", one fact and not what was seen. Workers near walk home; guards take up the alarm. A raid's leader blows the assault. The player hears the same horn | lookout, raid leader | towers and outposts; horns from outpost chests and goats | 3A | M/S |
 | S5 | Bells | No base has one. Any ring stuns a hero with the bell weak point within 8 blocks, with no faction check | A ring is heard within 32 (villagers run home) and makes raiders within 48 glow | *(addition, designed in `strategic_buildings.md` ST7)* A bell on the station plaza, rung by the nearest member when the alarm starts: a sound for a player at home. The main base's "told" rule is unchanged, because the yard's corners lie about 34 blocks from the plaza. Bells at outposts wait until a post keeps more than one on duty (`strategic_buildings.md` 2.2 and 5.3). Never rung with its own bell-weak hero within 8. No recipe: the trader buys one from an armourer, weaponsmith or toolsmith (36 emeralds) | any member; trader | none | 1F; 3A | M/S |
 | S6 | Banners | A base's "banner" is a wool block of its colour. `logic/leader/BannerDesign` is pure logic, not read by the game | A player crafts banners, paints them at a loom, hangs them, and marks a map with them | Every base and outpost flies the faction's banner: plain colours first, the leader's design with Phase 4. A scout that sees a banner learns whose ground it is, in plain sight | builder | wool (M3), dyes (C10); a loom (B6) only for Phase 4's patterns | 3A; 4 | M/S |
@@ -332,12 +340,12 @@ What factions already use, from the code as of 2026-12-02. A hero on a worker du
 |---|---|---|---|---|---|---|---|---|
 | U1 | Ladders and vines | No NPC climbs: vanilla's pathfinding plans no climb, and only lifts a mob pushed into a ladder. Heroes climb with vanilla's ladder physics. Woodcutters cut vines off their columns | A player climbs ladders and vines in towers and on wall walks, and weeping and twisting vines in the Nether | A ladder link in `NpcNavigator`, as `HeroLinks` gives heroes theirs, so an NPC's path goes up and down at a player's climbing speed. It is the prerequisite of ladder towers and wall walks (the first tower, `strategic_buildings.md` 3.1, climbs an inner stair instead); the same link climbs vines, and the Nether's weeping and twisting vines in 3E. A ladder takes 7 sticks for 3. Scaling an enemy wall with ladders is (T) | every NPC | the navigator link | 3A | H/M |
 | U2 | Scaffolding | none. Woodcutters and recon scouts climb dirt pillars, and the recon live check found scouts short of dirt | A player raises scaffolding fast and takes a whole column down with one break. It stands 7 out from a support | Woodcutters' tall-tree columns, recon columns and builders' tower work use scaffolding when the faction has bamboo: quicker, one break to clear, no dirt (the recon question in 7.1). Needs bamboo gathering (C4) and a scaffolding climb mode in `PillarClimb` | woodcutter, recon scout, builder | C4; the climb mode | 3A | M/M |
-| U3 | Glass, panes, tinted glass | Windows are glass panes, accepted for repairs, but nobody makes glass, so a broken window waits. Every NPC eye test rays against collision shapes (`BaseWatch.clear`, `hasLineOfSight`), so glass and panes blind NPCs while a player sees through them | equal-treatment trap | Glass from the smelter now (B2). Sight through glass, panes and iron bars, now (Q3: yes, owner 2026-12-02), as an equal-treatment fix in built code (1A); shooting and ranged target choice keep the collision ray, and the recon coverage tables of `recon.md` 3.3 are re-run | smelter; everyone's eyes | none | 1A; 1B | M/M |
+| U3 | Glass, panes, tinted glass | Windows are glass panes, accepted for repairs, but nobody makes glass, so a broken window waits. Every NPC eye test rays against collision shapes (`BaseWatch.clear`, `hasLineOfSight`), so glass and panes blind NPCs while a player sees through them | equal-treatment trap | Glass from the smelter now (B2). Sight through glass and panes, now (Q3: yes, owner 2026-12-02), and through iron bars (the plan reading of that yes), as an equal-treatment fix in built code (1A); shooting and ranged target choice keep the collision ray, and the recon coverage tables of `recon.md` 3.3 are re-run | smelter; everyone's eyes | none | 1A; 1B | M/M |
 | U4 | Lightning rods | none. HANDOFF records a giant tree's trunk lost with nobody near, most likely fire in a storm | A rod draws lightning within 128 blocks | The builder sets one on the station roof and on each wooden tower (3 copper, mined and smelted today) | builder | none | 1F | L/S |
 | U5 | Beacons | none. Vanilla gives the effects to players only, within 10 plus 10 per pyramid level | equal-treatment trap | After the Wither raid, the builder raises a pyramid at the capital and the leader picks the effect: Haste for workers or Resistance for the garrison. The port gives it to every NPC and hero in range, friend or enemy, as vanilla gives it to any player there. The beam reveals nothing beyond the sight rule | builder | the nether star (N9) | 3F | M/M |
 | U6 | Conduits | none. Effects for players only, in water or rain | equal-treatment trap | Not for factions until a job works under water | — | — | no | L/M |
 | U7 | Slime and honey blocks | none | Slime: no fall damage, a bounce. Honey slows and sticks | A slime block at a tower's foot, so a guard jumps down at once (9 slime balls). Honey: not for factions | builder | slime balls | 3A; no | L/S |
-| U8 | Magma blocks; soul sand bubble columns | Magma is a lethal edge, pathed round | A burning floor; bubble lifts and dragging moats | (D) A magma gateway floor or a dragging moat. A soul sand lift in a seaside tower (rare) | builder | the Nether | 3E (D) | L/S |
+| U8 | Magma blocks; soul sand bubble columns | Magma is a lethal edge, pathed round | A burning floor; bubble lifts and dragging moats | (D) A magma gateway floor or a dragging moat. The dragging moat (water over magma or soul sand, `strategic_buildings.md` 2.2's magma or bubble ditch) counts as one of the "moats" Q4's answer named only as the plan reading; the magma gateway floor is no moat, and its defence use stays the owner's pick (section 0, rule 5; `strategic_buildings.md` 13, reading 3). A soul sand lift in a seaside tower (rare) | builder | the Nether | 3E (D) | L/S |
 | U9 | Ice, packed ice, blue ice | Ice is avoided as a mine site and a fishing stand | Ice roads for fast boats | An ice road between two far bases of one faction | builder, hauler | boats (V6), Silk Touch, a frozen biome | 3C (late) | L/L |
 | U10 | Hay bales | none | Store wheat, soften a fall, base a signal fire, feed horses | Wheat stored as bales when the chest is full; a bale at a tower's ladder foot; the signal fire's base (I5); horse and llama food | farmer, builder | none | 1D; 3A | L/S |
 | U11 | Obsidian and crying obsidian | Only an advancement | Portals, enchanting tables, ender chests, beacons; blast-proof walls | The portal frame (N1). An obsidian-faced gate is (T)(D) | miner | a diamond pickaxe or casting (L9) | 3E | M/M |
@@ -451,11 +459,11 @@ is the brewer. Every faction may brew: a talent such as `ALCHEMIST` only makes i
 | M10 | Axolotls | none | They fight drowned and guardians beside a player | Only for a monument raid | raiders | O17 | 3D (late) | L/M |
 | M11 | Squid and glow squid | none | Ink sacs for books and quills | The fisherman kills a squid it sees from its stand when written dispatches need ink | fisherman | none | 3A | L/S |
 | M12 | Foxes, pandas, polar bears, ocelots, dolphins, frogs, sniffers, bats, fish | none | Decoration, Dolphin's Grace, froglights | Not for factions: no faction use. Froglights need the Nether, and sniffers give decorative plants | — | — | no | — |
-| M13 | Wolves (faction dogs) | Heroes summon wolves for seconds (`HeroSummons`, target goals replaced by the faction's). Vanilla's owner is a player only (`OwnableEntity.getOwner`), and a tamed animal teleports to a far owner | A player tames wolves with bones; they follow, sit, defend and attack its target, and wear armour | *(addition: a kennel)* The carer tames wild wolves with bones (skeleton drops) and breeds them with meat. Each scout and patrolling guard takes one dog, which follows, sits while its owner works indoors, and fights what its owner fights. The port gives an NPC owner exactly a player's commands and limits. A rival counts dogs only through a recon. Dogs in a garrison are (D), allowed under Q4's answer (section 0, rule 5). When the faction falls, its dogs stay tame with no owner, as a vanilla pet whose player left (M21) | carer, scouts, guards | G3 (the owner port); for a main-base garrison, a counter (Q4's rule) | 3B | M/L |
+| M13 | Wolves (faction dogs) | Heroes summon wolves for seconds (`HeroSummons`, target goals replaced by the faction's). Vanilla's owner is a player only (`OwnableEntity.getOwner`), and a tamed animal teleports to a far owner | A player tames wolves with bones; they follow, sit, defend and attack its target, and wear armour | *(addition: a kennel)* The carer tames wild wolves with bones (skeleton drops) and breeds them with meat. Each scout and patrolling guard takes one dog, which follows, sits while its owner works indoors, and fights what its owner fights. The port gives an NPC owner exactly a player's commands and limits. A rival counts dogs only through a recon. Dogs in a garrison are (D); Q4's answer did not name them, so that use stays the owner's pick (section 0, rule 5). When the faction falls, its dogs stay tame with no owner, as a vanilla pet whose player left (M21) | carer, scouts, guards | G3 (the owner port); for a garrison, the owner's pick, then at a main base a counter (Q4's rule) | 3B | M/L |
 | M14 | Cats | none | Creepers flee cats within 6 blocks; phantoms keep 16 away | The carer brings two village cats home. Creepers then shy from the yard for anyone, player or NPC, as in vanilla. (D) It blunts creeper damage to walls | carer | G3 | 3B (D) | M/M |
 | M15 | Parrots | none | They copy nearby monsters' sounds | Not for factions: a cue for a player's ears; NPCs sense hostiles by sight | — | — | no | — |
 | M16 | Allays | none. The hand-over is `mobInteract(Player)`; delivery to a note block works for anyone | Collect an item and bring it to a player or a note block | A woodcutter or miner keeps an allay holding a sapling or cobblestone near its work, delivering to a note block by the storehouse that the hauler plays. The hand-over is ported | hauler | caged allays at outposts and mansions (O4, O5) | 3D | M/M |
-| M17 | Iron golems | Heroes summon one at a time. Village golems fight `Enemy` mobs and players with bad reputation, never faction NPCs | Anyone builds one from 4 iron blocks and a carved pumpkin (36 iron) | (D) A builder with spare iron builds one at a gate or an outpost. As vanilla builds it, a golem fights monsters (never creepers) and whoever hits it, and a player-built one never targets a player at all (`IronGolem.canAttackType`, checked): that much is a vanilla use. *(addition, beyond vanilla)* Taking the faction's side against enemy soldiers, as a hero's summon does, is a mod rule, allowed by the owner's answer to Q4 (2026-12-02), and it holds for a member player's golem as for an NPC's. It stays on its post. A rival counts it only through a recon. When the faction falls, it goes back to vanilla's rules where it stands | builder | C2 (pumpkins), T8 (carving); at a main-base gate, a counter (Q4's rule) | 3A (D) | M/M |
+| M17 | Iron golems | Heroes summon one at a time. Village golems fight `Enemy` mobs and players with bad reputation, never faction NPCs | Anyone builds one from 4 iron blocks and a carved pumpkin (36 iron) | (D) A builder with spare iron builds one at a gate or an outpost. As vanilla builds it, a golem fights monsters (never creepers) and whoever hits it, and a player-built one never targets a player at all (`IronGolem.canAttackType`, checked): that much is a vanilla use. *(addition, beyond vanilla)* Taking the faction's side against enemy soldiers, as a hero's summon does, is a mod rule: the plan reading of the "golems" that Q4's answer allowed (2026-12-02), which the owner may overrule, and it holds for a member player's golem as for an NPC's. It stays on its post. A rival counts it only through a recon. When the faction falls, it goes back to vanilla's rules where it stands | builder | C2 (pumpkins), T8 (carving); at a main-base gate, a counter (Q4's rule) | 3A (D) | M/M |
 | M18 | Snow golems | Heroes summon them | Cheap turrets: snowballs knock back | (D) A cold base sets two on its wall walk. As vanilla makes them, they shoot only `Enemy` monsters (checked) and melt in warm biomes. Taking the faction's side is M17's addition | builder | M17's adoption | 3A (D) | L/S |
 | M19 | Iron golem farms | none | Iron without mining | Not worth it before the faction has a village of its own (D4) | — | — | 5 | L/L |
 | M20 | Hostile mobs | Zombies (not zombified piglins), skeletons, creepers, spiders (cave spiders too), witches and illagers hunt NPCs (`CombatRules.huntsNpcs`, the goal added in `FCEvents`). Zombies and skeletons deal half damage to NPCs (`isUndeadHalfDamageSource`, spec 14). Vanilla already lets zoglins (anything but zoglins and creepers), the warden and the Wither hunt any living thing (checked). Blazes, ghasts, slimes and magma cubes, guardians, shulkers, breezes (players and iron golems), ravagers, hoglins, silverfish, endermites and phantoms target players only (checked); piglins by the gold rule; piglin brutes attack a player on sight but an NPC only once it angers them (checked); vexes copy their evoker. Endermen anger only at a player's gaze. The Ender Dragon's strafes, charges and landings pick only players (checked). An elder guardian's Mining Fatigue and the warden's Darkness reach players only (checked). Silverfish come out of infested blocks for any breaker, as vanilla does. The illusioner and the giant never spawn in survival. Every natural monster spawns only near a player (G4) | A player is hunted by all of them, at full damage | G2: each hunts NPCs with its own conditions before factions go where it lives (a ghast's height band, a guardian's minimum range, the piglins' gold rule, a brute's sight of any member). The dragon picks members for her strafes and charges as she picks players (3F). G3: Mining Fatigue and Darkness reach members as they reach players (3D, late). Phantoms stay players' (L13). Endermen anger at an NPC's gaze, and a carved pumpkin stops it for both (6.1). The undead's half damage is dropped once structure raids start, at the start of 3D (Q5: yes, owner 2026-12-02). Where they spawn at all: G4, by Q6's answer (c) | — | G2; G3; G4 | 3D-3F | H/M |
@@ -693,8 +701,9 @@ so campaigns there see no natural monster at all.
 - *Equal treatment:* the rule counts a faction member as nobody. A player near a base brings monsters to it; a faction
   alone has none, which makes it both safer and poorer than a player.
 - *The owner decided* (Q6, 2026-12-02: "default"): **answer (c)**. Faction members count as players for monster
-  spawning only at a structure they are raiding or exploring, and at a spawner within 16 blocks. It lands with G2 at
-  the start of 3D. Of the three answers, (a) would have brought back nothing and (b) everything. (c) brings back a
+  spawning only at a structure they are raiding or exploring, and at a spawner within 16 blocks (the sent item said
+  "next to a spawner"; 16, vanilla's spawner range, is the plan reading). It lands with G2 at the start of 3D (the
+  plan's placing). Of the three answers, (a) would have brought back nothing and (b) everything. (c) brings back a
   structure's own spawns (a fortress's blazes, wither skeletons and magma cubes; an outpost's pillagers; a swamp hut's
   witches; a monument's guardians, checked in `Structures`) and spawner mobs (a dungeon's zombies, skeletons or spiders,
   a mineshaft's cave spiders, a fortress's blazes): so blaze rods, wither skulls, magma cream and some gunpowder, but no
@@ -713,20 +722,21 @@ unless a row says so, and each can land between other work. None is a defence bo
 |---|---|---|---|---|---|
 | **1U The use-item layer** *(addition)* | 4.1 and the first rows of 4.2: `npc/ItemUse` and `logic/use/UseRules`. The held path: eating and drinking through the item's own use, the potion spent, the bowl, bottle and bucket returned once, the cooldown map. The click path: throws at 4.1's speeds, buckets. F2 and F14 (no chorus fruit or ominous bottle (S7) as food or recruitment pay). Today's `FactionNpc.eat` and `TerrainSurvival.drink` moved onto it | every NPC | none | M | Unit tests for `UseRules`. GameTests, each with an NPC and a mock player and a sabotage: a stew gives its bowl back; a potion drunk is gone and its bottle is in the pack; the ominous bottle is never eaten. Campaign: eating and Fire Resistance drinks as before (the roll call, `TerrainSurvival`'s counters) |
 | **1K Kill credit (G1)** | G1: drops, experience and equipment drops for a member's kill; E1's kills | every fighter | none | M | GameTests: a mob killed by an NPC drops its player-kill loot, experience and worn gear, as when a mock player kills it; a sabotage. Campaign: the pool grows by kills; with G4 they are mostly the Hollow's, so a lair raid is the check |
-| **1A Equal-treatment fixes in built code** | T7 (shears wear); V7 (getting out of a vehicle); E2 (Mending); E13 (curses); A3 (turtle helmet); W4(1) (the crossbow recipe); O1 (structure sightings by line of sight); K5's 6000-tick wait dropped once milk has a use (1D); U3's sight through glass, panes and iron bars (Q3: yes, owner 2026-12-02; shots keep the collision ray) | every NPC; scouts; blacksmith | none | S-M (about 9 small tasks) | A GameTest per fix: an NPC beside a mock player where a port is involved, each with a sabotage. Campaign: scouts' village and outpost reports are fewer but true (O1). Count the reports against `/locate`. The recon coverage tables of `recon.md` 3.3 re-run with sight through glass (U3) |
+| **1A Equal-treatment fixes in built code** | T7 (shears wear); V7 (getting out of a vehicle); E2 (Mending); E13 (curses); A3 (turtle helmet); W4(1) (the crossbow recipe); O1 (structure sightings by line of sight); K5's 6000-tick wait dropped once milk has a use (1D); U3's sight through glass and panes (Q3: yes, owner 2026-12-02; iron bars and this batch are the plan's; shots keep the collision ray) | every NPC; scouts; blacksmith | none | S-M (about 9 small tasks) | A GameTest per fix: an NPC beside a mock player where a port is involved, each with a sabotage. Campaign: scouts' village and outpost reports are fewer but true (O1). Count the reports against `/locate`. The recon coverage tables of `recon.md` 3.3 re-run with sight through glass (U3) |
 | **1B The workshop** | B1 (the game's recipe manager); B2 (glass, smooth stone, bricks; U3's windows repaired); B3 (blast furnace); B5 (stonecutter); T3 (sand, gravel, flint); K1 (buckets); A1 (diamond armour forged); T14 (a miner's clock) | blacksmith, smelter, builder | none | M | GameTests: planks keep their species; a broken pane is repaired from smelted glass. Campaign: glass made and windows repaired; diamonds spent on armour, not piling up |
 | **1C Enchanting, the anvil and trade** | C3 (sugar cane, paper, books); B11 (15 bookshelves); E3 (books applied); E4 (books, rods, shears enchanted); B9 (grindstone); B10 (merging); D2 (offers with a second cost); E5 (librarians' books); D3 (reputation, Haggler kept as a trait); D7 (the wandering trader); T23 (bottles o' enchanting); E1's pool opened to member players (Q5: yes, owner 2026-12-02) | farmer, builder, enchanter, blacksmith, trader | 1B (the recipe manager, for books and shelves); 1U (the bottle's throw) | M | GameTests: a book is applied at vanilla's cost and refused at 40 levels; a two-cost offer is bought; a trader's price falls after trades as a player's does. Campaign: level-30 offers appear; books from fishing treasure end on soldiers' gear |
 | **1D Farm, pen and food** | Step 1, the farm and the pen: M3 (sheep led home); T18 (leads); M4 (hunting); T5 and C1 (more tilled land); T21 (bone meal, composter); C2 (stems); C8 (mushrooms); C9 (apples, after a count); F15 (berries); U10 (hay bales); I3 (jack o'lanterns from C2's pumpkins); T8 (cobwebs cut, pumpkins carved). Step 2, the kitchen and trip food: F12 (kelp); F3 (trip food); F6 (enchanted golden apple, once 1G brings one); F7 (golden carrots); F8 (cake, pie); F9 (soups); K5 (milk drunk as a cure); P19 (witch drops) | farmer, carer, butcher, chef, woodcutter, cave workers, blacksmith | 1U for soups and milk (step 2); 1G for F6; arrows.md 5.3 for chickens | M: two steps of about 8 S tasks, each with its own campaign | GameTests per job step. Campaign after step 1: wool and leather in store, more food grown. After step 2: food shortages fewer than in the last campaign; milk used |
 | **1E Gear choice and small fight uses** | Step 1, gear: E7 (gear by purpose, 4.3, with the trip's purpose as a new field; L11 and L12's helmets and boots); A4 (leather for snowy trips, L10); T2 (tool swap to break blocks); W12 (mace and trident power). Step 2, fight uses: W2 (shield breaking); W10 (shield on telegraphs; scouts carry one); E8 (Punch at edges); L3's snow for S1; S1 and S2 (snowballs, eggs); W4(2) (a loaded crossbow on watch, after arrows.md); E10 (Piercing at a breach). W13's totem moved to 3D with its source | soldiers, archers, crossbowmen, scouts | 1U (throws); arrows.md for W4(2) | M: two steps | GameTests per use with a mock player on the other side. **Fight-changing:** a campaign judged with `warcheck.py`'s launch table against the last one, and hero fights watched (shields on telegraphs and snowballs on weak points make heroes easier to fight) |
 | **1F Water, fire, light and weather** | K2 (filled buckets for fallers, so L12's landing fires; pours on fire); K3 (lava fuel); L7 (an infinite pool); L6 (firefighting); U4 (lightning rods); L2 (a storm is night for remote work); L4 (the light round, after measuring); I1 (torches relit); S5 (the station bell, bought) | builder, smelter, woodcutter, recon scout, soldiers, trader | 1B (buckets); 1U (filling and pouring) | S-M | GameTests: a recon scout knocked off its pillar with a filled bucket lands unhurt; a fire in the yard is put out. Campaign: the water landing fires in the wild; no unexplained burnt trunk |
-| **1G Chests underground** | O2 for mineshafts and dungeons; O8; O9; U12 (spawners left alone until 3D, where Q6's answer (c) lets a member within 16 wake one) | miners, cave miners, cave explorers | 1A (O1's sight rule for what is "seen") | S-M | GameTests: a miner opens a chest minecart it sees and never one it does not. Campaign: saddles, name tags and golden apples reach the storehouse |
+| **1G Chests underground** | O2 for mineshafts and dungeons; O8; O9; U12 (spawners left alone until 3D, where Q6's answer (c) lets a member next to one wake it; 16 blocks is the plan reading of "next to") | miners, cave miners, cave explorers | 1A (O1's sight rule for what is "seen") | S-M | GameTests: a miner opens a chest minecart it sees and never one it does not. Campaign: saddles, name tags and golden apples reach the storehouse |
 
 These waited for the owner until the answers of 2026-12-02 (section 6). Where each now lands:
 - Q2, ranged parity and Multishot (W3, W4(3), E10): with the TNT expert, 2B;
 - Q3, sight through glass (U3): here, in 1A. Glowing (4.5): with the first Glowing source a faction uses. That is not
   W5's spectral arrows of 3E: the built hero engine already applies vanilla Glowing (a mark with glow, `HeroEffects`; a
   taunting hero, `HeroStatus.taunt`), and the slice kits use it (Ilsabet's taunt, Ambrose's hex), so it does not wait
-  for 3E. Which batch carries it is the lead's call. Darkness (L5): not yet, designed with the towers' lights in 3A;
+  for 3E: it lands in wave 1. Which wave 1 batch carries it is the plan's choice, not the owner's words, and is not
+  made yet. Darkness (L5): not yet, designed with the towers' lights in 3A;
 - Q5, the pool opened to member players (E1) and Haggler kept beside the reputation port (D3): 1C. The undead's half
   damage (M20) is dropped at the start of 3D;
 - Q6, answer (c) (G4): at the start of 3D. Until then, and for creepers, endermen, slimes and ghasts after it, a
@@ -752,10 +762,10 @@ the row is large.
 | Part | Items | Roles | Depends on | Size |
 |---|---|---|---|---|
 | **3A The vanilla parts of strategic buildings and outposts** (`strategic_buildings.md`) | U1, the ladder link: needed for ladder towers and wall walks (the first tower, `strategic_buildings.md` 3.1, climbs an inner stair and needs none). Then U2 (scaffolding, with C4 bamboo); T12 (the lookout's spyglass, its rule there); S4 (goat horns); S5 (bells at outposts); I5 (signal fires); R6 and R7 (tripwire alarms, note blocks); I4 (campfire cooking); B15 (barrels); S6 (plain banners); I10 (signs); U7 and U10 (slime or hay at a tower's foot); T4 (paths); T17 (written dispatches, with M11 ink); C10 (flowers and dyes); L1 (the night watch); R2, R4, R5, R8 (trapdoors, plates, levers, wiring); U14 (building materials, as templates ask); W3 (archers on towers, once ranged parity is in from 2B); L5 (darkness, designed with the towers' lights: the owner's answer to Q3); I7 (bedrolls); B14 (a post's chest) | builder, lookout, scouts | the buildings themselves; U1 before ladder towers and wall walks | L |
-| **3A defence-side** (Q4: allowed, owner 2026-12-02) | (D) R1 (a gatehouse with iron doors), M17 and M18 (golems; snow golems with L3's snow), R9, R10 and X11 (dispensers, pistons), X9 (lava pours), X10 and K4 (powder snow), L8 (moats). The (T) tactics among them that Q4 did not name (the piston gates of R10 and X11, X11's TNT cannons, X10 and K4's powder snow trap) still wait for the owner's pick (3.7) | builder, gatekeeper | at outposts and towers, the buildings themselves; at a main base, an attack tool that counters each one, in the same wave, checked in a campaign | M each |
+| **3A defence-side** (Q4: allowed, owner 2026-12-02, for the six things it named) | (D) R1 (a gatehouse with iron doors), M17 and M18 (golems; snow golems with L3's snow), R9 and X11 (dispenser traps, as a lead default reads "traps": `strategic_buildings.md` 13, reading 3), L8 (moats). The (T)(D) items Q4's answer did not settle stay the owner's pick (3.7; `strategic_buildings.md` 13, reading 3): X9 (lava pours), X10 and K4 (powder snow traps), the piston gates of R10 and X11, and X11's TNT cannons | builder, gatekeeper | at outposts and towers, the buildings themselves; at a main base, an attack tool that counters each one, landing with it or already there (the plan reading of "together with"), checked in a campaign | M each |
 | **3B Animals, mounts and pack animals** | The owner and rider ports (G3), with T20's saddles and sticks. M14 (cats; (D)); A3's scutes from M8; T9's brush for scutes; T18's caravans and hitching. Then M13 (dogs, *(addition)* a kennel) and A5 (wolf armour) with M9 (armadillos); V1 (horses, *(addition)* a stable) with A6 (horse armour) and T19 (name tags); V2 (donkeys, mules); V3 (llamas); V4 (camels); M5, M6, M8 (rabbits, goats, turtles). Trips planned at the ride's speed (the roll call) | animal carer (extended); scouts, messengers, hauler | G3; O2 (saddles); far-apart starts for V3 | L |
 | **3C Boats** | The rowing port (G3), then V6 (boats, chest boats, rafts; *(addition)* a dock); T10 (fishing from a boat); U9 (ice roads, late) | scouts, fishermen, traders | G3 | L |
-| **3D Structures and their raids** | G2 and G4 first (M20 with the undead's half damage dropped, Q5; G4 by Q6's answer (c), with U12's spawners). K6 and M10 (axolotls, late); U16 (sponges, late); B20 (villagers' workstations). Then O2 for every structure; O4 and O5 (outpost and mansion raids, the ROADMAP row, with corrected loot); S3 (ender pearls with a player's costs, Q1); S7 (bottles kept); M16 (allays); W13 (totems held, and handed to the best raiders, 4.2); T16 (explorer maps); T15 (scouts' maps); T13 (compasses); O6 (trial chambers, *(addition)* an expedition camp; W7 tridents, W8 the mace, W9 wind charges, E11, E12); O10 to O13 (pyramids, temples, igloos, wrecks); T9 (*(addition)* archaeology); D4 to D6, D8, D10 (*(addition)* the trading post: workstations, breeding, cures, raid defence, golems' rule); O16 and O17 (ancient cities, monuments: late); R12 (sculk sensors: late) | soldiers, cave explorer, trader, scouts | G1, G2, G3, G4 (answer (c)); 1G | L (several design passes) |
+| **3D Structures and their raids** | G2 and G4 first (M20 with the undead's half damage dropped, Q5; G4 by Q6's answer (c), with U12's spawners). K6 and M10 (axolotls, late); U16 (sponges, late); B20 (villagers' workstations). Then O2 for every structure; O4 and O5 (outpost and mansion raids, the ROADMAP row, with corrected loot); S3 (ender pearls with a player's costs, Q1; over a wall only once the owner picks it); S7 (bottles kept); M16 (allays); W13 (totems held, and handed to the best raiders, 4.2); T16 (explorer maps); T15 (scouts' maps); T13 (compasses); O6 (trial chambers, *(addition)* an expedition camp; W7 tridents, W8 the mace, W9 wind charges, E11, E12); O10 to O13 (pyramids, temples, igloos, wrecks); T9 (*(addition)* archaeology); D4 to D6, D8, D10 (*(addition)* the trading post: workstations, breeding, cures, raid defence, golems' rule); O16 and O17 (ancient cities, monuments: late); R12 (sculk sensors: late) | soldiers, cave explorer, trader, scouts | G1, G2, G3, G4 (answer (c)); 1G | L (several design passes) |
 | **3E The Nether and brewing** | N1 (portals, *(addition)* a portal post) with L9 and K2 (casting), X2 (the portal lighter) and O14 (ruined portals); N7 (its dangers); W1 and A1 (netherite gear); T20 (the strider's stick); T24 (bottles); F13 (harmful foods kept as brewing stock); (T) X8 (anchors as bombs, once picked); N2 (fortress raids); N3 (bastions, the gold rule) with A4; N4 (*(addition)* the Nether trader); N5, N6 (mobs and materials); N8 and B8 (netherite at the smithing table); C7 (the wart patch); B12, B13, P1 to P17 (brewing: the field medic as brewer, every potion, splash); W5 (spectral arrows from glowstone); X3 (fire charges); V5 (striders); I2, I3 (soul torches, glowstone); R14 (copper bulbs); E7's Nether picks; U11 (obsidian); U8 (magma floors and bubble columns, (D)) | field medic (brewer); soldiers; miners; trader; blacksmith | G1 and G4 (blaze rods, wither skulls), G2, G3 (the fireball), per-dimension look-ups, the roll call's Nether returns | L (the ROADMAP rows "Nether expeditions", "Nether fortress raids", "Netherite") |
 | **3F The End and the bosses** | O7 (strongholds, eyes of ender); A7 (carved pumpkins against endermen); C11 (chorus); (T) X6 and X7 (crystals and beds, once picked); Z1 (the dragon); N9 (the Wither) and U5 (the beacon); Z2 (End cities); V9 (elytra, with W6 rockets); B17 (shulker boxes); Z4 and P16 (dragon's breath, lingering potions) with W5 (tipped arrows); Z3 (gateways, Q1: yes); Z5 (trophies); B18 (ender chest, late); F14 (chorus as purpur) | soldiers, scouts, archers, field medic | 3E; G1 and G4 (skulls, blaze powder); G2 (shulkers, the dragon's targets) | L (the ROADMAP row "Boss raids") |
 
@@ -765,20 +775,20 @@ the row is large.
   furniture and signals: T12, S4, I5, I4, B15, I10, I7, B14, U7, U10, T4, L1; (3) the posts' alarms: R6, R7, R2, R4, R5,
   R8, and S5 once a post keeps two on duty; (4) S6 banners with C10's dyes; (5) T17 dispatches with M11; (6) U2
   scaffolding with C4, U14 as templates ask, W3 once 2B's ranged parity is in; L5's design of darkness with the
-  towers' lights. (7) The defence side ((D), allowed by the owner's answer to Q4 of 2026-12-02): at outposts and towers
-  as they are built; at a main base each only with an attack tool that counters it, in the same wave, checked in a
-  campaign.
+  towers' lights. (7) The defence side (the (D) rows Q4's answer of 2026-12-02 allowed, section 0, rule 5): at
+  outposts and towers as they are built; at a main base each only together with an attack tool that counters it (one
+  landing in the same wave or already there, the plan reading), checked in a campaign.
 - **3B:** (1) the owner port (G3) and M13 dogs with the kennel, A5 and M9; (2) the rider ports, V1 horses with the
   stable, the roll call's ride speed, T19, A6; (3) V2, V3, V4, pack animals and caravans; (4) M5, M6, M8, A3's scutes,
-  T9's brush. M14 under the defence rule of 3A's step (7).
+  T9's brush. M14's cats come home here; their defence use is the owner's pick (section 0, rule 5).
 - **3D:** (1) G2, and G4 by Q6's answer (c) (U12's spawners woken, M20's half damage dropped), with O2 for every
-  structure; (2) O4 and O5 raids with S7, M16, W13 and S3's pearls;
+  structure; (2) O4 and O5 raids with S7, M16, W13 and S3's pearls (over a wall only once the owner picks it);
   (3) maps: T13, T15, T16; (4) the trading post: B20, D4-D6, D8, D10; (5) trial chambers: O6, W7, W8, W9, E11,
   E12; (6) O10-O13 and T9. Late: O16, O17, U16, R12, K6, M10.
 - **3E:** (1) per-dimension look-ups, N1 with L9, K2, X2, O14, N7 and A4's gold piece; (2) N6 mining, N8 and B8
   netherite, W1, A1; (3) N2 fortress raids (G1, G2, G4) and the brewing they open: C7, B12, B13, P1-P17, T24, F13, W5,
-  X3, R14, I2, I3; (4) N3 bastions and N4 bartering; N5, V5, T20, U11; U8 under 3A's defence rule; X8 once the owner
-  picks it.
+  X3, R14, I2, I3; (4) N3 bastions and N4 bartering; N5, V5, T20, U11; U8's dragging moat under 3A's defence rule
+  (a moat only as the plan reading; its magma floor is the owner's pick); X8 once the owner picks it.
 - **3F:** (1) O7, strongholds; (2) Z1 with A7 and C11; (3) N9 and U5; (4) Z2, V9, B17, Z3, Z4 with P16 and W5, Z5,
   B18, F14.
 
@@ -823,27 +833,31 @@ No wave is placed in Phase 6. Vanilla is never gated, so each Phase 6 item must 
 
 ### 3.7 The `breaching.md` 13 tactics: where each would land
 
-None is planned until the owner picks it (`breaching.md` 13), except those the owner's answers of 2026-12-02 took:
-the defence tactics Q4 named (a defender's lava pours, dispenser, tripwire and pit traps, moats), allowed under the (D)
-rule of section 0, rule 5, and ender pearls over a wall, taken with Q1. The rest stay on the owner's list; this table
-only gives each one's prerequisite and the earliest wave it fits. Every one of them is vanilla, so none waits for
-Phase 6. The doc says otherwise for piston gates and TNT cannons, an error (7.2).
+None is planned until the owner picks it (`breaching.md` 13), except the defence side of the moats and traps that the
+owner's answer to Q4 (sent item 4, 2026-12-02) named, allowed under the (D) rule of section 0, rule 5: moats, as
+named, and pit traps, tripwire traps that fire dispensers and dispenser traps, as `strategic_buildings.md` 13, reading
+3, reads "traps" (a lead default, owner may overrule; `breaching.md` 13's dated note says the same). The rest stay on
+the owner's list, a defender's lava pours, buried TNT, powder snow traps, piston gates, obsidian-faced walls and ender
+pearls thrown over a wall included; this table only gives each one's prerequisite and the earliest wave it fits. Every
+one of them is vanilla, so none waits for Phase 6. The doc said otherwise for piston gates and TNT cannons, an error
+(7.2), fixed in `breaching.md` 13 on 2026-12-02.
 
 | Tactic | Earliest wave | Prerequisite |
 |---|---|---|
-| Lava pours; lava walls | 3A | buckets (1B), a gatehouse; a defender's pour allowed by Q4 (2026-12-02); a raider's pour and lava walls, which Q4 did not name, still the owner's pick |
+| Lava pours; lava walls | 3A | buckets (1B), a gatehouse; every lava use, a defender's pour included, still the owner's pick (Q4's answer did not name lava) |
 | Fire on wooden buildings | 2B | flint and steel |
 | Splash and lingering potions thrown | 3E; 3F | brewing; dragon's breath |
 | Cobweb traps | 1D | shears |
-| Pit traps | 3A | allowed by Q4 (2026-12-02), under the (D) rule of section 0, rule 5 |
-| Tripwire traps with dispensers or buried TNT | 3A | redstone wiring, 2B; dispenser and tripwire traps allowed by Q4 (2026-12-02), under the (D) rule; buried TNT under a plate the owner's pick until the lead decides whether Q4's tripwire traps include it (6, Q4) |
-| Moats | 3A | allowed by Q4 (2026-12-02), under the (D) rule of section 0, rule 5 |
+| Pit traps | 3A | allowed by Q4's "traps" (2026-12-02) as a lead default reads them, under the (D) rule of section 0, rule 5 |
+| Powder snow traps | 3A | K4's buckets, a snowy base, X10's rule that NPCs avoid only powder snow they have seen; the owner's pick |
+| Tripwire traps with dispensers or buried TNT | 3A | redstone wiring, 2B; tripwire traps that fire dispensers allowed by Q4's "traps" (2026-12-02) as a lead default reads them, under the (D) rule; buried TNT under a plate or a wire still the owner's pick (at a faction's own base it breaks the rule that no NPC places TNT there, `breaching.md` 6.5; `strategic_buildings.md` 13, reading 3) |
+| Moats | 3A | named in Q4's answer (2026-12-02), so allowed under the (D) rule of section 0, rule 5; a dragging moat (U8) counts as one only as the plan reading; a moat of lava stays the owner's pick |
 | Obsidian-faced walls | 3E | casting |
 | Piston gates | 3A | a gatehouse |
 | Sapping (tunnelling under a wall) | 2B | none |
 | Scaling with dirt pillars | 2B | none |
 | Scaling with ladders | 3A | U1 |
-| Ender pearls over a wall | 3D | S3's pearls (Q1: yes, 2026-12-02; a raider crossing a wall is named in the recommended answer the owner took) |
+| Ender pearls over a wall | 3D | S3's pearls (Q1, 2026-12-02, settled pearls as an item and for travel; a raider's throw over a wall is still the owner's pick) |
 | Wind charges | 3D | G1 |
 | Fishing rods to pull | 2B | the hook entity |
 | Snowballs and eggs off a ledge | 1E | 1U's click path (the throw itself lands in 1E for blazes and weak points) |
@@ -942,7 +956,7 @@ needs. The first rows:
 | Shield | a shooter closing (built); a hero's wind-up or ground mark, a lit TNT or a hissing creeper within 6 blocks | swordsmen, scouts | shield toward the threat | what it sees |
 | Snowball, egg | a blaze in range; an enemy hero whose snowball weak point its side has seen work. (T): an enemy within 2 blocks of a lethal edge | soldiers of a snowy base | own side not in the line | a weak point seen to trigger, carried home |
 | Goat horn, bell | enemy soldiers seen from a tower or outpost; the alarm starts | lookout, any member at home | the horn's cooldown; the bell never rung with its own bell-weak hero within 8 | what it sees |
-| Ender pearl (Q1: yes, S3) | a raider at a wall it cannot pass; a scout cornered | raiders, scouts | only where a player's pearl could land; the 5 damage taken | what it sees |
+| Ender pearl (Q1: yes, S3) | a scout cornered; a raider at a wall it cannot pass only once the owner picks that (T) tactic (3.7) | raiders, scouts | only where a player's pearl could land; the 5 damage taken | what it sees |
 
 Every trigger reads only what the NPC sees or carries, or what its faction knows at home (4.5).
 
@@ -989,7 +1003,7 @@ This is not defence tuning: it is the council knowing what it owns.
   visible. A potion in hand or an effect's swirls are, but the estimate counts faces and gear only, as the owner set it. A totem seen to pop, or a potion seen thrown, is at most a line in the faction's chat. It never feeds the
   estimate, which keeps the council's model as the owner set it.
 - **The hard defence is unchanged.** These are new counts, not new weights on the old ones. Any row marked (D) follows
-  the owner's answer to Q4 (section 0, rule 5): at the main base only with the attack tool that counters it.
+  the owner's answer to Q4 (section 0, rule 5): at the main base only together with the attack tool that counters it.
 
 ### 4.5 The knowledge rule, sense by sense
 
@@ -1082,7 +1096,7 @@ These are rules that help or hurt only NPCs, or only players.
 | Fighters break blocks with their weapon (no tool swap) | players | live | T2 | 1E |
 | An NPC deep in a mine knows the hour | NPCs | live, small | T14 (a clock) or accept | 1B |
 | Powder snow is never a surprise to an NPC: paths read the block | NPCs | live | keep while no powder snow trap exists. Before X10 is built, NPCs avoid only powder snow they have seen someone sink in, or poured themselves | 3A |
-| Glass, panes and iron bars blind NPC eyes; players see through | players | live | U3's sight fix (Q3: yes, owner 2026-12-02) | 1A |
+| Glass, panes and iron bars blind NPC eyes; players see through | players | live | U3's sight fix (Q3: yes, owner 2026-12-02; iron bars, the plan reading) | 1A |
 | Darkness never limits NPC sight; a player sees little at night | NPCs | live | not yet: designed with the towers' lights (Q3, owner 2026-12-02; L5) | 3A |
 | A player's arrow flies at 3.0 and a bolt at 3.15; an NPC's at 1.6 and 2.2, and it shoots only within 16 and 20 blocks | players | live | ranged parity (Q2: yes, owner 2026-12-02) | 2B |
 | Multishot fires one bolt for an NPC, three for a player | players | live | three bolts with ranged parity (Q2: yes) | 2B |
@@ -1109,23 +1123,23 @@ These are rules that help or hurt only NPCs, or only players.
 | Trapped chests count only player openers; NPCs never open a lid | NPCs | not used | if chests ever trigger anything, an NPC taking counts as an opener | — |
 | An ender chest is per player | players | not used | one per NPC UUID, never per faction | 3F |
 | Soldiers never press a button outside a door; a player does | players | latent | any NPC presses an outside button (R1) | 3A |
-| Monster spawners wake only near a player | players | live | a member within 16 wakes one (Q6's answer (c), G4); left as vanilla until then | 3D |
+| Monster spawners wake only near a player | players | live | a member next to one wakes it (Q6's answer (c), G4; "within 16" is the plan reading); left as vanilla until then | 3D |
 | Sculk shriekers answer only players | players | kept | not for factions | — |
 | A vanilla pet teleports to a far owner | — | port | the pet, not the NPC, teleports, as a player's does (6.1) | 3B |
 | Signal fire smoke exists only on the client | — | port | an NPC sees it only within its sight reach (I5) | 3A |
-| A player-built golem never targets a player; a golem taking the faction's side goes beyond vanilla | — | addition | M17: allowed by the owner's answer to Q4 (2026-12-02), the same for a member player's golem as for an NPC's | 3A |
+| A player-built golem never targets a player; a golem taking the faction's side goes beyond vanilla | — | addition | M17: the plan reading of the "golems" Q4's answer allowed (2026-12-02), which the owner may overrule; the same for a member player's golem as for an NPC's | 3A |
 
 ### 5.2 Balance risks
 
 | Risk | Why it matters | The rule that holds it |
 |---|---|---|
 | **Totems of undying** | Each saves its holder once. Handed to heroes and the best raiders, they make raids and hero fights longer | The only source is evokers (mansion raids, 3D) and the rare raid: a real limit. One per holder, in the off hand, so a swordsman gives up its shield to hold one. Never counted by the enemy council. A hero holding a totem is saved as anyone is; its boss rules' last stand comes after. Watch hero fights in 3D's campaign |
-| **Ender pearls** (Q1: allowed, owner 2026-12-02) | A raider over a wall, a scout out of a corner. They would have broken the standing no-teleport rule; the owner allowed them with a player's costs | The player's full cost: 5 damage, a 1 s cooldown, the endermite chance, and only where a player's pearl could land. The supply is limited (endermen, bartering) |
+| **Ender pearls** (Q1: allowed, owner 2026-12-02) | A raider over a wall, a scout out of a corner. They would have broken the standing no-teleport rule; the owner allowed them with a player's costs. A raider's throw over a wall is still a (T) tactic, the owner's pick (3.7) | The player's full cost: 5 damage, a 1 s cooldown, the endermite chance, and only where a player's pearl could land. The supply is limited (endermen, bartering) |
 | **Elytra** | A vantage over an enemy yard with no tech level; the Phase 6 drone loses its point | A pass counts nobody. A watch needs the recon's full length over the yard: rockets, in archers' range. No chest loot holds an elytra (checked; End ships show them in item frames, *unverified*), and repairs need phantom membranes (checked; G1 plus a member player's nights). Never past the 128-block sight |
 | **Mounted archers** | Kiting from horseback outranges foot soldiers | Fighting stays on foot in the first cut: riders dismount at the rally point (6.1). Mounted combat is a later design with the owner's word |
 | **Beds in the Nether and the End** | A power-5 blast on demand | Only as (T) against the dragon. Never placed or slept in there otherwise. The own-side rule of `breaching.md` 6.5 applies |
 | **Ranged parity** (Q2: yes, owner 2026-12-02) | Archers hit harder and reach farther. On walls and towers this strengthens the defence most | It lands with the TNT expert (2B), so attack and defence grow together, and judge it with the launch table |
-| **Golems, dogs, cats, iron gates, moats, traps** (Q4: allowed, owner 2026-12-02) | Each makes a base harder to take, against "a hard defence, no tuning" | (D): at outposts and towers now, as they are built. At a main base only together with an attack tool that counters each one (breaching, ladders, pearls), in the same wave, checked in a campaign. Counted by a recon as seen |
+| **Golems, dogs, cats, iron gates, moats, traps** (Q4: golems, gates, moats and traps allowed, owner 2026-12-02; dogs and cats not named, the owner's pick) | Each makes a base harder to take, against "a hard defence, no tuning" | (D): at outposts and towers now, as they are built. At a main base only together with an attack tool that counters each one (the TNT breach; ladders and pearls over a wall once the owner picks them), landing with it or already there (the plan reading), checked in a campaign. Counted by a recon as seen |
 | **Kill experience and loot (G1)** | Kills start to feed the faction's pool: more enchanting, Looting drops | The same rule a player has. Watch the pool's growth in 1K's campaign |
 | **Mending and books** | Gear lasts longer; soldiers get better enchantments | Books come from fishing treasure and librarians at vanilla's prices. The anvil's 40-level cap holds |
 | **Trial vaults per member** | A party of 8 opens a vault 8 times with 8 keys | Keys, one per spawner wave, are the limit, as for 8 players. Default 6.1 |
@@ -1133,7 +1147,7 @@ These are rules that help or hurt only NPCs, or only players.
 | **Potions** | Strength and Regeneration swing fights | Brewing waits for the Nether and G1. A drink is invisible to the enemy council (4.4) |
 | **Horses and the roll call** | Mounted members come back sooner than planned | Trips are planned at the ride's speed (4.5) |
 | **Shields on telegraphs; snowballs on weak points** | Heroes become easier for NPCs to fight | The same tools a player has. Watch hero fights in 1E's campaign |
-| **Fire, lava, TNT carts** | Faster, crueller raids | All (T): the owner's picks, each with the own-side rule. Only a defender's lava pour is settled, by Q4 (3.7) |
+| **Fire, lava, TNT carts** | Faster, crueller raids | All (T): the owner's picks, each with the own-side rule. None is settled: Q4's answer did not name lava (3.7) |
 | **Monsters for factions (Q6: answer (c), owner 2026-12-02)** | Waking spawns round members fills every base and road with monsters at night, and costs tick time | The owner's answer (c) wakes them only at a structure a party is at, and at spawners within 16; the open-world port (b) would come only after a performance check and the light round (L4) |
 
 ### 5.3 Order: attack and defence grow together
@@ -1143,9 +1157,11 @@ The knowledge live check saw 2 of 15 settlement raids take their target, and the
 - Wave 1 gives both sides small tools that do not change the war's shape. Its fight-changing batch (1E) is checked with
   the launch table.
 - The TNT expert (2B) lands before any defence-side item.
-- Defence-side items (D) are allowed (Q4, owner 2026-12-02): at outposts and towers as those are built, which have no
-  walls; at a main base each only together with an attack tool that counters it, in the same wave, checked in a
-  campaign.
+- Defence-side items (D) that Q4's answer named are allowed (owner 2026-12-02): at outposts and towers as those are
+  built; at a main base each only together with an attack tool that counters it (landing with it or already there,
+  the plan reading), checked in a campaign. The home watchtower stands inside the walls: defence on the tower itself
+  is allowed now, defence on the walls, gates and ground round it needs its counter (`strategic_buildings.md` 13,
+  reading 1, a lead default).
 - Ranged parity (Q2: yes, owner 2026-12-02) lands with 2B.
 
 ## 6. Questions for the owner
@@ -1160,15 +1176,36 @@ six and `strategic_buildings.md` 12's five); the letters answer the art options 
 
 | Owner's item | Question here | Decision |
 |---|---|---|
-| 4 "allow them" | Q4 (also `strategic_buildings.md` question 5) | allowed, with a counter at the main base |
-| 5 "default" | Q1 | the recommended answer |
+| 4 "allow them" | Q4 (also `strategic_buildings.md` question 5) | option (b): allowed at outposts and towers now, at the main base only together with a counter |
+| 5 "default" | Q1 | the default as sent (item 5); the raider's pearl over a wall was not in it and stays the owner's pick |
 | 6 "yes to all" | Q2 and Q5 | yes to every part |
-| 7 "Yes" | Q3 | yes, as recommended |
+| 7 "Yes" | Q3 | yes to sent item 7 (glass, Glowing; darkness later); iron bars are the plan reading |
 | 8 "default" | Q6 | answer (c) |
 | 1 to 3 | none | `strategic_buildings.md` 12 |
 
-Each question keeps its text as asked, followed by the decision and what it settles. No row of this plan waits for a
-question now.
+**What the owner saw.** The owner did not see the question texts below. The lead sent a shorter merged list, and only
+what that list says is the owner's decision. Its items for this document, verbatim (the lead's words, not the owner's;
+the bold of the sent text is left out; item 4 is quoted in Q4's decision):
+
+* Sent item 5: "Instant-travel items: portals and end gateways yes; ender pearls yes, with the player's costs; chorus
+  fruit no."
+* Sent item 6: "Rules that only one side has today: (a) NPC arrows get player speed and range (1.6 today versus a
+  player's 3.0), and Multishot fires 3 bolts. This lands with the TNT expert. (b) Zombies and skeletons stop dealing
+  half damage to NPCs once structure raids begin. (c) Player members can use the faction's shared experience.
+  (d) Villagers' reputation applies to NPC traders too, and the Haggler discount stays as a trait."
+* Sent item 7: "Seeing like a player: NPCs see through glass (arrows still stop at it) yes; the Glowing effect shows
+  targets through walls yes; darkness and night come later, with tower lighting."
+* Sent item 8: "Where monsters spawn: (a) Leave it as vanilla, so factions far from you never meet them. (b) Every
+  member counts as a player everywhere. This is the most player-like, but it brings many more monsters and costs
+  server performance. (c) Members count as players only at a structure they're raiding or exploring, and next to a
+  spawner. This is my default: it brings back blaze rods, wither skulls, pillagers, witches and guardians, while
+  creepers, endermen, slimes and ghasts still appear only near you."
+
+Each question below keeps this document's own text, longer than what the owner saw, followed by the decision and what
+it settles. Where this plan reads more into an answer than the sent item says, it says so ("the plan reading", or
+"lead default (owner may overrule)"). The waves, batches and numbers a decision gives are the plan's placing unless the
+sent item names them (sent item 6 names the TNT expert, sent item 7 the tower lighting). No row of this plan waits for
+a question now.
 
 **Q1. Vanilla items that move you in one step: may NPCs use them as a player does?**
 
@@ -1188,11 +1225,13 @@ Your standing rule allows NPCs no teleport except stuck recovery. Your newest wo
   so we add them. A raider uses one to cross a wall; a scout uses one to escape a corner.
 - **Chorus fruit: no.** A random jump is no plan. It is never eaten as a meal either.
 
-**Decided (owner, 2026-12-02): "default".** The recommended answer stands as written: portals and gateways yes; ender
-pearls yes, with the player's costs added for NPCs; chorus fruit no. Settles N1 and Z3 (places anyone walks into), S3
-(pearls, 3D, the earliest wave 3.7 gives them), F14 (never an escape item), the pearl trigger of 4.2 and the pearl port
-of 5.1. The standing rule "no teleport except stuck recovery" keeps these three exceptions, each a player's own way to
-travel.
+**Decided (owner, 2026-12-02): "default".** The default of sent item 5 stands: portals and end gateways yes; ender
+pearls yes, with the player's costs (added for NPCs); chorus fruit no. The recommended text above also names two uses
+the sent item did not: a raider crossing a wall and a scout escaping a corner. A raider throwing a pearl over an enemy
+wall is a `breaching.md` 13 tactic and stays the owner's pick (section 0, rule 5; 3.7). The scout's escape is the plan
+reading of "pearls yes". Settles N1 and Z3 (places anyone walks into), S3 (pearls as an item and for travel, 3D), F14
+(never an escape item) and the pearl port of 5.1; the pearl trigger of 4.2 for a scout follows as the plan reading. The
+standing rule "no teleport except stuck recovery" keeps these three exceptions, each a player's own way to travel.
 
 **Q2. Ranged parity: give NPC archers the player's arrow speed and range, and Multishot's three bolts?**
 
@@ -1204,10 +1243,10 @@ NPC archers would hit harder and reach farther, from walls and towers most of al
 walls do, and judge it with the launch table.
 
 **Decided yes (owner, 2026-12-02): "yes to all"** (with Q5). NPC arrows get the player's speed and range, a bolt the
-player's 3.15, and Multishot fires three bolts. It lands with the TNT expert (2B) and is judged with the launch table.
-Settles W3, W4(3) and E10 (all in 2B). Archers on towers then outrange the ground as a player there does (W3, 3A);
-`strategic_buildings.md` reads this as the way height adds reach, with its tower factor kept off fight ranges (its
-section 13, reading 4).
+player's 3.15, and Multishot fires three bolts. It lands with the TNT expert (2B); the plan judges it with the launch
+table. Settles W3, W4(3) and E10 (all in 2B). Archers on towers then outrange the ground as a player there does (W3,
+3A); `strategic_buildings.md` reads this as the way height adds reach, with its tower factor kept off fight ranges
+(its section 13, reading 4, a lead default).
 
 **Q3. Sight like a player's eyes: glass, Glowing and darkness?**
 
@@ -1223,11 +1262,12 @@ Today:
 - **Darkness: not yet.** Design it with the watchtowers' lights in 3A: it changes every night recon, every alarm and
   every night raid.
 
-**Decided yes (owner, 2026-12-02): "Yes".** All three parts as recommended. (a) Glass now: NPC eyes see through glass,
-panes and iron bars, arrows and ranged target choice still collide, and the recon coverage tables of `recon.md` 3.3 are
-re-run (U3, batch 1A). (b) Glowing: a glowing enemy is seen through walls within the eyes' reach, by NPCs as by players
-(4.5). It does not wait for W5's spectral arrows of 3E, since heroes already apply vanilla Glowing; where it lands is
-in 3.1. (c) Darkness: not yet, designed with the towers' lights in 3A (L5, P9).
+**Decided yes (owner, 2026-12-02): "Yes".** All three parts of sent item 7. (a) Glass: NPC eyes see through glass
+and panes (and iron bars, the plan reading), arrows and ranged target choice still collide, and the recon coverage
+tables of `recon.md` 3.3 are re-run (U3; the plan puts it now, in batch 1A). (b) Glowing: a glowing enemy is seen
+through walls within the eyes' reach, by NPCs as by players (4.5). It does not wait for W5's spectral arrows of 3E,
+since heroes already apply vanilla Glowing; where it lands is in 3.1. (c) Darkness: not yet, designed with the
+towers' lights in 3A (L5, P9).
 
 **Q4. Defence-side vanilla against the hard defence?**
 
@@ -1247,21 +1287,40 @@ each only in the same wave as an attack tool that answers it (the TNT breach, la
 campaign.
 
 **Decided (owner, 2026-12-02): "allow them".** `strategic_buildings.md` 12 (question 5) recommended none for now, so
-the owner was offered two options: (a) none for now, decided after the TNT breaching round; (b) allow them at outposts
-and towers now, and at the main base only together with an attack tool that counters each one, in the same wave,
-checked in a campaign. The answer is (b), as stated; the other document's default is overruled. The owner's standing
-rule "keep a hard defence" (2026-11-25) holds, since no main-base item comes without its counter. Golems taking the
-faction's side (M17, M18), an addition beyond vanilla, are allowed under it. Settles the defence side of every (D) row
-(section 0, rule 5; 3.3's defence side; 5.2; 5.3). The `breaching.md` 13 tactics the question named (moats, lava pours,
-dispenser, tripwire and pit traps) are settled for defenders, under the same pairing rule. A (T) tactic it did not name
-stays the owner's pick (3.7), among them a raider's lava pour, lava walls, a piston gate, an obsidian-faced gate, a
-TNT cannon and a powder snow trap. `strategic_buildings.md` 13 (reading 3) reads the answer the same way. What it
-leaves to the lead:
-- whether a home watchtower, which stands inside the walls, counts as "towers" (allowed now) or as the main base
-  (paired with a counter);
-- whether a counter built in an earlier wave (the TNT breach of 2B) meets "in the same wave" for an item of 3A;
-- whether buried TNT under a plate, which `breaching.md` 13 puts inside its "tripwire traps", is settled with them.
-  Until the lead decides, this plan keeps it the owner's pick (3.7).
+the owner was sent item 4, verbatim: "Defence buildings (gatehouses, wall walks, archers outranging from height, traps,
+golems, moats). The two documents disagree: (a) None for now; decide after the TNT breaching round. This is my default,
+since you chose to keep the hard defence. (b) Allow them at outposts and towers now, and at the main base only together
+with an attack tool that counters each one." The answer is (b); the other document's default is overruled. The owner
+did not see the list above: dogs and cats, lava pours and the golems' side were not in the sent item. The owner's
+standing rule to keep the hard defence (2026-11-25) holds, since no main-base item comes without its counter. It
+settles the six things sent item 4 named, under that rule (section 0, rule 5; 3.3's defence side; 5.2; 5.3). It does
+not settle:
+- golems taking the faction's side (M17, M18), an addition beyond vanilla: the plan reading of "golems", which the
+  owner may overrule;
+- dogs in a garrison and cats in the yard (M13, M14), and the other (D) rows the six do not name: the owner's pick
+  (section 0, rule 5);
+- lava pours, and every other `breaching.md` 13 tactic outside what "traps" and "moats" cover: the owner's pick (3.7).
+
+What the answer leaves open is `strategic_buildings.md` 13's one list; this plan follows it, with the same numbers:
+1. The home watchtower (lead default, owner may overrule; the lead will ask): defence on the tower itself is allowed
+   now with no paired counter; defence on the main base's walls, gates and ground needs its counter. The recommended
+   text's "no walls there" does not hold for it, since it stands inside the walls.
+2. "Together with" (closed: the plan reading): a counter landing in the same wave or already there, so the TNT breach
+   of 2B meets it for a 3A item a breach can open (not a water moat, where a charge breaks nothing); each pairing is
+   checked in a campaign.
+3. What "traps" covers (lead default, owner may overrule): pit traps, tripwire traps that fire dispensers, and
+   dispenser traps. Moats are named, so a water moat is settled; a magma or bubble ditch (U8's dragging moat) counts
+   as a moat only as the plan reading; a moat of lava and U8's magma gateway floor are not settled. A defender's lava,
+   buried TNT under a plate or a wire (which at a faction's own base also breaks the rule that no NPC places TNT
+   there, `breaching.md` 6.5), powder snow traps, cobweb traps, piston and obsidian-faced gates, and every attack-side
+   tactic (ender pearls thrown over a wall, scaling with dirt or ladders, a TNT cannon, a raider's lava pour) stay the
+   owner's pick (3.7).
+4. Archers from height (lead default, owner may overrule): through ranged parity's real arrow flight (Q2), never
+   through the tower factor.
+
+What follows for the counters is in that section too: the counters available are the TNT breach and shears on
+tripwires (T8); ladders and pearls over a wall count only once the owner picks them; so a main-base wall walk and a
+main-base moat (the breach is no counter to water) have no settled counter yet.
 
 **Q5. Three rules only NPCs have today, older than equal treatment?**
 
@@ -1306,7 +1365,8 @@ arrives, and a miner who wakes a dungeon spawner deals with it as a player would
 check and the light round (L4).
 
 **Decided (owner, 2026-12-02): "default".** Answer (c): members count as players only at a structure they are raiding
-or exploring and at a spawner within 16; creepers, endermen, slimes and ghasts stay round the player. It lands with G2
+or exploring and at a spawner within 16 (the sent item said "next to a spawner"; 16 is vanilla's spawner range, the
+plan reading); creepers, endermen, slimes and ghasts stay round the player. It lands with G2
 at the start of 3D. Settles G4 (3.0), U12, M20, O4, N2 and 2B's gunpowder, and takes the Q6 wait off the ROADMAP's
 fortress and boss raid rows (they still wait for G1 and G2). (b) would come only after a performance check and the
 light round (L4), as recommended.
@@ -1314,16 +1374,16 @@ light round (L4), as recommended.
 ### 6.1 Decided by default (the owner may revisit any)
 
 These defaults stand; none of them was asked. The owner's answers of 2026-12-02 changed only the two rows that waited
-for a question (monster spawners, by Q6; golems, by Q4) and narrowed the first row (the tactics Q1 and Q4 named),
-each marked "changed" below.
+for a question (monster spawners, by Q6; golems, by Q4) and narrowed the first row (the traps and moats Q4's answer
+named), each marked "changed" below.
 
 | Matter | Default | Why |
 |---|---|---|
-| `breaching.md` 13 tactics | Each stays the owner's pick, except those Q1 and Q4 named: ender pearls over a wall, and the defenders' moats, lava pours, dispenser, tripwire and pit traps (changed by those answers, 2026-12-02; section 0, rule 5); 3.7 gives each one's wave | that design's own rule |
+| `breaching.md` 13 tactics | Each stays the owner's pick, except the defence side of the traps and moats Q4's answer named: moats, as named (a dragging moat only as the plan reading), and pit traps, tripwire traps that fire dispensers and dispenser traps, as a lead default reads "traps" (changed by that answer, 2026-12-02; section 0, rule 5; `strategic_buildings.md` 13, reading 3). Lava, buried TNT and ender pearls over a wall stay the owner's pick; 3.7 gives each one's wave | that design's own rule |
 | Trial vaults | Each member opens a vault once, as each player does (the vault keeps each opener's UUID); each opening spends a key | equal treatment; keys and openers are the limit |
 | Village raids started on purpose (Bad Omen) | Not in this plan. Ominous bottles are kept as trophies and never eaten. Factions defend a village where they have a trading post | vanilla starts a raid only for a player; doing it for factions would be a new feature, not a vanilla use |
 | Chests in a living village's houses | Left alone. Abandoned villages and unpeopled structures are looted. Leaders' personalities may change this in Phase 4 | a player may take them, but it would turn every trader's village into a target |
-| Monster spawners | Left alone until the start of 3D; from then a member within 16 wakes one as a player does (changed by Q6's answer (c), 2026-12-02); never an NPC experience farm | G4 by answer (c) |
+| Monster spawners | Left alone until the start of 3D; from then a member next to one wakes it as a player does (changed by Q6's answer (c), 2026-12-02; "within 16" is the plan reading); never an NPC experience farm | G4 by answer (c) |
 | Pets of NPCs | Teleport to a far owner as a player's pet does | the pet moves, not the NPC; the same rule as a player's pet |
 | Piglins | Attack a member without a gold piece, as they attack such a player | equal treatment (G2) |
 | Endermen | Anger at an NPC's gaze as at a player's; a carved pumpkin stops it for both | equal treatment (G2) |
@@ -1338,7 +1398,7 @@ each marked "changed" below.
 | Sleep | NPCs never skip the night; sleeping is Phase 5 | only players skip it in vanilla |
 | A hero's weak points | Learnt only by seeing them trigger | the knowledge rule |
 | Dogs and horses | The animal carer tames and breeds them; no new role | fewer roles; the carer already keeps animals |
-| Golems | A faction's golem takes its side against enemy soldiers, a member player's as an NPC's; at a main-base gate only with its counter (changed by Q4's answer, 2026-12-02) | M17 |
+| Golems | A faction's golem takes its side against enemy soldiers, a member player's as an NPC's (the plan reading of Q4's "golems", which the owner may overrule); at a main-base gate only together with its counter (changed by Q4's answer, 2026-12-02) | M17 |
 | A faction's fall | Its dogs and horses stay tame with no owner; an adopted golem goes back to vanilla's rules where it stands; what a member kept in its own ender chest (B18) is gone with it | the owner's rule that a faction dies with its last base; M21 |
 
 ## 7. Notes for the lead
@@ -1366,7 +1426,7 @@ This table is kept as the audits and the plan stood. The owner answered Q1, Q4 a
 
 This plan does not edit these; each is for the lead.
 - **`docs/design/breaching.md` 13** puts piston gates and TNT cannons "with the tech tree of phase 6". Both are vanilla
-  redstone, so by the owner's rule they need no tech level, ever.
+  redstone, so by the owner's rule they need no tech level, ever. (Fixed in `breaching.md` 13 on 2026-12-02.)
 - **`docs/design/breaching.md` 13** also says "Flame bows setting roofs alight". A burning arrow lights TNT, campfires
   and candles, never wood (7.1).
 - **`docs/design/breaching.md` and `docs/design/arrows.md`** count on creepers for gunpowder and on skeletons for
@@ -1399,16 +1459,19 @@ This plan does not edit these; each is for the lead.
 
 ### 7.3 Counts
 
-Counted from the inventory's Wave column. A row can sit in more than one wave (for example "1E; 3E"), so the columns
-add up to more than the rows.
+Counted from the inventory's Wave column, except the two Marked columns, which count the rows that carry the marker
+anywhere in the row (in the Wave column alone, 13 and 19). A row can sit in more than one wave (for example "1E; 3E"),
+so the columns add up to more than the rows.
 
 | Rows | Built | Wave 1 | Wave 2 | Wave 3 | Phases 4-5 | Not for factions | Waiting on a question | `arrows.md` | Marked (D) | Marked (T) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 280 | 18 | 79 | 21 | 157 | 25 | 27 | 0 | 3 | 20 | 28 |
+| 280 | 18 | 79 | 21 | 157 | 25 | 27 | 0 | 3 | 20 | 29 |
 
 Recounted by script on 2026-12-02 after the owner's answers (section 6): the nine rows that waited on a question
 now have their waves (W3, W4 and E10 joined 2B; S3, U12 and L5 joined wave 3; U3, E1 and M20 only lost the question
-beside waves they had), so wave 2 went from 18 to 21 and wave 3 from 154 to 157.
+beside waves they had), so wave 2 went from 18 to 21 and wave 3 from 154 to 157. Recounted again the same day when
+the record was checked against the text the owner saw: S3 is now marked (T), since a raider's pearl thrown over a wall
+is a `breaching.md` 13 tactic that sent item 5 did not settle, so Marked (T) went from 28 to 29.
 
 ## 8. Critique (2026-11-26)
 

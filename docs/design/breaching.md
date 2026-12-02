@@ -250,7 +250,8 @@ does not wait for a breach: a party that gets in by the gate goes on, and an unu
    rebuild them from the storehouse once the alarm is over. A broken door is put back even when none is stored (the
    builder crafts one).
 4. **Remember.** A breached base notes the side and the material that failed; a cautious leader may answer with
-   stronger walls or a moat later (proposals in 13).
+   stronger walls or a moat later (proposals in 13; a water moat's defence side is allowed since 2026-12-02, at the
+   main base only together with its counter: 13's note).
 
 A player defending a base may do all of this too, and a player raiding one meets all of it.
 
@@ -431,21 +432,37 @@ heroes start aiming at edges.
 ## 13. Using what they have to full advantage: further tactics (PROPOSED, not committed)
 
 The owner's "they may use the resources they have to full advantage" opens more player-like tactics. Each line is a
-proposal for the owner to pick from; none is planned work until the owner chooses it.
+proposal for the owner to pick from; none is planned work until the owner chooses it. The note at the end of this
+section (2026-12-02) says which defence-side lines the owner's answer of that day allows, and which of those rest on a
+lead default the owner may overrule; the lines it bears on end with their status in italics, and a line without one
+stays a proposal.
 
 - **Lava buckets**: raiders pour lava into a gateway or onto defenders on a wall; defenders pour it down on a breach.
+  *Still the owner's pick, both sides.*
 - **Fire**: a flint and steel on an enemy's wooden houses, doors and lumber stacks; Flame bows setting roofs alight.
 - **Splash and lingering potions**: Harming, Poison, Weakness and Slowness thrown by soldiers once the faction brews.
 - **Cobweb traps**: webs placed in a gateway or a breach to hold raiders under the archers (webs from shears).
-- **Pit traps**: a pit dug under a gateway, covered by an open trapdoor or a carpet.
+  *Still the owner's pick.*
+- **Pit traps**: a pit dug under a gateway, covered by an open trapdoor or a carpet. *Defence side allowed as a lead
+  default reading of "traps", owner may overrule (2026-12-02 note).*
+- **Powder snow traps**: a trench of powder snow before a gate, its own soldiers in leather boots (powder snow from
+  snowy slopes, or a cauldron left out in the snow). NPC paths avoid powder snow by the block today, so the trap would
+  catch players and never NPCs until they avoid only powder snow they have seen (`vanilla_coverage.md` X10, K4).
+  *Still the owner's pick.*
 - **Tripwire traps**: dispensers with arrows, or buried TNT under a pressure plate, on the approach to the gate.
-- **Water moats** dug round the walls so a charge at the wall's foot sits in water and breaks nothing.
+  *Dispensers on a wire: defence side allowed as a lead default reading of "traps", owner may overrule (2026-12-02
+  note). Buried TNT: still the owner's pick.*
+- **Water moats** dug round the walls so a charge at the wall's foot sits in water and breaks nothing. *Defence side
+  allowed (2026-12-02 note).*
 - **Blast-resistant walls**: an obsidian-faced gate or wall for a faction that was breached (obsidian made with water
-  on lava, or mined with a diamond pickaxe).
-- **Piston gates**: a sticky-piston gate that defenders close from inside (with the tech tree of phase 6).
+  on lava, or mined with a diamond pickaxe). *Still the owner's pick.*
+- **Piston gates**: a sticky-piston gate that defenders close from inside (vanilla, so never behind a tech level;
+  `vanilla_coverage.md` R10, fixed 2026-12-02: this line said "with the tech tree of phase 6").
+  *Still the owner's pick.*
 - **Sapping**: tunnelling under the wall at player speed to come up inside the yard.
 - **Scaling**: soldiers pillar up the outside of a wall with dirt, or place ladders, to get over it.
 - **Ender pearls**: thrown over a wall by a raider (the mod's rule against NPC teleporting would need an exception).
+  *Still the owner's pick: the owner's yes to pearls of 2026-12-02 covers the item and travel, not this.*
 - **Wind charges**: knock defenders off a wall top, or open a door or press a button from range (from trial chambers).
 - **Fishing rods**: hook a defender on a wall and pull it off.
 - **Snowballs and eggs**: knock a player or a soldier off a ledge (they push, as vanilla's do).
@@ -455,13 +472,36 @@ proposal for the owner to pick from; none is planned work until the owner choose
 - **Respawn anchors** as an Overworld bomb (after Nether expeditions).
 - **Beds and end crystals against the Ender Dragon**, as players fight her (ROADMAP phase 3's End raid).
 - **TNT minecarts** sent down rails into a base (with the rail engineer of phase 2).
-- **TNT cannons**: dispensers and water that throw lit TNT over a wall (with the tech tree of phase 6).
+- **TNT cannons**: dispensers and water that throw lit TNT over a wall (vanilla, so never behind a tech level;
+  `vanilla_coverage.md` X11, fixed 2026-12-02: this line said "with the tech tree of phase 6").
+  *Still the owner's pick.*
 - **Darkness**: breaking an enemy base's torches at night so monsters spawn inside.
 - **Gunpowder by trade**: the trader buys gunpowder from a wandering trader near the base, when one offers it.
 - **Economic raids**: trampling or burning an enemy's farms, killing its pen animals, blocking its mine shafts.
 - **Luring**: leading the Hollow's monsters, or a summoned Wither, toward an enemy base.
 - **Boats and minecarts as traps**: a monster or a soldier pushed into a boat cannot walk out (vanilla's own cheese,
   so heroes would need an answer before NPCs use it).
+
+**Note of 2026-12-02: what the owner's answer allows here.** The lead sent the owner a merged list whose item 4 read
+"Defence buildings (gatehouses, wall walks, archers outranging from height, traps, golems, moats)", with option "(b)
+Allow them at outposts and towers now, and at the main base only together with an attack tool that counters each one".
+The owner answered "allow them". What that allows in this section, with the readings of `strategic_buildings.md` 13
+(the one list of what the answer leaves open):
+- the defence side of the water moats ("moats" is in the sent item) and, as a lead default the owner may overrule
+  (reading 3, what "traps" covers), of the pit traps, of the tripwire traps that fire dispensers and of dispenser
+  traps: allowed at outposts and towers, and at the main base only together with an attack tool that counters each
+  one. The plan reads "together with" as a counter landing in the same wave or already there (reading 2), and each
+  item's own design names its counter (`strategic_buildings.md` 2.2). The counters named so far are this document's
+  breach (X1 to X3) and shears on tripwires (`vanilla_coverage.md` T8). The breach is no counter to a water moat (a
+  charge in water breaks nothing), so a main-base moat, like a main-base wall walk, has no named settled counter yet.
+  The home watchtower counts as a tower only for defence on the tower itself; on the base's walls, gates and ground a
+  trap or a moat needs its counter (reading 1, a lead default the owner may overrule; the lead will ask).
+- nothing else. Lava in any form (lava buckets, a defender's pour, lava walls, a moat of lava), buried TNT under a
+  pressure plate or a tripwire, powder snow traps, cobweb traps, piston gates and obsidian-faced walls or gates stay
+  proposals for the owner's pick. Buried TNT at a faction's own base would also break 6.5's "Never at home"; an outpost
+  is not a base, so that rule does not reach a post, but there too buried TNT stays the owner's pick. Every attack-side
+  tactic stays a proposal too: ender pearls thrown over a wall (the owner's yes to pearls covers the item and travel,
+  not this), scaling, sapping, a TNT cannon, a raider's lava pour and the rest of the list.
 
 ---
 
@@ -481,7 +521,9 @@ below, and the owner may still overturn either:
    gates mob explosions, so a hero's explosive moves (`HEROES_V2.md` 6.18).
 
 The further tactics of section 13 are proposals, not questions: none is planned until the owner picks one, and none
-is needed for the TNT expert.
+is needed for the TNT expert. The one exception is the defence side of the moats and traps that 13's note of
+2026-12-02 names, allowed by the owner's answer of that day (the traps as a lead default reads "traps", which the
+owner may overrule).
 
 ---
 
