@@ -5442,7 +5442,7 @@ animation and timing files are new.
 | `herosrc/parts/accessories/sleeve_kunai.json` | new: a spare kunai hidden inside his left forearm, for his kunai flip (below) |
 | generated | `geo/hero` (65 bones of the 100 budget, 173 cubes of the 300, 82 of the 130 beyond the fine distance), `textures/entity/hero` (256x128 texture and glow mask; no `_p2` texture: nothing of his changes colour), `heroes/*.visual.json`, `animations/hero/tobimaru_usugumo.animation.json`, `data/factionclash/hero_timings/tobimaru_usugumo.json` |
 | `render/hero_previews.py` | a climber II's climb down in the acrobat's locomotion film; his captions (`OWN_CAPTIONS`) |
-| `tests/test_tobimaru.py` | 14 tests (below) |
+| `tests/test_tobimaru.py` | 15 tests (below) |
 
 ### His look
 
@@ -5506,7 +5506,7 @@ form's hit ticks when the counts match).
 | `move.log_swap` | 0.7 s | light | 8 / 2 / 6 | a flinch inward; the hop back with the knees tucked and both blades crossed before his face (`hit` 8, `log_swap`: the decoy stays), `cast` 9, down in a low crouch |
 | `move.shadow_dash` | 2.5 s | heavy | 16 / 6 / 30 | a quick seal, a sprinter's crouch pitched far forward with the blade trailing (the tell); the dash, one long stride frozen in the air with the right arm thrown across his front (`hit` 16, `dash_slice`), the cut carried through on the other stride, the brake on deep knees (`cast` 21: a string's next dash starts here); after the last, his weak point: down on the right knee (the `kneel` sound, the move's `end`), the blade arm across the front knee, the head bowed, panting; up, the right foot set back on its spot |
 | `move.night_strikes` | 1.6 s | light | 8 / 16 / 10, hits 8, 13, 18, 23 | Nightfall's followup, starting on its pose: he reappears with a backhand cut from his right to his left, the kunai drawn back and stabbed in, a rising backhand cut from low left to high right, both blades raised and plunged down together on deep knees; a `blade_swish` a tick before each |
-| `ultimate` | 4.5 s | ultimate | 30 / 32 / 30 | Nightfall: sunk low with the eyes shut over a seal before the chest while the smoke column rises; the seal raised slowly over his head, trembling; the eyes open sharp at 1.25 s, and the seal torn apart as both arms sweep down and out and he drops into the deepest crouch (`hit` 30: darkness, he vanishes; `nightfall_strike`); unseen, he coils low turned to his right, the blade cocked at his shoulder (`cast` 61: Night Strikes starts here) |
+| `ultimate` | 4.5 s | ultimate | 30 / 32 / 30 | Nightfall: sunk low with the eyes shut over a seal before the chest while the smoke column rises; the seal raised slowly before his masked mouth at arm's length, trembling; the eyes open sharp above it at 1.25 s, and the seal torn apart as both arms sweep down and out and he drops into the deepest crouch (`hit` 30: darkness, he vanishes; `nightfall_strike`); unseen, he coils low turned to his right, the blade cocked at his shoulder (`cast` 61: Night Strikes starts here) |
 | `phase.2`, `phase.3` | 0.9, 1.1 s | - | - | inside the 1.0 s and 1.2 s transitions: the hand seal (`hand_seal`) raised before his face, torn apart as the smoke bursts round him ("...You see me? Then see three."); the left hand hooks the mask at his chin and drags it down to his neck (`mask_pull`), the chin up, the face bared ("No more hiding.") |
 | `intro` | 1.5 s | - | - | "drops from above into a crouch" (the start rule keeps the clip's first frame on his stance): the dip, the spring (root +5 px, the `intro` sound), tucked tight at the top (+11), the legs reaching down, the landing in a crouch with the left hand on the ground and the blade up behind (`vfx:land_dust`), the head up, eyes on the challenger ("Leave. This is the only warning.") |
 | `victory`, `taunt` | 2.0, 1.5 s | - | - | the blade flicked down clean, standing tall and turned half away, a cold glance back over his shoulder and a quiet `hm`; the kunai levelled at the enemy's face, an `hm` and a slow shake of the head ("You're loud.") |
@@ -5540,6 +5540,33 @@ form's hit ticks when the counts match).
   for two ticks between the stride and the brake), the right foot lifted on the way into and out of the kneel and set
   down before the stance, the intro's halfway rise.
 
+### Clear of his head and masks, measured exactly
+
+The sampled clearance depth of `grips.animation_problems` never passes half a cube's thinnest side, so it cannot see a
+thin band crossed (Ilsabet's lesson: her helm's plates). Measured with the exact overlap (`grips.worst_overlap`, 15
+separating axes) on every tick of his own clips as first committed, his arms went through his head and his cloth masks
+where his hands rise: Night Strikes' last strike raised both fists before his face with the left bracer 3.2 px into his
+head and 3.5 px into the half mask; Nightfall's seal held over his brow put a bracer 1.5 px into his head, a forearm 1.6
+px and an upper arm 1.7 px into the half mask and an upper arm 2.2 px into the lowered mask's ring; Backstab's raised
+fist put the bracer 1.6 px into the mask's side; smaller crossings in `phase.3`'s grab (0.9 px into his head), the taunt
+and the scarf adjust. Six arm poses were re-solved with that overlap in the solver's cost (beyond 0.2 px): `tob.ns_high`
+(the fists raised to his brow beside his face, the blades pointing down), `tob.bs_rise` (the fist out beside his head),
+`tob.nf_raise`, `tob.p3_grab` (against his head only: the half mask is hidden from phase 3's first tick), `tob.ta_point`
+and `tob.q_scarf2`.
+
+**Nightfall's seal is raised before his masked mouth now, not over his head.** His hands cannot reach over his head: the
+shoulder sits 7.5 px above the chest's pivot and the arm reaches about 17.5 px, while the crown is 21.3 px up and the
+forearms must pass outside a head 11.8 px wide; every target over the crown or before the brow either missed by several
+pixels or came to rest before his eyes. Held at arm's length before the mask, the seal leaves his eyes clear, so their
+sharp opening at 1.25 s reads. The clip's description and the README say so.
+
+After the re-solve, on every tick of his own clips: his arms at most 0.2 px into his head, his forearms, hands and props
+at most 0.21 px into the half mask and at most 0.06 px into the lowered mask, and his upper arms at most 0.81 px into
+the half mask (the crouching scan's raised arm; the taunt 0.52) and 0.88 px into the lowered mask's ring (the dash's
+stride), the idle quirks aside for the lowered mask (Open items). No hit tick, marker or key time moved; his timing file
+changed only its source hash; Backstab and Night Strikes still start on the pose their move leaves him in (`tob.ss_low`
+and `tob.nf_coil` are unchanged).
+
 ### Generator additions (every other hero builds and previews byte for byte as before)
 
 - **`render/hero_previews.py`**: an acrobat who is also a climber II or III films `climb_idle > climb_down` after the
@@ -5559,7 +5586,7 @@ and Night Strikes after Nightfall, the only way they play), `ultimate.gif` (with
 and mantle, and the climber II's climb down). The lineup now has him between the Wither and Yugen (alphabetical), at 1.78
 blocks.
 
-### Tests (596 -> 610: `tests/test_tobimaru.py`, 14)
+### Tests (596 -> 611: `tests/test_tobimaru.py`, 15)
 
 - His one body: adult, male, slim, 98, no phase changes it, no tail; the kit is the fixture's; the budgets.
 - Every move's and the ultimate's frames equal the kit's (Night Strikes' four strikes at ticks 8, 13, 18, 23), the
@@ -5567,6 +5594,11 @@ blocks.
 - His own clips pass every rule on every base (the 19, with `escape`, no `ultimate.loop`); both blades clear of his body
   on every tick.
 - Backstab and Night Strikes start on the pose their move leaves him in.
+- His arms clear of his head and both masks, measured exactly on every tick of his own clips: arms (the blades while
+  drawn) at most 0.5 px into his head; forearms, hands and props at most 0.5 px into the half mask and the lowered mask,
+  upper arms at most 1.0 px (the shoulder meets the band's side at the jaw, as in the core's own `emote.wave`, 0.83).
+  Not against the half mask: `phase.3` and Shadow Dash (phase 3 hides it); not against the lowered mask: `phase.3` (it
+  holds the band raised by scale, which the skeleton does not apply) and the idle quirks (they play out of a fight).
 - The lowered mask: hidden before phase 3 and shown from it while the mask is hidden; under the chin and behind the face
   plane at rest; `phase.3` starts it raised to the mask's place and size and ends it at rest.
 - The sleeve kunai: inside the forearm at rest on four bases; out past the fingers and turning in the flip; back at rest
@@ -5586,6 +5618,9 @@ leg). A first draft of that last case turned the arm 40 degrees the other way an
 from his body and is no defect, so it was replaced. The mask case first failed with an error (a missing track); the test
 now asserts the tracks first, so it fails as a failure.
 
+In the second commit, each of Night Strikes' raised blades, Nightfall's raised seal and Backstab's raised fist put back
+as first solved fails `test_arms_clear_of_his_head_and_masks_exactly`.
+
 ### Checks run
 
 `herogen build tobimaru_usugumo` (65 bones, 173 cubes, 256x128 texture); `herogen check tobimaru_usugumo` (all of 14.2,
@@ -5603,6 +5638,16 @@ suite, 610 tests, OK. `anim-previews --core` and `--styles`, `render-previews` a
 nothing they read changed (the one shared file, `render/hero_previews.py`, is read only by the hero previews and the
 tail rule, both checked above).
 
+After the exact clearance work (the six re-solved arm poses, Nightfall's description, the new test): `herogen build
+tobimaru_usugumo` and `check tobimaru_usugumo` OK, his clips' rules on every base 0 problems and the blades' body
+clearance on every tick; `check --all --style` OK (the old NOTE only); `build --check --all` OK (every other hero byte
+for byte as committed); his previews re-rendered (`move_backstab`, `move_night_strikes`, `ultimate`, `string`,
+`moments`, `idles` and `sheet` changed) and `hero-previews tobimaru_usugumo --check` OK; `hero-previews --lineup
+--check` OK (his stance is unchanged); `tests.test_tobimaru`, 15 tests, OK; then all ten sabotage cases, each
+`failures=1` and every file restored byte for byte, and the Python suite, 611 tests, OK. The other heroes' preview
+checks and `anim-previews --locomotion --check` ran before this work (above) and were not rerun: no shared file changed
+since.
+
 ### Decisions
 
 1. **His kit is the fixture's verbatim** (as the other slice heroes').
@@ -5615,6 +5660,9 @@ tail rule, both checked above).
 5. **The approved scarf is kept** (`accessories/scarf`); its tails are left to the engine's procedural sway, not keyed.
 6. **The intro jumps and drops into its crouch** from his stance: the start rule keeps the first frame on the stance.
 7. **Followups start on their move's pose**, so the chains play without a pop.
+8. **His arms are measured exactly against his head and masks** (the second commit), and six arm poses re-solved, rather
+   than leaving the sampled clearance to speak for his thin cloth bands; Nightfall's seal moved before his masked mouth
+   because no hand can reach over his head.
 
 ### Open items
 
@@ -5628,6 +5676,13 @@ tail rule, both checked above).
   out, so no film chains the dashes; in game the next dash starts at the brake (`cast` 21).
 - **The scarf** sways only by the engine's procedural lag in game; a longer, chained scarf tail that trails in the clips
   would be a new part (left: the approved look keeps `accessories/scarf`).
+- **His upper arms at the jaw band**: at most 0.81 px into the half mask (the crouching scan, the taunt) and 0.88 px
+  into the lowered mask's ring (the dash's stride), allowed up to 1.0 px. The shared clips do the same and more: the
+  style's `attack.2` and `attack.3` put the upper arm 0.76 and 1.03 px into the lowered mask's ring, the core's
+  `emote.wave` 0.83 px into the half mask; a jaw-band-aware variant is a shared decision for later.
+- **The idle quirks against the lowered mask** (not measured by the test): the scarf adjust puts the right bracer 0.72
+  px into the lowered mask's fold and the crouching scan the upper arm 1.04 px into its side. They play out of a fight,
+  so normally without it (as Kagenori's `personal.3` under his helmet).
 - **In game**: the lowered mask turning with his head over the scarf, the sleeve kunai's toss, and the invisible moves'
   decoys copying the clips want a look in the client.
 - Not run here (Gradle and Java are off limits in this task): the Java suites (`HeroAssetsTest`, `BuiltinHeroesTest`,

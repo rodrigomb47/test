@@ -9,7 +9,7 @@ sheet.png: every clip of his own animation file as a filmstrip, each in the phas
 move_kunai_fan.gif, move_shadow_step.gif, move_smoke_bomb.gif, move_shadow_clones.gif (phase 2), move_log_swap.gif (phase 2), move_shadow_dash.gif (phase 3): one per move, over combat.idle, with the hit and cast ticks
 move_backstab.gif: Shadow Step > Backstab (Backstab never plays alone: it follows Shadow Step from the end of its active part)
 move_night_strikes.gif: Nightfall > Night Strikes (the ultimate's followup, from the end of its active part)
-ultimate.gif: Nightfall (the seal raised into the column of smoke, the seal torn apart as the darkness falls, coiled unseen in the dark) and Night Strikes after it
+ultimate.gif: Nightfall (the seal raised before his masked mouth in the column of smoke, the eyes snapping open above it, the seal torn apart as the darkness falls, coiled unseen in the dark) and Night Strikes after it
 string.gif: the twin_blades string attack.1-3 (backhand slash, kunai stab and slash, the whirl), then Shadow Step > Backstab; Shadow Dash follows itself, and the shared films leave a move's followup of itself out
 moments.gif: intro (the drop into a crouch: "Leave. This is the only warning."), phase.2 (the hand seal, the smoke), phase.3 (the mask pulled down: "No more hiding."), taunt, victory, last_stand, escape (over the run)
 idles.gif: personal.1-3 over move.idle, the weapons away (the scarf adjust, the crouching scan, the kunai flip: a spare kunai slid out of his left sleeve, tossed turning and caught)

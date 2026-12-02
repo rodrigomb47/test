@@ -1265,19 +1265,19 @@
             0
           ],
           "arm_r": [
-            -83.4,
-            -11.4,
-            -2.1
+            -84.6,
+            -3.5,
+            -5.0
           ],
           "forearm_r": [
-            -117.1,
-            5.6,
+            -106.4,
+            15.3,
             0.0
           ],
           "hand_r": [
-            31.6,
-            -48.1,
-            33.2
+            26.2,
+            -37.7,
+            31.7
           ],
           "arm_l": [
             -78.5,
@@ -3189,34 +3189,34 @@
             0
           ],
           "arm_r": [
-            -76.6,
-            -22.5,
-            -3.8
+            -103.2,
+            -12.1,
+            -4.6
           ],
           "forearm_r": [
-            -106.9,
-            -2.6,
+            -70.2,
+            9.4,
             0.0
           ],
           "hand_r": [
-            32.6,
-            -51.1,
-            31.0
+            27.0,
+            -39.3,
+            21.8
           ],
           "arm_l": [
-            -88.2,
-            75.6,
-            40.7
+            -99.2,
+            -62.7,
+            -44.9
           ],
           "forearm_l": [
-            -94.5,
-            -52.9,
+            -45.6,
+            51.6,
             0.0
           ],
           "hand_l": [
-            47.9,
-            -60.0,
-            -27.5
+            39.1,
+            60.0,
+            34.0
           ]
         },
         "knees": 0,
@@ -3414,7 +3414,7 @@
         ]
       },
       "tob.nf_raise": {
-        "_comment": "Nightfall's tell: the seal raised high over his head, the chest lifted, the head tipped back into the column of smoke.",
+        "_comment": "Nightfall's tell: the seal raised before his masked mouth at arm's length, the chest lifted, the head tipped back a little into the column of smoke, the eyes above the seal.",
         "extends": "twin_blades.stance",
         "bones": {
           "leg_r": [
@@ -3468,34 +3468,34 @@
             0
           ],
           "arm_r": [
-            -127.8,
-            -20.0,
-            8.2
+            -71.7,
+            -18.6,
+            2.2
           ],
           "forearm_r": [
-            -40.0,
-            -4.1,
+            -80.7,
+            -6.1,
             0.0
           ],
           "hand_r": [
-            80.0,
+            64.3,
             -60.0,
-            18.8
+            30.2
           ],
           "arm_l": [
-            -127.4,
-            5.8,
-            -11.7
+            -74.1,
+            10.1,
+            -7.2
           ],
           "forearm_l": [
-            -54.3,
-            -9.7,
+            -81.9,
+            -0.1,
             0.0
           ],
           "hand_l": [
-            80.0,
-            -27.7,
-            -0.7
+            54.6,
+            -24.0,
+            5.8
           ]
         },
         "knees": 0,
@@ -3762,19 +3762,19 @@
             19.6
           ],
           "arm_l": [
-            -56.8,
-            61.3,
-            29.6
+            -52.9,
+            56.9,
+            33.2
           ],
           "forearm_l": [
-            -98.8,
-            -25.3,
+            -96.8,
+            -25.4,
             0.0
           ],
           "hand_l": [
-            45.9,
+            50.0,
             -60.0,
-            -22.9
+            -22.7
           ]
         },
         "knees": 0,
@@ -4892,18 +4892,18 @@
             5.0
           ],
           "arm_l": [
-            -97.3,
-            -18.2,
-            -68.0
+            -98.2,
+            -17.2,
+            -52.7
           ],
           "forearm_l": [
             -1.0,
-            39.7,
+            34.2,
             0.0
           ],
           "hand_l": [
             80.0,
-            -49.0,
+            -60.0,
             23.6
           ]
         },
@@ -5208,19 +5208,19 @@
             -2
           ],
           "arm_r": [
-            -28.2,
-            -22.3,
-            -18.1
+            -26.2,
+            -19.4,
+            -14.2
           ],
           "forearm_r": [
-            -113.4,
-            -11.8,
+            -114.4,
+            -11.9,
             0.0
           ],
           "hand_r": [
-            80.0,
+            76.1,
             60.0,
-            -13.8
+            -16.4
           ],
           "arm_l": [
             8.7,
@@ -6356,7 +6356,7 @@
         ]
       },
       "ultimate": {
-        "description": "Nightfall (the ultimate, a nova of 8: Darkness for everyone near, invisible for 2 s; 1.5 / 1.6 / 1.5 s; Night Strikes follows): sunk low with the eyes shut over a seal before the chest as the column of smoke rises round him (0.3 s); the seal raised slowly over his head, the chest lifted and the head tipped back into the smoke (0.9 s), trembling; the eyes open sharp at 1.25 s, and at 1.40 s (hit, tick 30) the seal is torn apart and both arms swept down and out as he drops into the deepest crouch: the darkness spreads and he is gone; unseen in the dark he coils low and turned to his right, the blade cocked back at his shoulder (2.5 s, cast at 2.95 s, tick 61: Night Strikes starts here); up into his crouch by 4.5 s if nothing follows.",
+        "description": "Nightfall (the ultimate, a nova of 8: Darkness for everyone near, invisible for 2 s; 1.5 / 1.6 / 1.5 s; Night Strikes follows): sunk low with the eyes shut over a seal before the chest as the column of smoke rises round him (0.3 s); the seal raised slowly before his masked mouth at arm's length, the chest lifted and the head tipped back a little into the smoke (0.9 s), trembling; the eyes open sharp above it at 1.25 s, and at 1.40 s (hit, tick 30) the seal is torn apart and both arms swept down and out as he drops into the deepest crouch: the darkness spreads and he is gone; unseen in the dark he coils low and turned to his right, the blade cocked back at his shoulder (2.5 s, cast at 2.95 s, tick 61: Night Strikes starts here); up into his crouch by 4.5 s if nothing follows.",
         "length": 4.5,
         "class": "ultimate",
         "keys": [

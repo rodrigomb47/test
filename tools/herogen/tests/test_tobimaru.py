@@ -1,10 +1,11 @@
 """C4: Tobimaru Usugumo, the quiet ash ninja, the eighth slice hero with his own source, art and signature animations.
 
 His one body (the owner's rule), his moves' frames equal to his kit's (Night Strikes' four strikes, the ultimate's
-followup; Backstab, Shadow Step's), his sound markers, his clips' rules on every base and both blades clear of his
-body; the mask he pulls down in phase 3 (headwear/half_mask_down: a phase part over the mask, which phase.3 raises to
-the mask's place and drags down); the spare kunai hidden in his sleeve that his kunai flip slides out
-(accessories/sleeve_kunai); the climber II's climb down in his locomotion film."""
+followup; Backstab, Shadow Step's), his sound markers, his clips' rules on every base, both blades clear of his body
+and his arms clear of his head and both masks (measured exactly); the mask he pulls down in phase 3
+(headwear/half_mask_down: a phase part over the mask, which phase.3 raises to the mask's place and drags down); the
+spare kunai hidden in his sleeve that his kunai flip slides out (accessories/sleeve_kunai); the climber II's climb down
+in his locomotion film."""
 import json
 import os
 import unittest
@@ -121,6 +122,40 @@ class TobimaruTest(unittest.TestCase):
         """The reversed short blade and the kunai clear of his body on every tick of his own clips."""
         self.assertTrue(grips.prop_cubes(self.model, "l"))   # the kunai is a prop of the left hand
         self.assertEqual(grips.animation_problems(self.hero, self.b, self.own, self.lookup, every=1), [])
+
+    def test_arms_clear_of_his_head_and_masks_exactly(self):
+        """With the exact overlap (grips.worst_overlap, C4: the sampled depth cannot see a thin band crossed), on every
+        tick of his own clips: his arms (bracers and hands, and the blades while drawn) at most 0.5 px into his head;
+        his forearms, hands and props at most 0.5 px into the half mask and the lowered mask, his upper arms at most
+        1.0 px (the shoulder meets the band's side at the jaw, as in the core's own emote.wave, 0.83). The half mask
+        is hidden in phase 3, so phase.3 and Shadow Dash (phase 3 only) are not measured against it; phase.3 holds
+        the lowered band raised by scale in his hand, which the skeleton does not apply, and the idle quirks play out
+        of a fight, so neither is measured against the lowered mask."""
+        arm_bones = set(grips._subtree(self.model, ["arm_r", "arm_l"]))
+        arms = [c for c in self.model.cubes if c.bone in arm_bones]
+        head = [c for c in self.model.cubes if c.bone == "head" and c.part == "base"]
+        mask = self.cubes_of({"mask", "fine_mask"})
+        down = [c for c in self.model.cubes if "mask_down" in c.bone]
+        self.assertTrue(head and mask and down)
+        for clip in self.own.clips:
+            if clip.name.startswith("sec."):
+                continue
+            bands = []
+            if clip.name not in ("phase.3", "move.shadow_dash"):
+                bands.append(("mask", mask))
+            if clip.name != "phase.3" and not clip.name.startswith("personal."):
+                bands.append(("lowered mask", down))
+            for t, pose, drawn in grips.clip_poses(clip, self.lookup, self.d, 1):
+                mine = arms if drawn else [c for c in arms if "weapon" not in c.bone]
+                upper = [c for c in mine if c.bone.startswith("arm_")]
+                lower = [c for c in mine if not c.bone.startswith("arm_")]
+                world = self.sk.world(pose)
+                checks = [("head", mine, head, 0.5)]
+                for label, band in bands:
+                    checks += [(label, lower, band, 0.5), (label, upper, band, 1.0)]
+                for label, a, b, limit in checks:
+                    v, k = grips.worst_overlap(world, a, b)
+                    self.assertLessEqual(v, limit, (clip.name, round(t, 2), label, k))
 
     def test_followups_start_where_their_move_leaves_him(self):
         """Backstab starts on Shadow Step's pose at the end of its active part (where the move runner starts it) and
