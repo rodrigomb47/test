@@ -1,7 +1,8 @@
 # Arrows: archers use them up, and bases start with plenty
 
-Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, and T2,
-the starting stock and the base's arrows, built 2026-12-02 (section 11.1); T3-T13 not built.**
+Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
+the starting stock and the base's arrows, and T3, carry and restock (shots still free), built 2026-12-02 (section
+11.1); T4-T13 not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -867,9 +868,10 @@ never used up). Built as 4.3, 6.10 and 6.11 say, with these details and differen
   `Logistics.storedArrows` plus `Logistics.carriedArrowsAtHome`: the backpacks of the base's members that
   `FactionDirector.seenAtHome` sees, never a member the roll call has away and never a soldier's own arrow slot (a
   hero's kit arrow lives there; it is no stock). `Logistics.measure` takes the campaign data in a new overload; the
-  old one reads it from the server. **Every arrow item counts for now** (one predicate, `Logistics.isArrow`, for the
-  store, the backpacks and the dump), a tipped arrow with a beneficial effect included: T3, which classes arrows
-  (2.1), narrows it to the arrows a soldier would shoot, so a Healing arrow in store never holds back the blacksmith.
+  old one reads it from the server. In T2 every arrow item counted (one predicate, `Logistics.isArrow`, for the
+  store, the backpacks and the dump), a tipped arrow with a beneficial effect included; **T3 narrowed it** to the
+  arrows a soldier would shoot (`Quiver.shootable`, below), so a Healing arrow in store never holds back the
+  blacksmith.
 - The shortage line reads `ArrowRules.shortage` (on below 128, off from 192) and says "arrows are running low (N in
   the storehouse and quivers at home, TREND)", TREND being the ledger's forecast as for food ("-40/day, gone in about
   3.2 days"); it ends with "arrow stock recovered". The resupply clause comes with T9 and T11.
@@ -891,6 +893,82 @@ never used up). Built as 4.3, 6.10 and 6.11 say, with these details and differen
 - Not covered by a GameTest: the one-line call in `FactionDirector.settlement` (the director does not run in the
   GameTest world, and switching the campaign on would run recruitment and raids on the test base). The live check's
   old-save day (9.4, T13) covers it.
+
+**T3 (2026-12-02): carry and restock, with shots still free.** Archers and crossbowmen carry their arrows in the
+backpack and shoot only while they have one they would shoot at their target. A shot is still a free copy (nothing
+taken from the stack) and still `DISALLOWED`, until T4 and T5. Built as 2.1, 2.2 (the read side), 3.1, 3.2 and 6.11
+say, with these details and differences (the code is the truth):
+
+- `npc/Quiver` classes a stack by `ArrowRules.kind` from its `PotionContents` (a spectral arrow is special) and reads
+  the backpack: `shootable` (an arrow item that is neither a hero's kit arrow nor `NEVER`), `count`, `has(npc, target)`
+  (the kit arrow, or a backpack arrow whose `ArrowRules.drawOrder` at this target is not `NOT_SHOT`; with no target,
+  any shootable arrow) and `draw(npc, weapon, target)`, which in T3 returns a copy of the first arrow by draw order and
+  leaves the stack as it is. `NpcRangedAttackGoal.armed()`, `NpcMeleeAttackGoal.ranged()` and
+  `FactionNpc.performRangedAttack` read it, so an archer with only Healing arrows, or with only Harming arrows facing a
+  husk, does not shoot and fights in melee with its bow in hand, as an archer with no arrow did before.
+- `Quiver.freePlain`: a weapon for which vanilla's `EnchantmentHelper.processAmmoUse` gives 0 for a plain arrow
+  (Infinity). Its quiver is 1 plain arrow (`ArrowRules.quiverTarget`); it keeps any special arrows it holds besides,
+  and takes only plain ones at the storehouse.
+- The keep rule lives in `Job.keptPerSlot`, not in `GuardJob.keep`. A hook, `Job.quiverKeep()`, is 0 for every job;
+  `GuardJob` returns its quiver target, which is 0 for a soldier that is not ranged or that holds a kit arrow. That
+  many shootable arrows are kept across every arrow item together, special stacks first; arrows above it and any
+  `NEVER` arrow are cargo. While it is drafted (until its march home) the quiver is the raid quiver.
+- Top-up (`GuardJob.topUpQuiver`, by `ArrowRules.take`): at every `STORAGE` visit, after the unload, to the home quiver
+  with no reserve; and at `RAID_RETURN`'s stop, after the unload (which leaves the raid quiver's extra arrows as
+  cargo), to the home quiver. Special arrows are taken first, then plain, with `FactionStorage.extract` (never more
+  than asked). `upgradeEquipment`'s arrow block is gone: arrows are not equipment.
+- The stock last seen (`GuardJob.arrowsSeen`, saved, -1 when absent): after a visit, the arrows of the kinds it takes
+  that the storehouse still holds. A visit that took none while it is still below the trip's line records 0 (also
+  when it had no room, or the store held only kinds it does not take), so it never walks back and forth. The trip
+  below 16 (`ArrowRules.restockNow`, at home by `RollCall.inHomeArea`, with no target) starts from `patrol`; its walk
+  reads "Walking to the storehouse for arrows".
+- `RAID_STOCK` (appended to the state enum): a drafted soldier that is ranged, holds no kit arrow and carries fewer
+  than a raid quiver goes there first; any other raider goes straight to `RAID_TRAVEL`, as before. It tops up to
+  `war.raidQuiverArrows`, never taking the stock below `war.arrowReserve`, then marches. `run` keeps it as a raid state,
+  and a raid called off during it sends the soldier to `STORAGE`. It marches with what it has when it has not reached
+  the stand 600 ticks after the stop began (`GuardJob.RAID_STOCK_TICKS`; not saved, so a reload starts the 600 again).
+- The old one-arrow slot holds a hero's kit arrow only. `setAmmo` with a kit arrow sets it, with an empty stack clears
+  it, and with any other arrow puts the arrow in the backpack (two GameTests still hand an NPC a plain arrow that way).
+  At load, a non-kit `FcAmmo` goes into the backpack read from the same tag, so a second load gives one arrow, not
+  two. With no room it waits in `FactionNpc.ammoOverflow`: it is dropped on the NPC's first tick (after the
+  fallen-faction check, so a member that dies with its faction drops it with its death loot), and **written back as
+  `FcAmmo` if the NPC is saved before that tick**, so it is never lost.
+- Peripherals: a recruit's bill arrow must be shootable (a Healing arrow is not taken as the bill) and goes into its
+  backpack; it fills its quiver at its first storehouse visit (the job starts in `STORAGE`). A member player's sneak +
+  right-click with arrows hands the whole stack over, up to the room in the backpack; an arrow the archer would never
+  shoot at an enemy is refused, with a message. `/fc admin spawn` gives a ranged NPC `war.quiverArrows` plain arrows.
+  The dump gives each NPC `arrows` (its shootable backpack arrows) and `kitArrow` (whether it holds one) in place of
+  `ammo`, and the inspector shows "kit arrow" and "arrows: N".
+- Config: `war.quiverArrows` 48 (8-64), `war.raidQuiverArrows` 64 (16-128), `war.arrowReserve` 64 (0-512).
+- Tests: `GameTestBases.quiver(npc, n)` (or a stack) puts arrows in the backpack, and the six `setAmmo` calls on
+  ordinary archers use it. `saveReloadKeepsIdentityWithoutStacking` finds its spectral arrow in the backpack, once,
+  after a double load; `oneArrowIsNeverConsumed` (5 Poison arrows) and `crossbowmanChargesAndFires` (5 plain) still
+  count 5 after their shots; the T2 ledger test's slot arrow is a kit arrow. New in `ArrowGameTests`:
+  `anArcherWithNoArrowsDoesNotShoot` (with an empty backpack, only Healing arrows, or only Harming arrows at a husk:
+  no arrow of its own in 240 ticks and a husk struck in melee; plain arrows shoot; a mixed backpack draws plain at a
+  husk and Harming at a living enemy, nothing used up), `anArcherRestocksFromTheStorehouse` (100 in store, 40
+  spectral and 60 plain; the archer with 2 plain and 5 Healing leaves with 48, the 40 spectral first, its Healing
+  arrows deposited, 54 left and seen; with 78 it keeps 48 across both kinds and deposits 30; below 16 it goes at once
+  and comes back with 48; with the store emptied it goes once, records 0 and does not go again in 400 ticks),
+  `aRaiderTakesAFullQuiverButLeavesTheReserve` (two archers with no arrow, drafted before their jobs ran: 36 between
+  them, 64 left, both march and neither goes on patrol or to an ordinary visit first) and
+  `anOldSavesArrowMovesToTheBackpack` (one arrow after a double load, not saved back under the slot's key; a kit arrow
+  stays in the slot; with a full backpack the arrow is not dropped while the NPC joins the world, lies at its feet
+  once after its first tick, and is written back if the NPC is saved before that tick).
+- Sabotaged, each failing its test (9.3's rows that belong to T3, plus the rest of what T3 adds): `NEVER` arrows treated
+  as special, Harming arrows drawn at the undead and `Quiver.has` accepting any arrow item (each fails
+  `anArcherWithNoArrowsDoesNotShoot`; 9.3 names `arrowsThatWouldHelpTheTargetAreNotShot`, which comes with T4's
+  shots); the keep rule keyed per item (78 kept, the spectral arrows and the plain ones each up to 48), the below-16
+  trip ignoring the stock last seen (a second walk to the empty storehouse) and `Logistics.isArrow` counting every
+  arrow item (also failing `theBasesArrowsAreTheStoreAndQuiversAtHome`), each failing
+  `anArcherRestocksFromTheStorehouse`; the reserve ignored (64 and 36 taken) and the draft going straight to
+  `RAID_TRAVEL` (nothing taken), each failing `aRaiderTakesAFullQuiverButLeavesTheReserve`; and, failing
+  `anOldSavesArrowMovesToTheBackpack`, `FcAmmo` dropped at load, a double load adding it twice (the backpack read
+  without clearing it first), the waiting arrow not reset at load (two dropped), dropped during the load, never
+  dropped on the first tick, and not written back on a save before that tick. The drop during the load is caught by
+  the write-back check (the NPC there is saved before it joins the world), not by the count at its feet.
+- Not covered by a GameTest: a raid called off during `RAID_STOCK`, the 600-tick cap, `RAID_RETURN`'s top-up, the
+  Infinity quiver of 1, the hand-over and `/fc admin spawn`. The live check (T13) watches them.
 
 ## 12. Critique (2026-11-25)
 

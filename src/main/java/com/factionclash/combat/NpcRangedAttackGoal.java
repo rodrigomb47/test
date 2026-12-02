@@ -9,8 +9,9 @@ import net.minecraft.world.item.BowItem;
 import java.util.EnumSet;
 
 /**
- * Archer attack using one equipped arrow that is never consumed (spec 9). Draw time and shot are tied to the
- * bow's real use animation so the visible shot matches the damage.
+ * Archer attack with the arrows in its backpack (spec 9; docs/design/arrows.md 2.2: since task T3 it shoots only while
+ * it has an arrow it would shoot at its target). Draw time and shot are tied to the bow's real use animation so the
+ * visible shot matches the damage.
  */
 public class NpcRangedAttackGoal extends Goal {
     private static final double RANGE = 16.0;
@@ -60,8 +61,13 @@ public class NpcRangedAttackGoal extends Goal {
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
+    /**
+     * A ranged fighter with a bow or crossbow and an arrow in its backpack it would shoot at its target (arrows.md 2.2,
+     * {@link com.factionclash.npc.Quiver#has}): none, or only arrows that would help it, and the melee goal takes it.
+     */
     private boolean armed() {
-        return npc.rangedFighter() && (npc.getMainHandItem().getItem() instanceof BowItem || crossbow()) && !npc.ammo().isEmpty();
+        return npc.rangedFighter() && (npc.getMainHandItem().getItem() instanceof BowItem || crossbow())
+                && com.factionclash.npc.Quiver.has(npc, npc.getTarget());
     }
 
     private boolean crossbow() {

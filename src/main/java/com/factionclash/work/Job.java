@@ -449,8 +449,13 @@ public abstract class Job {
     }
 
     protected boolean atStorage() {
+        return atStorage("the storehouse");
+    }
+
+    /** {@link #atStorage()}, its walk shown as "Walking to {@code label}" (the storehouse, and why). */
+    protected boolean atStorage(String label) {
         BaseState b = base();
-        boolean at = b != null && goTo(b.point(BaseState.STORAGE_STAND), 2.0, "the storehouse");
+        boolean at = b != null && goTo(b.point(BaseState.STORAGE_STAND), 2.0, label);
         if (at && com.factionclash.config.FCConfig.HUNGER.get() && now() - lastPack > 100) {
             lastPack = now();
             packFood(); // like a player heading out: a few meals in the backpack
@@ -460,6 +465,15 @@ public abstract class Job {
 
     /** How many of this item the NPC keeps when unloading (job consumables such as seeds or saplings). */
     protected int keep(ItemStack stack) {
+        return 0;
+    }
+
+    /**
+     * The arrows it keeps when it unloads, every kind together (docs/design/arrows.md 3.1): none for most jobs (a
+     * worker's arrows are cargo, for the storehouse); a ranged soldier's quiver ({@code GuardJob}). With a weapon that
+     * spares plain arrows (Infinity) this counts plain arrows only, and it keeps the special ones it holds besides.
+     */
+    protected int quiverKeep() {
         return 0;
     }
 
@@ -479,7 +493,8 @@ public abstract class Job {
 
     /**
      * How many of each backpack slot stay with the NPC when it unloads: what the job keeps ({@link #keep}), the
-     * packed meals (the most nourishing ones, up to the provision target) and a miner's spare pickaxe.
+     * packed meals (the most nourishing ones, up to the provision target), a ranged soldier's quiver
+     * ({@link #quiverKeep}) and a miner's spare pickaxe.
      */
     private int[] keptPerSlot() {
         int size = npc.inventory().getContainerSize();
@@ -500,6 +515,32 @@ public abstract class Job {
                 left -= k;
             }
         }
+        // its quiver (arrows.md 3.1): the arrows it would shoot, special before plain, up to the quiver's size across
+        // every arrow item together (one count, not one per item); a tipped arrow that would help its target is cargo
+        Map<Integer, Integer> arrowKeep = new HashMap<>();
+        int quiver = quiverKeep();
+        if (quiver > 0) {
+            boolean freePlain = com.factionclash.npc.Quiver.freePlain(npc);
+            List<Integer> slots = new java.util.ArrayList<>();
+            for (int i = 0; i < size; i++) {
+                if (com.factionclash.npc.Quiver.shootable(npc.inventory().getItem(i))) {
+                    slots.add(i);
+                }
+            }
+            slots.sort(java.util.Comparator.comparingInt(i -> com.factionclash.npc.Quiver.special(npc.inventory().getItem(i)) ? 0 : 1));
+            int left = quiver;
+            for (int i : slots) {
+                ItemStack s = npc.inventory().getItem(i);
+                int k;
+                if (freePlain && com.factionclash.npc.Quiver.special(s)) {
+                    k = s.getCount(); // an Infinity bow's special arrows, beside its one plain arrow
+                } else {
+                    k = Math.min(left, s.getCount());
+                    left -= k;
+                }
+                arrowKeep.put(i, k);
+            }
+        }
         Map<net.minecraft.world.item.Item, Integer> kept = new HashMap<>();
         boolean spareKept = false;
         for (int i = 0; i < size; i++) {
@@ -515,6 +556,9 @@ public abstract class Job {
             }
             if (mealKeep.containsKey(i)) {
                 k = Math.max(k, already + mealKeep.get(i));
+            }
+            if (arrowKeep.containsKey(i)) {
+                k = Math.max(k, already + arrowKeep.get(i));
             }
             int keepHere = Math.max(0, Math.min(s.getCount(), k - already));
             kept.put(s.getItem(), already + keepHere);
@@ -665,16 +709,8 @@ public abstract class Job {
                 }
             }
         }
-        if (role.ranged) {
-            ItemStack bestArrow = FactionStorage.findBest(level(), b, ToolKind::isArrow, s -> s.is(Items.ARROW) ? 0 : 1);
-            int cur = npc.ammo().isEmpty() ? -1 : (npc.ammo().is(Items.ARROW) ? 0 : 1);
-            if (!bestArrow.isEmpty() && (bestArrow.is(Items.ARROW) ? 0 : 1) > cur) {
-                ItemStack got = FactionStorage.extractExact(level(), b, bestArrow);
-                if (!got.isEmpty()) {
-                    npc.setAmmo(got);
-                }
-            }
-        }
+        // (arrows are not equipment: a ranged soldier's are the ones in its backpack, topped up by GuardJob at the
+        // storehouse, special before plain, never a tipped arrow that would help its target; docs/design/arrows.md 3.2)
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack cur = npc.getItemBySlot(slot);
             int curDef = cur.getItem() instanceof ArmorItem a ? gearScore(cur, a.getDefense()) : -1;

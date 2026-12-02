@@ -59,6 +59,9 @@ public final class FCConfig {
     public static final ModConfigSpec.BooleanValue HERO_EDGE_PLAY;
     public static final ModConfigSpec.BooleanValue HERO_EXPLOSIVE_BLOCKS;
     public static final ModConfigSpec.BooleanValue WAR_WATER_LANDING;
+    public static final ModConfigSpec.IntValue QUIVER_ARROWS;
+    public static final ModConfigSpec.IntValue RAID_QUIVER_ARROWS;
+    public static final ModConfigSpec.IntValue ARROW_RESERVE;
     public static final ModConfigSpec.IntValue HERO_POWER_SCALE;
     public static final ModConfigSpec.IntValue HERO_MAX_HIT;
     public static final ModConfigSpec.IntValue HERO_MAX_DOT_PER_SECOND;
@@ -203,6 +206,18 @@ public final class FCConfig {
                         "above it, lands in the water unhurt and picks the water up again, as a player does (not over lava, the void",
                         "or in the Nether). false: it falls like anyone without a bucket.")
                 .define("waterLanding", true);
+        QUIVER_ARROWS = b.comment("Arrows an archer or crossbowman carries in its backpack at home, topped up at the storehouse (about",
+                        "100 s of continuous fire; docs/design/arrows.md 3.1). An Infinity bow keeps 1 plain arrow instead.")
+                .defineInRange("quiverArrows", com.factionclash.logic.combat.ArrowRules.DEFAULT_QUIVER_ARROWS,
+                        com.factionclash.logic.combat.ArrowRules.MIN_QUIVER_ARROWS, com.factionclash.logic.combat.ArrowRules.MAX_QUIVER_ARROWS);
+        RAID_QUIVER_ARROWS = b.comment("Arrows a ranged raider takes at the storehouse before it marches (a full stack: it cannot restock",
+                        "away from home; arrows.md 3.1).")
+                .defineInRange("raidQuiverArrows", com.factionclash.logic.combat.ArrowRules.DEFAULT_RAID_QUIVER_ARROWS,
+                        com.factionclash.logic.combat.ArrowRules.MIN_RAID_QUIVER_ARROWS, com.factionclash.logic.combat.ArrowRules.MAX_RAID_QUIVER_ARROWS);
+        ARROW_RESERVE = b.comment("Arrows raiders leave in the storehouse for the archers at home: a raider never takes the stock below",
+                        "this (arrows.md 3.2).")
+                .defineInRange("arrowReserve", com.factionclash.logic.combat.ArrowRules.DEFAULT_ARROW_RESERVE, 0,
+                        com.factionclash.logic.combat.ArrowRules.MAX_ARROW_RESERVE);
         b.pop();
 
         b.comment("Heroes (in development: only the test model ships yet; an operator gives one with /fc admin hero give)").push("heroes");

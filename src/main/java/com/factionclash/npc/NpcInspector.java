@@ -51,7 +51,10 @@ public final class NpcInspector {
             }
         }
         if (!npc.ammo().isEmpty()) {
-            eq.append(", arrow: ").append(npc.ammo().getHoverName().getString());
+            eq.append(", kit arrow: ").append(npc.ammo().getHoverName().getString());
+        }
+        if (npc.getRole().ranged || Quiver.count(npc) > 0) {
+            eq.append(", arrows: ").append(Quiver.count(npc));
         }
         out.add(eq.toString());
         Map<String, Integer> inv = new LinkedHashMap<>();
@@ -91,9 +94,21 @@ public final class NpcInspector {
     public static boolean tryGiveEquipment(FactionNpc npc, ServerPlayer p, ItemStack held) {
         NpcRole role = npc.getRole();
         if (role.ranged && ToolKind.isArrow(held)) {
-            npc.setAmmo(held);
-            held.shrink(1);
-            p.sendSystemMessage(Component.literal(npc.npcName() + " now shoots " + npc.ammo().getHoverName().getString()));
+            // as handing a friend a stack: the whole stack into its backpack, up to room (docs/design/arrows.md 3.2); a
+            // tipped arrow with a beneficial effect is one it never shoots at an enemy, so it does not take it
+            if (!Quiver.shootable(held)) {
+                p.sendSystemMessage(Component.literal(npc.npcName() + " will not shoot " + held.getHoverName().getString() + " at an enemy"));
+                return true;
+            }
+            int give = Math.min(held.getCount(), com.factionclash.work.Inv.room(npc.inventory(), held));
+            if (give <= 0) {
+                p.sendSystemMessage(Component.literal(npc.npcName() + " has no room for more arrows"));
+                return true;
+            }
+            com.factionclash.work.Crafting.addAll(npc.inventory(), held.split(give));
+            npc.inventory().setChanged();
+            p.sendSystemMessage(Component.literal(npc.npcName() + " takes " + give + " " + (give == 1 ? "arrow" : "arrows")
+                    + " (" + Quiver.count(npc) + " carried)"));
             return true;
         }
         if (role.tool != ToolKind.NONE && role.tool.matches(held)) {

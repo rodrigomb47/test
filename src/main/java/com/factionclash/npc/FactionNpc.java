@@ -68,7 +68,7 @@ import java.util.Map;
 
 /**
  * An ordinary faction NPC. NPCs have no hunger (spec 2), their equipment never loses durability, ranged NPCs
- * hold a single arrow that is never consumed, and movement uses player-equivalent physics.
+ * carry their arrows in the backpack ({@link Quiver}, docs/design/arrows.md), and movement uses player-equivalent physics.
  */
 public class FactionNpc extends PathfinderMob implements RangedAttackMob {
     private static final EntityDataAccessor<Byte> DATA_FACTION = SynchedEntityData.defineId(FactionNpc.class, EntityDataSerializers.BYTE);
@@ -81,7 +81,14 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
     public static final int VARIANTS = 4;
 
     private final SimpleContainer inventory = new SimpleContainer(18);
+    /** A hero's bound kit arrow, never used up (arrows.md 6.7); every other arrow lives in the backpack ({@link Quiver}). */
     private ItemStack ammo = ItemStack.EMPTY;
+    /**
+     * An arrow that came out of the old one-arrow slot (an older save's {@code FcAmmo}, or {@link #setAmmo} with a
+     * plain arrow) and found no room in the backpack: dropped at its feet on its first tick, never while it joins the
+     * world with its chunk (HANDOFF 5), and written back as {@code FcAmmo} if it is saved before then.
+     */
+    private ItemStack ammoOverflow = ItemStack.EMPTY;
     private int baseId = -1;
     private String npcName = "";
     private int npcLevel;
@@ -498,9 +505,34 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
         return ammo;
     }
 
-    /** Equips a single arrow; the previous arrow is removed (replaced equipment disappears). */
+    /**
+     * The one-arrow slot holds only a hero's bound kit arrow ({@code HeroKit.isKit}; arrows.md 2.1): a kit arrow replaces
+     * it, an empty stack clears it, and any other arrow goes into the backpack with the rest of its arrows (what finds
+     * no room is dropped at its feet on its next tick).
+     */
     public void setAmmo(ItemStack arrow) {
-        this.ammo = arrow.isEmpty() ? ItemStack.EMPTY : arrow.copyWithCount(1);
+        if (arrow.isEmpty() || com.factionclash.hero.HeroKit.isKit(arrow)) {
+            this.ammo = arrow.isEmpty() ? ItemStack.EMPTY : arrow.copyWithCount(1);
+            return;
+        }
+        stowArrow(arrow.copyWithCount(1));
+    }
+
+    /** An arrow from the old slot into the backpack; what finds no room waits for the first tick ({@link #ammoOverflow}). */
+    private void stowArrow(ItemStack arrow) {
+        ItemStack rest = com.factionclash.work.Crafting.addAll(inventory, arrow);
+        if (rest.isEmpty()) {
+            return;
+        }
+        if (ammoOverflow.isEmpty()) {
+            ammoOverflow = rest;
+        } else if (ItemStack.isSameItemSameComponents(ammoOverflow, rest)) {
+            ammoOverflow.grow(rest.getCount());
+        } else if (tickCount > 0 && !level().isClientSide) {
+            spawnAtLocation(rest); // a second kind while one waits: it has ticked, so it is not joining with its chunk
+        } else {
+            ammoOverflow = rest;
+        }
     }
 
     /** Equips an item into its slot; what it replaces goes into the backpack (and from there to the storehouse). */
@@ -585,10 +617,15 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
     public void performRangedAttack(LivingEntity target, float velocity) {
         ItemStack bow = getMainHandItem();
         boolean crossbow = bow.getItem() instanceof net.minecraft.world.item.CrossbowItem;
-        if (!(bow.getItem() instanceof BowItem) && !crossbow || ammo.isEmpty()) {
+        if (!(bow.getItem() instanceof BowItem) && !crossbow) {
             return;
         }
-        ItemStack shot = ammo.copyWithCount(1);
+        // the arrow comes from its backpack, special before plain, never one that would help the target (arrows.md 2.2);
+        // still free in task T3: a copy, the stack keeps its count
+        ItemStack shot = Quiver.draw(this, bow, target);
+        if (shot.isEmpty()) {
+            return;
+        }
         AbstractArrow arrow = ProjectileUtil.getMobArrow(this, shot, velocity, bow);
         if (bow.getItem() instanceof ProjectileWeaponItem w) {
             arrow = w.customArrow(arrow, shot, bow);
@@ -922,6 +959,10 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
             return;
         }
         fateChecked = true;
+        if (!ammoOverflow.isEmpty()) {
+            spawnAtLocation(ammoOverflow); // an older save's arrow that found no room in a full backpack (arrows.md 6.11)
+            ammoOverflow = ItemStack.EMPTY;
+        }
         goldenApple();
         terrainSurvival.tick();
         shieldTick();
@@ -1367,6 +1408,10 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
             spawnAtLocation(ammo);
             ammo = ItemStack.EMPTY;
         }
+        if (!ammoOverflow.isEmpty()) {
+            spawnAtLocation(ammoOverflow);
+            ammoOverflow = ItemStack.EMPTY;
+        }
         if (carriedXp > 0) {
             // the experience it carried home dies with it, as orbs where it fell (a player's would too)
             net.minecraft.world.entity.ExperienceOrb.award(level, position(), carriedXp);
@@ -1403,7 +1448,9 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
         tag.putInt("FcBase", baseId);
         tag.put("FcInventory", inventory.createTag(registryAccess()));
         if (!ammo.isEmpty()) {
-            tag.put("FcAmmo", ammo.save(registryAccess()));
+            tag.put("FcAmmo", ammo.save(registryAccess())); // a hero's kit arrow
+        } else if (!ammoOverflow.isEmpty()) {
+            tag.put("FcAmmo", ammoOverflow.save(registryAccess())); // not dropped yet: moved again at the next load
         }
         tag.putInt("FcLevel", npcLevel);
         tag.putInt("FcXp", xp);
@@ -1447,7 +1494,16 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
         npcName = tag.getString("FcName");
         baseId = tag.contains("FcBase") ? tag.getInt("FcBase") : -1;
         inventory.fromTag(tag.getList("FcInventory", Tag.TAG_COMPOUND), registryAccess());
-        ammo = tag.contains("FcAmmo") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("FcAmmo")) : ItemStack.EMPTY;
+        // the one-arrow slot keeps a hero's kit arrow; an older save's arrow there (from before arrows.md, task T3) moves
+        // into the backpack just read from the same tag, so loading a tag twice still gives one arrow
+        ItemStack slot = tag.contains("FcAmmo") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("FcAmmo")) : ItemStack.EMPTY;
+        ammo = ItemStack.EMPTY;
+        ammoOverflow = ItemStack.EMPTY;
+        if (com.factionclash.hero.HeroKit.isKit(slot)) {
+            ammo = slot.copyWithCount(1);
+        } else if (!slot.isEmpty()) {
+            stowArrow(slot);
+        }
         npcLevel = tag.getInt("FcLevel");
         xp = tag.getInt("FcXp");
         carriedXp = tag.getInt("FcCarriedXp"); // absent before 2026-11-19: nothing carried

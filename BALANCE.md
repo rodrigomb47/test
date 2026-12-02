@@ -749,16 +749,18 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   interval); the rewritten goal keeps 20 so the war balance does not shift. Using the interval is an open choice.
 * Bows: full draw (20 ticks), shot speed 1.6, range 16, 20 ticks between shots. Crossbows: real charge time
   (25 ticks, shortened by Quick Charge), bolt speed 2.2 with less spread (more damage), range 20, 20 ticks
-  between shots. Both use the one equipped arrow that is never used up.
+  between shots. Both shoot the arrows in their backpack, special ones first and never one that would help the target
+  (section Arrows); until task T4 a shot does not use its arrow up.
 * Garrison mix: 40% ranged; every third ranged recruit is a crossbowman when a crossbow is stored or 2 iron
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (config `campaign.starterArrows`; `logic/combat/ArrowRules`; `docs/design/arrows.md`) — T1 and T2 built (2026-12-02)
+## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1, T2 and T3 built (2026-12-02)
 The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
-T1-T13. Built: the pure rules (T1) and the starting stock with the base's arrows (T2). Archers still hold their one
-arrow that is never used up (the Soldiers section above) until tasks T3 and T4; the values marked "to come" are not
-read yet. All PROPOSED; each config key is added by the task that reads it.
+T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), and carry and restock (T3):
+archers and crossbowmen carry their arrows in the backpack and shoot only while they have one they would shoot at
+their target, but a shot does not use its arrow up and cannot be picked up until tasks T4 and T5. The values marked
+"to come" are not read yet. All PROPOSED; each config key is added by the task that reads it.
 * Starting stock (T2): `campaign.starterArrows` **512** (0-4096; the owner's answer 1), put in each starting
   settlement's storehouse with its starter supplies, in stacks of 64, in place of the old 4 arrows. A standing
   settlement of an older save is granted them once on the director's pass (`BaseState.arrowsGranted`). What does not
@@ -767,20 +769,35 @@ read yet. All PROPOSED; each config key is added by the task that reads it.
   supplies were never granted get none.
 * The base's arrows (T2): the storehouse's plus those in the backpacks of its members at home (the roll call has
   them here and they stand in a home area; never a member away, never a soldier's own arrow slot, where a hero's kit
-  arrow lives). Every arrow item counts (plain, tipped, spectral) until T3 narrows it to the arrows a soldier would
-  shoot. Sampled each minute as the logistics ledger's "Arrows"; its shortage line comes on below **128** and goes
+  arrow lives). Only the arrows a soldier would shoot count (since T3: plain, spectral, and tipped with harmful or
+  neutral effects only; `Quiver.shootable`), not a tipped arrow with a beneficial effect. Sampled each minute as the logistics ledger's "Arrows"; its shortage line comes on below **128** and goes
   off only from **192**.
-* Config to come (default, range): `war.quiverArrows`
-  **48** (8-64); `war.raidQuiverArrows` **64** (16-128); `war.arrowReserve` **64** (0-512); `war.arrowTarget` **256**
-  (0-2048), used as max(target, ranged places x quiver + 1), so 256 with quivers of 48 and 321 with 64.
-* Restock trip below **16** (below its quiver target when that is smaller: 8, or an Infinity bow's 1), only if the
-  storehouse had arrows when last seen; mid-fight run to the storehouse within **32** blocks, not with an enemy within
-  **4**; sweep **12** blocks for at most **600** ticks, within **1200** ticks of the last shot or blow, no enemy in sight
-  nearer than **24**.
+* The quiver (T3): `war.quiverArrows` **48** (8-64) at home; `war.raidQuiverArrows` **64** (16-128) while drafted;
+  a weapon that spares plain arrows (vanilla's `processAmmoUse`: Infinity) keeps **1** plain arrow and any special
+  ones it holds. A ranged soldier keeps its quiver when it unloads, across every arrow item together, special stacks
+  first; arrows above it and any tipped arrow with a beneficial effect go to the storehouse. A hero's bound kit arrow
+  is its quiver: it keeps no other.
+* Restock (T3): at every storehouse visit (every 6000 ticks on patrol) and at the stop of the march home from a raid,
+  topped up to the home quiver, special arrows first; the home archers may take the stock to 0. Below **16** on
+  patrol (below its quiver when that is smaller) it goes at once, but only if the storehouse had arrows of its kinds
+  when it last looked (`GuardJob.arrowsSeen`, saved; unknown after an older save, which allows one trip); a visit that
+  left it still low having taken nothing records 0.
+* A raid (T3): a drafted ranged soldier first walks to the storehouse stand (`RAID_STOCK`) and tops up to the raid
+  quiver, never taking the stock below `war.arrowReserve` **64** (0-512); one that has not reached the stand **600**
+  ticks after the stop began marches with what it has. A raid called off meanwhile sends it back to an ordinary visit.
+* Taking arrows (T3): a recruit's bill arrow is one it would shoot, and goes into its backpack; a member player's
+  sneak + right-click hands an archer the whole stack, up to room (never an arrow that would help its target);
+  `/fc admin spawn` gives a ranged NPC a home quiver.
+* Config to come (default, range): `war.arrowTarget` **256** (0-2048), used as max(target, ranged places x quiver + 1),
+  so 256 with quivers of 48 and 321 with 64.
+* Still to come: a mid-fight run to the storehouse within **32** blocks, not with an enemy within **4**; sweep **12**
+  blocks for at most **600** ticks, within **1200** ticks of the last shot or blow, no enemy in sight nearer than
+  **24**.
 * Blacksmith: at most **16** crafts (64 arrows) a plan, flint sessions of **16** gravel. Trader: at most **128** arrows
   a trip. Ranged hire: a quiver plus the recruit's 1 arrow in store (**49**).
-* Draw order: special arrows (spectral; tipped with only harmful or neutral effects) before plain; never a tipped arrow
-  with a beneficial effect; never Harming at the undead, and a Poison-only arrow after plain ones there.
+* Draw order (read since T3): special arrows (spectral; tipped with only harmful or neutral effects) before plain;
+  never a tipped arrow with a beneficial effect; never Harming at the undead, and a Poison-only arrow after plain ones
+  there. With no arrow it would shoot at its target an archer does not shoot; it fights in melee with its bow in hand.
 
 ## Golden apples
 * Soldiers take one golden apple from storage when one is stored. Any NPC carrying one eats it when its health
@@ -945,7 +962,8 @@ a faction with `/fc admin hero give`.
   holds no weapon: the stone sword the checker adds to a melee kit with none is left out, and it never fetches or
   takes a weapon (a thrown hero holds nothing either and throws its projectile, A3). A hero takes a storehouse shield only when its kit
   has one; a hero holding a kit weapon of another kind than its role's tool (a mace) keeps it. Bow and crossbow heroes
-  carry the one never-used-up arrow. A dormant hero gets its role's basic weapon as a plain soldier.
+  carry the one never-used-up kit arrow (the owner's answer of 2026-11-26; the one-arrow slot holds nothing else since
+  `docs/design/arrows.md` task T3), and their shots cannot be picked up. A dormant hero gets its role's basic weapon as a plain soldier.
 * Name tag: `★ Name · title` in the hero's colour (its file's `color`, else its faction's), `[Fighting 80%]` while it
   has a target (its energy; `heroes.showEnergy`), `(dormant)`. Energy: see "Hero ability core" below; 0-100, saved,
   0 after a revival.

@@ -38,6 +38,21 @@ public final class GameTestBases {
     private GameTestBases() {
     }
 
+    /**
+     * Arms a ranged NPC with {@code n} plain arrows in its backpack ({@code docs/design/arrows.md} 2.1, task T3: an NPC's
+     * arrows are the arrows it carries, as a player's are; the old one-arrow slot holds a hero's kit arrow only).
+     */
+    public static FactionNpc quiver(FactionNpc npc, int n) {
+        return quiver(npc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW, n));
+    }
+
+    /** Arms it with these arrows in its backpack (a tipped or spectral stack, say). */
+    public static FactionNpc quiver(FactionNpc npc, net.minecraft.world.item.ItemStack arrows) {
+        com.factionclash.work.Crafting.addAll(npc.inventory(), arrows.copy());
+        npc.inventory().setChanged();
+        return npc;
+    }
+
     /** A test base with the storehouse stand at relative (4, 2, 4). */
     public static Handle register(GameTestHelper h, FactionType faction, int half, int radius, int timeoutTicks) {
         return register(h, faction, half, radius, timeoutTicks, new BlockPos(4, 2, 4));

@@ -47,9 +47,11 @@ public class NpcMeleeAttackGoal extends Goal {
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
+    /** An archer that can shoot its target (arrows.md 2.2): the ranged goal fights then, not this one. */
     private boolean ranged() {
         return npc.rangedFighter() && (npc.getMainHandItem().getItem() instanceof BowItem
-                || npc.getMainHandItem().getItem() instanceof net.minecraft.world.item.CrossbowItem) && !npc.ammo().isEmpty();
+                || npc.getMainHandItem().getItem() instanceof net.minecraft.world.item.CrossbowItem)
+                && com.factionclash.npc.Quiver.has(npc, npc.getTarget());
     }
 
     private boolean leashed() {

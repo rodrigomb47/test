@@ -676,7 +676,7 @@ public final class EliminationGameTests {
             String id = "fx_elim_things";
             HeroEntity hero = schemer(t, id, 18, 18);
             hero.inventory().addItem(new ItemStack(Items.IRON_INGOT, 5));
-            hero.setAmmo(new ItemStack(Items.ARROW)); // (its ammunition is one arrow, FactionNpc.setAmmo)
+            hero.setAmmo(new ItemStack(Items.ARROW)); // (one arrow, which FactionNpc.setAmmo puts in its backpack: not a kit arrow)
             boolean kit = false;
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 kit |= HeroKit.isKit(hero.getItemBySlot(slot));

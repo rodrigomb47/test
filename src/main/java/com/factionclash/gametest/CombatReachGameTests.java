@@ -101,7 +101,7 @@ public final class CombatReachGameTests {
         n.role(role);
         if (role == NpcRole.ARCHER) {
             n.equip(new ItemStack(Items.BOW));
-            n.setAmmo(new ItemStack(Items.ARROW));
+            GameTestBases.quiver(n, 1);
         } else {
             n.equip(new ItemStack(Items.IRON_SWORD));
         }

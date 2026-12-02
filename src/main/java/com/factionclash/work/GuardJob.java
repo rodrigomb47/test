@@ -18,15 +18,35 @@ import java.util.List;
 /**
  * Swordsmen and archers (spec 14): patrol the base, pick up loot from defeated enemies, collect equipment
  * upgrades, and take part in raids that physically travel to a known target, destroy its heart and carry loot home.
+ *
+ * <p>An archer's or crossbowman's arrows are in its backpack ({@code docs/design/arrows.md} 3, task T3): it keeps its
+ * quiver when it unloads ({@link #quiverKeep}), tops it up at every storehouse visit, goes for more at once when it is
+ * low and the storehouse had arrows when it last looked, and a ranged raider stops at the storehouse for a raid quiver
+ * before it marches ({@link State#RAID_STOCK}), leaving the reserve for the archers at home.
  */
 public class GuardJob extends Job {
-    enum State { PATROL, STORAGE, RAID_TRAVEL, RAID_ASSAULT, RAID_LOOT, RAID_RETURN }
+    /** {@code RAID_STOCK} is appended (saved by name): an older save never holds it. */
+    enum State { PATROL, STORAGE, RAID_TRAVEL, RAID_ASSAULT, RAID_LOOT, RAID_RETURN, RAID_STOCK }
+
+    /** A raider that cannot reach the storehouse stand within this many ticks marches with what it has (arrows.md 3.2). */
+    static final int RAID_STOCK_TICKS = 600;
 
     private State state = State.STORAGE;
     private BlockPos post;
     private int timer;
     private long lastStorage;
     private int assault;
+    /**
+     * The arrows it could take that the storehouse held when it last looked (arrows.md 3.2; saved), -1 when it has not
+     * looked since its job started: a soldier low on arrows walks to a storehouse it saw empty only at its next regular
+     * visit. A visit that left it still low having taken nothing records 0 (no room in its backpack, or none of the
+     * kind it takes), so it never walks back and forth.
+     */
+    private int arrowsSeen = -1;
+    /** Its storehouse visit is the trip for arrows (the status says so). */
+    private boolean restockTrip;
+    /** When it began its raid's stop at the storehouse (-1: not stocking). Not saved: a reload starts the 600 ticks again. */
+    private long stockSince = -1;
 
     public GuardJob(FactionNpc npc) {
         super(npc);
@@ -56,20 +76,27 @@ public class GuardJob extends Job {
         }
         pickUpLoot();
         FactionState f = data().faction(npc.getFaction());
-        if (isRaider(f) && state != State.RAID_TRAVEL && state != State.RAID_ASSAULT && state != State.RAID_LOOT
-                && state != State.RAID_RETURN) {
-            state = State.RAID_TRAVEL;
+        if (isRaider(f) && state != State.RAID_STOCK && state != State.RAID_TRAVEL && state != State.RAID_ASSAULT
+                && state != State.RAID_LOOT && state != State.RAID_RETURN) {
+            // drafted: a ranged raider first takes a raid quiver at the storehouse (arrows.md 3.2)
+            state = needsRaidStock() ? State.RAID_STOCK : State.RAID_TRAVEL;
+            stockSince = -1;
+        }
+        if (!isRaider(f) && state == State.RAID_STOCK) {
+            state = State.STORAGE; // called off before it left home: back to its home quiver, not a march home
         }
         if (!isRaider(f) && (state == State.RAID_TRAVEL || state == State.RAID_ASSAULT || state == State.RAID_LOOT)) {
             state = State.RAID_RETURN;
         }
         switch (state) {
             case STORAGE -> {
-                if (!atStorage()) {
+                if (!atStorage(restockTrip ? "the storehouse for arrows" : "the storehouse")) {
                     return;
                 }
                 unloadNow();
                 upgradeEquipment();
+                topUpQuiver(homeQuiver(), 0);
+                restockTrip = false;
                 if (Inv.count(npc.inventory(), x -> x.is(net.minecraft.world.item.Items.GOLDEN_APPLE)) == 0) {
                     takeFromStorage(x -> x.is(net.minecraft.world.item.Items.GOLDEN_APPLE), 1); // for a bad fight
                 }
@@ -79,6 +106,7 @@ public class GuardJob extends Job {
                 post = null;
             }
             case PATROL -> patrol(home);
+            case RAID_STOCK -> raidStock();
             case RAID_TRAVEL -> raidTravel(f);
             case RAID_ASSAULT -> raidAssault(f);
             case RAID_LOOT -> raidLoot(f);
@@ -87,12 +115,122 @@ public class GuardJob extends Job {
                     status("Returning home from the raid", "Returning");
                     return;
                 }
-                unloadNow();
+                unloadNow(); // (a raid quiver above the home quiver is cargo now)
                 f.leaveRaid(npc.getUUID()); // the last one home saw the raid end (FactionState.raidLast)
                 data().setDirty();
+                topUpQuiver(homeQuiver(), 0); // the stop of its march home fills its home quiver (arrows.md 3.2)
+                lastStorage = now();
                 state = State.PATROL;
             }
         }
+    }
+
+    // ---------------------------------------------------------------- arrows (docs/design/arrows.md 3)
+
+    /** Whether it shoots arrows from a backpack quiver: a ranged fighter without a hero's kit arrow (that is its arrows). */
+    private boolean keepsQuiver() {
+        return npc.rangedFighter() && !com.factionclash.npc.Quiver.hasKitArrow(npc);
+    }
+
+    /** Raiding with a raid quiver: drafted, and not yet on its march home. */
+    private boolean raidingNow() {
+        return state != State.RAID_RETURN && isRaider(data().faction(npc.getFaction()));
+    }
+
+    /** Its quiver's size now (3.1): 48 at home, 64 on a raid, 1 plain arrow with Infinity; 0 for a soldier with none. */
+    private int quiverTarget(boolean raiding) {
+        if (!keepsQuiver()) {
+            return 0;
+        }
+        return com.factionclash.logic.combat.ArrowRules.quiverTarget(raiding, com.factionclash.npc.Quiver.freePlain(npc),
+                com.factionclash.config.FCConfig.QUIVER_ARROWS.get(), com.factionclash.config.FCConfig.RAID_QUIVER_ARROWS.get());
+    }
+
+    private int homeQuiver() {
+        return quiverTarget(false);
+    }
+
+    /** The arrows its quiver counts: plain ones only with Infinity (its specials are kept besides), else every kind. */
+    private int carriedArrows() {
+        return com.factionclash.npc.Quiver.freePlain(npc) ? com.factionclash.npc.Quiver.plainCount(npc)
+                : com.factionclash.npc.Quiver.count(npc);
+    }
+
+    @Override
+    protected int quiverKeep() {
+        return quiverTarget(raidingNow());
+    }
+
+    /**
+     * At the storehouse stand: tops its quiver up to {@code target} (special arrows first, then plain; never a tipped
+     * arrow that would help its target), never taking the stock below {@code reserve}, by {@code ArrowRules.take}, and
+     * notes what is left for the next decision to fetch more. Returns the arrows taken.
+     */
+    private int topUpQuiver(int target, int reserve) {
+        if (target <= 0) {
+            return 0;
+        }
+        boolean freePlain = com.factionclash.npc.Quiver.freePlain(npc);
+        int carried = carriedArrows();
+        java.util.function.Predicate<ItemStack> takes = freePlain ? com.factionclash.npc.Quiver::plain : com.factionclash.npc.Quiver::shootable;
+        int stored = FactionStorage.count(level(), base(), takes);
+        int want = com.factionclash.logic.combat.ArrowRules.take(carried, target, stored, reserve);
+        int taken = 0;
+        if (want > 0 && !freePlain) {
+            taken += takeFromStorage(com.factionclash.npc.Quiver::special, want);
+        }
+        if (want - taken > 0) {
+            taken += takeFromStorage(com.factionclash.npc.Quiver::plain, want - taken);
+        }
+        boolean stillLow = carried + taken < Math.min(com.factionclash.logic.combat.ArrowRules.RESTOCK_AT, target);
+        arrowsSeen = taken == 0 && stillLow ? 0 : Math.max(0, stored - taken);
+        return taken;
+    }
+
+    /** Whether it should fetch arrows now, not at its next regular visit (arrows.md 3.2, {@code ArrowRules.restockNow}). */
+    private boolean lowOnArrows() {
+        int target = homeQuiver();
+        if (target <= 0) {
+            return false;
+        }
+        boolean atHome = com.factionclash.campaign.RollCall.inHomeArea(data(), npc.getFaction(), level(), npc.blockPosition());
+        return com.factionclash.logic.combat.ArrowRules.restockNow(carriedArrows(), target, atHome, npc.getTarget() != null, arrowsSeen);
+    }
+
+    /** Whether a drafted soldier stops at the storehouse for a raid quiver: a ranged one carrying less than it. */
+    private boolean needsRaidStock() {
+        int target = quiverTarget(true);
+        return target > 0 && carriedArrows() < target;
+    }
+
+    /**
+     * {@link State#RAID_STOCK}: the drafted ranged soldier walks to the storehouse stand and takes up to a raid quiver,
+     * leaving {@code war.arrowReserve} for the archers at home, then marches; one that cannot reach the stand in
+     * {@link #RAID_STOCK_TICKS} marches with what it has. The council's raid plan is unchanged: the stop fits in the
+     * muster's allowance.
+     */
+    private void raidStock() {
+        if (stockSince < 0) {
+            stockSince = now();
+        }
+        if (!needsRaidStock()) {
+            stockSince = -1;
+            state = State.RAID_TRAVEL;
+            return;
+        }
+        if (now() - stockSince > RAID_STOCK_TICKS) {
+            status("Could not reach the storehouse - marching with " + carriedArrows() + " arrows", "Raiding");
+            stockSince = -1;
+            state = State.RAID_TRAVEL;
+            return;
+        }
+        if (!atStorage("the storehouse for raid arrows")) {
+            return;
+        }
+        int took = topUpQuiver(quiverTarget(true), com.factionclash.config.FCConfig.ARROW_RESERVE.get());
+        status("Took " + took + " arrows for the raid (" + carriedArrows() + " carried)", "Raiding");
+        stockSince = -1;
+        state = State.RAID_TRAVEL;
     }
 
     @Override
@@ -131,6 +269,13 @@ public class GuardJob extends Job {
 
     private void patrol(BaseState home) {
         if (now() - lastStorage > 6000 || (cargoCount() > 0 && Inv.freeSlots(npc.inventory()) < 6)) {
+            state = State.STORAGE;
+            return;
+        }
+        if (lowOnArrows()) {
+            // fewer than 16 and the storehouse had arrows when it last looked: fetch them now (arrows.md 3.2)
+            status("Low on arrows - going to the storehouse", "Travelling");
+            restockTrip = true;
             state = State.STORAGE;
             return;
         }
@@ -306,6 +451,7 @@ public class GuardJob extends Job {
     public void save(CompoundTag tag, HolderLookup.Provider provider) {
         tag.putString("state", state.name());
         tag.putInt("assault", assault);
+        tag.putInt("arrowsSeen", arrowsSeen);
     }
 
     @Override
@@ -316,5 +462,6 @@ public class GuardJob extends Job {
             state = State.STORAGE;
         }
         assault = tag.getInt("assault");
+        arrowsSeen = tag.contains("arrowsSeen") ? tag.getInt("arrowsSeen") : -1; // absent before arrows.md T3: unknown
     }
 }

@@ -316,7 +316,7 @@ public final class FCGameTests {
         wounded.setTarget(z1);
         FactionNpc archer = npc(h, 16, 16, FactionType.TIDE_ALLIANCE, NpcRole.ARCHER);
         archer.equip(new ItemStack(Items.BOW));
-        archer.setAmmo(new ItemStack(Items.ARROW));
+        GameTestBases.quiver(archer, 1);
         Zombie z2 = h.spawn(EntityType.ZOMBIE, new BlockPos(16, 2, 13));
         z2.setNoAi(true);
         archer.setTarget(z2);
@@ -503,18 +503,23 @@ public final class FCGameTests {
         h.succeed();
     }
 
-    /** Acceptance 9: one equipped arrow, never consumed, its special effect carried by every shot. */
+    /**
+     * Acceptance 9, as it stands until arrows are used up (docs/design/arrows.md, task T4 replaces it): the archer's
+     * arrows are in its backpack (task T3), a shot does not use one up yet, and its special effect is carried by every
+     * shot.
+     */
     @GameTest(template = "platform", timeoutTicks = 100)
     public static void oneArrowIsNeverConsumed(GameTestHelper h) {
         FactionNpc archer = npc(h, 3, 3, FactionType.EMBER_LEGION, NpcRole.ARCHER);
         archer.equip(new ItemStack(Items.BOW));
-        archer.setAmmo(PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.POISON));
+        GameTestBases.quiver(archer, PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.POISON).copyWithCount(5));
         Pig pig = h.spawn(EntityType.PIG, new BlockPos(12, 2, 12));
         pig.setNoAi(true);
         for (int i = 0; i < 5; i++) {
             archer.performRangedAttack(pig, 1.0F);
         }
-        h.assertTrue(archer.ammo().getCount() == 1 && archer.ammo().is(Items.TIPPED_ARROW), "ammo changed: " + archer.ammo());
+        int left = com.factionclash.work.Inv.count(archer.inventory(), x -> x.is(Items.TIPPED_ARROW));
+        h.assertTrue(left == 5 && archer.ammo().isEmpty(), "arrows changed: " + left + " in the backpack, slot " + archer.ammo());
         AABB box = new AABB(h.absolutePos(BlockPos.ZERO)).inflate(30);
         List<AbstractArrow> arrows = h.getLevel().getEntitiesOfClass(AbstractArrow.class, box);
         h.assertTrue(arrows.size() == 5, "expected 5 arrows, got " + arrows.size());
@@ -527,14 +532,14 @@ public final class FCGameTests {
     }
 
     /**
-     * A crossbowman charges and fires on its own at a target, with its one arrow never used up; bolts fly faster
-     * than a bow's arrows.
+     * A crossbowman charges and fires on its own at a target, with the arrows in its backpack not used up yet (task T3;
+     * T4 makes each bolt cost one); bolts fly faster than a bow's arrows.
      */
     @GameTest(template = "platform", timeoutTicks = 200)
     public static void crossbowmanChargesAndFires(GameTestHelper h) {
         FactionNpc xbow = npc(h, 3, 3, FactionType.TIDE_ALLIANCE, NpcRole.CROSSBOWMAN);
         xbow.equip(new ItemStack(Items.CROSSBOW));
-        xbow.setAmmo(new ItemStack(Items.ARROW));
+        GameTestBases.quiver(xbow, 5);
         Zombie z = h.spawn(EntityType.ZOMBIE, new BlockPos(12, 2, 12));
         z.setNoAi(true);
         xbow.setTarget(z);
@@ -542,7 +547,8 @@ public final class FCGameTests {
             AABB box = new AABB(h.absolutePos(BlockPos.ZERO)).inflate(30);
             List<AbstractArrow> arrows = h.getLevel().getEntitiesOfClass(AbstractArrow.class, box);
             h.assertTrue(!arrows.isEmpty(), "no bolt fired yet");
-            h.assertTrue(xbow.ammo().getCount() == 1, "the arrow was used up");
+            int left = com.factionclash.work.Inv.count(xbow.inventory(), x -> x.is(Items.ARROW));
+            h.assertTrue(left == 5, "an arrow was used up (shots are free until task T4): " + left);
             h.assertTrue(arrows.get(0).getOwner() == xbow, "bolt not fired by the crossbowman");
         });
     }
@@ -585,15 +591,19 @@ public final class FCGameTests {
         });
     }
 
-    /** Reloads restore identity, inventory, ammo and affixes without stacking affix bonuses (spec 18, 20). */
+    /**
+     * Reloads restore identity, inventory, arrows and affixes without stacking affix bonuses (spec 18, 20). Since
+     * arrows.md task T3 an archer's arrows are in its backpack: after a double load it carries its one spectral arrow
+     * there, once, and the old one-arrow slot is empty.
+     */
     @GameTest(template = "platform", timeoutTicks = 100)
     public static void saveReloadKeepsIdentityWithoutStacking(GameTestHelper h) {
         FactionNpc n = npc(h, 5, 5, FactionType.STONEGUARD, NpcRole.ARCHER);
         n.affixes().put(Affix.VITALITY, 2);
         n.reapplyAffixes();
         n.reapplyAffixes();
-        n.setAmmo(new ItemStack(Items.SPECTRAL_ARROW));
         n.inventory().setItem(0, new ItemStack(Items.RAW_IRON, 7));
+        GameTestBases.quiver(n, new ItemStack(Items.SPECTRAL_ARROW));
         double hp = n.getAttributeValue(Attributes.MAX_HEALTH);
         h.assertTrue(Math.abs(hp - 24.0) < 1e-6, "vitality x2 should give 24 max health, got " + hp);
         CompoundTag tag = n.saveWithoutId(new CompoundTag());
@@ -603,7 +613,8 @@ public final class FCGameTests {
         h.assertTrue(copy.getUUID().equals(n.getUUID()), "uuid changed");
         h.assertTrue(copy.getFaction() == FactionType.STONEGUARD && copy.getRole() == NpcRole.ARCHER, "identity changed");
         h.assertTrue(Math.abs(copy.getAttributeValue(Attributes.MAX_HEALTH) - 24.0) < 1e-6, "affix stacked on reload");
-        h.assertTrue(copy.ammo().is(Items.SPECTRAL_ARROW) && copy.ammo().getCount() == 1, "ammo not restored");
+        int spectral = com.factionclash.work.Inv.count(copy.inventory(), x -> x.is(Items.SPECTRAL_ARROW));
+        h.assertTrue(spectral == 1 && copy.ammo().isEmpty(), "arrows not restored once: " + spectral + " in the backpack, slot " + copy.ammo());
         h.assertTrue(copy.inventory().getItem(0).is(Items.RAW_IRON) && copy.inventory().getItem(0).getCount() == 7, "inventory not restored");
         h.succeed();
     }

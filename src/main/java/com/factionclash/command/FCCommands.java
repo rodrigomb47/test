@@ -316,7 +316,8 @@ public final class FCCommands {
         FactionNpc npc = FactionNpc.create(level, f, r, b, BlockPos.containing(c.getSource().getPosition()));
         npc.equip(r.tool.basicItem());
         if (r.ranged) {
-            npc.setAmmo(new ItemStack(net.minecraft.world.item.Items.ARROW));
+            // a full home quiver in its backpack (docs/design/arrows.md 3.1)
+            npc.inventory().addItem(new ItemStack(net.minecraft.world.item.Items.ARROW, com.factionclash.config.FCConfig.QUIVER_ARROWS.get()));
         }
         level.addFreshEntity(npc);
         Recruitment.register(data, npc, b);
@@ -932,7 +933,8 @@ public final class FCCommands {
                 o.addProperty("toolEnch", n.getMainHandItem().getEnchantments().keySet().stream()
                         .map(h -> net.minecraft.world.item.enchantment.Enchantment.getFullname(h, n.getMainHandItem().getEnchantments().getLevel(h)).getString())
                         .collect(java.util.stream.Collectors.joining(", ")));
-                o.addProperty("ammo", n.ammo().isEmpty() ? "" : n.ammo().getHoverName().getString());
+                o.addProperty("arrows", com.factionclash.npc.Quiver.count(n)); // carried in its backpack (arrows.md 6.10)
+                o.addProperty("kitArrow", com.factionclash.npc.Quiver.hasKitArrow(n)); // a hero's bound arrow, never used up
                 o.addProperty("items", com.factionclash.work.Inv.totalItems(n.inventory()));
                 o.addProperty("recoveries", n.navigator().recoveries);
                 o.addProperty("hero", n instanceof com.factionclash.hero.HeroEntity);

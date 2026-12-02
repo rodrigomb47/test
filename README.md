@@ -58,8 +58,9 @@ In the world:
   entrances, exposed ore, surveyed caves, villages, pillager outposts, woodland mansions; hover a marker for
   details; moving things fade when *stale*), your own position, a legend and the written report list.
 * **NPCs** (right-click): a screen with identity, job, equipment, backpack, current task, destination, workplace,
-  level and affixes. Sneak + right-click with a better tool, weapon, armour piece or arrow to hand it over — the
-  replaced item disappears.
+  level and affixes. Sneak + right-click with a better tool, weapon or armour piece to hand it over — the
+  replaced item disappears. Arrows handed to an archer or crossbowman go into its backpack, the whole stack up to
+  room (never a tipped arrow that would help its target).
 * **Construction sign** next to the staging chest lists what the current project still needs.
 * **Faction Heart**: destroy it and the base falls. Members' deliberate edits inside their own base are
   preserved by builders; damage from mobs, explosions or enemies is repaired.
@@ -232,8 +233,12 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   The blacksmith makes replacements (iron, else stone, else wood, so a base is never locked out) and repairs good
   gear at the **anvil with the vanilla rules** (a quarter per material unit, levels = units + prior work, "Too
   Expensive" at 40), paid from the faction's experience; the anvil chips and breaks and a new one is forged.
-  Archers hold one arrow that is never used up (tipped/spectral effects apply to every shot, and shots cannot be
-  picked up).
+  Archers and crossbowmen carry their arrows in the backpack: 48 at home, 64 on a raid (a raider stops at the
+  storehouse before it marches and leaves 64 there for the archers at home), topped up at the storehouse, and fetched
+  at once when fewer than 16 are left and the storehouse had some when last seen. With no arrow they would shoot at
+  their target they cannot shoot, and they never shoot an arrow that would help it (a tipped arrow with a beneficial
+  effect, or Harming at the undead); special arrows go first. For now a shot does not use its arrow up and cannot be
+  picked up (the next parts of `docs/design/arrows.md`); bow heroes keep their bound kit arrow.
 * **Workers work like players.** Nothing is produced by a timer or a loot roll: every item comes from a block a
   worker really broke, an animal it really bred or killed, or a vanilla loot table a player would also roll.
   * Breaking uses the player formula (tool speed, Efficiency, Haste, underwater and in-air penalties, ×30 with the
@@ -496,7 +501,7 @@ not separately verified, **✗** not implemented.
 | Spec area | State | Verified |
 |---|---|---|
 | §1 Factions, bounded map, join/teleport/respawn, last-faction-standing victory | Implemented (victory rule proposed: faction heart) | S (bases destroyed, a faction eliminated); player join/respawn — (no client was connected) |
-| §2 No hunger, nutrition-weighted recruitment, no gear wear, equipment cost, one arrow, finished station at start | Implemented; hunger and gear wear were added later and are on by default (`survival.hunger`, `survival.toolWear` off restore the spec's rule) | U, G, S |
+| §2 No hunger, nutrition-weighted recruitment, no gear wear, equipment cost, one arrow, finished station at start | Implemented; hunger and gear wear were added later and are on by default (`survival.hunger`, `survival.toolWear` off restore the spec's rule); the one arrow became the arrows in the backpack, at the owner's request of 2026-11-25 (`docs/design/arrows.md`) | U, G, S |
 | §2/§16 Great People (HSR/ZZZ characters), starter hero, 10-minute revival | In development as original heroes (`docs/heroes-v2/`): the hero entity with the test model, given by an operator; it counts as a soldier of its role but is never drafted into a raid, fights with that role's basic attacks, keeps one entity per hero, saves, and returns 10 minutes after a death. It takes its definition from its hero file: boss health against anyone (the same whether a player or an NPC fights it), its stats, role and kit (a fists hero holds no weapon), a name tag `★ Name · title [Fighting 80%]`, lines in chat and in a speech bubble, its own revival time and the revival_rite talent (never under 30 s), and the war councils weigh it by its war power; a hero whose file breaks or goes is dormant (a plain soldier with the neutral look). Its model is animated (idle, walk, run, the katana swing, work clips) with a face that blinks, talks and shows 12 moods, a sash in its faction's colour, glowing phase looks, tools in its hands and less detail far away. Natsuho Komezaki and Hinae Shirasuzu ship with their kits, boss fights and mobility (an operator gives them to a faction), with the hero kill feed in chat; hero-led factions and the other heroes are still to come | U (size, synced fields, revival, face, clips, LOD, sway, mood, timings), G (files, fields, size, raids, uniqueness, a fight, saving, death and return, look, previews, poses, fight flags), S (a dedicated server: give, fight, restart), V (the Xvfb viewer: idle, walk, swing, blink, moods, talk, sash, tools, phase look, LOD) |
 | §3 Safe starting bases, roster, supplies once, animals, enchanting setup | Implemented | S (incl. save/reload) |
 | §4 Roles: builder, miner, farmer, woodcutter, blacksmith, chef, smelter, scout, swordsman, archer | Implemented | S |
@@ -615,8 +620,8 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   step out from every cell, never beside water, a drop or an earlier patch), branch ends in protected wood, replanting (2x2 for mega spruces and jungle trees) and the grove, fishing water and stand rules including vanilla's open-water test, work zones, scouts'
   escape routes and structure sightings, cave survey walk graph, vanilla experience levels, the vanilla food bar,
   the logistics ledger, food payment, affix caps, XP curve, stuck-recovery selection, scout rules; and the rules of
-  arrows that are used up, which the game mostly does not read yet (since task T2 it reads the shortage line;
-  `docs/design/arrows.md`: the take that keeps a raid
+  arrows that are used up, which the game partly reads already (since tasks T2 and T3 the shortage line, the quiver's
+  size, the take, the restock trip and the draw order; `docs/design/arrows.md`: the take that keeps a raid
   reserve, the restock trip, the draw order that never shoots an arrow that would help its target, the blacksmith's
   crafts, the trader's budget, the target that cannot stall the ranged hire, the sweep's safety, spare sidearms, a
   raid party's shares of the stock, the shortage line).
@@ -624,7 +629,14 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 476 GameTests on a real headless server, including **the starting arrows** (a new
+* `./gradlew runGameTestServer` — 480 GameTests on a real headless server, including **carrying arrows** (an archer
+  with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
+  fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
+  archer restocks at the storehouse, special arrows first and never a Healing one, keeps 48 across every kind when it
+  unloads, goes at once below 16 and only once to a storehouse it then finds empty; two drafted archers take 36
+  between them and leave the reserve of 64; an older save's arrow moves from the old slot into the backpack once,
+  even when its tag is loaded twice, and with a full backpack lies at its feet after its first tick, never lost),
+  **the starting arrows** (a new
   campaign's storehouse holds its 512 in stacks of 64 and no later pass adds more; an older save's settlement gets
   them once on the director's pass, what does not fit owed across a save and delivered once there is room; a lair and
   a ruin get none; the base's arrows are the storehouse's and those in the backpacks of its members at home, not one
@@ -750,7 +762,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   nothing without experience), **ore experience** reaching the faction, enchanted-gear choice (Silk Touch loses),
   a cold furnace sending its worker for fuel, cave explorers seeing only visible ore and placing real torches, haulers sorting the storehouse,
   crossbow charging, player attack speeds, golden apples and mined blocks going into the backpack, plus: walking speed, no gear wear, half
-  undead damage only, no friendly fire, one-arrow ranged attacks with effects, save/reload without affix
+  undead damage only, no friendly fire, ranged attacks with effects from the arrows in the backpack, save/reload without affix
   stacking, local stuck recovery, creeper jump-back, mob targeting, full storage never deletes items,
   recruitment payment routes, guards engaging enemies, defence alarm, **player break times** (stone pickaxe on
   stone 12 ticks, iron 8, bare hand 150), **real drops and pickup** (a wooden pickaxe gets nothing from iron

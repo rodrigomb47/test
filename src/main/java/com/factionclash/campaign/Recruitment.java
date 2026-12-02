@@ -102,7 +102,8 @@ public final class Recruitment {
         ItemStack arrow = ItemStack.EMPTY;
         List<ToolKind.Cost> arrowMaterials = List.of();
         if (role.ranged) {
-            arrow = FactionStorage.findBest(level, base, ToolKind::isArrow, s -> s.is(Items.ARROW) ? 0 : 1);
+            // an arrow it would shoot (never a tipped arrow that helps its target: docs/design/arrows.md 2.1)
+            arrow = FactionStorage.findBest(level, base, com.factionclash.npc.Quiver::shootable, s -> s.is(Items.ARROW) ? 0 : 1);
             if (arrow.isEmpty()) {
                 arrowMaterials = List.of(new ToolKind.Cost(Items.FLINT, 1), new ToolKind.Cost(Items.STICK, 1), new ToolKind.Cost(Items.FEATHER, 1));
                 for (ToolKind.Cost c : arrowMaterials) {
@@ -202,7 +203,8 @@ public final class Recruitment {
             npc.equip(tool);
         }
         if (!arrow.isEmpty()) {
-            npc.setAmmo(arrow);
+            // the arrow it paid for goes into its backpack; it fills its quiver at its first storehouse visit (arrows.md 3.2)
+            npc.inventory().addItem(arrow);
         }
         if (role.combatant) {
             // better gear supplied at recruitment when the warehouse has it (optional, not part of the bill)

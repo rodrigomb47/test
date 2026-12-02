@@ -176,6 +176,21 @@
 	#above it, lands in the water unhurt and picks the water up again, as a player does (not over lava, the void
 	#or in the Nether). false: it falls like anyone without a bucket.
 	waterLanding = true
+	#Arrows an archer or crossbowman carries in its backpack at home, topped up at the storehouse (about
+	#100 s of continuous fire; docs/design/arrows.md 3.1). An Infinity bow keeps 1 plain arrow instead.
+	# Default: 48
+	# Range: 8 ~ 64
+	quiverArrows = 48
+	#Arrows a ranged raider takes at the storehouse before it marches (a full stack: it cannot restock
+	#away from home; arrows.md 3.1).
+	# Default: 64
+	# Range: 16 ~ 128
+	raidQuiverArrows = 64
+	#Arrows raiders leave in the storehouse for the archers at home: a raider never takes the stock below
+	#this (arrows.md 3.2).
+	# Default: 64
+	# Range: 0 ~ 512
+	arrowReserve = 64
 
 #Heroes (in development: only the test model ships yet; an operator gives one with /fc admin hero give)
 [heroes]

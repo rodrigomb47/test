@@ -12,7 +12,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -70,12 +69,13 @@ public final class Logistics {
     }
 
     /**
-     * An arrow the base's arrows count (docs/design/arrows.md 3.4): any arrow item, plain, tipped or spectral. The one
-     * predicate for the storehouse, the backpacks and the dump. (Task T3, which classes arrows by what they are shot at,
-     * narrows it to the arrows a soldier would shoot.)
+     * An arrow the base's arrows count (docs/design/arrows.md 3.4): an arrow a soldier would shoot at an enemy, plain,
+     * spectral or tipped with harmful or neutral effects ({@link com.factionclash.npc.Quiver#shootable}, since task T3);
+     * a tipped arrow with a beneficial effect is no stock for the archers, so it never holds back the blacksmith or the
+     * trader. The one predicate for the storehouse, the backpacks and the dump.
      */
     public static boolean isArrow(ItemStack s) {
-        return !s.isEmpty() && s.getItem() instanceof ArrowItem;
+        return com.factionclash.npc.Quiver.shootable(s);
     }
 
     /** The arrows in the base's storehouse (the chests alone). */
