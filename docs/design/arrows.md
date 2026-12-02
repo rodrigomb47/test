@@ -1,7 +1,7 @@
 # Arrows: archers use them up, and bases start with plenty
 
-Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, built
-2026-12-02 (section 11.1); T2-T13 not built.**
+Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, and T2,
+the starting stock and the base's arrows, built 2026-12-02 (section 11.1); T3-T13 not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -849,6 +849,48 @@ the text was corrected in place:
 Sabotaged, each failing its own test: 9.3's two T1 rows (the sweep ignoring enemies in sight; two archers counted on
 the same stock), plus Harming shot at the undead, the stock last seen ignored, the reserve ignored, and the flat 16 of
 the restock trip.
+
+**T2 (2026-12-02): the starting stock and the base's arrows.** Archers are unchanged (their one arrow in its own slot,
+never used up). Built as 4.3, 6.10 and 6.11 say, with these details and differences (the code is the truth):
+
+- `campaign.starterArrows` (512, 0-4096) replaces the 4 starter arrows. `BaseBuilder.grantStarterSupplies` puts them in
+  after the other supplies, a stack of 64 at a time (`FactionStorage.insert` places a stack whole in an empty slot,
+  and a chest slot holds one stack: 512 in one go would have been cut down to 64), so they land in the WEAPONS chests
+  first, then the general ones, then any. It sets `arrowsGranted` and owes in `arrowsOwed` what did not fit; the other
+  supplies are still logged and lost when they do not fit.
+- The director's pass calls `BaseBuilder.starterArrows` for each settlement, before the logistics sample: a
+  settlement with `starterGranted` and no `arrowsGranted` (an older save) is granted `starterArrows` once, and any
+  debt is delivered, stack by stack, until a stack does not fit whole. The step guards itself (a settlement, not
+  destroyed, its starter supplies granted), so a lair, a ruin and a base whose starter supplies were never granted (a
+  base founded later) get none.
+- `Logistics.Resource.ARROWS` ("Arrows", "arrows in the storehouse and quivers at home") is
+  `Logistics.storedArrows` plus `Logistics.carriedArrowsAtHome`: the backpacks of the base's members that
+  `FactionDirector.seenAtHome` sees, never a member the roll call has away and never a soldier's own arrow slot (a
+  hero's kit arrow lives there; it is no stock). `Logistics.measure` takes the campaign data in a new overload; the
+  old one reads it from the server. **Every arrow item counts for now** (one predicate, `Logistics.isArrow`, for the
+  store, the backpacks and the dump), a tipped arrow with a beneficial effect included: T3, which classes arrows
+  (2.1), narrows it to the arrows a soldier would shoot, so a Healing arrow in store never holds back the blacksmith.
+- The shortage line reads `ArrowRules.shortage` (on below 128, off from 192) and says "arrows are running low (N in
+  the storehouse and quivers at home, TREND)", TREND being the ledger's forecast as for food ("-40/day, gone in about
+  3.2 days"); it ends with "arrow stock recovered". The resupply clause comes with T9 and T11.
+- `FactionState.arrowStats` (int[5], `FactionState.ArrowStat`: fired, picked up, crafted, bought, ran dry) is saved
+  and loaded (absent: zeros) and stays at zero until the tasks that count it.
+- The dump (`/fc admin dump`) gives each faction `arrowStats` (`fired`, `pickedUp`, `crafted`, `bought`, `ranDry`) and,
+  an addition, each settlement `arrows` (`store`, `carried`, `granted`, `owed`); the per-NPC `arrows` and `kitArrow`
+  come with T3. `tools/sim.py` prints an `arrows` line under each settlement (store, carried, any owed, the faction's
+  counters) and prints nothing for a dump from before.
+- Tests: `ArrowGameTests.aStartingBaseHasItsArrows` (9.2: the new campaign's grant, exactly 512 in stacks of 64 and
+  none added by the pass after it; an older save made by stripping the two keys from a saved tag, granted once on the
+  pass, 192 in and 320 owed with 3 free slots, the debt kept across a save, nothing delivered or lost with no room,
+  the rest delivered once room is made; a new campaign's grant into a full storehouse owing all 512; a lair and a ruin
+  given none) and `theBasesArrowsAreTheStoreAndQuiversAtHome` (an addition: the ledger's count, the shortage's
+  hysteresis at 191 and 192, the dump's fields, `arrowStats` across a save). Sabotaged, each failing its test: 9.3's T2
+  row (the old-save grant skipped; the overflow dropped), plus the new campaign's grant leaving no flag (the pass then
+  added a second 512), `arrowsOwed` not saved, the whole debt offered as one oversize stack, a member away counted,
+  and the shortage without its hysteresis.
+- Not covered by a GameTest: the one-line call in `FactionDirector.settlement` (the director does not run in the
+  GameTest world, and switching the campaign on would run recruitment and raids on the test base). The live check's
+  old-save day (9.4, T13) covers it.
 
 ## 12. Critique (2026-11-25)
 

@@ -2,13 +2,18 @@ package com.factionclash.campaign;
 
 import com.factionclash.config.FCConfig;
 import com.factionclash.logic.Ledger;
+import com.factionclash.logic.combat.ArrowRules;
+import com.factionclash.npc.FactionNpc;
 import com.factionclash.npc.NpcRole;
 import com.factionclash.storage.FactionStorage;
 import com.factionclash.util.Messages;
+import com.factionclash.work.Inv;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
@@ -29,7 +34,9 @@ public final class Logistics {
         STONE("Stone", "cobblestone"),
         IRON("Iron", "ingots and raw iron"),
         FUEL("Fuel", "coal and charcoal"),
-        DIAMOND("Diamonds", "diamonds");
+        DIAMOND("Diamonds", "diamonds"),
+        /** The base's arrows (docs/design/arrows.md 3.4, 6.10): the storehouse's plus those its members at home carry. */
+        ARROWS("Arrows", "arrows in the storehouse and quivers at home");
 
         public final String label, unit;
 
@@ -45,6 +52,11 @@ public final class Logistics {
     public static final int FOOD_PER_NPC_DAY = 8;
 
     public static int measure(ServerLevel level, BaseState b, Resource r) {
+        return measure(level, CampaignData.get(level.getServer()), b, r);
+    }
+
+    /** What the base has of {@code r}; the campaign data finds its members at home for {@link Resource#ARROWS}. */
+    public static int measure(ServerLevel level, CampaignData data, BaseState b, Resource r) {
         return switch (r) {
             case FOOD -> Recruitment.storedFoodValue(level, b);
             case WOOD -> FactionStorage.count(level, b, s -> s.is(ItemTags.LOGS)) + FactionStorage.count(level, b, s -> s.is(ItemTags.PLANKS)) / 4;
@@ -53,7 +65,40 @@ public final class Logistics {
             case FUEL -> FactionStorage.count(level, b, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL))
                     + FactionStorage.count(level, b, s -> s.is(Items.COAL_BLOCK)) * 9;
             case DIAMOND -> FactionStorage.count(level, b, s -> s.is(Items.DIAMOND));
+            case ARROWS -> storedArrows(level, b) + carriedArrowsAtHome(level, data, b);
         };
+    }
+
+    /**
+     * An arrow the base's arrows count (docs/design/arrows.md 3.4): any arrow item, plain, tipped or spectral. The one
+     * predicate for the storehouse, the backpacks and the dump. (Task T3, which classes arrows by what they are shot at,
+     * narrows it to the arrows a soldier would shoot.)
+     */
+    public static boolean isArrow(ItemStack s) {
+        return !s.isEmpty() && s.getItem() instanceof ArrowItem;
+    }
+
+    /** The arrows in the base's storehouse (the chests alone). */
+    public static int storedArrows(ServerLevel level, BaseState b) {
+        return FactionStorage.count(level, b, Logistics::isArrow);
+    }
+
+    /**
+     * The arrows in the backpacks of the base's members at home ({@link FactionDirector#seenAtHome}: the roll call has
+     * them here and they stand in a home area), never a member away, whose stock is unknown until it is back, and never
+     * a hero's bound kit arrow, which is no stock: it sits in its own slot, not the backpack, and is never used up.
+     * Filling a quiver moves arrows, it does not use them, so the base's arrows count both (arrows.md 3.4).
+     */
+    public static int carriedArrowsAtHome(ServerLevel level, CampaignData data, BaseState b) {
+        FactionState f = data.faction(b.faction);
+        int n = 0;
+        for (NpcRecord r : f.roster.values()) {
+            if (r.alive && r.baseId == b.id && FactionDirector.seenAtHome(level, data, f, r)
+                    && level.getEntity(r.uuid) instanceof FactionNpc npc) {
+                n += Inv.count(npc.inventory(), Logistics::isArrow);
+            }
+        }
+        return n;
     }
 
     public static Ledger ledger(BaseState b, Resource r) {
@@ -67,7 +112,7 @@ public final class Logistics {
             return;
         }
         for (Resource r : Resource.values()) {
-            ledger(b, r).record(t, measure(level, b, r));
+            ledger(b, r).record(t, measure(level, data, b, r));
         }
         data.setDirty();
         int pop = population(data, b);
@@ -85,6 +130,11 @@ public final class Logistics {
         check(level, b, "FUEL", fuel.latest() == 0 && wood.latest() < 24,
                 () -> "no coal, charcoal or spare wood - furnaces and the smoker stand cold",
                 "fuel available again");
+        // the base's arrows (arrows.md 6.10): short below 128, recovered only from 192, as the wood line's hysteresis
+        Ledger arrows = ledger(b, Resource.ARROWS);
+        check(level, b, Resource.ARROWS.name(), ArrowRules.shortage(b.shortages.contains(Resource.ARROWS.name()), arrows.latest()),
+                () -> String.format("arrows are running low (%d in the storehouse and quivers at home, %s)", arrows.latest(), forecast(arrows)),
+                "arrow stock recovered");
     }
 
     /**

@@ -7,8 +7,9 @@ import java.util.Collection;
  * "archers should consume arrows normally, starting faction bases start with a large amount of arrows in their
  * storage". No Minecraft classes, unit-tested ({@code ArrowRulesTest}). The game reads them from the later tasks on:
  * the starting stock and the ledger (T2), the quiver and its restock (T3), the cost of a shot (T4), the sweep (T6),
- * running dry (T7), the council and the hire (T8), the blacksmith (T9) and the trader (T11). Until then nothing calls
- * them, so this class changes no behaviour.
+ * running dry (T7), the council and the hire (T8), the blacksmith (T9) and the trader (T11). Read since T2: the
+ * starting stock's default and range ({@code campaign.starterArrows}) and the base's arrows shortage line
+ * ({@link #shortage}); the rest is read by the later tasks.
  *
  * <p>The same rules hold for every faction member: a shot costs what vanilla's {@code EnchantmentHelper.processAmmoUse}
  * says it costs, for an NPC as for a player, and nothing here reads whether anyone is a player.

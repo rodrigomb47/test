@@ -12,6 +12,7 @@ public final class FCConfig {
     public static final ModConfigSpec.IntValue MAP_RADIUS;
     public static final ModConfigSpec.IntValue HUMAN_FACTIONS;
     public static final ModConfigSpec.IntValue MONSTER_LAIRS;
+    public static final ModConfigSpec.IntValue STARTER_ARROWS;
     public static final ModConfigSpec.IntValue RECRUIT_FOOD_VALUE;
     public static final ModConfigSpec.IntValue RECRUIT_INTERVAL_TICKS;
     public static final ModConfigSpec.IntValue SCOUT_RANGE;
@@ -90,6 +91,10 @@ public final class FCConfig {
                 .defineInRange("humanFactions", 4, 2, 4);
         MONSTER_LAIRS = b.comment("Number of The Hollow monster lairs.")
                 .defineInRange("monsterLairs", 2, 0, 4);
+        STARTER_ARROWS = b.comment("Arrows put in each starting settlement's storehouse (8 stacks by default; docs/design/arrows.md 4.3).",
+                        "An older save's standing settlements get them once; what does not fit is delivered as room is made.")
+                .defineInRange("starterArrows", com.factionclash.logic.combat.ArrowRules.DEFAULT_STARTER_ARROWS, 0,
+                        com.factionclash.logic.combat.ArrowRules.MAX_STARTER_ARROWS);
         AUTO_START = b.comment("Start a campaign automatically when a world without one loads.")
                 .define("autoStart", false);
         KEEP_FACTION_AREAS_LOADED = b.comment("Keep bases, workplaces and travelling NPCs' chunks ticking so factions progress away from players.")

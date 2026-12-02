@@ -214,7 +214,12 @@ public final class BaseBuilder {
         }
     }
 
-    /** Finite, one-time starter supplies (PROPOSED amounts). The flag is saved, so reloads never duplicate them. */
+    /**
+     * Finite, one-time starter supplies (PROPOSED amounts). The flag is saved, so reloads never duplicate them. The
+     * starting arrows ({@code campaign.starterArrows}, 512 by default: docs/design/arrows.md 4.3) go in after the rest;
+     * what of them does not fit is owed ({@link BaseState#arrowsOwed}) and delivered by the director's pass as room is
+     * made ({@link #starterArrows}), where any other supply that does not fit is logged and lost.
+     */
     public static void grantStarterSupplies(ServerLevel level, CampaignData data, BaseState base) {
         if (base.starterGranted) {
             return;
@@ -227,15 +232,65 @@ public final class BaseBuilder {
                 new ItemStack(Items.FLINT, 2), new ItemStack(Items.FEATHER, 2), new ItemStack(Items.RAW_IRON, 4),
                 new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COBBLESTONE, 32), new ItemStack(Items.OAK_PLANKS, 48),
                 new ItemStack(Items.TORCH, 16), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_AXE),
-                new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 4), new ItemStack(Items.LAPIS_LAZULI, 6));
+                new ItemStack(Items.BOW), new ItemStack(Items.LAPIS_LAZULI, 6));
         for (ItemStack s : supplies) {
             ItemStack rest = FactionStorage.insert(level, base, s);
             if (!rest.isEmpty()) {
                 FactionClash.LOGGER.warn("Starter supply did not fit: {}", rest);
             }
         }
+        base.arrowsGranted = true;
+        base.arrowsOwed = FCConfig.STARTER_ARROWS.get();
+        deliverOwedArrows(level, base);
+        if (base.arrowsOwed > 0) {
+            FactionClash.LOGGER.warn("{}: {} starting arrows did not fit and are owed until room is made", base.name, base.arrowsOwed);
+        }
         base.starterGranted = true;
         data.setDirty();
+    }
+
+    /**
+     * The starting arrows on the director's pass for a settlement (docs/design/arrows.md 4.3, task T2). A standing
+     * settlement of an older save, whose starter supplies were granted before the arrows were ({@code starterGranted}
+     * and no {@code arrowsGranted}), is granted {@code campaign.starterArrows} once; then whatever of a grant is still
+     * owed goes into the storehouse as room is made. The grant waits for this pass, never the campaign data's load:
+     * the storehouse's chests count only in loaded chunks. Lairs, ruins and a base whose starter supplies were never
+     * granted (one founded later) get none.
+     */
+    public static void starterArrows(ServerLevel level, CampaignData data, BaseState base) {
+        if (!base.isSettlement() || base.destroyed || !base.starterGranted) {
+            return;
+        }
+        if (!base.arrowsGranted) {
+            base.arrowsGranted = true;
+            base.arrowsOwed = FCConfig.STARTER_ARROWS.get();
+            FactionClash.LOGGER.info("{}: {} starting arrows granted to a settlement of an older save", base.name, base.arrowsOwed);
+            data.setDirty();
+        }
+        if (base.arrowsOwed > 0 && deliverOwedArrows(level, base) > 0) {
+            data.setDirty();
+        }
+    }
+
+    /**
+     * Puts what fits of the owed starting arrows into the storehouse, a stack at a time (a container slot holds one
+     * stack: a bigger one would be cut down to it), and lowers {@link BaseState#arrowsOwed} by what went in; stops at
+     * the first stack that does not fit whole. Returns how many went in.
+     */
+    static int deliverOwedArrows(ServerLevel level, BaseState base) {
+        int delivered = 0;
+        while (base.arrowsOwed > 0) {
+            ItemStack stack = new ItemStack(Items.ARROW);
+            stack.setCount(Math.min(base.arrowsOwed, stack.getMaxStackSize()));
+            int offered = stack.getCount();
+            int in = offered - FactionStorage.insert(level, base, stack).getCount();
+            base.arrowsOwed -= in;
+            delivered += in;
+            if (in < offered) {
+                break;
+            }
+        }
+        return delivered;
     }
 
     private static void spawnStartingRoster(ServerLevel level, CampaignData data, BaseState base) {

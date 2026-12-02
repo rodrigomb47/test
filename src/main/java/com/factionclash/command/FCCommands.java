@@ -625,6 +625,16 @@ public final class FCCommands {
         return si;
     }
 
+    /** An arrow counter's key in the dump: fired, pickedUp, crafted, bought, ranDry. */
+    static String arrowStatKey(com.factionclash.campaign.FactionState.ArrowStat st) {
+        String[] w = st.name().toLowerCase(java.util.Locale.ROOT).split("_");
+        StringBuilder k = new StringBuilder(w[0]);
+        for (int i = 1; i < w.length; i++) {
+            k.append(Character.toUpperCase(w[i].charAt(0))).append(w[i].substring(1));
+        }
+        return k.toString();
+    }
+
     public static JsonObject snapshot(ServerLevel level) {
         CampaignData data = CampaignData.get(level.getServer());
         JsonObject root = new JsonObject();
@@ -673,6 +683,14 @@ public final class FCCommands {
                     }
                 }
                 o.add("logistics", lg);
+                // the base's arrows (docs/design/arrows.md 6.10): the storehouse, the backpacks of its members at home, and the
+                // starting arrows' grant (4.3: granted, and what is still owed for want of room)
+                JsonObject ar = new JsonObject();
+                ar.addProperty("store", com.factionclash.campaign.Logistics.storedArrows(level, b));
+                ar.addProperty("carried", com.factionclash.campaign.Logistics.carriedArrowsAtHome(level, data, b));
+                ar.addProperty("granted", b.arrowsGranted);
+                ar.addProperty("owed", b.arrowsOwed);
+                o.add("arrows", ar);
                 JsonArray wps = new JsonArray();
                 for (int id : b.workplaces) {
                     WorkplaceState w = data.workplace(id);
@@ -775,6 +793,12 @@ public final class FCCommands {
             o.addProperty("raidPlanTicks", f.raidPlanTicks);
             o.addProperty("basesDestroyed", f.basesDestroyed);
             o.addProperty("lastRaidAt", f.lastRaidAt);
+            // the operators' arrow counters (arrows.md 6.10): fired, picked up, crafted, bought, ran dry
+            JsonObject as = new JsonObject();
+            for (com.factionclash.campaign.FactionState.ArrowStat st : com.factionclash.campaign.FactionState.ArrowStat.values()) {
+                as.addProperty(arrowStatKey(st), f.arrowStats[st.ordinal()]);
+            }
+            o.add("arrowStats", as);
             // what the faction knows of enemy bases (docs/design/knowledge.md, recon.md): where each is, whether it is seen in
             // ruins, and its focused recons (recon.md 4, task R6): the kept good recon, the failed attempts since and the
             // sides tried; "base" is the base its report names (the operators' key, FactionDirector.reportedBase)

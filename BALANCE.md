@@ -476,11 +476,13 @@ woodcutters fell the natural trees around the base, replant them, and keep a gro
 
 ## Logistics (`Logistics`, `Ledger`)
 * One sample a minute (1200 ticks) of food (hunger points), wood (logs + planks/4), stone, iron (ingots + raw),
-  fuel (coal + charcoal + 9 per coal block) and diamonds; 32 samples kept; trend over the last day (at least a
+  fuel (coal + charcoal + 9 per coal block), diamonds and, since 2026-12-02, the base's arrows (the storehouse's plus
+  the backpacks of its members at home: section Arrows); 32 samples kept; trend over the last day (at least a
   tenth of a day of samples needed).
 * Food need (PROPOSED): 8 hunger points per NPC per day. Rationing starts under 1 day of meals in store or under 1.5
   days left at the current rate, and ends at 1.5 days in store and not falling fast. Recruitment keeps 1 day's meals
-  in reserve. Wood alert under 8 logs (not rising), cleared at 16; fuel alert with no coal/charcoal and under 24 logs.
+  in reserve. Wood alert under 8 logs (not rising), cleared at 16; fuel alert with no coal/charcoal and under 24 logs;
+  arrows alert under 128, cleared at 192.
 * Hauler fuel rounds: any workshop furnace or smoker with fewer than 4 coal/charcoal is topped up to 8.
 
 ## Combat behaviour
@@ -751,11 +753,23 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (`logic/combat/ArrowRules`; `docs/design/arrows.md`) — pure rules only (T1, 2026-12-02)
+## Arrows (config `campaign.starterArrows`; `logic/combat/ArrowRules`; `docs/design/arrows.md`) — T1 and T2 built (2026-12-02)
 The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
-T1-T13. T1 adds only the pure rules: **the game does not read these values yet**, and the Soldiers section above is
-still how archers behave. All PROPOSED; each config key is added by the task that reads it.
-* Config to come (default, range): `campaign.starterArrows` **512** (0-4096; the owner's answer 1); `war.quiverArrows`
+T1-T13. Built: the pure rules (T1) and the starting stock with the base's arrows (T2). Archers still hold their one
+arrow that is never used up (the Soldiers section above) until tasks T3 and T4; the values marked "to come" are not
+read yet. All PROPOSED; each config key is added by the task that reads it.
+* Starting stock (T2): `campaign.starterArrows` **512** (0-4096; the owner's answer 1), put in each starting
+  settlement's storehouse with its starter supplies, in stacks of 64, in place of the old 4 arrows. A standing
+  settlement of an older save is granted them once on the director's pass (`BaseState.arrowsGranted`). What does not
+  fit is owed (`BaseState.arrowsOwed`, saved) and delivered on the director's passes as room is made, never lost
+  (any other starter supply that does not fit is still logged and lost). Lairs, ruins and a base whose starter
+  supplies were never granted get none.
+* The base's arrows (T2): the storehouse's plus those in the backpacks of its members at home (the roll call has
+  them here and they stand in a home area; never a member away, never a soldier's own arrow slot, where a hero's kit
+  arrow lives). Every arrow item counts (plain, tipped, spectral) until T3 narrows it to the arrows a soldier would
+  shoot. Sampled each minute as the logistics ledger's "Arrows"; its shortage line comes on below **128** and goes
+  off only from **192**.
+* Config to come (default, range): `war.quiverArrows`
   **48** (8-64); `war.raidQuiverArrows` **64** (16-128); `war.arrowReserve` **64** (0-512); `war.arrowTarget` **256**
   (0-2048), used as max(target, ranged places x quiver + 1), so 256 with quivers of 48 and 321 with 64.
 * Restock trip below **16** (below its quiver target when that is smaller: 8, or an Infinity bow's 1), only if the
@@ -763,8 +777,7 @@ still how archers behave. All PROPOSED; each config key is added by the task tha
   **4**; sweep **12** blocks for at most **600** ticks, within **1200** ticks of the last shot or blow, no enemy in sight
   nearer than **24**.
 * Blacksmith: at most **16** crafts (64 arrows) a plan, flint sessions of **16** gravel. Trader: at most **128** arrows
-  a trip. Ranged hire: a quiver plus the recruit's 1 arrow in store (**49**). Shortage below **128**, recovered from
-  **192**.
+  a trip. Ranged hire: a quiver plus the recruit's 1 arrow in store (**49**).
 * Draw order: special arrows (spectral; tipped with only harmful or neutral effects) before plain; never a tipped arrow
   with a beneficial effect; never Harming at the undead, and a Poison-only arrow after plain ones there.
 

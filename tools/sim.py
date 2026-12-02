@@ -116,6 +116,7 @@ def summary(d):
                         if o["kind"] == "SETTLEMENT" and not o["destroyed"] and cheb < SETTLEMENT_HALF + 4:
                             print(f"      ERROR: fishing spot #{w['id']} at {w['origin']} is only {cheb} from the centre of base {o['id']}")
             print(f"      recruit: {b['recruitNote'][:160]}")
+            arrows_line(d, b)
             if b.get("pen"):
                 print(f"      pen: {b['pen']}")
         else:
@@ -152,6 +153,22 @@ def summary(d):
     worn = [n for n in d["npcs"] if n["toolDamage"] > 0]
     print(f"  npcs loaded={len(d['npcs'])} with damaged tools={len(worn)} max level={max([n['level'] for n in d['npcs']] or [0])} "
           f"recoveries={sum(n['recoveries'] for n in d['npcs'])}")
+
+
+def arrows_line(d, b):
+    """The base's arrows (docs/design/arrows.md 6.10): its storehouse, the backpacks of its members at home, the starting
+    arrows still owed for want of room, and its faction's counters (fired, picked up, crafted, bought, ran dry). A dump
+    from before the arrows (no "arrows" key) prints nothing."""
+    a = b.get("arrows")
+    if not a:
+        return
+    stats = next((f.get("arrowStats") or {} for f in d["factions"] if f["faction"] == b["faction"]), {})
+    owed = f" owed={a['owed']}" if a.get("owed") else ""
+    if not a.get("granted", True):
+        owed += " not-granted-yet"
+    print(f"      arrows store={a.get('store', 0)} carried={a.get('carried', 0)}{owed}"
+          f" fired={stats.get('fired', 0)} pickedUp={stats.get('pickedUp', 0)} crafted={stats.get('crafted', 0)}"
+          f" bought={stats.get('bought', 0)} ranDry={stats.get('ranDry', 0)}")
 
 
 def recon_lines(d):

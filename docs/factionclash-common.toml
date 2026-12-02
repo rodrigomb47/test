@@ -12,6 +12,11 @@
 	# Default: 2
 	# Range: 0 ~ 4
 	monsterLairs = 2
+	#Arrows put in each starting settlement's storehouse (8 stacks by default; docs/design/arrows.md 4.3).
+	#An older save's standing settlements get them once; what does not fit is delivered as room is made.
+	# Default: 512
+	# Range: 0 ~ 4096
+	starterArrows = 512
 	#Start a campaign automatically when a world without one loads.
 	autoStart = false
 	#Keep bases, workplaces and travelling NPCs' chunks ticking so factions progress away from players.

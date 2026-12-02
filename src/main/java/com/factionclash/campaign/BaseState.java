@@ -61,6 +61,13 @@ public final class BaseState {
     public final List<BlockPos> beds = new ArrayList<>();
     public final List<Integer> workplaces = new ArrayList<>();
     public boolean starterGranted;
+    /**
+     * The starting arrows ({@code campaign.starterArrows}, docs/design/arrows.md 4.3) are granted: set by a new
+     * campaign's starter supplies, and once by the director's pass for a settlement of an older save (absent: false).
+     */
+    public boolean arrowsGranted;
+    /** Starting arrows granted but not yet in the storehouse (it was full): the director's pass delivers them as room is made (absent: 0). */
+    public int arrowsOwed;
     public final List<StructureRecord> structures = new ArrayList<>();
     /** Positions players deliberately changed; repairs leave them alone (spec 11). */
     public final Set<Long> playerEdits = new HashSet<>();
@@ -233,6 +240,8 @@ public final class BaseState {
         t.put("beds", longs(beds));
         t.putIntArray("workplaces", workplaces.stream().mapToInt(Integer::intValue).toArray());
         t.putBoolean("starterGranted", starterGranted);
+        t.putBoolean("arrowsGranted", arrowsGranted);
+        t.putInt("arrowsOwed", arrowsOwed);
         ListTag structs = new ListTag();
         for (StructureRecord r : structures) {
             structs.add(r.save());
@@ -310,6 +319,8 @@ public final class BaseState {
             b.workplaces.add(i);
         }
         b.starterGranted = t.getBoolean("starterGranted");
+        b.arrowsGranted = t.getBoolean("arrowsGranted"); // absent before the arrows' task T2 (2026-12-02): granted once by the director
+        b.arrowsOwed = Math.max(0, t.getInt("arrowsOwed"));
         ListTag structs = t.getList("structures", Tag.TAG_COMPOUND);
         for (int i = 0; i < structs.size(); i++) {
             StructureRecord r = StructureRecord.load(structs.getCompound(i), provider);

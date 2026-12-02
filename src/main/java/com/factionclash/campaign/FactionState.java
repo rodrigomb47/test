@@ -72,6 +72,23 @@ public final class FactionState {
     public int reportsDelivered;
     /** Experience the faction's NPCs picked up as orbs (mined ores, smelting, breeding), for enchanting. */
     public long xpBank;
+
+    /** The operators' arrow counters (docs/design/arrows.md 6.10, 6.11), indexes of {@link #arrowStats}. */
+    public enum ArrowStat {
+        FIRED, PICKED_UP, CRAFTED, BOUGHT, RAN_DRY
+    }
+
+    /**
+     * Arrows fired, picked up, crafted and bought by the faction's members, and its archers' times out of arrows, for
+     * the dump and {@code tools/sim.py} only: no AI reads them. Counted by the tasks that make each happen (arrows.md
+     * 11: T4 fired and ran dry, T5 picked up, T9 crafted, T11 bought); all zero before. Absent in an older save: zeros.
+     */
+    public final int[] arrowStats = new int[ArrowStat.values().length];
+
+    /** Adds {@code n} to one of the {@link #arrowStats}. */
+    public void countArrows(ArrowStat stat, int n) {
+        arrowStats[stat.ordinal()] += n;
+    }
     /** Vanilla advancements the faction has made (id -> when and by whom), in the order they were made. */
     public final Map<String, Achieved> achievements = new LinkedHashMap<>();
     /** Criteria met so far of advancements not yet made (id -> criterion names). */
@@ -288,6 +305,7 @@ public final class FactionState {
         t.putInt("reportsDelivered", reportsDelivered);
         t.putInt("scoutReach", scoutReach);
         t.putLong("xpBank", xpBank);
+        t.putIntArray("arrowStats", arrowStats);
         ListTag ach = new ListTag();
         achievements.forEach((id, a) -> {
             CompoundTag e = new CompoundTag();
@@ -379,6 +397,8 @@ public final class FactionState {
         f.basesDestroyed = t.getInt("basesDestroyed");
         f.soldierPower = t.contains("soldierPower") ? t.getFloat("soldierPower") : 1.0F;
         f.xpBank = t.getLong("xpBank");
+        int[] stats = t.getIntArray("arrowStats"); // absent before the arrows' task T2 (2026-12-02): zeros
+        System.arraycopy(stats, 0, f.arrowStats, 0, Math.min(stats.length, f.arrowStats.length));
         ListTag ach = t.getList("achievements", Tag.TAG_COMPOUND);
         for (int i = 0; i < ach.size(); i++) {
             CompoundTag e = ach.getCompound(i);

@@ -102,7 +102,9 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   lighting, and four oak saplings on the grove pad, two of them already grown. No mine and no fence are built: the
   miner chooses its own mine site and the woodcutter fells the trees around the base. A belt of ground beside the
   walls (out to 58 blocks west and 78 east of the centre) is kept loaded and ticking, so the grove grows and nearby
-  mines keep working without players. Starter supplies are finite and granted once (saved flag).
+  mines keep working without players. Starter supplies are finite and granted once (saved flag); among them **512
+  arrows** (`campaign.starterArrows`), which an older save's settlements also get once, and of which what does not fit
+  waits until the storehouse has room (the first part of archers using arrows up, `docs/design/arrows.md`).
 * **Ten starting NPCs**: builder, miner, farmer, woodcutter, blacksmith, chef, scout and three swordsmen. Animal
   carers, butchers, smelters, fishermen, cave explorers, extra miners for caves, haulers and an enchanter are
   recruited when the base needs them and has a bed free. A worker left with nothing to do for half a day (a miner
@@ -129,9 +131,9 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   for the faction too. Each one is announced in chat in the vanilla wording ("Ember Legion has made the advancement
   [Diamonds!]", with the hover text) and who made it. Config `[achievements]`: `enabled`, `announce`, and
   `grantToFactionPlayers` (off by default) to also hand the faction's advancements to its players.
-* **Logistics**: each base's quartermaster samples food, wood, stone, iron, fuel and diamonds every minute and keeps
-  the trend per day and how long each lasts (station screen). The faction is told in chat when food, wood or fuel
-  runs short and when it recovers. Short of food (under a day's meals for its people, or gone within 1.5 days) a
+* **Logistics**: each base's quartermaster samples food, wood, stone, iron, fuel, diamonds and arrows (the
+  storehouse's plus those its members at home carry) every minute and keeps the trend per day and how long each lasts
+  (station screen). The faction is told in chat when food, wood, fuel or arrows run short and when they recover. Short of food (under a day's meals for its people, or gone within 1.5 days) a
   base **rations**: one meal carried each and only food producers recruited, until it has 1.5 days again; and
   recruitment always keeps a day's meals for the people already there. The hauler keeps the workshop furnaces and
   smoker stocked with coal or charcoal. Cooks with no coal craft logs into planks before burning them (four times
@@ -613,7 +615,8 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   step out from every cell, never beside water, a drop or an earlier patch), branch ends in protected wood, replanting (2x2 for mega spruces and jungle trees) and the grove, fishing water and stand rules including vanilla's open-water test, work zones, scouts'
   escape routes and structure sightings, cave survey walk graph, vanilla experience levels, the vanilla food bar,
   the logistics ledger, food payment, affix caps, XP curve, stuck-recovery selection, scout rules; and the rules of
-  arrows that are used up, which the game does not read yet (`docs/design/arrows.md`: the take that keeps a raid
+  arrows that are used up, which the game mostly does not read yet (since task T2 it reads the shortage line;
+  `docs/design/arrows.md`: the take that keeps a raid
   reserve, the restock trip, the draw order that never shoots an arrow that would help its target, the blacksmith's
   crafts, the trader's budget, the target that cannot stall the ranged hire, the sweep's safety, spare sidearms, a
   raid party's shares of the stock, the shortage line).
@@ -621,7 +624,11 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 474 GameTests on a real headless server, including **focused reconnaissance** (a
+* `./gradlew runGameTestServer` — 476 GameTests on a real headless server, including **the starting arrows** (a new
+  campaign's storehouse holds its 512 in stacks of 64 and no later pass adds more; an older save's settlement gets
+  them once on the director's pass, what does not fit owed across a save and delivered once there is room; a lair and
+  a ruin get none; the base's arrows are the storehouse's and those in the backpacks of its members at home, not one
+  away nor a soldier's own arrow slot, and the shortage line comes on below 128 and goes off only from 192), **focused reconnaissance** (a
   scout takes its council's recon order only at home, at the station or the storehouse, with its 22 dirt, dug from
   open ground at home when the storehouse has none, round the far side of home when its own sapling plot fills the
   target's side; a trip that could not climb a block for want of dirt gives its order back, no side tried and no
