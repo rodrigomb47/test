@@ -581,8 +581,8 @@ public final class FCCommands {
         p.heroes().forEach((id, hp) -> heroes.addProperty(id, Math.round(hp * 100) / 100.0));
         j.add("heroes", heroes);
         JsonArray known = new JsonArray();
-        for (com.factionclash.logic.campaign.Sightings.Sighting x : p.knownHeroes()) {
-            known.add(sightingJson(x));
+        for (com.factionclash.logic.campaign.Sightings.Known x : p.knownHeroes()) {
+            known.add(knownJson(x));
         }
         j.add("knownHeroes", known);
         j.addProperty("soldierPower", Math.round(p.soldierPower() * 100) / 100.0);
@@ -592,6 +592,19 @@ public final class FCCommands {
         j.addProperty("heads", Math.round(p.heads() * 100) / 100.0);
         j.addProperty("against", cp.against() == null ? "" : cp.against());
         return j;
+    }
+
+    /** One enemy hero the faction knows of, assumed home, as the dump lists it (the owner's answer of 2026-11-26). */
+    static JsonObject knownJson(com.factionclash.logic.campaign.Sightings.Known x) {
+        JsonObject si = new JsonObject();
+        si.addProperty("hero", x.hero());
+        si.addProperty("faction", x.faction());
+        si.addProperty("power", Math.round(x.power() * 100) / 100.0);
+        si.addProperty("at", x.at());
+        si.addProperty("source", x.source().name().toLowerCase(java.util.Locale.ROOT));
+        si.addProperty("by", x.by());
+        si.addProperty("fallen", x.fallen());
+        return si;
     }
 
     /** One sighting as the dump lists it (recon.md 5.5, task R11). */

@@ -145,20 +145,64 @@ class ReserveTest {
         Plan twice = plan(counted(4), List.of(hero("hinae", 4.0, NOW - 3000, Source.HOME, ""), hero("hinae", 5.5, NOW - 2000, Source.FIELD, "Ann")));
         assertEquals(Map.of("hinae", 5.5), twice.heroes(), "seen twice away: once, at the newest sighting");
         assertEquals(1, twice.knownHeroes().size());
-        Plan stale = plan(counted(4), List.of(hero("natsuho", 5.0, NOW - 12001, Source.HOME, "")));
-        assertTrue(stale.heroes().isEmpty(), "a hero seen more than half a day ago is out");
+        Plan longAgo = plan(counted(4), List.of(hero("natsuho", 5.0, NOW - 90_000, Source.HOME, "")));
+        assertEquals(Map.of("natsuho", 5.0), longAgo.heroes(),
+                "a hero seen however long ago is known and assumed home (the owner's answer of 2026-11-26; before, half a day)");
+    }
+
+    /** A recon {@code at} with {@code soldiers} at 1 and the heroes given. */
+    static Recon reconAt(long at, int soldiers, Map<String, Double> heroes) {
+        return new Recon(soldiers, 1.0, heroes, Intel.coverage(12), true, 1200, at, "pillar 13", "Edrin Cole", Set.of());
     }
 
     @Test
-    void aHeroSeenFallingCountsFromItsFallUntilHalfADayAfterItsReturn() {
+    void aHeroSeenToFallIsOutOfThePlanUntilTheRevivalTimeHasPassedSinceTheFall() {
         long fell = 10_000;
         Sighting s = hero("hinae", 6.8, fell, Source.HOME, "").fell(fell);
-        Recon r = new Recon(3, 1.0, Map.of(), Intel.coverage(12), true, 1200, fell, "pillar 13", "Edrin Cole", Set.of());
-        assertEquals(6.8, Reserve.plan(r, fell + 1, Reserve.SHARE, List.of(s), REVIVE).heroPower(), EPS, "just fallen: she rises");
-        Recon later = new Recon(3, 1.0, Map.of(), Intel.coverage(12), true, 1200, fell + 20_000, "pillar 13", "Edrin Cole", Set.of());
-        assertEquals(6.8, Reserve.plan(later, fell + REVIVE + 12000, Reserve.SHARE, List.of(s), REVIVE).heroPower(), EPS,
-                "12000 after her expected return");
-        assertEquals(0, Reserve.plan(later, fell + REVIVE + 12001, Reserve.SHARE, List.of(s), REVIVE).heroPower(), EPS, "not after");
+        assertEquals(0, Reserve.plan(reconAt(fell, 3, Map.of()), fell + 1, Reserve.SHARE, List.of(s), REVIVE).heroPower(), EPS,
+                "just fallen: not home (before the owner's answer of 2026-11-26 she counted from her fall)");
+        Recon later = reconAt(fell + REVIVE - 100, 3, Map.of());
+        assertEquals(0, Reserve.plan(later, fell + REVIVE - 1, Reserve.SHARE, List.of(s), REVIVE).heroPower(), EPS,
+                "one tick short of the revival time");
+        Plan back = Reserve.plan(later, fell + REVIVE, Reserve.SHARE, List.of(s), REVIVE);
+        assertEquals(6.8, back.heroPower(), EPS, "the revival time has passed: known, assumed home");
+        assertEquals(List.of("hinae"), back.knownHeroes().stream().map(Sightings.Known::hero).toList());
+        Recon muchLater = reconAt(fell + 200_000, 3, Map.of());
+        assertEquals(6.8, Reserve.plan(muchLater, fell + 200_001, Reserve.SHARE, List.of(s), REVIVE).heroPower(), EPS,
+                "and however long after (before, half a day after her return and no more)");
+    }
+
+    @Test
+    void aHeroTheWatchSawAndOurPeopleSawFallSinceIsOutUntilItsRevivalTime() {
+        long revive = 6000;
+        Recon r = reconAt(NOW - 1000, 3, Map.of("hinae", 6.8));
+        Sightings.Known fall = new Sightings.Known("hinae", "stoneguard", 6.8, NOW - 500, Source.HOME, "", true);
+        Plan out = Reserve.plan(r, NOW, Reserve.SHARE, List.of(), List.of(fall), "stoneguard", revive);
+        assertTrue(out.heroes().isEmpty(), "seen to fall after the watch: out, the one case the plan holds less than the watch saw");
+        Plan back = Reserve.plan(r, NOW - 500 + revive, Reserve.SHARE, List.of(), List.of(fall), "stoneguard", revive);
+        assertEquals(Map.of("hinae", 6.8), back.heroes(), "back at the watch's power once her revival time has passed");
+        assertTrue(back.knownHeroes().isEmpty(), "the watch saw her: she goes with the count, not as assumed home");
+        // a fall older than the watch: the watch saw her after it
+        Sightings.Known before = new Sightings.Known("hinae", "stoneguard", 6.8, NOW - 2000, Source.HOME, "", true);
+        assertEquals(Map.of("hinae", 6.8), Reserve.plan(r, NOW, Reserve.SHARE, List.of(), List.of(before), "stoneguard", revive).heroes());
+    }
+
+    @Test
+    void aKnownHeroIsTheFactionsSheWasLastSeenWith() {
+        Sightings l = new Sightings();
+        l.file(new Sighting(UUID.randomUUID(), "stoneguard", "hinae", 6.8, NOW - 3000, 0, 0, Source.HOME, "", Sightings.NO_BASE, false));
+        l.file(new Sighting(UUID.randomUUID(), "ember", "hinae", 7.0, NOW - 2000, 0, 0, Source.FIELD, "Ann", Sightings.NO_BASE, false));
+        Recon r = counted(4);
+        assertTrue(Reserve.plan(r, NOW, Reserve.SHARE, List.of(), l.known(), "stoneguard", REVIVE).heroes().isEmpty(),
+                "freed and seen with the Ember Legion since: not Stoneguard's");
+        assertEquals(Map.of("hinae", 7.0), Reserve.plan(r, NOW, Reserve.SHARE, List.of(), l.known(), "ember", REVIVE).heroes());
+        // the watch of Stoneguard saw her before she was seen with the Ember Legion: she is not Stoneguard's any more
+        Recon saw = reconAt(NOW - 2500, 4, Map.of("hinae", 6.8));
+        assertTrue(Reserve.plan(saw, NOW, Reserve.SHARE, List.of(), l.known(), "stoneguard", REVIVE).heroes().isEmpty());
+        // the plan reads the heroes from what the faction knows, not from the sightings it is given
+        List<Sighting> hers = List.of(new Sighting(UUID.randomUUID(), "stoneguard", "hinae", 6.8, NOW - 3000, 0, 0, Source.HOME, "",
+                Sightings.NO_BASE, false));
+        assertTrue(Reserve.plan(r, NOW, Reserve.SHARE, hers, l.known(), "stoneguard", REVIVE).heroes().isEmpty());
     }
 
     @Test
@@ -167,7 +211,9 @@ class ReserveTest {
         assertEquals(6.8, p.heroPower(), EPS);
         assertEquals(0, p.power(), EPS, "the soldier backbone: a hero alone counts nothing");
         assertTrue(p.heroesAlone());
-        assertEquals("Hinae Shirasuzu (seen at our walls on day 5; alone: not counted)", Reserve.heroText(p, "hinae", "Hinae Shirasuzu"));
+        assertEquals("Hinae Shirasuzu, known, assumed home (alone: not counted)", Reserve.heroText(p, "hinae", "Hinae Shirasuzu"));
+        assertEquals("an empty yard (scout Edrin Cole, day 5) and no soldier of theirs seen away and Hinae Shirasuzu, known, assumed home"
+                + " (alone: not counted)", Reserve.defenceText(p, false, "Stoneguard", Map.of("hinae", "Hinae Shirasuzu")));
         Plan backed = plan(counted(2, 1.5, Map.of(), Set.of()), List.of(hero("hinae", 6.8, NOW - 3000, Source.HOME, "")));
         assertEquals(4.5 + 6.75, backed.power(), EPS, "three soldiers at 1.5 hold up to 6.75 of hero");
     }
@@ -263,7 +309,7 @@ class ReserveTest {
                 Reserve.reserveText(plan(counted(0), mixed), "Stoneguard"));
         Plan withHero = plan(counted(4, 1, Map.of("hinae", 6.8), Set.of()), List.of(hero("benika", 6.8, NOW - 30_000 + 18_000, Source.WATCH, "Edrin Cole")));
         assertEquals("Hinae Shirasuzu", Reserve.heroText(withHero, "hinae", "Hinae Shirasuzu"), "the watch saw her");
-        assertEquals("Benika (seen by scout Edrin Cole on day 4)", Reserve.heroText(withHero, "benika", "Benika"));
+        assertEquals("Benika, known, assumed home", Reserve.heroText(withHero, "benika", "Benika"));
         assertEquals("a quarter again", Reserve.shareWords(0.25));
         assertEquals("as many again", Reserve.shareWords(1.0));
     }
@@ -297,6 +343,13 @@ class ReserveTest {
         two.put("unknown_hero", 4.0);
         assertEquals("about 1 defender, Hinae Shirasuzu and unknown_hero (scout Edrin Cole, day 5) and a reserve of 1 (half again the 1 counted)",
                 Reserve.defenceText(plan(counted(1, 1, two, Set.of()), List.of()), false, "Stoneguard", names));
+        // heroes the watch missed and the faction knows of: one, then two, assumed home
+        assertEquals("about 4 defenders (scout Edrin Cole, day 5) and a reserve of 2 (half again the 4 counted) and Hinae Shirasuzu, known,"
+                + " assumed home", Reserve.defenceText(plan(counted(4), List.of(hero("hinae", 6.8, NOW - 3000, Source.HOME, ""))), false,
+                "Stoneguard", names));
+        assertEquals("about 4 defenders (scout Edrin Cole, day 5) and a reserve of 2 (half again the 4 counted) and Hinae Shirasuzu and"
+                + " Benika, known, assumed home", Reserve.defenceText(plan(counted(4), List.of(hero("hinae", 6.8, NOW - 3000, Source.HOME, ""),
+                hero("benika", 6.8, NOW - 2000, Source.WATCH, "Edrin Cole"))), false, "Stoneguard", names));
         // a counter-attack's plan has no reserve
         assertEquals("about 3 defenders (scout Edrin Cole, day 5) and no soldier of theirs seen away",
                 Reserve.defenceText(Reserve.plan(counted(3), NOW, Reserve.share(false, true), List.of(), REVIVE), false, "Stoneguard", names));
@@ -380,25 +433,29 @@ class ReserveTest {
         Plan p = plan(counted(2), seen);
         String against = Reserve.defenceText(p, false, "Stoneguard", names);
         assertEquals("about 2 defenders (scout Edrin Cole, day 5) and a reserve of 3 (3 Stoneguard soldiers seen at our walls on day 5,"
-                + " not seen to fall) and Hinae Shirasuzu (seen at our walls on day 5)", against);
+                + " not seen to fall) and Hinae Shirasuzu, known, assumed home", against);
         assertEquals("Launching a raid with 7 soldiers on the Stoneguard settlement reported at 400, 67, 16, against " + against,
                 Reserve.launchLine(7, "the Stoneguard settlement", "400, 67, 16", against));
-        // a hero seen leaving from the pillar on an earlier watch, and soldiers met by a scout
+        // a hero seen from the pillar on an earlier watch, and soldiers met by a scout
         List<Sighting> field = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             field.add(new Sighting(UUID.randomUUID(), "stoneguard", "", 1, NOW - 900 + i, 0, 0, Source.FIELD, "Mara Venn", Sightings.NO_BASE, false));
         }
         field.add(hero("hinae", 6.8, NOW - 800, Source.WATCH, "Edrin Cole"));
         assertEquals("about 1 defender (scout Edrin Cole, day 5) and a reserve of 2 (2 Stoneguard soldiers met by scout Mara Venn on day 5,"
-                + " not seen to fall) and Hinae Shirasuzu (seen by scout Edrin Cole on day 5)",
+                + " not seen to fall) and Hinae Shirasuzu, known, assumed home",
                 Reserve.defenceText(plan(counted(1), field), false, "Stoneguard", names));
-        // a hero seen to fall, back by her revival: still in the plan, and the line says how she is known
+        // a hero seen to fall: out of the plan and the line until her revival time has passed since (the owner's answer of
+        // 2026-11-26; before, she was in it from her fall, "seen to fall at our walls on day 5")
         Sighting fell = hero("hinae", 6.8, NOW - 3000, Source.HOME, "").fell(NOW - 3000);
-        assertEquals("about 4 defenders (scout Edrin Cole, day 5) and a reserve of 2 (half again the 4 counted) and Hinae Shirasuzu"
-                + " (seen to fall at our walls on day 5)", Reserve.defenceText(plan(counted(4), List.of(fell)), false, "Stoneguard", names));
+        assertEquals("about 4 defenders (scout Edrin Cole, day 5) and a reserve of 2 (half again the 4 counted)",
+                Reserve.defenceText(plan(counted(4), List.of(fell)), false, "Stoneguard", names));
+        assertEquals("about 4 defenders (scout Edrin Cole, day 5) and a reserve of 2 (half again the 4 counted) and Hinae Shirasuzu, known,"
+                + " assumed home", Reserve.defenceText(Reserve.plan(counted(4), NOW - 3000 + REVIVE, Reserve.SHARE, List.of(fell), REVIVE), false,
+                "Stoneguard", names));
         // an empty yard and a hero known only from our walls: alone, the backbone counts her at nothing
-        assertEquals("an empty yard (scout Edrin Cole, day 5) and no soldier of theirs seen away and Hinae Shirasuzu (seen at our walls"
-                + " on day 5; alone: not counted)", Reserve.defenceText(plan(counted(0), List.of(hero("hinae", 6.8, NOW - 100, Source.HOME, ""))),
+        assertEquals("an empty yard (scout Edrin Cole, day 5) and no soldier of theirs seen away and Hinae Shirasuzu, known, assumed home"
+                + " (alone: not counted)", Reserve.defenceText(plan(counted(0), List.of(hero("hinae", 6.8, NOW - 100, Source.HOME, ""))),
                 false, "Stoneguard", names));
         // a hero the watch saw goes with the count, even when a sighting of her is filed too
         Plan both = plan(counted(2, 1, Map.of("hinae", 6.8), Set.of()), List.of(hero("hinae", 6.8, NOW - 100, Source.HOME, "")));

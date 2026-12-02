@@ -18,6 +18,11 @@ import java.util.Map;
  * fall, with the heroes it knows of, under the soldier backbone ({@link HeroRules#countedPower}). Pure rules, no
  * Minecraft classes.
  *
+ * <p>The heroes (the owner's answer of 2026-11-26): a council assumes every enemy hero it knows of is home and defends the
+ * target, unless its people saw that hero fall and the standard revival time has not passed since ({@link Sightings.Known},
+ * {@link Sightings#assumedHome}). Known means seen with that faction in any recon or sighting the faction holds, however
+ * long ago; the lines name such a hero "NAME, known, assumed home".
+ *
  * <p>Task R10; the war council plans on it since the switch, task R5, and since task R11 with the faction's sightings
  * ledger ({@link Sightings}: what its people saw of that faction's soldiers and heroes away from that base), and its lines
  * say what the plan rests on ({@link #defenceText}). Without a fresh good recon there is no plan, whatever the sightings
@@ -54,13 +59,14 @@ public final class Reserve {
     /**
      * A plan: the recon it rests on and the share used; the soldiers counted and their mean power (1 when none was seen);
      * the share's soldiers; the soldiers seen away that count ({@code seenAway}); the reserve (the larger of the two terms)
-     * and its summed power; the heroes in the plan by hero id (the watch's, then those known from sightings that the watch
-     * missed, {@code knownHeroes}); the soldiers' and the heroes' summed power; the plan's power under the soldier backbone;
-     * and its unit, one soldier: the mean power of the plan's soldiers, counted and reserve together (1 when it holds none).
+     * and its summed power; the heroes in the plan by hero id (the watch's, then those the faction knows of that the watch
+     * missed, assumed home, {@code knownHeroes}); the soldiers' and the heroes' summed power; the plan's power under the
+     * soldier backbone; and its unit, one soldier: the mean power of the plan's soldiers, counted and reserve together (1
+     * when it holds none).
      */
     public record Plan(Intel.Recon recon, double share, int counted, double countedPower, int shareSoldiers,
                        List<Sightings.Sighting> seenAway, int reserve, double reservePower, Map<String, Double> heroes,
-                       List<Sightings.Sighting> knownHeroes, double soldierPower, double heroPower, double power, double unit) {
+                       List<Sightings.Known> knownHeroes, double soldierPower, double heroPower, double power, double unit) {
         public Plan {
             seenAway = List.copyOf(seenAway);
             knownHeroes = List.copyOf(knownHeroes);
@@ -89,6 +95,15 @@ public final class Reserve {
     }
 
     /**
+     * The plan against a base with the heroes {@code sightings} alone tell of ({@link Sightings#knownFrom}): as
+     * {@link #plan(Intel.Recon, long, double, Collection, Collection, String, long)} with those as the heroes known, all of
+     * the target's faction.
+     */
+    public static Plan plan(Intel.Recon recon, long now, double share, Collection<Sightings.Sighting> sightings, long reviveTicks) {
+        return plan(recon, now, share, sightings, Sightings.knownFrom(sightings), null, reviveTicks);
+    }
+
+    /**
      * The plan against a base (recon.md 5.5): null with no usable recon ({@link Intel#usable}: none, blind or stale),
      * whatever {@code sightings} hold. Otherwise:
      *
@@ -96,18 +111,29 @@ public final class Reserve {
      * plan soldiers = counted + max( ceil(share x counted), seenAway )
      * seenAway      = the soldiers among {@code sightings} that count now ({@link Sightings#counts}), not among the
      *                 faces the watch counted
-     * plan heroes   = the watch's heroes + the heroes among {@code sightings} that count now and the watch missed
+     * plan heroes   = the watch's heroes, but one our people saw fall since the watch and not yet back
+     *                 + every hero of the target's faction the faction knows of ({@code known}) that the watch missed,
+     *                   assumed home, but one our people saw fall less than the standard revival time ago
      * plan          = HeroRules.countedPower(the soldiers' power, the heroes' power)
      * </pre>
      *
-     * {@code sightings} are the faction's sightings that count for this base ({@link Sightings#forBase}); an empty ledger
-     * gives the count, its share and the watch's heroes. The share's soldiers count at the watch's mean power; when the
-     * soldiers seen away are more than the share, they make the reserve, each at its own visible power (the larger term,
-     * not the sum: both answer how many are out of sight, and adding them would count a party our people saw twice). A
-     * hero is counted once by its id, at its war power at full strength: the watch's power for one it saw, else its newest
-     * sighting's. {@code share}: {@link #share}; {@code reviveTicks}: the heroes' revival every faction knows.
+     * {@code sightings} are the faction's sightings that count for this base ({@link Sightings#forBase}); their heroes are
+     * not read here (every hero sighting is in {@code known} too). {@code known} are the enemy heroes the faction knows of
+     * ({@link Sightings#known()}), {@code faction} the target's faction id: a known hero last seen with another faction is
+     * not this target's (null: every known hero is). An empty ledger gives the count, its share and the watch's heroes. The
+     * share's soldiers count at the watch's mean power; when the soldiers seen away are more than the share, they make the
+     * reserve, each at its own visible power (the larger term, not the sum: both answer how many are out of sight, and
+     * adding them would count a party our people saw twice). A hero is counted once by its id, at its war power at full
+     * strength: the watch's power for one it saw, else the power it was last seen at. {@code share}: {@link #share};
+     * {@code reviveTicks}: the heroes' revival every faction knows ({@link Sightings#assumedHome}).
+     *
+     * <p>The owner's answer of 2026-11-26: a council assumes every enemy hero it knows of is home, unless its people saw it
+     * fall. That holds for a hero the watch saw too: one our people saw fall after the watch (or saw with another faction
+     * since) is out of the plan until the revival time has passed since the fall, the one case where the plan holds less
+     * than the watch saw.
      */
-    public static Plan plan(Intel.Recon recon, long now, double share, Collection<Sightings.Sighting> sightings, long reviveTicks) {
+    public static Plan plan(Intel.Recon recon, long now, double share, Collection<Sightings.Sighting> sightings,
+                            Collection<Sightings.Known> known, String faction, long reviveTicks) {
         Intel.Estimate e = Intel.estimate(recon, now);
         if (e == null) {
             return null;
@@ -116,16 +142,8 @@ public final class Reserve {
         double countedPower = e.power();
         int shareSoldiers = (int) Math.ceil(Math.max(0, share) * counted - 1e-9);
         List<Sightings.Sighting> away = new ArrayList<>();
-        Map<String, Sightings.Sighting> heroSightings = new LinkedHashMap<>();
         for (Sightings.Sighting s : sightings == null ? List.<Sightings.Sighting>of() : sightings) {
-            if (!Sightings.counts(s, now, reviveTicks)) {
-                continue;
-            }
-            if (s.isHero()) {
-                if (!recon.heroes().containsKey(s.hero())) {
-                    heroSightings.merge(s.hero(), s, (a, b) -> b.at() > a.at() ? b : a);
-                }
-            } else if (!recon.faces().contains(s.id())) {
+            if (!s.isHero() && Sightings.counts(s, now, reviveTicks) && !recon.faces().contains(s.id())) {
                 away.add(s);
             }
         }
@@ -139,11 +157,30 @@ public final class Reserve {
         } else {
             reservePower = shareSoldiers * countedPower;
         }
-        Map<String, Double> heroes = new LinkedHashMap<>(recon.heroes());
-        List<Sightings.Sighting> known = new ArrayList<>(heroSightings.values());
-        known.sort(Comparator.comparingLong(Sightings.Sighting::at));
-        for (Sightings.Sighting s : known) {
-            heroes.put(s.hero(), s.power());
+        // the heroes known, one each (the newest by time; a fall wins at the same tick, as the ledger keeps them)
+        Sightings byHero = new Sightings();
+        for (Sightings.Known k : known == null ? List.<Sightings.Known>of() : known) {
+            byHero.know(k);
+        }
+        Map<String, Double> heroes = new LinkedHashMap<>();
+        for (Map.Entry<String, Double> seen : recon.heroes().entrySet()) {
+            Sightings.Known k = byHero.known(seen.getKey());
+            // seen since the watch: fallen and not yet back, or with another faction
+            if (k != null && k.at() > recon.at() && (!Sightings.assumedHome(k, now, reviveTicks) || faction != null && !faction.equals(k.faction()))) {
+                continue;
+            }
+            heroes.put(seen.getKey(), seen.getValue());
+        }
+        List<Sightings.Known> assumed = new ArrayList<>();
+        for (Sightings.Known k : byHero.known()) {
+            if (!recon.heroes().containsKey(k.hero()) && (faction == null || faction.equals(k.faction()))
+                    && Sightings.assumedHome(k, now, reviveTicks)) {
+                assumed.add(k);
+            }
+        }
+        assumed.sort(Comparator.comparingLong(Sightings.Known::at));
+        for (Sightings.Known k : assumed) {
+            heroes.put(k.hero(), k.power());
         }
         double heroPower = 0;
         for (double p : heroes.values()) {
@@ -153,7 +190,7 @@ public final class Reserve {
         int soldiers = counted + reserve;
         double unit = soldiers > 0 ? soldierPower / soldiers : 1;
         double power = HeroRules.countedPower(soldierPower, heroPower);
-        return new Plan(recon, share, counted, countedPower, shareSoldiers, away, reserve, reservePower, heroes, known,
+        return new Plan(recon, share, counted, countedPower, shareSoldiers, away, reserve, reservePower, heroes, assumed,
                 soldierPower, heroPower, power, unit);
     }
 
@@ -207,23 +244,22 @@ public final class Reserve {
         return b.append(", not seen to fall)").toString();
     }
 
+    /** What the lines say of a hero the watch missed and the faction knows of (the owner's answer of 2026-11-26). */
+    public static final String ASSUMED_HOME = ", known, assumed home";
+
     /**
-     * A hero in the plan as a line names it: {@code name} alone for one the watch saw, else with how our people know of it
-     * ("Hinae Shirasuzu (seen at our walls on day 4)"); "(alone: not counted)" when no soldier stands beside the plan's
-     * heroes, so the backbone counts them at nothing.
+     * A hero in the plan as a line names it: {@code name} alone for one the watch saw; one the watch missed and the faction
+     * knows of, "Hinae Shirasuzu, known, assumed home" ({@link #ASSUMED_HOME}); "(alone: not counted)" after either when no
+     * soldier stands beside the plan's heroes, so the backbone counts them at nothing.
      */
     public static String heroText(Plan p, String hero, String name) {
-        List<String> notes = new ArrayList<>();
-        for (Sightings.Sighting s : p.knownHeroes()) {
-            if (s.hero().equals(hero)) {
-                notes.add((s.fallen() ? "seen to fall" + (s.source() == Sightings.Source.HOME ? " at our walls" : by(s))
-                        : seen(s)) + " on day " + Whereabouts.day(s.at()));
+        String alone = p.heroesAlone() ? " (alone: not counted)" : "";
+        for (Sightings.Known k : p.knownHeroes()) {
+            if (k.hero().equals(hero)) {
+                return name + ASSUMED_HOME + alone;
             }
         }
-        if (p.heroesAlone()) {
-            notes.add("alone: not counted");
-        }
-        return notes.isEmpty() ? name : name + " (" + String.join("; ", notes) + ")";
+        return name + alone;
     }
 
     // ---- The council's lines (recon.md 5.4, task R5; the sightings' forms since task R11) ----
@@ -233,20 +269,26 @@ public final class Reserve {
      * and the reserve. "about 4 defenders and Hinae Shirasuzu (scout Edrin Cole, day 5) and a reserve of 2 (half again the 4
      * counted)"; "an empty yard (scout Edrin Cole, day 5) and no soldier of theirs seen away"; at a lair, "about 6 monsters
      * (scout Edrin Cole, day 5)" (a lair's line leaves the reserve out: it has none). A hero the backbone counts at nothing
-     * is named "(alone: not counted)": "an empty yard but for Hinae Shirasuzu (alone: not counted) (scout ...)". A hero the
-     * watch missed and the faction's sightings know of follows the reserve, with how our people know of it (task R11):
+     * is named "(alone: not counted)": "an empty yard but for Hinae Shirasuzu (alone: not counted) (scout ...)". The heroes
+     * the watch missed and the faction knows of follow the reserve, assumed home (the owner's answer of 2026-11-26):
      * "about 2 defenders (scout Edrin Cole, day 5) and a reserve of 3 (3 Stoneguard soldiers seen at our walls on day 4,
-     * not seen to fall) and Hinae Shirasuzu (seen at our walls on day 4)". The day
+     * not seen to fall) and Hinae Shirasuzu, known, assumed home"; two of them, "... and Hinae Shirasuzu and Benika, known,
+     * assumed home". The day
      * is the recon's last sample's ({@link Whereabouts#day}); {@code heroNames} names the heroes by id (an id it does not
      * know is shown as it is).
      */
     public static String defenceText(Plan p, boolean lair, String faction, Map<String, String> heroNames) {
-        // the heroes the watch saw go with the count; those known only from sightings follow the reserve (recon.md 5.4)
+        // the heroes the watch saw go with the count; those it missed and the faction knows of follow the reserve, assumed
+        // home (recon.md 5.4 and 5.5)
         List<String> heroes = new ArrayList<>(), known = new ArrayList<>();
         for (String id : p.heroes().keySet()) {
             String name = heroNames == null ? null : heroNames.get(id);
-            String text = heroText(p, id, name == null || name.isEmpty() ? id : name);
-            (p.recon().heroes().containsKey(id) ? heroes : known).add(text);
+            name = name == null || name.isEmpty() ? id : name;
+            if (p.recon().heroes().containsKey(id)) {
+                heroes.add(heroText(p, id, name));
+            } else {
+                known.add(name);
+            }
         }
         StringBuilder b = new StringBuilder();
         if (p.counted() > 0) {
@@ -267,7 +309,7 @@ public final class Reserve {
             b.append(" and ").append(reserveText(p, faction));
         }
         if (!known.isEmpty()) {
-            b.append(" and ").append(names(known));
+            b.append(" and ").append(names(known)).append(ASSUMED_HOME).append(p.heroesAlone() ? " (alone: not counted)" : "");
         }
         return b.toString();
     }

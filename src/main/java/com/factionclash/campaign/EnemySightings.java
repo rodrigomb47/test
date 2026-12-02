@@ -40,6 +40,10 @@ import java.util.UUID;
  * standing in one), carried home by each of their scouts away that saw it.</li>
  * </ul>
  *
+ * Every hero sighting filed (and every hero a delivered recon saw, {@code FactionState.addReport}) also makes the hero
+ * known to the faction for good ({@link Sightings.Known}, the owner's answer of 2026-11-26): the war council assumes it is
+ * home unless its people saw it fall less than the standard revival time ago.
+ *
  * A sighting keeps the entity's UUID (never the runtime id, which changes at a reload), its faction, a hero's id, its
  * visible power (a soldier's armour and weapon, a hero's war power at full strength), the time and place, how it was
  * seen and by whom. Member players file nothing yet (recon.md 5.5's table). Server thread only.
@@ -140,7 +144,9 @@ public final class EnemySightings {
      * {@code HeroManager.onDeath}. Every human faction at war with the victim's whose people saw it at home (it fell in a
      * home area of theirs, or a member NPC or hero standing in one saw it, the roll call's witness rule) files the fall at
      * once; each of its scouts away that saw it carries the fall home ({@code ScoutJob.carry}); other members away carry no
-     * sighting yet. A soldier seen to fall stays fallen; a hero's fall counts until half a day after its expected return.
+     * sighting yet. A soldier seen to fall stays fallen; a hero seen to fall is out of the council's plans until the standard
+     * revival time has passed since its fall (the owner's answer of 2026-11-26), and its sighting is kept until half a day
+     * after its expected return.
      */
     public static void fell(ServerLevel level, CampaignData data, FactionNpc victim, long now) {
         FactionType theirs = victim.getFaction();
@@ -296,6 +302,40 @@ public final class EnemySightings {
             into.file(new Sightings.Sighting(id, t.getString("faction"), t.getString("hero"), t.getDouble("power"), t.getLong("at"),
                     t.getInt("x"), t.getInt("z"), source, t.getString("by"), t.contains("base") ? t.getInt("base") : Sightings.NO_BASE,
                     t.getBoolean("fallen")));
+        }
+    }
+
+    /** The enemy heroes a ledger knows of ({@link Sightings#known()}), as saved with the faction's state. */
+    public static ListTag saveKnown(Sightings s) {
+        ListTag l = new ListTag();
+        for (Sightings.Known k : s.known()) {
+            CompoundTag t = new CompoundTag();
+            t.putString("hero", k.hero());
+            t.putString("faction", k.faction());
+            t.putDouble("power", k.power());
+            t.putLong("at", k.at());
+            t.putString("source", k.source().name());
+            if (!k.by().isEmpty()) {
+                t.putString("by", k.by());
+            }
+            t.putBoolean("fallen", k.fallen());
+            l.add(t);
+        }
+        return l;
+    }
+
+    /** Learns the heroes {@link #saveKnown} wrote into {@code into} (one without a hero id or of an unknown source is left out). */
+    public static void loadKnown(ListTag l, Sightings into) {
+        for (int i = 0; i < l.size(); i++) {
+            CompoundTag t = l.getCompound(i);
+            Sightings.Source source;
+            try {
+                source = Sightings.Source.valueOf(t.getString("source"));
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            into.know(new Sightings.Known(t.getString("hero"), t.getString("faction"), t.getDouble("power"), t.getLong("at"), source,
+                    t.getString("by"), t.getBoolean("fallen")));
         }
     }
 

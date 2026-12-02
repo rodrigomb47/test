@@ -932,7 +932,7 @@ public final class FactionDirector {
             // told from wild ones)
             Reserve.Plan plan = intervalOver || r.recon != null && ReconRules.answersStrike(r.recon.at(), struckAt)
                     ? Reserve.plan(r.recon, t, Reserve.share(lair, !intervalOver, ReconOptic.of(r.recon)), lair ? List.of() : f.sightings.forBase(b.id, settlements),
-                    revive) : null;
+                    lair ? List.of() : f.sightings.known(), r.subject.id, revive) : null;
             if (plan == null) {
                 // no usable report: a scout is to watch it first (the base with an open order first, then the nearest)
                 double score = (ReconOrders.ordered(f, r) ? 0 : 1_000_000.0) + distance;
@@ -1170,7 +1170,8 @@ public final class FactionDirector {
         long revive = FCConfig.HERO_REVIVE_SECONDS.get() * 20L;
         f.sightings.prune(now, revive);
         Reserve.Plan plan = known == null ? null : Reserve.plan(known.recon, now, Reserve.share(lair, false, ReconOptic.of(known.recon)),
-                lair ? List.of() : f.sightings.forBase(target.id, reportedSettlements(data, f)), revive);
+                lair ? List.of() : f.sightings.forBase(target.id, reportedSettlements(data, f)), lair ? List.of() : f.sightings.known(),
+                target.faction.id, revive);
         String against = plan == null ? null : Reserve.defenceText(plan, lair, target.faction.displayName, heroNames(plan));
         if (plan != null) {
             LAST_PLAN.put(f.type, new CouncilPlan(now, target.id, target.faction, lair, false, plan, party,

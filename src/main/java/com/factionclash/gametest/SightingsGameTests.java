@@ -295,8 +295,9 @@ public final class SightingsGameTests {
 
     /**
      * recon.md 10.2 item 17: an enemy hero seen at our walls, and a delivered recon of her base counting two soldiers and no
-     * hero. The plan holds her (the watch missed her): she holds our three soldiers back ("the defending heroes held it
-     * off": the count and its share alone would let them go), and the line names her and how our people know of her.
+     * hero. The plan holds her (the watch missed her: a hero our people know of is assumed home, the owner's answer of
+     * 2026-11-26): she holds our three soldiers back ("the defending heroes held it off": the count and its share alone
+     * would let them go), and the line names her "NAME, known, assumed home".
      */
     @GameTest(template = "platform", timeoutTicks = 40, batch = "sightings_hero_walls")
     public static void aHeroSeenAtOurWallsJoinsThePlan(GameTestHelper h) {
@@ -324,7 +325,7 @@ public final class SightingsGameTests {
             t.assertTrue(f.raidTarget < 0 && council != null && council.contains("(the defending heroes held it off)")
                     && council.contains("waiting on the Grove Covenant settlement: 3 soldiers to send, ")
                     && council.contains(" needed against about 2 defenders (scout Edrin Cole, day " + Whereabouts.day(now + 1) + ") and a reserve of 1"
-                    + " (half again the 2 counted) and " + name + " (seen at our walls on day " + Whereabouts.day(now) + ")"),
+                    + " (half again the 2 counted) and " + name + ", known, assumed home"),
                     "the hero seen at our walls should be in the plan: " + council);
             t.succeed();
         } catch (RuntimeException | Error e) {
@@ -334,10 +335,12 @@ public final class SightingsGameTests {
     }
 
     /**
-     * recon.md 5.5's hero fall (task R11): an enemy hero of the Grove Covenant falls in the Tide Alliance's home area in
-     * sight of its member, killed by nobody of the Tide (before, only the killer's faction heard of a hero's fall). The
-     * Tide files the fall, at her war power and her own id; she stays in its plans until half a day after her expected
-     * return, and the council's line names her as seen to fall at our walls.
+     * recon.md 5.5's hero fall (task R11; the owner's answer of 2026-11-26): an enemy hero of the Grove Covenant falls in the
+     * Tide Alliance's home area in sight of its member, killed by nobody of the Tide (before, only the killer's faction
+     * heard of a hero's fall). The Tide files the fall, at her war power and her own id. A hero its people saw fall is not
+     * in its plans until the standard revival time (heroes.reviveSeconds) has passed since the fall: one tick short of it
+     * the plan and its line leave her out; from then on she is known and assumed home again ("NAME, known, assumed home").
+     * (Before the owner's answer the plan counted her from the moment of her fall.)
      */
     @GameTest(template = "platform", timeoutTicks = 40, batch = "sightings_hero_fall")
     public static void aHerosFallIsFiledByEveryFactionWhosePeopleSawIt(GameTestHelper h) {
@@ -361,12 +364,63 @@ public final class SightingsGameTests {
             t.assertTrue(s != null && s.hero().equals(id) && s.fallen() && s.source() == Source.HOME && s.power() > 0,
                     "the hero's fall seen at our walls was not filed: " + f.sightings.all());
             t.assertTrue(Sightings.counts(s, now + revive + Sightings.FRESH_TICKS - 5, revive) && !Sightings.counts(s, now + revive + Sightings.FRESH_TICKS + 5, revive),
-                    "a hero seen to fall counts until half a day after her expected return: " + s);
-            KnowledgeGameTests.deliverRecon(t, f, enemy, KnowledgeGameTests.counted(2, gear, now + 1, Map.of()), now + 1);
+                    "the fall's sighting is kept until half a day after her expected return: " + s);
+            String name = HeroRegistry.get(id).name();
+            // four counted: a plan of six soldiers, so our three wait whether she is in it or not, and the line says it
+            KnowledgeGameTests.deliverRecon(t, f, enemy, KnowledgeGameTests.counted(4, gear, now + 1, Map.of()), now + 1);
             KnowledgeGameTests.raids(t, f, now + 2);
             String council = FactionDirector.LAST_COUNCIL.get(SIDE);
-            t.assertTrue(council != null && council.contains("and " + HeroRegistry.get(id).name() + " (seen to fall at our walls on day " + Whereabouts.day(now) + ")"),
-                    "the council should plan for the hero seen to fall: " + council);
+            t.assertTrue(council != null && council.contains("needed against about 4 defenders") && !council.contains(name),
+                    "a hero seen to fall is not in the plan until her revival time has passed: " + council);
+            // one tick short of the standard revival time since the fall: still out (a fresh recon, so the plan stands)
+            KnowledgeGameTests.deliverRecon(t, f, enemy, KnowledgeGameTests.counted(4, gear, now + revive - 10, Map.of()), now + revive - 10);
+            KnowledgeGameTests.raids(t, f, now + revive - 1);
+            council = FactionDirector.LAST_COUNCIL.get(SIDE);
+            t.assertTrue(council != null && council.contains("needed against about 4 defenders") && !council.contains(name),
+                    "one tick before her revival time she is still out of the plan: " + council);
+            // the revival time has passed: she is known and assumed home again
+            KnowledgeGameTests.raids(t, f, now + revive);
+            council = FactionDirector.LAST_COUNCIL.get(SIDE);
+            t.assertTrue(council != null && council.contains("and " + name + ", known, assumed home"),
+                    "once her revival time has passed since the fall our people saw, she is assumed home: " + council);
+            t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * The owner's answer of 2026-11-26 (recon.md 5.5): a war council assumes every enemy hero it knows of is home and
+     * defends the target. A recon more than half a day old saw a hero in the Grove Covenant's yard; the newest recon (two
+     * soldiers) did not. The plan still holds her, at the power that recon saw, and she holds our three soldiers back ("the
+     * defending heroes held it off"); the line names her "NAME, known, assumed home". (Before, a hero counted only while a
+     * sighting of her was under half a day old, and a recon's heroes were no sighting at all.)
+     */
+    @GameTest(template = "platform", timeoutTicks = 40, batch = "sightings_hero_known_recon")
+    public static void aHeroSeenInAnEarlierReconIsAssumedHome(GameTestHelper h) {
+        GameTestBases.Handle t = KnowledgeGameTests.base(h, 40);
+        ServerLevel level = h.getLevel();
+        FactionState f = t.data.faction(SIDE);
+        KnowledgeGameTests.keepRaidState(t, f);
+        try {
+            long now = level.getGameTime();
+            atInterval(t, f, now);
+            List<FactionNpc> ours = garrison(t);
+            double gear = KnowledgeGameTests.power(ours.get(0));
+            BaseState enemy = KnowledgeGameTests.enemyBase(t, ENEMY, t.base.center.offset(0, 0, 200));
+            String id = "fx_known_recon"; // (no registry entry: the line shows the id as it is)
+            long earlier = now - Sightings.FRESH_TICKS - 1000;
+            KnowledgeGameTests.deliverRecon(t, f, enemy, KnowledgeGameTests.counted(2, gear, earlier, Map.of(id, 6 * gear)), earlier);
+            KnowledgeGameTests.deliverRecon(t, f, enemy, KnowledgeGameTests.counted(2, gear, now + 1, Map.of()), now + 1);
+            t.assertTrue(KnowledgeGameTests.kept(f, enemy).recon.heroes().isEmpty(), "the newest recon saw no hero: "
+                    + KnowledgeGameTests.kept(f, enemy).recon);
+            KnowledgeGameTests.raids(t, f, now + 2);
+            String council = FactionDirector.LAST_COUNCIL.get(SIDE);
+            t.assertTrue(f.raidTarget < 0 && council != null && council.contains("(the defending heroes held it off)")
+                    && council.contains(" needed against about 2 defenders (scout Edrin Cole, day " + Whereabouts.day(now + 1)
+                    + ") and a reserve of 1 (half again the 2 counted) and " + id + ", known, assumed home"),
+                    "a hero an earlier recon saw should be assumed home: " + council);
             t.succeed();
         } catch (RuntimeException | Error e) {
             t.cleanup();
@@ -417,8 +471,9 @@ public final class SightingsGameTests {
 
     /**
      * The sightings survive a save and reload (recon.md 7): the faction's ledger (a soldier at our walls, a hero seen to
-     * fall by a scout, a soldier seen leaving from a pillar with the base it was watched at) and its last raid's recon
-     * heroes with the faction's state; what a scout carries home with its job.
+     * fall by a scout, a soldier seen leaving from a pillar with the base it was watched at), the heroes it knows of (one
+     * from a recon long ago with no sighting kept) and its last raid's recon heroes with the faction's state; what a scout
+     * carries home with its job.
      */
     @GameTest(template = "platform", timeoutTicks = 40, batch = "workers_static")
     public static void sightingsSurviveASaveAndReload(GameTestHelper h) {
@@ -431,9 +486,15 @@ public final class SightingsGameTests {
                     new Sighting(UUID.randomUUID(), THIRD.id, "", 1.0, 3000, 50, 60, Source.WATCH, "Edrin Cole", 990123, false));
             filed.forEach(fs.sightings::file);
             fs.raidReconHeroes.add("hinae");
+            // a hero known from a recon long ago, with no sighting kept (the owner's answer of 2026-11-26: known for good)
+            Sightings.Known natsuho = new Sightings.Known("natsuho", ENEMY.id, 5.0, 50, Source.WATCH, "Edrin Cole", false);
+            fs.sightings.know(natsuho);
             FactionState back = FactionState.load(fs.save());
             t.assertTrue(back != null && List.copyOf(back.sightings.all()).equals(filed), "the faction's sightings after a reload: "
                     + (back == null ? null : back.sightings.all()));
+            t.assertTrue(List.copyOf(back.sightings.known()).equals(List.copyOf(fs.sightings.known()))
+                    && natsuho.equals(back.sightings.known("natsuho")) && back.sightings.known("hinae").fallen(),
+                    "the heroes known after a reload: " + back.sightings.known() + " (before: " + fs.sightings.known() + ")");
             t.assertTrue(back.raidReconHeroes.equals(Set.of("hinae")), "the raid's recon heroes after a reload: " + back.raidReconHeroes);
             FactionNpc scout = t.npc(12, 12, NpcRole.SCOUT);
             scout.setNoAi(true);

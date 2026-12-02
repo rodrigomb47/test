@@ -108,6 +108,88 @@ class SightingsTest {
         assertEquals(64, l.all().size());
     }
 
+    // ---- The enemy heroes known (the owner's answer of 2026-11-26, recon.md 5.5) ----
+
+    static Sighting hero(UUID id, String hero, String faction, long at) {
+        return new Sighting(id, faction, hero, 6.8, at, 0, 0, Source.HOME, "", Sightings.NO_BASE, false);
+    }
+
+    @Test
+    void aHeroSeenIsKnownForGoodAndTheNewestFactionWins() {
+        Sightings l = new Sightings();
+        l.file(hero(UUID.randomUUID(), "hinae", "stoneguard", 1000));
+        assertEquals("stoneguard", l.known("hinae").faction());
+        l.prune(1000 + REVIVE + 100_000, REVIVE);
+        assertEquals(0, l.size(), "the sighting aged out");
+        assertNotNull(l.known("hinae"), "the hero stays known: knowledge of a hero is never aged out");
+        // freed, she joins the Ember Legion and is seen with it: she is the Ember Legion's now
+        l.file(hero(UUID.randomUUID(), "hinae", "ember", 2000));
+        assertEquals("ember", l.known("hinae").faction());
+        l.file(hero(UUID.randomUUID(), "hinae", "stoneguard", 1500));
+        assertEquals("ember", l.known("hinae").faction(), "an older sighting told late changes nothing");
+        assertEquals(2000, l.known("hinae").at());
+        // a recon's hero is learnt directly; a soldier is never a known hero
+        l.know(new Sightings.Known("natsuho", "ember", 5.0, 3000, Source.WATCH, "Edrin Cole", false));
+        l.file(soldier(UUID.randomUUID(), 4000, 0, 0));
+        assertEquals(List.of("hinae", "natsuho"), l.known().stream().map(Sightings.Known::hero).toList());
+        assertNull(l.known(""));
+    }
+
+    @Test
+    void aHeroSeenToFallIsAssumedHomeAgainOnceTheRevivalTimeHasPassed() {
+        Sightings l = new Sightings();
+        UUID h = UUID.randomUUID();
+        l.file(hero(h, "hinae", 1000).fell(1000));
+        Sightings.Known k = l.known("hinae");
+        assertTrue(k.fallen());
+        assertFalse(Sightings.assumedHome(k, 1000, REVIVE), "just fallen");
+        assertFalse(Sightings.assumedHome(k, 1000 + REVIVE - 1, REVIVE), "one tick short of the revival time");
+        assertTrue(Sightings.assumedHome(k, 1000 + REVIVE, REVIVE), "the revival time has passed since the fall");
+        assertTrue(Sightings.assumedHome(k, 1000 + REVIVE + 500_000, REVIVE), "and for good after");
+        // seen alive after her fall: home
+        l.file(hero(UUID.randomUUID(), "hinae", 1500));
+        assertFalse(l.known("hinae").fallen());
+        assertTrue(Sightings.assumedHome(l.known("hinae"), 1500, REVIVE));
+        // a fall and a sighting alive at the same tick: the fall wins, in either order
+        Sightings a = new Sightings(), b = new Sightings();
+        a.file(hero(UUID.randomUUID(), "benika", 2000));
+        a.file(hero(UUID.randomUUID(), "benika", 2000).fell(2000));
+        b.file(hero(UUID.randomUUID(), "benika", 2000).fell(2000));
+        b.file(hero(UUID.randomUUID(), "benika", 2000));
+        assertTrue(a.known("benika").fallen() && b.known("benika").fallen());
+    }
+
+    @Test
+    void theKnownHeroesGoWithACopyAClearAndWhatAScoutCarriesHome() {
+        Sightings carried = new Sightings();
+        carried.file(hero(UUID.randomUUID(), "hinae", 1000));
+        carried.know(new Sightings.Known("natsuho", "ember", 5.0, 900, Source.WATCH, "Edrin Cole", false));
+        Sightings faction = new Sightings();
+        faction.fileAll(carried);
+        assertNotNull(faction.known("hinae"));
+        assertNotNull(faction.known("natsuho"), "a hero known without a sighting kept is carried home too");
+        Sightings copy = faction.copy();
+        faction.clear();
+        assertNull(faction.known("hinae"), "a clear forgets the heroes known");
+        faction.fileAll(copy);
+        assertEquals(2, faction.known().size(), "a copy keeps them");
+        assertEquals(List.of("hinae"), Sightings.knownFrom(List.of(hero(UUID.randomUUID(), "hinae", 5), soldier(UUID.randomUUID(), 5, 0, 0)))
+                .stream().map(Sightings.Known::hero).toList());
+    }
+
+    @Test
+    void aFactionKnowsSixtyFourHeroesAtMostTheOneLearntLongestAgoDroppedFirst() {
+        Sightings l = new Sightings();
+        for (int i = 0; i < Sightings.MAX_KNOWN; i++) {
+            l.know(new Sightings.Known("h" + i, "stoneguard", 1, 1000 + i, Source.HOME, "", false));
+        }
+        assertEquals(64, l.known().size());
+        l.know(new Sightings.Known("newest", "stoneguard", 1, 5000, Source.HOME, "", false));
+        assertEquals(64, l.known().size());
+        assertNull(l.known("h0"));
+        assertNotNull(l.known("newest"));
+    }
+
     /** A sighting counts for its faction's reported base nearest to where it was seen; a watch's for the base watched. */
     @Test
     void aSightingCountsForTheNearestReportedBaseOfItsFaction() {

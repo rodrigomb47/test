@@ -1326,13 +1326,16 @@ public final class KnowledgeGameTests {
     }
 
     /**
-     * recon.md 5.1 and 5.3 (task R5): the heroes in the estimate are those the watch saw, at their war power at full
-     * strength, under the soldier backbone; none is carried over from an older report. A recon counting two soldiers and a
-     * hero holds three soldiers back, and the council's line says the defending hero held it off; a newer recon counting
-     * the two and no hero lets them go (the hero went raiding, or fell, or stayed indoors for the whole watch).
+     * recon.md 5.1, 5.3 and 5.5 (task R5; the owner's answer of 2026-11-26): the heroes in the estimate are those the watch
+     * saw, at their war power at full strength, under the soldier backbone, and the plan adds every hero of that faction
+     * the council knows of, assumed home. A recon counting two soldiers and a hero holds three soldiers back, and the
+     * council's line says the defending hero held it off; a newer recon counting the two and no hero still holds them back
+     * ("review_hero, known, assumed home": she may be indoors or away, and the council assumes her home). Only once our
+     * people see her fall do they go (she is out until her revival time). Before the owner's answer the newer recon let
+     * them go at once: a hero counted only in the watch that saw her.
      */
     @GameTest(template = "platform", timeoutTicks = 40, batch = "knowledge_heroes_watch")
-    public static void aHeroCountsOnlyInTheWatchThatSawHer(GameTestHelper h) {
+    public static void aHeroAnOlderWatchSawIsAssumedHomeUntilSeenToFall(GameTestHelper h) {
         GameTestBases.Handle t = base(h, 40);
         ServerLevel level = h.getLevel();
         FactionState f = t.data.faction(SIDE);
@@ -1356,7 +1359,16 @@ public final class KnowledgeGameTests {
                     "a hero the watch saw should hold three soldiers back: " + council);
             deliverRecon(t, f, enemy, counted(2, gear, now + 100, java.util.Map.of()), now + 100);
             raids(t, f, now + 100);
-            t.assertTrue(f.raidTarget == enemy.id, "a hero seen in an older watch still holds the council back: "
+            council = FactionDirector.LAST_COUNCIL.get(SIDE);
+            t.assertTrue(f.raidTarget < 0 && council != null && council.contains("(the defending heroes held it off)")
+                    && council.contains("and review_hero, known, assumed home"),
+                    "a hero an older watch saw is assumed home and still holds three soldiers back: " + council);
+            // our people see her fall at our walls: out of the plan until her revival time, so they go
+            f.sightings.file(new com.factionclash.logic.campaign.Sightings.Sighting(java.util.UUID.randomUUID(), ENEMY.id, "review_hero",
+                    6.0 * gear, now + 150, 0, 0, com.factionclash.logic.campaign.Sightings.Source.HOME, "",
+                    com.factionclash.logic.campaign.Sightings.NO_BASE, false).fell(now + 150));
+            raids(t, f, now + 200);
+            t.assertTrue(f.raidTarget == enemy.id, "a hero seen to fall no longer holds the council back: "
                     + FactionDirector.LAST_COUNCIL.get(SIDE));
             t.succeed();
         } catch (RuntimeException | Error e) {

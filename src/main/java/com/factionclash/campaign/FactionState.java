@@ -194,6 +194,7 @@ public final class FactionState {
      * and one failed attempt.
      */
     public boolean addReport(Report r) {
+        learnHeroes(r);
         for (int i = 0; i < knowledge.size(); i++) {
             Report old = knowledge.get(i);
             if (old.sameSubject(r)) {
@@ -222,6 +223,21 @@ public final class FactionState {
             knowledge.remove(drop);
         }
         return true;
+    }
+
+    /**
+     * The heroes the recon in {@code r} saw, learnt as heroes of the report's faction (the owner's answer of 2026-11-26,
+     * recon.md 5.5: every enemy hero seen with a faction in a recon or a sighting is known, and assumed home): a
+     * settlement's recon only (a lair has no heroes), at the watch's time and the power it saw.
+     */
+    void learnHeroes(Report r) {
+        if (r == null || r.recon == null || r.subject == null || r.kind != Report.Kind.ENEMY_BASE) {
+            return;
+        }
+        for (java.util.Map.Entry<String, Double> e : r.recon.heroes().entrySet()) {
+            sightings.know(new com.factionclash.logic.campaign.Sightings.Known(e.getKey(), r.subject.id, e.getValue(), r.recon.at(),
+                    com.factionclash.logic.campaign.Sightings.Source.WATCH, r.recon.by(), false));
+        }
     }
 
     public CompoundTag save() {
@@ -309,6 +325,7 @@ public final class FactionState {
         reconUrgentAt.forEach((faction, at) -> ua.putLong(faction.id, at));
         t.put("reconUrgentAt", ua);
         t.put("sightings", EnemySightings.save(sightings));
+        t.put("knownHeroes", EnemySightings.saveKnown(sightings));
         ListTag rh = new ListTag();
         raidReconHeroes.forEach(h -> rh.add(net.minecraft.nbt.StringTag.valueOf(h)));
         t.put("raidReconHeroes", rh);
@@ -414,6 +431,12 @@ public final class FactionState {
         }
         // the sightings and the launching recon's heroes (tasks R11 and R9, still campaign format 5: absent, none)
         EnemySightings.load(t, "sightings", f.sightings);
+        // the enemy heroes known (the owner's answer of 2026-11-26; absent before it: learnt again from the sightings above
+        // and from the recons kept)
+        EnemySightings.loadKnown(t.getList("knownHeroes", Tag.TAG_COMPOUND), f.sightings);
+        for (Report r : f.knowledge) {
+            f.learnHeroes(r);
+        }
         ListTag rh = t.getList("raidReconHeroes", Tag.TAG_STRING);
         for (int i = 0; i < rh.size(); i++) {
             f.raidReconHeroes.add(rh.getString(i));

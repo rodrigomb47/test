@@ -17,6 +17,12 @@ import java.util.UUID;
  *
  * <p>Task R10 made the ledger; task R11 writes it (at home, by scouts carrying it home, by the recon watch, and the falls
  * seen; {@code campaign/EnemySightings}) and lets the council's plan read it ({@code FactionState.sightings}).
+ *
+ * <p>Beside the sightings it keeps the enemy heroes the faction knows of ({@link Known}, the owner's answer of 2026-11-26):
+ * every hero it has seen in a sighting or a recon, by hero id, with the faction it was last seen with and whether that
+ * newest sighting was its fall. These are never aged out: a war council assumes every enemy hero it knows of is home and
+ * defends the target, unless its people saw that hero fall less than the standard revival time ago
+ * ({@link #assumedHome}).
  */
 public final class Sightings {
     /** PROPOSED: the most sightings a faction keeps (several raid parties' worth), the oldest dropped first. */
@@ -25,6 +31,8 @@ public final class Sightings {
     public static final long FRESH_TICKS = ReconRules.FRESH_TICKS;
     /** A sighting with no base watched (one at home or in the field: counted for the nearest reported base, {@link #attribute}). */
     public static final int NO_BASE = -1;
+    /** PROPOSED: the most enemy heroes a faction keeps knowledge of (far more than any campaign holds), the oldest dropped first. */
+    public static final int MAX_KNOWN = 64;
 
     /** Who saw it. */
     public enum Source {
@@ -64,6 +72,38 @@ public final class Sightings {
     }
 
     /**
+     * An enemy hero the faction knows of (the owner's answer of 2026-11-26, recon.md 5.5): its id, the faction it was last
+     * seen with (the newest sighting wins: a freed hero that joins another faction is that faction's once seen with it),
+     * its war power at full strength then, when, how and by whom it was seen, and whether that newest sighting was its
+     * fall. Learnt from every hero sighting filed ({@link #file}) and from every hero a delivered recon saw
+     * ({@code FactionState.addReport}); kept by hero id, not by UUID (a hero that rises again may be a new entity).
+     */
+    public record Known(String hero, String faction, double power, long at, Source source, String by, boolean fallen) {
+        public Known {
+            hero = hero == null ? "" : hero;
+            faction = faction == null ? "" : faction;
+            by = by == null ? "" : by;
+            power = Math.max(0, power);
+            source = source == null ? Source.HOME : source;
+        }
+
+        /** What a hero's sighting tells of it. */
+        public static Known of(Sighting s) {
+            return new Known(s.hero(), s.faction(), s.power(), s.at(), s.source(), s.by(), s.fallen());
+        }
+    }
+
+    /**
+     * Whether a known hero is assumed home at {@code now} (the owner's answer of 2026-11-26): always, unless the newest our
+     * people know of it is its fall and the standard revival time ({@code reviveTicks}, {@code heroes.reviveSeconds}: the
+     * time every faction knows, not a hero's own revival talent or a death ability, which nobody of ours can see) has not
+     * passed since that fall. Seen to fall at 1000 with 12000: out to 12999, assumed home again from 13000.
+     */
+    public static boolean assumedHome(Known k, long now, long reviveTicks) {
+        return !k.fallen() || now - k.at() >= Math.max(0, reviveTicks);
+    }
+
+    /**
      * The last tick a sighting counts at: half a day after it was seen. A hero seen to fall rises at home after the revival
      * every faction knows ({@code reviveTicks}, {@code heroes.reviveSeconds}; not a hero's own revival talent, which nobody
      * of ours can see), so its sighting counts from the fall until half a day after that return. A soldier seen to fall
@@ -83,6 +123,8 @@ public final class Sightings {
     }
 
     private final Map<UUID, Sighting> byId = new LinkedHashMap<>();
+    /** The enemy heroes known, by hero id, in the order last learnt ({@link Known}). */
+    private final Map<String, Known> known = new LinkedHashMap<>();
 
     /**
      * Files a sighting (or a fall): the newest per UUID is kept, except that a soldier seen to fall stays fallen (a later
@@ -91,6 +133,9 @@ public final class Sightings {
     public void file(Sighting s) {
         if (s == null || s.id() == null) {
             return;
+        }
+        if (s.isHero()) {
+            know(Known.of(s)); // every hero seen is known of (the owner's answer of 2026-11-26)
         }
         Sighting old = byId.get(s.id());
         if (old != null) {
@@ -112,28 +157,87 @@ public final class Sightings {
         }
     }
 
-    /** Files every sighting of {@code other} ({@link #file}): what a scout carried home joins its faction's ledger. */
+    /**
+     * Learns of an enemy hero ({@link Known}): the newest by time is kept (an older one told late changes nothing); at the
+     * same tick a fall wins over a sighting alive. Past {@link #MAX_KNOWN} the one learnt longest ago is dropped.
+     */
+    public void know(Known k) {
+        if (k == null || k.hero().isEmpty()) {
+            return;
+        }
+        Known old = known.get(k.hero());
+        if (old != null && (old.at() > k.at() || old.at() == k.at() && (old.fallen() || !k.fallen()))) {
+            return;
+        }
+        known.remove(k.hero());
+        known.put(k.hero(), k);
+        while (known.size() > MAX_KNOWN) {
+            Known oldest = null;
+            for (Known e : known.values()) {
+                if (oldest == null || e.at() < oldest.at()) {
+                    oldest = e;
+                }
+            }
+            known.remove(oldest.hero());
+        }
+    }
+
+    /** What the faction knows of a hero, or null. */
+    public Known known(String hero) {
+        return known.get(hero);
+    }
+
+    /** Every enemy hero known, in the order last learnt (for saving and for the war council's plan). */
+    public Collection<Known> known() {
+        return Collections.unmodifiableCollection(known.values());
+    }
+
+    /**
+     * The heroes these sightings alone tell of ({@link #know} applied to each hero's sighting): the known heroes of a ledger
+     * that holds only {@code sightings}.
+     */
+    public static Collection<Known> knownFrom(Collection<Sighting> sightings) {
+        Sightings l = new Sightings();
+        if (sightings != null) {
+            for (Sighting s : sightings) {
+                if (s != null && s.isHero()) {
+                    l.know(Known.of(s));
+                }
+            }
+        }
+        return List.copyOf(l.known.values());
+    }
+
+    /**
+     * Files every sighting of {@code other} ({@link #file}) and learns every hero it knows of ({@link #know}): what a scout
+     * carried home joins its faction's ledger.
+     */
     public void fileAll(Sightings other) {
         if (other != null) {
             for (Sighting s : List.copyOf(other.byId.values())) {
                 file(s);
             }
+            for (Known k : List.copyOf(other.known.values())) {
+                know(k);
+            }
         }
     }
 
-    /** Forgets every sighting. */
+    /** Forgets every sighting and every hero known. */
     public void clear() {
         byId.clear();
+        known.clear();
     }
 
-    /** A copy of this ledger (the same sightings, in the same order). */
+    /** A copy of this ledger (the same sightings and known heroes, in the same order). */
     public Sightings copy() {
         Sightings c = new Sightings();
         c.byId.putAll(byId);
+        c.known.putAll(known);
         return c;
     }
 
-    /** Drops every sighting past {@link #countsUntil}. */
+    /** Drops every sighting past {@link #countsUntil} (the heroes known stay: they are never aged out). */
     public void prune(long now, long reviveTicks) {
         byId.values().removeIf(s -> now > countsUntil(s, reviveTicks));
     }
