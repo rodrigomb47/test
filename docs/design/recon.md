@@ -556,7 +556,9 @@ above differ, the code is the truth:
   water over the column (`PillarClimb.atFoot`), swims up holding jump and fills each water cell with its carried dirt
   as its feet rise past it (`Scaffold.place` puts a block into water, never lava); those blocks count toward its 22
   and the cap of 20 as any. On the way down, floating over its last blocks, it works at the block under it, so it takes
-  every block back and vanilla's water flows into the column again. Deeper water stays no vantage. GameTests
+  every block back and vanilla's water flows into the column again. Deeper water stays no vantage. A lair's sides do
+  not change: a lair is watched from the ground, so its water bands (4 of the live check's 6 blind orders, section 18)
+  stay without a vantage. GameTests
   `ReconWaterGameTests` (a pond over the whole north band of the trip field: 1 and 2 deep found and climbed, 3 deep
   refused).
 * **Climb and look.** A look is one recon sample: good when it has 8 points and the middle (`ReconRules.goodLook`). The
@@ -1125,8 +1127,9 @@ this list and the sections above differ, the code is the truth:
   crossbow poses are kept). **The sight follows the use:** `BaseWatch.reconSample` reads the instrument the observer has
   raised to its eye at that moment (`ReconOptics.inUse`: `isUsingItem` with the spyglass as its use item), never what it
   carries or holds lowered; a look taken lowered (hit, coming down, between uses) reaches the eyes' 72 only. Planning
-  still reads the carried spyglass (`ReconTrip.bestOptic`, the band out to 96), because it will raise it there. The
-  report's tag is the instrument in use for the samples that counted (the watch's; for a blind report, the best look's).
+  still reads the carried spyglass (`ScoutJob.tripOptic`, the best instrument it carries: the band out to 96), because
+  it will raise it there. The report's tag is the instrument in use for the samples that counted (`ReconTrip.optic` for
+  the watch; for a blind report, `ReconTrip.bestOptic`, the best look's).
   Screenshots: `docs/screenshots/recon/05` to `08` (section 16). The text below on "takes the spyglass into its main
   hand" at the watch's start is the first build's; the hand rule (what it held goes into the spyglass's slot) is the same.
 * **The report.** `Intel.Recon.optic`, an eleventh field ("spyglass", or empty for the eyes; the ten-field constructor

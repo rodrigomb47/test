@@ -1311,11 +1311,13 @@ python3 tools/rcon.py "stop"
 - Left by the owner's answers round (2026-12-02, recon.md 16.1). **What the next live check (the lair energy round's
   combined check) must look at:** (a) a woodcutter hit on its scaffold: it lands, takes the blocks left standing down
   (no stray block left for good, no woodcutter stuck in its errand loop) and finishes the tree; count the scaffold
-  blocks left in the world at the end; (b) every watch through a spyglass: the scout's pose in a client or the
-  `FC_RECON` lines (the use started at the column, kept through the watch, lowered after it), the samples' `optic`
-  tag only for samples taken with it raised, a hit lowering it; (c) coastal sides: how many sides that were "no
+  blocks left in the world at the end; (b) every watch through a spyglass: the `FC_RECON` lines' `optic` (set only by
+  samples taken with the spyglass raised: "spyglass" on every watch of a scout that carries one, and a watch from beyond
+  72 never without it) and, in a client, the pose (raised through the watch, lowered after it and when hit; the lines
+  do not log the raising and lowering themselves); (c) coastal settlement sides: how many sides that were "no
   vantage" in water now find a column 1 or 2 deep, the dirt they use (a pillar in 2 deep water costs 2 more blocks),
-  and that every such pillar comes down with the water back (no dirt left in ponds); (d) the plans' heroes: each
+  and that every such pillar comes down with the water back (no dirt left in ponds); a lair's water sides will not
+  change (a lair is watched from the ground; 4 of R8's 6 blind orders were such lairs); (d) the plans' heroes: each
   "known, assumed home" hero against the truth at the launch (was it home?), heroes seen to fall kept out until their
   revival, the faction a freed hero is counted for, and whether assuming heroes home slows the war (launches per day
   against R8's 6 in 8 days); (e) heroes' last words at a faction's fall still said. **Open:** (1) the raid's
@@ -1326,7 +1328,13 @@ python3 tools/rcon.py "stop"
   a woodcutter's pillar may now stand in a swamp's water too (not tested: the woodcutter's column search is its own);
   (4) the wading descent is needed only in 2 deep water (in 1 deep the scout stands on the bottom), so its sabotage is
   caught by the 2-deep trip alone; (5) the spyglass's glance waits 20 ticks a look on the climb, so a 20-block climb
-  with a spyglass takes about 340 ticks longer (inside `VANTAGE_TICKS`).
+  with a spyglass takes about 340 ticks longer (inside `VANTAGE_TICKS`); (6) wading is for a settlement's column only:
+  a lair is watched from the ground, so the lairs blinded by water bands in R8 stay blind (a lair pillar or a wading
+  ground look would be a new rule); (7) a hero the scout sees fall during the very watch that counted her: the
+  recon's heroes are learnt at the watch's time (its last sample), which is newer than the fall carried home, so she
+  is planned as home (rare; the code before counted her too, but it falls short of "unless its people saw that hero
+  fall"); (8) the station's "Seen away in the last half day" line (`BaseInfo`) still lists enemy heroes by the half-day
+  sighting rule, so it can name fewer heroes than the council's "known, assumed home".
 
 - Left open by the review of focused reconnaissance (2026-11-26, `docs/design/recon.md` 17): (1) closed by the owner's
   answer ("remove", recon.md 16.1): no job resists knock-back now, the woodcutter on its scaffold included; (2) with knock-back on its
