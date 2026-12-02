@@ -70,6 +70,7 @@ Not configurable (`NpcNavigator`, `DigOut`, `Job`):
 |---|---|---|
 | `mapRadius` | 320 | Half-width of the campaign map around world spawn. The start-up search may enlarge it ×1.5 if a faction's sector has no dry land (logged). |
 | `humanFactions` / `monsterLairs` | 4 / 2 | Ember Legion, Grove Covenant, Tide Alliance, Stoneguard; two Hollow lairs. |
+| `starterArrows` | 512 (0-4096) | Arrows put in each starting settlement's storehouse; an older save's standing settlements get them once, what does not fit owed until there is room (section Arrows). |
 | `keepFactionAreasLoaded` | true | Bases, workplaces and travelling NPCs keep ticking without players (bounded chunk tickets). |
 
 ## Player-like work (`BlockWork`)
