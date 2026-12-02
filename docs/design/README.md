@@ -21,8 +21,25 @@
   `recon.md`, the estimate model it replaced kept as history.
 
 - `recon.md`: focused reconnaissance (the owner's rule of 2026-11-25, built 2026-11-26 in tasks R1 to R7 and R9 to
-  R12; the live check, R8, is next): a war council judges an enemy defence only by a scout sent to watch that base, the
+  R12; live check R8 on 2026-11-26; the owner's answers on it built 2026-12-02): a war council judges an enemy defence only by a scout sent to watch that base, the
   plan with its reserve, the sightings, the spyglass, the operators' tools; its as-built notes are 3.8 and 5.7 to 5.10.
+
+- `arrows.md`: archers use arrows up and starting bases hold plenty (designed 2026-11-25, the owner's answers in
+  section 10; built in tasks T1 to T13, its status line at the top says how far).
+
+- `lair_energy.md`: the Hollow's energy (designed 2026-11-25, not built yet): lairs that gather energy and spend it on
+  nests, more monsters and a wider sense of settlements; tasks T1 to T9.
+
+- `strategic_buildings.md`: a design not built yet (2026-12-02, for the owner's request of 2026-11-26): strategic
+  buildings beyond workstations, the home watchtower built from a template and its vision rule (more sight on an open
+  platform, more again with a zoom tool raised to the eye), the lookout, signals, and faction outposts that are never
+  bases (tower posts first); its critique is section 14, the owner's questions section 12.
+
+- `vanilla_coverage.md`: a plan not built yet (2026-12-02, for the last sentence of the same request, "every element and
+  weapon/tool of vanilla minecraft"): 280 vanilla elements, what factions do with each today and the gap against a
+  player, placed in five waves that fit the ROADMAP phases, with four gates (the kill credit, monsters that hunt NPCs,
+  ports of rules vanilla gives players only, monsters that appear only round a player); its critique is section 8, the
+  owner's questions section 6.
 
 These are historical working notes. Log files and world copies they mention lived in a temporary folder and are
 gone. Where the notes disagree with the code, README.md or BALANCE.md, those win.

@@ -147,6 +147,20 @@ commits, language and testing are in `/CLAUDE.md`.
     2 yes / 3 yes / 4 yes / Also i couldnt confirm in your screenshot, but also add the spyglass animation for npcs like
     the player do", and later the same day "Also spyglass shouldnt be a passive increase in vision, only when using it".
     Built in the owner-answers round (section 5, "Focused reconnaissance, the owner's answers"; recon.md 16.1).
+16. **Strategic buildings, outposts and every vanilla element** (owner, 2026-11-26): "Also to be added in their fitting
+    phase / More building types, not only workstations but also strategic buildings, like a watchtower that provides a
+    bonus vision to the npc on top of it and even more bonus to any zoom type tool, spyglass, binocular sniper rifle
+    etc. / Factions may create outposts that are not a base, more kind of strategic buildings by your design / Also,
+    factions should be able to use and interact with every element and weapon/tool of vanilla minecraft". Designed on
+    2026-12-02, docs only (nothing built), each critiqued the same day: `docs/design/strategic_buildings.md` (the home
+    watchtower built from a template, and its vision rule: more sight on an open platform, more again with a zoom tool
+    raised to the eye, never past what a player there would be sent; the lookout, the alert, signals and the station
+    bell as additions; tower posts as the first outposts, never bases; critique in section 14, the owner's questions in
+    section 12) and `docs/design/vanilla_coverage.md` (280 vanilla elements in five waves with four gates, the use-item
+    layer and the kill credit first; critique in section 8, the owner's questions in section 6). Recorded in
+    `docs/ROADMAP.md`: the additions of 2026-11-26 at its top, wave 1 in Phase 1, the roles' vanilla items in Phase 2,
+    the watchtower, outposts, the first template and wave 3 in Phase 3, waves 4 and 5 in Phases 4 and 5, binoculars and
+    a sniper rifle's scope in Phase 6.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
