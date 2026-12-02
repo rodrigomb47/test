@@ -49,9 +49,9 @@ public final class Scaffold {
     }
 
     /**
-     * Places a scaffold block from the backpack at {@code at}, as a player's block placement: only into air or
-     * something that gives way (grass, a snow layer), never into fluid or where a living entity other than the NPC
-     * stands. Dirt first. True if placed.
+     * Places a scaffold block from the backpack at {@code at}, as a player's block placement: only into air, something
+     * that gives way (grass, a snow layer) or water (a recon pillar's first blocks in shallow water, recon.md 3.8), never
+     * into lava or where a living entity other than the NPC stands. Dirt first. True if placed.
      */
     public static boolean place(FactionNpc npc, BlockPos at) {
         ServerLevel level = (ServerLevel) npc.level();
@@ -68,7 +68,10 @@ public final class Scaffold {
         BlockState here = level.getBlockState(at);
         ItemStack stack = npc.inventory().getItem(slot);
         BlockState block = ((BlockItem) stack.getItem()).getBlock().defaultBlockState();
-        if (!(here.isAir() || here.canBeReplaced()) || !here.getFluidState().isEmpty() || BlockWork.obstructed(level, at, block, npc)) {
+        // a block goes into air, a plant that gives way, or water (a player places a block into a pond, and the water is
+        // gone from that cell); never into lava
+        boolean fluidOk = here.getFluidState().isEmpty() || here.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+        if (!(here.isAir() || here.canBeReplaced()) || !fluidOk || BlockWork.obstructed(level, at, block, npc)) {
             return false;
         }
         npc.getLookControl().setLookAt(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5);

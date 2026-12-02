@@ -121,9 +121,46 @@ public final class PillarClimb {
         return p.phase != Scaffold.Phase.WALK && !Scaffold.overColumn(npc, p.base, 0.8);
     }
 
-    /** At the column's foot: over its middle, at the foot's level, on the ground. */
+    /**
+     * At the column's foot: over its middle, at the foot's level, on the ground; or, at a column in shallow water (its first
+     * cells water, {@link #water}), in the water over it, at its bottom or swimming at its top (recon.md 3.8, the owner's
+     * answer of 2026-11-26).
+     */
     public static boolean atFoot(FactionNpc npc, Scaffold.Pillar p) {
-        return Scaffold.overColumn(npc, p.base, 0.7) && Math.abs(npc.getY() - p.base.getY()) < 0.5 && npc.onGround();
+        if (!Scaffold.overColumn(npc, p.base, 0.7)) {
+            return false;
+        }
+        int water = water((ServerLevel) npc.level(), p);
+        if (water > 0 && npc.isInWater()) {
+            return npc.getY() > p.base.getY() - 0.5 && npc.getY() < p.base.getY() + water + 0.5;
+        }
+        return Math.abs(npc.getY() - p.base.getY()) < 0.5 && npc.onGround();
+    }
+
+    /** How many of the column's cells from its first one up are water (the pillar's first blocks fill them). */
+    public static int water(ServerLevel level, Scaffold.Pillar p) {
+        int n = 0;
+        while (n < Scaffold.CARRY && level.getFluidState(p.base.above(n)).is(net.minecraft.tags.FluidTags.WATER)) {
+            n++;
+        }
+        return n;
+    }
+
+    /**
+     * Wading or swimming over its column with a pillar block under it in the water (a column in shallow water): the
+     * floating keeps it off the ground most ticks, so it counts as standing on the pillar's highest block under its feet.
+     */
+    private static boolean wading(FactionNpc npc, Scaffold.Pillar p) {
+        return npc.isInWater() && !npc.onGround();
+    }
+
+    /** The pillar's blocks standing in a row from its first cell up, under the climber's feet: the height it stands at. */
+    private static int heightUnder(ServerLevel level, FactionNpc npc, Scaffold.Pillar p) {
+        int h = 0;
+        while (h < Scaffold.CARRY + 2 && p.base.getY() + h < npc.getY() - 0.5 && Scaffold.isBlock(level.getBlockState(p.base.above(h)))) {
+            h++;
+        }
+        return h;
     }
 
     /**
@@ -152,10 +189,16 @@ public final class PillarClimb {
         if (!npc.onGround()) {
             p.airTicks++;
             BlockPos cell = p.feet();
-            if (!p.placed && npc.getY() >= cell.getY() + 1.0 && Scaffold.place(npc, cell)) {
+            // in shallow water it swims up (holding jump, as a player does) and fills each water cell under it as its feet
+            // rise above that cell: more than one block may go in before it touches the pillar's top again
+            boolean filling = level.getFluidState(cell).is(net.minecraft.tags.FluidTags.WATER);
+            if ((!p.placed || filling) && npc.getY() >= cell.getY() + 1.0 && Scaffold.place(npc, cell)) {
                 p.placed = true;
                 p.height++;
                 climber.placed(p);
+            }
+            if (npc.isInWater()) {
+                npc.getJumpControl().jump();
             }
             return Climb.AIR;
         }
@@ -206,6 +249,10 @@ public final class PillarClimb {
      */
     public static boolean settled(FactionNpc npc, Scaffold.Pillar p) {
         Scaffold.holdStill(npc, p.base);
+        if (wading(npc, p)) {
+            p.height = heightUnder((ServerLevel) npc.level(), npc, p);
+            return true;
+        }
         if (!npc.onGround()) {
             return false;
         }
@@ -233,10 +280,13 @@ public final class PillarClimb {
     public static Down stepDown(FactionNpc npc, Scaffold.Pillar p, BlockWork.Breaker breaker, Climber climber) {
         ServerLevel level = (ServerLevel) npc.level();
         Scaffold.holdStill(npc, p.base);
-        if (!npc.onGround()) {
+        if (wading(npc, p)) {
+            p.height = heightUnder(level, npc, p); // in the water over its last blocks: it works at the one under it
+        } else if (!npc.onGround()) {
             return Down.DROPPING;
+        } else {
+            p.height = Math.max(0, npc.getBlockY() - p.base.getY());
         }
-        p.height = Math.max(0, npc.getBlockY() - p.base.getY());
         BlockPos under = p.top();
         if (under == null) {
             return Down.GROUND;

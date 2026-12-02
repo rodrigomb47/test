@@ -56,6 +56,11 @@ public final class ReconVantage {
     public static final int ALARM_MARGIN = 4;
     /** A walker steps up one block at most and drops three at most (a longer fall hurts). */
     static final int STEP_UP = 1, DROP = 3;
+    /**
+     * PROPOSED: the deepest water a vantage column may stand in (the owner's answer of 2026-11-26): a scout wades in, as a
+     * player can, and fills the water cells with its dirt as its pillar's first blocks; deeper water is no vantage.
+     */
+    public static final int WADE_MAX = 2;
 
     /**
      * A vantage: the side, the band's column ({@code dx}, {@code dz} from the target's centre), the cell the climber's feet
@@ -107,8 +112,15 @@ public final class ReconVantage {
         return ReconRules.tripSides(order(target, home), tried);
     }
 
-    /** The ground of one column of the land read: where a walker stands on it, or none. */
-    private record Spot(int stand, boolean walk) {
+    /**
+     * The ground of one column of the land read: where a walker stands on it (its feet's cell: in shallow water, the cell on
+     * the bottom), whether it can, and how deep the water over that ground is (0 on dry land, at most {@link #WADE_MAX}).
+     */
+    private record Spot(int stand, boolean walk, int water) {
+        /** The level a walker moves at here: the ground, or the water's top for one wading or swimming in it. */
+        int level() {
+            return stand + water;
+        }
     }
 
     /**
@@ -169,7 +181,11 @@ public final class ReconVantage {
                 continue;
             }
             BlockPos foot = new BlockPos(x, s.stand(), z);
-            if (!standsOn(level, foot.below()) || !open(level, foot, lair ? HEADROOM : SKY) || inBox(bases, x, z)
+            // in shallow water (settlements only: a lair is watched from the ground) the pillar's first blocks fill the
+            // water cells, and the sky must be open over the water's top
+            boolean wade = s.water() > 0;
+            if (wade && lair || !standsOn(level, foot.below()) || !wadeable(level, foot, s.water())
+                    || !open(level, foot.above(s.water()), (lair ? HEADROOM : SKY) - s.water()) || inBox(bases, x, z)
                     || planned(bases, foot.below(), lair ? HEADROOM : SKY)) {
                 continue;
             }
@@ -205,10 +221,32 @@ public final class ReconVantage {
             }
             m.setY(--y);
         }
+        // shallow water (the owner's answer of 2026-11-26): the ground under at most WADE_MAX blocks of it is stood on,
+        // wading, as a player stands on a pond's bottom; deeper water is no ground
+        int water = 0;
+        while (water <= WADE_MAX && y > level.getMinBuildHeight() && waterCell(level.getBlockState(m))) {
+            water++;
+            m.setY(--y);
+        }
         BlockState g = level.getBlockState(m);
-        boolean walk = g.getFluidState().isEmpty() && !g.getCollisionShape(level, m).isEmpty() && passable(level, m.above())
-                && passable(level, m.above(2));
-        return new Spot(y + 1, walk);
+        boolean walk = water <= WADE_MAX && g.getFluidState().isEmpty() && !g.getCollisionShape(level, m).isEmpty()
+                && (water > 0 || passable(level, m.above()) && passable(level, m.above(2)));
+        return new Spot(y + 1, walk, water);
+    }
+
+    /** A cell of water a block can be placed in (a source or flowing water, or a plant in it that gives way; not kelp). */
+    private static boolean waterCell(BlockState s) {
+        return s.getFluidState().is(net.minecraft.tags.FluidTags.WATER) && s.canBeReplaced();
+    }
+
+    /** The {@code water} cells from {@code foot} up are water a block can go into, and the cell over them is open air. */
+    private static boolean wadeable(ServerLevel level, BlockPos foot, int water) {
+        for (int i = 0; i < water; i++) {
+            if (!waterCell(level.getBlockState(foot.above(i)))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean passable(ServerLevel level, BlockPos p) {
@@ -248,7 +286,8 @@ public final class ReconVantage {
                 if (seen[n] || to == null || !to.walk()) {
                     continue;
                 }
-                int rise = to.stand() - from.stand();
+                // at the water's top in shallow water: a wader swims there, and climbs out a block onto a bank
+                int rise = to.level() - from.level();
                 if (rise <= STEP_UP && -rise <= DROP) {
                     seen[n] = true;
                     open.add(n);
