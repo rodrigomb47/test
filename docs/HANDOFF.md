@@ -161,6 +161,44 @@ commits, language and testing are in `/CLAUDE.md`.
     `docs/ROADMAP.md`: the additions of 2026-11-26 at its top, wave 1 in Phase 1, the roles' vanilla items in Phase 2,
     the watchtower, outposts, the first template and wave 3 in Phase 3, waves 4 and 5 in Phases 4 and 5, binoculars and
     a sniper rifle's scope in Phase 6.
+17. **Answers on strategic buildings, vanilla coverage and hero art** (owner, 2026-12-02), to the lead's merged list
+    of eight questions (from `docs/design/strategic_buildings.md` 12 and `docs/design/vanilla_coverage.md` 6) and to the
+    art options A to E of `docs/heroes-v2/notes/reference-study-2.md` 4: "a b c d e you can do all that but no need to
+    rework the heroes already made / 1 only for towers / 2 lookout soldier / 3 yes / 4 allow them / 5 default / 6 yes
+    to all / 7 Yes / 8 default". Docs only; nothing is built yet. What each settles:
+    - 1: the watchtower's vision bonus comes only from a built tower's open platform, never from hills, pillars, trees
+      or flying heroes (`strategic_buildings.md` 12, question 1).
+    - 2: the lookout soldier, inside the garrison cap and never drafted (question 3). The tower warning (question 2) was
+      asked in the same item and got no answer of its own; the owner named only the lookout and raised no objection to
+      the warning, so its default stands: workers outside come in, guards take the gate on that side, nobody leaves the
+      walls, and an enemy standing on a tower gives only a line.
+    - 3: after a short focused look, a council may send a small party to break an enemy post's standard, never before a
+      ready settlement raid (question 4).
+    - 4: defence buildings (gatehouses, wall walks, traps, golems, moats) are allowed at outposts and towers now, and at
+      the main base only together with an attack tool that counters each one, in the same wave, checked in a campaign
+      (question 5 and `vanilla_coverage.md` Q4); golems may take the faction's side. Item 14's hard defence holds.
+    - 5: portals and End gateways yes, ender pearls with a player's costs, chorus fruit no (`vanilla_coverage.md` Q1).
+    - 6: ranged parity (the player's arrow speed and range, three Multishot bolts) lands with the TNT expert (Phase 2)
+      and is judged by the launch table; the undead's half damage to NPCs ends when structure raids start; the
+      experience pool opens to member players; villager reputation is ported to NPC traders and Haggler stays (Q2, Q5).
+    - 7: NPC eyes see through glass, panes and iron bars now (arrows still stop; the recon coverage tables are re-run);
+      Glowing shows its holder through walls to NPCs as to players; darkness waits for the towers' lights (Q3).
+    - 8: members count as players for monster spawning only at a structure they raid or explore and at a spawner
+      within 16; creepers, endermen, slimes and ghasts stay round the player (Q6, answer (c), gate G4 at the start of
+      structure raids).
+    - a to e: the five art options are adopted for heroes made from now on; the heroes already made (the eight slice
+      heroes and the Wither and Ender Dragon looks) keep their art. B (emote symbols) is built as a shared overlay the
+      renderer draws above any hero head, so it reaches the made heroes too (the lead's choice, not the owner's words).
+      The next art round builds A, C, D, E and B's geometry in `tools/herogen`, opt-in per hero source so the made
+      heroes build byte-identical; a later Java round draws the overlay.
+    Recorded in `strategic_buildings.md` 12, `vanilla_coverage.md` 6 (every row that waited for a question now has its
+    wave), `reference-study-2.md` 4 and `docs/ROADMAP.md`. What the answers leave to the lead is in
+    `strategic_buildings.md` 13 and `vanilla_coverage.md` 6 (Q4). The standing decisions from this item: the height
+    bonus from towers only; the lookout soldier; strikes on enemy posts; defence buildings allowed, each main-base one
+    paired with a counter; portals, End gateways and ender pearls (with a player's costs) allowed to NPCs beside the
+    stuck recovery, chorus fruit not; ranged parity with the TNT expert; sight through glass; monsters round members
+    only at structures and spawners; art options A to E for heroes made from now on, the made heroes not reworked (B's
+    shared overlay, the lead's choice, reaches them without changing their files).
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 

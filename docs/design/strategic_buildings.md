@@ -2,6 +2,9 @@
 
 Design of 2026-12-02. Status: **designed, not built.** Docs only: no code, config or test was changed for it.
 Critiqued against the code and vanilla 1.21.1 the same day; the fixes are folded in below and listed in section 14.
+The owner's answers of the same day settle its five questions (section 12): towers only, the lookout yes, the alert as
+recommended (question 2 got no answer of its own, so its default stands), strikes on enemy posts yes, and defence
+buildings allowed with a counter at the main base.
 
 The owner's request (2026-11-26, verbatim): "Also to be added in their fitting phase / More building types, not only
 workstations but also strategic buildings, like a watchtower that provides a bonus vision to the npc on top of it and
@@ -37,7 +40,7 @@ a tech level, the hard defence kept, no pacts, a faction dies with its last base
 | The lookout | ***(addition)*** a soldier role that keeps watch from a platform, raises a spyglass in sweeps, lights the signal fire, and may take recon orders whose band holds its tower. Section 5.1. |
 | Outposts | A separate record (`OutpostState` in `CampaignData.outposts`), never a `BaseState`. It has no heart, no recruits, no home area, no forced chunks, no war council, no respawn and no revival. It never keeps a fallen faction alive: its staff are members and die with the faction. It is lost when its **standard** (a sign, later the leader's banner) is broken. Section 6. |
 | Where posts go | Only where the faction's scouts have been (explored sectors) and with every cell of the post's pad at least 69 blocks (Chebyshev) from every enemy base its people reported. A base its people never saw does not move a site. |
-| Defence | The vision rule was asked. Everything else that hardens a main base (guards leaving the walls on a tower's warning, archers reaching farther from height, gatehouses with iron doors, traps, golems) is marked **defence boost, owner's call** and left out of the first build (questions 2 and 5). |
+| Defence | The vision rule was asked. The rest was the owner's call and was **decided on 2026-12-02** (section 12): the lookout and the alert stay (the alert by default), and no one leaves the walls on a tower's warning (questions 2 and 3); gatehouses with iron doors, wall walks, traps, moats and golems are **allowed** at outposts and towers, and at the main base only together with an attack tool that counters each one, in the same wave, checked in a campaign (question 5, 2.2). None of them is in the first build. Archers reaching farther from height is in question 5's allowed list; how it is delivered is this document's reading, not the owner's words: it comes through ranged parity's real arrow flight (`vanilla_coverage.md` W3, which the owner said yes to, landing with the TNT expert in Phase 2), and the tower factor stays off fight ranges (section 13, reading 4). |
 | Morale | The game has no morale (the leader research's morale, `docs/heroes-v2/research/research-systems.md` 2.8, is pure and not built). No building here changes it. |
 
 ### 0.1 What was asked, and what is added
@@ -54,12 +57,12 @@ The owner welcomes additions when they are named. Each row says which kind it is
 | The builder places from a named standing cell, within a player's reach, and clears ground at player speed with vanilla's drops | needed: today it places anything "within 4.5" by a feet-based test and clears a block in the way in 10 ticks whatever it is, keeping the block itself (`BuilderJob.java:618, 628-637`) | ST2 |
 | The target search finds NPCs at any height; an archer's range to a target below it measured across the ground | needed: without them an NPC on a tower is safe from below where a player is not, and an archer 16 up cannot hit the ground | ST0 |
 | Rays that never load chunks (a horizon profile), and profile reads that never block the server thread | needed: a longer reach would otherwise load chunks on the server thread | ST3 (the clip and the profile), ST5 (every look) |
-| The lookout role | added | ST4 |
-| The alert (workers come inside, guards to the gates, no sortie) | added; defence boost, owner's call (question 2) | ST4 |
+| The lookout role | added; accepted by the owner (2026-12-02, question 3) | ST4 |
+| The alert (workers come inside, guards to the gates, no sortie) | added; a small defence boost, kept as recommended (question 2 got no answer of its own on 2026-12-02, so its default stands) | ST4 |
 | The watcher rule: an enemy standing on a tower gives a line, never the alert or a signal fire | added with the alert, so a rival's post cannot shut a base in for days (5.2) | ST4 |
 | Signal fire, horn, station bell | added | ST7 (the bell with ST4) |
-| Strikes on enemy posts after a short focused look | added (question 4) | O5 |
-| Gatehouse, wall walk for archers, traps, golem post | listed, not built (question 5) | later |
+| Strikes on enemy posts after a short focused look | added; accepted by the owner (2026-12-02, question 4) | O5 |
+| Gatehouse, wall walk for archers, traps, golem post | listed; allowed by the owner (2026-12-02, question 5) at outposts and towers, and at the main base only with an attack tool that counters each (2.2); not in the first build | later |
 
 ## 1. What exists today (read from the code)
 
@@ -188,10 +191,24 @@ A tower of either kind also has a `TowerState` (section 3.4).
 
 ### 2.2 The catalogue
 
-"Defence boost, owner's call" marks a building that makes a main base harder to take; the owner keeps the hard defence
-as it is (2026-11-25) and the knowledge live check saw 2 of 15 settlement raids take their target (HANDOFF section 6),
-so none of these is in the first build (question 5). Nothing vanilla is ever behind a tech level; the mod's own
-buildings (the radio tower, the lab) may be.
+"Defence boost" marks a building that makes a base harder to take. The owner keeps the hard defence as it is
+(2026-11-25), and the knowledge live check saw 2 of 15 settlement raids take their target (HANDOFF section 6). These
+rows were "defence boost, owner's call" until the owner answered question 5 on 2026-12-02 ("allow them"). Five rows
+move to **allowed**: the wall walk, the gatehouse, the moat, the dispenser traps and the golem post.
+
+**The pairing rule** (option (b) as it was put to the owner, who answered "allow them"): allowed at outposts and
+towers now; at the main base, each only together with an attack tool that counters it, in the same wave, checked in a
+campaign. That campaign is judged by `tools/warcheck.py`'s launch table, as other fight-changing batches are. The
+counters the plans already name are the TNT breach (Phase 2, `breaching.md` X1 to X3), ladders
+(`vanilla_coverage.md` U1), ender pearls (`vanilla_coverage.md` S3) and shears on tripwires (`vanilla_coverage.md` T8,
+in wave 2B); each building's own design names the counter it is paired with. The TNT breach comes a phase before these
+buildings; whether that meets "in the same wave" is open (section 13, reading 2). The hard defence holds, since no
+main-base item comes without its counter. None of these is in the first build (ST0 to ST5). `vanilla_coverage.md` Q4,
+answered by the same item, named moats, lava pours and dispenser, tripwire and pit traps, so their use by defenders is
+settled with the rest (section 13, reading 3); `breaching.md` 13, which still lists pit traps, tripwire traps, moats
+and lava as proposals, lags this answer. Section 13 lists what the answer leaves to the lead (the home tower inside the
+walls, a counter built in an earlier wave, archers' reach from height). Nothing vanilla is ever behind a tech level;
+the mod's own buildings (the radio tower, the lab) may be.
 
 | Building | Purpose | Vanilla blocks and cost (default size) | Builds / staffs | What it changes | Phase | In this design |
 |---|---|---|---|---|---|---|
@@ -200,13 +217,13 @@ buildings (the radio tower, the lab) may be.
 | **Signal fire** | one fact by sight: "enemies near here now" | a campfire (3 logs, 3 sticks, 1 coal or charcoal) on a hay bale (9 wheat); new craft rows with vanilla's recipes; flint and steel (flint, iron) to light it, a shovel to douse it | builder / the lookout | knowledge (5.3) | 3 | **designed**: ST7 |
 | **Goat horn** (carried) | one fact by sound over 256 blocks | a goat horn (pillager outpost chests, goats); no recipe | the lookout, when the storehouse has one | knowledge (5.3) | 3 | **designed**: ST7 |
 | **Alarm bell** *(addition)* | the alarm made audible: players at home hear what NPCs are told; at a post, its staff hear it | a bell, bought by the trader from a smith villager (36 emeralds; no recipe) | builder hangs it on the plaza / the nearest member rings it | presentation at home (the "told" rule stays: the yard's corners are beyond its 32); at a post only once posts keep more than one on duty | now (plaza), 3 (posts) | **designed**: ST7. Not near the home hero: a hero's bell weak point has no faction check |
-| Wall walk and corner towers | archers and guards on the walls | stone stairs up the inside of the wall, a walk 2 wide | builder / guards | the wall top is reachable by everyone, raiders included | 3 | defence boost, owner's call |
-| Gatehouse | gates raiders cannot open by hand | iron doors (6 iron each), a lever and a stone plate inside; a gatekeeper | builder / a guard | today soldiers open every gate; this would stop them | 3, with breaching (Phase 2 X1 to X3) | defence boost, owner's call |
+| Wall walk and corner towers | archers and guards on the walls | stone stairs up the inside of the wall, a walk 2 wide | builder / guards | the wall top is reachable by everyone, raiders included | 3 | **allowed** (question 5): a main-base wall, so only with its counter (ladders, `vanilla_coverage.md` U1, are the one named) |
+| Gatehouse | gates raiders cannot open by hand | iron doors (6 iron each), a lever and a stone plate inside; a gatekeeper | builder / a guard | today soldiers open every gate; this would stop them | 3, with breaching (Phase 2 X1 to X3) | **allowed** (question 5): at the main base only with its counter, the breaching of the Phase column (a Phase 2 counter for a Phase 3 building: section 13, reading 2) |
 | Palisade and ditch | a fence ring round a post | fences and a 1-deep ditch | builder / none | slows walkers at a post that has no walls | 3 | later, posts only |
-| Moat, magma or bubble ditch | a water or lava ring | water, magma (Nether), soul sand | builder / none | a strong defence | 3 | defence boost, owner's call |
+| Moat, magma or bubble ditch | a water or lava ring | water, magma (Nether), soul sand | builder / none | a strong defence | 3 | **allowed** (question 5): at outposts and towers; at the main base only with its counter |
 | Tripwire alarm | an approach that rings the post's bell in the dark | string, tripwire hooks (iron, stick, planks), a bell or note block | builder / none | the post's alarm; an NPC with shears must disarm a wire as a player does | 3 | later, posts only |
-| Dispenser traps | arrows or fire on a wire | dispensers (7 cobblestone, bow, redstone), arrows | builder / none | a defence | 3 | defence boost, owner's call (`breaching.md` 13 lists them; vanilla, so never gated) |
-| Golem post | an iron golem holding a gate or a post | 4 iron blocks and a carved pumpkin (36 iron) | builder / none | a defender that a rival counts only through a recon | 3 | defence boost, owner's call |
+| Dispenser traps | arrows or fire on a wire | dispensers (7 cobblestone, bow, redstone), arrows | builder / none | a defence | 3 | **allowed** as a defence (question 5): at outposts and towers; at the main base only with its counter (shears on tripwires and the TNT breach are named). `vanilla_coverage.md` Q4, answered with question 5, named dispenser and tripwire traps, so this settles them; `breaching.md` 13 still lists tripwire traps as a proposal and lags the answer (13, reading 3); vanilla, so never gated |
+| Golem post | an iron golem holding a gate or a post | 4 iron blocks and a carved pumpkin (36 iron) | builder / none | a defender that a rival counts only through a recon | 3 | **allowed** (question 5), the golem taking the faction's side included (`vanilla_coverage.md` M17, an addition beyond vanilla): at outposts and towers; at a main-base gate only with its counter |
 | Barracks | beds for soldiers near the gate | a house variant (bedrolls) | builder / none | housing only (houses already do it) | 3, templates | later (a template variant) |
 | Armoury | a second store for weapons near the gates | chests, item frames | builder / none | logistics only (the storehouse already has a weapons pair) | 3 | not needed now |
 | Stable and paddock | tamed horses for scouts and messengers | fences, a gate, hay bales, water | builder / the animal carer | trips at a horse's speed; the roll call plans at the ride's speed | 3, with mounts | later (`vanilla_coverage.md`) |
@@ -341,7 +358,8 @@ ground, not jumping or hovering above it). Then:
   `TemplateCheck` demands at least 28 of 32 for every template and style as designed, so that a little clutter (a
   campfire, a banner later) never closes it.
 
-Why a built tower and not any height: question 1. In short, the recon rules are calibrated on pillars and hills that
+Why a built tower and not any height: question 1, decided by the owner on 2026-12-02 ("only for towers"): hills, dirt
+pillars, trees and flying heroes give no bonus. In short, the recon rules are calibrated on pillars and hills that
 get no bonus (`recon.md` 3.3 and 5.6); a general height bonus would change every recon pillar, every woodcutter's
 scaffold and every hilltop at once. A tower is a building, its bonus a building's effect, open to anyone who stands
 there.
@@ -423,10 +441,10 @@ The class keeps its name (a report saves the row's id). Placeholder rows go into
 | Sightings in the field and on a watch (64) | yes | yes | the lookout's sweep is built on them (5.2) |
 | Sightings at home (32, the 4 nearest members) | yes, for whoever of them stands on a platform (in practice the lookout); no change for anyone on the ground | no | the home rule stays; a lookout's own sweep (64-based) adds to it |
 | A fall seen (48) | yes | yes | ruins are known where seen |
-| Noticed and approaching (24) | yes, for whoever stands on a platform | yes | the base's eyes; what is noticed is still only what is inside the alarm box (or an approaching hero, as built). From a home tower at 12 from the centre, 36 covers most of the yard: intruders the ground could not see are now handed to the guards. That is a defence effect of the lookout, named in question 3 |
+| Noticed and approaching (24) | yes, for whoever stands on a platform | yes | the base's eyes; what is noticed is still only what is inside the alarm box (or an approaching hero, as built). From a home tower at 12 from the centre, 36 covers most of the yard: intruders the ground could not see are now handed to the guards. That is a defence effect of the lookout, named in question 3 and accepted by the owner (2026-12-02) |
 | A death witnessed (32) | yes | yes | a death seen is seen (`missing_npcs.md` 4); the witness still carries the news home if it is away |
 | The lookout talent (32 to 48) | yes, for its line and for the alert | yes | its call to fighters (`Alerts.callGuards`) keeps the ground radius: no fighter is sent farther out (question 2) |
-| Soldiers' target search (48), archers (16 / 20), an airborne hero (24), a hero's own search (12 to 28), the crowd sense (16) | **no** | **no** | fight ranges; a height bonus to them is a defence boost (question 5). ST0 changes how two of them are measured, not how far they reach (4.7) |
+| Soldiers' target search (48), archers (16 / 20), an airborne hero (24), a hero's own search (12 to 28), the crowd sense (16) | **no** | **no** | fight ranges never take the tower factor. The farther reach a player's arrow gets from height comes with ranged parity (`vanilla_coverage.md` W3, the owner's yes of 2026-12-02, landing with the TNT expert in Phase 2), not from this rule (a reading of the answers, section 13). ST0 changes how two of them are measured, not how far they reach (4.7) |
 | Structures (48, no ray), the home area, the alarm box, the Hollow's sense | no | no | not sights, or a sense (section 7.5) |
 
 ### 4.5 The ceiling and the 128-block line
@@ -508,11 +526,14 @@ difference is named in 4.7.
   measures the range across the ground **only when the target stands lower than the shooter** (at most 24 lower); a
   target level with the shooter or above it keeps today's 3D range, so no archer on the ground gains any reach upward.
   This is needed, not a boost: the reach across the ground from a platform is the same 16 or 20 as on the ground. Making
-  it longer with height is question 5.
+  it longer with height was part of question 5. This document reads the owner's answers of 2026-12-02 as giving it
+  through ranged parity (`vanilla_coverage.md` W3): arrows fly as far as a player's do, so height adds reach as it does
+  for a player, landing with the TNT expert (Phase 2). The tower factor does not apply to it (section 13, reading 4).
 * **Glass.** NPC rays stop at glass and panes, a player sees through them. The tower has no glass. A glazed top works only
-  if the glass fix of `vanilla_coverage.md` is built.
+  once the glass fix of `vanilla_coverage.md` is built; the owner said yes to it on 2026-12-02 (its Q3), in wave 1.
 * **Night.** NPC rays ignore light, so a lookout sees at night as by day, while a player on the tower sees lit things
-  only. This is older than this design (`recon.md` 8) and is named, not changed.
+  only. This is older than this design (`recon.md` 8) and is named, not changed. The owner chose on 2026-12-02 to design
+  darkness later, together with the towers' lights (`vanilla_coverage.md` Q3, row L5).
 * **The horizon profile.** In a stretch of unloaded chunks the profile stands for the land as it was when the profile
   was taken: where the chunk had been generated in full it holds that surface as last saved, trees and buildings
   included; where the chunk had never been generated it holds bare terrain, so the look passes over forest that a
@@ -527,7 +548,10 @@ difference is named in 4.7.
 
 1. The home tower's platform lies within Chebyshev 12 of the centre (3.2), so every column of the band (Chebyshev 61 or
    more) is at least 48.5 across the ground from anyone on it (49.5 on the west site): beyond the follow range of 48 even once ST0 lets the search
-   look up. Archers' 16 and 20 are not raised. No defender on the tower can attack the scout.
+   look up. The tower factor does not raise archers' 16 and 20. No defender on the tower can attack the scout.
+   Ranged parity (the owner's yes of 2026-12-02, `vanilla_coverage.md` W3, wave 2B) will let an arrow fly as far as a
+   player's. After that, this holds only if an archer still shoots only what its target search (48) picks, which
+   `arrows.md` has not settled yet (section 13, reading 4).
 2. The lookout **sees** the scout (96 with its eyes). It files nothing about it as a soldier (a scout is not a fighter in
    the sightings ledger) and leaves its post for nothing. The faction hears a line, "Edrin Cole sees a Tide scout
    watching from the west", and the station screen shows when we were last watched from each side. Nothing else changes:
@@ -562,7 +586,7 @@ leaves room for, and the role that staffs towers.
 | Heroes | a hero whose duty maps to the lookout role (`HeroLoadout.dutyRoleId`) runs `WatchJob` as any worker-duty hero runs that worker's job; its lookout talent's radius takes the tower factor for its line (4.4) |
 
 Without the lookout role, only scouts would use towers, and only as recon vantages: the standing watch, the signals and
-the early warning would have no one to keep them. Question 3.
+the early warning would have no one to keep them. Question 3; the owner said yes on 2026-12-02 ("lookout soldier").
 
 ### 5.2 The sweep and what it makes
 
@@ -609,8 +633,9 @@ came from). While alerted:
   today;
 * the faction hears one line a minute ("Edrin Cole: five Tide soldiers to the north"), presentation only.
 
-Defence: it changes who is outside when a raid arrives, not who fights. It is still a small defence boost, so it is the
-owner's call; with question 2 answered "no alert", the lookout only files sightings and lines.
+Defence: it changes who is outside when a raid arrives, not who fights. It is still a small defence boost, so it was the
+owner's call (question 2). Decided by default on 2026-12-02: the owner's answers named no option for it, so the alert
+stands as written here (section 12).
 
 **Why a watcher raises no alert.** Starting settlements stand 150 to about 280 blocks apart (section 1), so a post 80 to
 104 out toward an enemy is often within that enemy's 112, and its lookout stands there for whole days. Counted as a
@@ -823,8 +848,9 @@ the same sign), or one of its staff on the platform. The sign faces home, so a l
 neither files a post of unknown faction, which the council may strike but never counts as anyone's. Whether it stands
 comes from what is seen: a standard broken in view is reported lost. Nothing reads the record.
 
-**Struck** *(addition; question 4)*. A council may order a strike on a reported enemy post within 160 blocks of one of
-its settlements, or one on the way to its next raid target, when no settlement raid is ready:
+**Struck** *(addition; question 4, accepted by the owner on 2026-12-02)*. A council may order a strike on a reported
+enemy post within 160 blocks of one of its settlements, or one on the way to its next raid target, when no settlement
+raid is ready:
 
 1. A **post look**: a recon order of a new kind, taken at home by a scout, watched from the ground 24 to 48 blocks from
    the post with a ray to its platform, for 600 ticks, counting each face once in the post's box (its pad plus 8, from
@@ -955,7 +981,9 @@ scout has.
 A lookout is a ranged soldier and uses arrows as arrows.md says: from its backpack, one a shot, picked up by touch. It
 carries 48 at home and 64 on a post (arrows.md's away number), and the relief tops the post's cache by 32. A lookout does
 not climb down to fetch the arrows it shot during a shift (it keeps its post); the relief or anyone passing may pick them
-up. Archers' reach is not raised by height (question 5); ST0 only measures it across the ground.
+up. The tower factor does not raise archers' reach; ST0 only measures it across the ground. The reach that height
+adds to a player's arrow comes with ranged parity (`vanilla_coverage.md` W3, the owner's yes of 2026-12-02), with the
+TNT expert (section 13, reading 4).
 
 ### 7.7 Elimination
 
@@ -1201,19 +1229,43 @@ ST0 to ST5 (ST4 with the station bell) are a complete first slice, a home tower 
 checked live before any outpost exists. ST6 and ST7 come after O4: a recon from a tower needs a post's tower in an
 enemy's band (settlements stand 150 or more apart), and the signal fire and the horn are a post's signals. Later, each with its own small design: the forward camp and work camp (far-apart starts), the relay
 (then the radio tower), the waystation, trading post and portal post (with `vanilla_coverage.md`), and the defence
-buildings if the owner wants them (question 5).
+buildings the owner allowed on 2026-12-02 (question 5): at posts and towers as those are built, at the main base each
+only with its counter (2.2).
 
 ## 12. Questions for the owner
+
+**Answered on 2026-12-02.** The owner's words, verbatim (" / " marks a line break): "a b c d e you can do all that but
+no need to rework the heroes already made / 1 only for towers / 2 lookout soldier / 3 yes / 4 allow them / 5 default /
+6 yes to all / 7 Yes / 8 default". The numbers are those of the lead's merged list of eight questions (this section's
+five and `vanilla_coverage.md` 6's six); the letters answer the art options of
+`docs/heroes-v2/notes/reference-study-2.md` 4. For this document:
+
+| Owner's item | Question here | Answer |
+|---|---|---|
+| 1 "only for towers" | 1 | towers only |
+| 2 "lookout soldier" | 3 (and 2, asked in the same item) | the lookout yes; question 2 got no answer of its own, so its default stands |
+| 3 "yes" | 4 | strikes on enemy posts yes |
+| 4 "allow them" | 5 (also `vanilla_coverage.md` Q4) | defence buildings allowed, with a counter at the main base |
+| 5 to 8 | none | `vanilla_coverage.md` 6 |
+
+Each question keeps its text as asked, followed by the decision and what it settles.
 
 1. **Only built towers, or any height?** Should the vision bonus come only from a built watchtower's open platform, or
    from any height (a hill, a dirt pillar, a tree, a hero hovering)? **Recommended: towers only.** The recon rules are
    calibrated on pillars and hills without a bonus, and a general height bonus would change every recon, every
    woodcutter on its scaffold and every hilltop at once. Anyone of any faction may still use any tower.
+   **Decided (owner, 2026-12-02): "only for towers".** Only a standing tower's open platform gives the bonus (4.1);
+   hills, dirt pillars, trees and flying or hovering heroes give none (7.4). The recon rules stay calibrated as they
+   are.
 2. **What does a tower's warning do?** **Recommended: workers outside the walls come in and guards take the gate on that
    side, but no one leaves the walls to meet the enemy** (5.2). An enemy standing on a tower (a watcher, such as a
    rival post's lookout) gives a line, not an alert, so a post near a rival never keeps it shut in. The other choices:
    no alert at all (towers only file sightings and lines), or guards going out to meet raiders (a clear defence boost
    against "keep a hard defence").
+   **Decided by default (2026-12-02).** The answers named no option for this question. It was asked in the same
+   item as the lookout, the owner answered that item "lookout soldier" and raised no objection to the warning, so the
+   recommended default stands: workers outside come in, guards take the gate on that side, nobody leaves the walls, and
+   an enemy standing on a tower gives only a line (5.2). The owner may still change it.
 3. **The lookout role** *(addition)*: a soldier that keeps watch from towers, lights signal fires and may take recon
    orders whose band holds its tower. It counts inside today's garrison cap (a tower adds no soldier) and is never
    drafted into a raid, but a lookout on the home tower shoots into the yard from 16 up, a new firing position, and from
@@ -1221,20 +1273,53 @@ buildings if the owner wants them (question 5).
    24), so more of them are handed to the guards: two small defence effects. **Recommended: yes.**
    Without it, towers are used only by scouts on recon orders, and there is no standing watch, no signal and no early
    warning.
+   **Decided yes (owner, 2026-12-02): "lookout soldier".** The lookout is built as 5.1 sets it (task ST4): inside the
+   garrison cap, never drafted, shooting into the yard from 16 up and noticing intruders at 36 instead of 24. Its two
+   small defence effects are accepted with it.
 4. **Enemy outposts as targets** *(addition)*: may a war council order a short focused look at an enemy post it knows of,
    then a small strike to break its standard? **Recommended: yes, never before a ready settlement raid.** Otherwise posts
    fall only to whoever happens to meet them.
+   **Decided yes (owner, 2026-12-02): "yes".** After a short focused look a council may send a small strike party to
+   break an enemy post's standard, never before a ready settlement raid (6.9, 7.2, task O5).
 5. **Defence buildings**: gatehouses with iron doors (soldiers could no longer open enemy gates), wall walks for archers,
    archers reaching farther from height, traps, golems and moats all make a main base harder to take. **Recommended:
    none of them now; weigh them after the breaching round (Phase 2, TNT expert) and your word on ranged parity.**
+   **Decided (owner, 2026-12-02): "allow them".** This question and `vanilla_coverage.md` Q4 disagreed, so the owner was
+   offered two options: (a) none for now, decided after the TNT breaching round; (b) allow them at outposts and towers
+   now, and at the main base only together with an attack tool that counters each one, in the same wave, checked in a
+   campaign. The answer is (b), as stated; the recommendation above (none for now) is overruled. What it settles:
+   * the five catalogue rows that were marked "defence boost, owner's call" are allowed, under the pairing rule of 2.2;
+   * golems taking the faction's side, an addition beyond vanilla (`vanilla_coverage.md` M17), are allowed under it;
+   * the moats, lava pours and dispenser, tripwire and pit traps that `vanilla_coverage.md` Q4 named (this item answered
+     it too) are allowed to defenders under it (section 13, reading 3);
+   * the owner's standing rule "keep a hard defence" (2026-11-25) holds: no main-base item comes without its counter.
+   What the answer leaves to the lead is in section 13.
 
 ## 13. Open items (not questions)
 
+* **The defence answer's four readings** (question 5, 2026-12-02). (1) The home watchtower stands inside the walls: it
+  is not settled whether a defence item on it counts as "towers" (allowed now) or as the main base (paired with a
+  counter). (2) It is not settled whether a counter built in an earlier wave (the TNT breach of Phase 2) meets "in the
+  same wave" for an item of Phase 3. (3) The question as put (`vanilla_coverage.md` Q4) named moats, lava pours and
+  dispenser, tripwire and pit traps, so their use by defenders is settled by "allow them", under the pairing rule.
+  `breaching.md` 13 still lists pit traps, tripwire traps, water moats and lava buckets as proposals and lags the
+  answer. What stays the owner's pick there is only what the question did not name: raiders pouring lava and that
+  list's other tactics. One point is the lead's: `breaching.md` 13 puts buried TNT under a pressure plate inside its
+  "tripwire traps", so whether that is settled with them is not certain. (4) Question 5's list named "archers reaching
+  farther from height". This document reads it as delivered by ranged parity (`vanilla_coverage.md` W3, which the
+  owner also said yes to):
+  arrows fly as far as a player's, so height adds reach as it does for a player, and the tower factor stays off fight
+  ranges (0, 4.4, 4.7, 7.6). A tower factor on archers' reach would be a separate addition. Every archer reach of 16
+  or 20 in this document (4.7, 4.8, 5.1, 7.3, and 10.2's `archerOnPlatformHitsTheGround` and
+  `archerBelowKeepsItsReach`) is today's; once ranged parity lands they take its reach, and 4.8's standoff holds only
+  while an archer shoots only what its target search (48) picks. Reading 3 follows from the question as put; the lead
+  decides readings 1, 2 and 4 and the buried TNT point, or asks the owner.
 * **Glass.** NPC rays stop at glass; a glazed tower top needs the glass sight fix of `vanilla_coverage.md` (which also
-  re-runs the recon coverage tables).
+  re-runs the recon coverage tables). The owner said yes to that fix on 2026-12-02 (its Q3); it lands in wave 1.
 * **Ladders.** A ladder link in the NPC navigator would allow thinner towers and wall walks; until then towers use a
   stair (2.1).
-* **Night.** NPC sight ignores light (older than this design, `recon.md` 8).
+* **Night.** NPC sight ignores light (older than this design, `recon.md` 8). The owner chose on 2026-12-02 to design
+  darkness with the towers' lights, not yet (`vanilla_coverage.md` Q3, row L5).
 * **The horizon profile** is the land as it was when the tower was finished: bare terrain where the chunk had never been
   generated, the last saved surface (trees, buildings) where it had (4.7); the live check counts how often a look
   relied on it.
@@ -1324,3 +1409,6 @@ critique adds no question. Most fixes apply a rule the owner already set; two ch
 named here: the watcher rule is an addition (inside question 2), and the Hollow's raiders are no longer seen by a
 lookout's sweep, so a lair's raid passing a post no longer lights its fire (row 10). The 10-degree field, the cap V and
 the 16-block height limit also change numbers the first draft showed.
+
+The owner's answers of 2026-12-02 settle the five questions (question 2 by default, as it got no answer of its own);
+section 12 records them, and this critique is left as it was written.

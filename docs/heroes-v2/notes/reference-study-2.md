@@ -97,7 +97,7 @@ the torso's outline.
    - Our committed heroes reach 1.45-1.8 times on a 10 px head. The ones nearer 1.45 (Yugen, Ilsabet) still read as
      "big face, thin hair shell".
 
-## 4. Options for a later art pass (PROPOSED: the owner decides; nothing here is scheduled)
+## 4. Options for a later art pass (decided by the owner on 2026-12-02; not built yet)
 
 | Option | What changes | Run-time cost |
 |---|---|---|
@@ -109,3 +109,19 @@ the torso's outline.
 
 A and B are the cheapest, and they show on every hero. C-E spend the cube budget, so they belong in the same pass
 as a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
+
+**Decided (owner, 2026-12-02):** "a b c d e you can do all that but no need to rework the heroes already made".
+
+- **All five options are adopted for heroes made from now on.** C's "for every hero" now means every new hero, and so
+  does "they show on every hero" under the table, for A. Only B reaches every hero, through the overlay below.
+- **The heroes already made keep their art.** They are not rebuilt with A, C, D or E: the eight slice heroes (Natsuho,
+  Hinae, Benika, Yugen, Kagenori, Ambrose, Ilsabet, Tobimaru) and the two boss looks (`the_wither`,
+  `the_ender_dragon`).
+- **B is a shared overlay** (the lead's choice, not the owner's words). It is one shared geometry and texture that the
+  renderer draws above any hero's head, shown by the mood system and by emote clips. No hero file holds its bones, so
+  it reaches the heroes already made without changing their files. This replaces the table's "hidden symbol bones"
+  in each hero.
+- **Order of building.** Nothing of A to E is built yet. The art round after the one now running builds A, C, D, E and
+  the B geometry in `tools/herogen`, each opt-in per hero source, so the heroes already made build byte-identical. A
+  later Java round draws the B overlay in game.
+- The cube budget still applies: C to E land with a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
