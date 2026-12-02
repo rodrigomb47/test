@@ -600,13 +600,15 @@ another player's. No rule here is for NPCs only or players only.
 | `ArrowRules.SWEEP_RADIUS` | 12 blocks | constant | where most misses land around a fighter at range 16 |
 | `ArrowRules.SWEEP_TICKS` | 600 | constant | a sweep is short; arrows despawn 1200 ticks after landing |
 | `ArrowRules.SWEEP_WINDOW` | 1200 | constant | after the last shot or blow; vanilla's arrow lifetime in the ground |
+| `ArrowRules.SWEEP_CLEAR` | 24 blocks | constant | no sweep with an enemy in sight nearer than this: `Pursuit.WATCH`, compared as `Pursuit` does |
 | `ArrowRules.ARROW_ORDER_MAX` | 16 crafts | constant | at most 64 arrows a blacksmith plan, so tools never wait long |
+| `ArrowRules.ARROWS_PER_CRAFT` | 4 | constant | vanilla's recipe (`Crafting.ARROWS`) |
 | `ArrowRules.FLINT_SESSION` | 16 gravel | constant | about 1.5 minutes with a stone shovel |
 | `ArrowRules.TRADE_BUY_MAX` | 128 a trip | constant | 8 emeralds at the novice price |
-| `ArrowRules.RANGED_HIRE` | `quiverArrows` + 1 | rule | hire a ranged soldier only when the storehouse can fill its quiver after its bill |
+| `ArrowRules.rangedHireOk` | `quiverArrows` + `RECRUIT_BILL` (1) | rule | hire a ranged soldier only when the storehouse can fill its quiver after its bill |
 | `AnimalCarerJob.CHICKEN_CAP` | 16 | constant | chickens are the feather source (5.3); 12 gives the full 8 culls a day only with a prompt butcher, 16 keeps it through half a day of delay (the night) |
 | starting chickens | 2 | constant | a breeding pair in the starting pen, and once in an older save's pen with none |
-| arrow shortage | base's arrows below 128, recovered from 192 | constant | about half a full ranged garrison's quivers; hysteresis as for wood. While it is on, the blacksmith fletches ahead of swords. |
+| `ArrowRules.SHORTAGE_BELOW`, `SHORTAGE_RECOVERED` | base's arrows below 128, recovered from 192 | constant | about half a full ranged garrison's quivers; hysteresis as for wood. While it is on, the blacksmith fletches ahead of swords. |
 
 ## 8. Proposed README and BALANCE text
 
