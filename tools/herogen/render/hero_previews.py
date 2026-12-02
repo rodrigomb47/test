@@ -98,6 +98,11 @@ OWN_CAPTIONS = {
         "phase.2": "phase.2 (the visor snaps down)",
         "phase.3": "phase.3 (the standard rises, the blade glows)",
     },
+    "tobimaru_usugumo": {
+        "phases": "the phase looks (2: unchanged; 3: the mask pulled down)",
+        "phase.2": "phase.2 (a hand seal, the smoke)",
+        "phase.3": "phase.3 (he pulls the mask down)",
+    },
     "ambrose_nettlewick": {
         "phases": "the phase looks (2: broom bristles at the staff's foot; 3: glowing eyes, the hat's brim lifted)",
         "phase.2": "phase.2 (the bristles sprout, a test hop on the staff)",
@@ -416,10 +421,10 @@ def mobility_tier(a, trait):
 
 def loco_segments(a):
     """The locomotion a hero's mobility traits use (MOBILITY_AND_WORK 1, 4.1): an acrobat's jumps, wall kicks and
-    mantle; a flyer's or hover hero's drift, hover and flight set (B5); otherwise the walk and run, a runner's own
-    sprint burst when its file overrides it (C2: Yugen's fox lope), a charger's charging run and skid (C2), a leaper's
-    crouch jump, leap and heavy landing (C2; the landing roll for a leaper II or III, C3) or else a plain jump, the ladder
-    climb, and the swim for a swimmer."""
+    mantle (and the climb down for a climber II or III, C4); a flyer's or hover hero's drift, hover and flight set
+    (B5); otherwise the walk and run, a runner's own sprint burst when its file overrides it (C2: Yugen's fox lope), a
+    charger's charging run and skid (C2), a leaper's crouch jump, leap and heavy landing (C2; the landing roll for a
+    leaper II or III, C3) or else a plain jump, the ladder climb, and the swim for a swimmer."""
     from anim.loco_preview import Segment
     traits = mobility_traits(a)
     if "acrobat" in traits:
@@ -430,7 +435,12 @@ def loco_segments(a):
                 Segment("wall_kick > leap > land", [("move.wall_kick", None), ("move.leap", 0.4),
                                                     ("move.land", None)]),
                 Segment("climb > climb_idle (clinging) > mantle", [("move.climb", 1.0), ("move.climb_idle", 1.0),
-                                                                    ("move.mantle", None)])]
+                                                                    ("move.mantle", None)])] + (
+                # C4: a climber II or III also climbs down a face (MOBILITY_AND_WORK 1.4: Tobimaru); a climber I
+                # (Natsuho) keeps the acrobat's set as it was
+                [Segment("climb_idle (clinging) > climb_down (a climber II)",
+                         [("move.climb_idle", 1.0), ("move.climb_down", 1.6)])]
+                if mobility_tier(a, "climber") >= 2 else [])
     if "flyer" in traits or "hover" in traits:
         # B5: a hero who floats or flies (the Wither): her drift, the hover loops and the flight set, no jumps or
         # ladder (MOBILITY_AND_WORK 1.10, 1.11); a winged one (the Ender Dragon) with her wing loops, her circle and

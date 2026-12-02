@@ -1,0 +1,79 @@
+{
+  "_comment": "A spare kunai hidden in the left sleeve (C4, Tobimaru's idle quirk: he slides it out into his fingers and tosses it, flipping; his drawn kunai is the weapon's, hidden while the weapon is sheathed). One bone under the left forearm, its pivot at the kunai's middle; at rest the whole kunai (blade, wrapped grip, ring) lies inside the forearm along its length, the point toward the wrist, so nothing shows. A clip slides it out point first along the forearm (position along the forearm's -y, toward the hand) until the grip is in the fist, and turns it there. Lengths follow the forearm, so it stays inside it on every base.",
+  "id": "accessories/sleeve_kunai",
+  "category": "accessories",
+  "slots": {
+    "main": "metal",
+    "alt": "leather",
+    "detail": "accent"
+  },
+  "occupies": [
+    "sleeve_l_item"
+  ],
+  "vars": {
+    "fl": "elbow_y - wrist_y",
+    "ky": "wrist_y + 0.35 + (elbow_y - wrist_y) * 0.36"
+  },
+  "bones": [
+    {
+      "name": "sleeve_kunai",
+      "parent": "forearm_l",
+      "pivot": [
+        "shoulder_x",
+        "ky",
+        0
+      ]
+    }
+  ],
+  "cubes": [
+    {
+      "name": "ring",
+      "bone": "sleeve_kunai",
+      "origin": [
+        "shoulder_x - 0.4",
+        "wrist_y + 0.4 + fl * 0.58",
+        -0.15
+      ],
+      "size": [
+        0.8,
+        0.8,
+        0.3
+      ],
+      "slot": "detail",
+      "material": "metal"
+    },
+    {
+      "name": "grip",
+      "bone": "sleeve_kunai",
+      "origin": [
+        "shoulder_x - 0.3",
+        "wrist_y + 0.35 + fl * 0.36",
+        -0.3
+      ],
+      "size": [
+        0.6,
+        "fl * 0.22",
+        0.6
+      ],
+      "slot": "alt",
+      "material": "leather"
+    },
+    {
+      "name": "blade",
+      "bone": "sleeve_kunai",
+      "origin": [
+        "shoulder_x - 0.45",
+        "wrist_y + 0.35",
+        -0.12
+      ],
+      "size": [
+        0.9,
+        "fl * 0.36",
+        0.24
+      ],
+      "slot": "main",
+      "material": "metal",
+      "taper": 0.25
+    }
+  ]
+}

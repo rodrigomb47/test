@@ -1,0 +1,57 @@
+{
+  "_comment": "The cloth half mask pulled down round the neck (C4, Tobimaru's phase 3: 'No more hiding.'): a loose band of the same cloth under the chin, on its own bone so a clip can raise it to where headwear/half_mask sits (its position and scale keyed) and pull it down. Worn with a phase over headwear/half_mask (it `requires` it), whose phase look hides the mask's own bones, so from that phase the lowered band shows instead. Its pivot is the band's centre, so a scale key grows it evenly. The band hangs lower at the front, where it was pulled, and keeps 0.4 px or more outside a scarf's wrap and behind the face plane. Head-local (offset head_y: y 0 is the chin, the face is at z -5).",
+  "id": "headwear/half_mask_down",
+  "category": "headwear",
+  "slots": {
+    "main": "primary",
+    "alt": "accent"
+  },
+  "occupies": ["face_lower_down"],
+  "requires": ["headwear/half_mask"],
+  "offset": [0, "head_y", 0],
+  "bones": [
+    {"name": "mask_down", "parent": "head", "pivot": [0, -0.925, 0]}
+  ],
+  "cubes": [
+    {
+      "name": "front",
+      "bone": "mask_down",
+      "origin": [-3.8, -1.75, -4.25],
+      "size": [7.6, 1.65, 0.45],
+      "material": "cloth"
+    },
+    {
+      "name": "fold",
+      "bone": "mask_down",
+      "origin": [-2.1, -2.05, -4.45],
+      "size": [4.2, 0.85, 0.3],
+      "material": "cloth",
+      "tone": -1,
+      "fine": true
+    },
+    {
+      "name": "side",
+      "bone": "mask_down",
+      "origin": [-4.25, -1.45, -4.25],
+      "size": [0.45, 1.35, 8.5],
+      "material": "cloth",
+      "mirror": true
+    },
+    {
+      "name": "back",
+      "bone": "mask_down",
+      "origin": [-3.8, -1.2, 3.8],
+      "size": [7.6, 1.1, 0.45],
+      "material": "cloth"
+    },
+    {
+      "name": "knot",
+      "bone": "mask_down",
+      "origin": [-0.9, -1.0, 4.25],
+      "size": [1.8, 1.0, 0.7],
+      "material": "cloth",
+      "tone": -1,
+      "fine": true
+    }
+  ]
+}

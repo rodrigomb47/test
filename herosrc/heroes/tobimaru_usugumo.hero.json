@@ -1,0 +1,7114 @@
+{
+  "_comment": "Tobimaru Usugumo, the quiet ash ninja (SLICE_PLAN 3.6, kit sheet docs/heroes-v2/kits/tobimaru_usugumo.txt). The kit fields are the slice fixture's (src/test/resources/heroes/slice/tobimaru_usugumo.json); art and animations are source only (HEROES_V2 12.5, 12.6). One body for good (the owner's rule of 2026-11-13, HEROES_V2 3.6): an adult of ordinary size, slim build, drawn at 98%.",
+  "format": 2,
+  "id": "tobimaru_usugumo",
+  "name": "Tobimaru Usugumo",
+  "title": "the Quiet Ash",
+  "description": "A silent scout who maps every valley alone and trusts no footprints but his own.",
+  "gender": "male",
+  "archetype": "ninja",
+  "rarity": "epic",
+  "element": "blight",
+  "gear": [
+    "iron_sword"
+  ],
+  "behaviour": {
+    "combat_role": "skirmisher",
+    "duel_style": "rushdown",
+    "duty": "scout"
+  },
+  "basic_attack": {
+    "style": "melee",
+    "combo": 3,
+    "every_nth_hit": {
+      "n": 4,
+      "effects": [
+        {
+          "type": "dot",
+          "amount": 1,
+          "seconds": 3
+        }
+      ]
+    }
+  },
+  "moves": [
+    {
+      "id": "kunai_fan",
+      "name": "Kunai Fan",
+      "form": "volley",
+      "class": "light",
+      "band": [
+        "mid",
+        "far"
+      ],
+      "count": 3,
+      "range": 14,
+      "projectile": "flint",
+      "cooldown": 10,
+      "frames": {
+        "windup": 0.4,
+        "active": 0.2,
+        "recovery": 0.4
+      },
+      "effects": [
+        {
+          "type": "dot",
+          "amount": 1.5,
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "id": "shadow_step",
+      "name": "Shadow Step",
+      "form": "self",
+      "class": "heavy",
+      "band": [
+        "any"
+      ],
+      "cooldown": 9,
+      "frames": {
+        "windup": 0.8,
+        "active": 0.1,
+        "recovery": 0.8
+      },
+      "effects": [
+        {
+          "type": "effect",
+          "id": "invisibility",
+          "seconds": 3
+        },
+        {
+          "type": "effect",
+          "id": "speed",
+          "level": 1,
+          "seconds": 3
+        }
+      ],
+      "followups": [
+        {
+          "move": "backstab",
+          "chance": 100
+        }
+      ]
+    },
+    {
+      "id": "backstab",
+      "name": "Backstab",
+      "form": "melee",
+      "class": "light",
+      "band": [
+        "close"
+      ],
+      "weight": 0,
+      "cooldown": 9,
+      "frames": {
+        "windup": 0.4,
+        "active": 0.1,
+        "recovery": 0.5
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "amount": {
+            "attack_percent": 120
+          }
+        },
+        {
+          "type": "damage",
+          "amount": {
+            "attack_percent": 60
+          },
+          "if": {
+            "condition": "target_behind"
+          }
+        }
+      ]
+    },
+    {
+      "id": "smoke_bomb",
+      "name": "Smoke Bomb",
+      "form": "nova",
+      "class": "area",
+      "band": [
+        "close"
+      ],
+      "radius": 4,
+      "cooldown": 12,
+      "frames": {
+        "windup": 1.0,
+        "active": 0.1,
+        "recovery": 0.8
+      },
+      "prefer_when": "target_close",
+      "effects": [
+        {
+          "type": "effect",
+          "id": "darkness",
+          "seconds": 3
+        },
+        {
+          "type": "effect",
+          "id": "slowness",
+          "level": 1,
+          "seconds": 3
+        },
+        {
+          "type": "move_self",
+          "direction": "back",
+          "distance": 5
+        }
+      ]
+    },
+    {
+      "id": "shadow_clones",
+      "name": "Shadow Clones",
+      "form": "self",
+      "class": "heavy",
+      "band": [
+        "any"
+      ],
+      "phases": [
+        2,
+        3
+      ],
+      "cooldown": 16,
+      "frames": {
+        "windup": 0.8,
+        "active": 0.2,
+        "recovery": 0.8
+      },
+      "effects": [
+        {
+          "type": "spawn_add",
+          "add": "decoy",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "log_swap",
+      "name": "Log Swap",
+      "form": "self",
+      "class": "light",
+      "band": [
+        "close"
+      ],
+      "phases": [
+        2,
+        3
+      ],
+      "cooldown": 10,
+      "frames": {
+        "windup": 0.4,
+        "active": 0.1,
+        "recovery": 0.3
+      },
+      "prefer_when": "target_close",
+      "effects": [
+        {
+          "type": "spawn_add",
+          "add": "decoy",
+          "count": 1
+        },
+        {
+          "type": "move_self",
+          "direction": "back",
+          "distance": 4
+        }
+      ]
+    },
+    {
+      "id": "shadow_dash",
+      "name": "Shadow Dash",
+      "form": "dash",
+      "class": "heavy",
+      "band": [
+        "mid"
+      ],
+      "phases": [
+        3
+      ],
+      "range": 7,
+      "repeatable": true,
+      "cooldown": 9,
+      "frames": {
+        "windup": 0.8,
+        "active": 0.3,
+        "recovery": 1.5
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "amount": {
+            "attack_percent": 70
+          }
+        }
+      ],
+      "followups": [
+        {
+          "move": "shadow_dash",
+          "chance": 100
+        }
+      ]
+    },
+    {
+      "id": "night_strikes",
+      "name": "Night Strikes",
+      "form": "combo",
+      "class": "light",
+      "band": [
+        "close"
+      ],
+      "weight": 0,
+      "cooldown": 12,
+      "frames": {
+        "windup": 0.4,
+        "active": 0.8,
+        "recovery": 0.5
+      },
+      "strikes": [
+        {
+          "effects": [
+            {
+              "type": "damage",
+              "amount": {
+                "attack_percent": 60
+              }
+            }
+          ]
+        },
+        {
+          "effects": [
+            {
+              "type": "damage",
+              "amount": {
+                "attack_percent": 60
+              }
+            }
+          ]
+        },
+        {
+          "effects": [
+            {
+              "type": "damage",
+              "amount": {
+                "attack_percent": 60
+              }
+            }
+          ]
+        },
+        {
+          "effects": [
+            {
+              "type": "damage",
+              "amount": {
+                "attack_percent": 60
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ultimate": {
+    "id": "nightfall",
+    "name": "Nightfall",
+    "form": "nova",
+    "class": "ultimate",
+    "radius": 8,
+    "frames": {
+      "windup": 1.5,
+      "active": 1.6,
+      "recovery": 1.5
+    },
+    "effects": [
+      {
+        "type": "effect",
+        "id": "darkness",
+        "seconds": 4
+      },
+      {
+        "type": "effect",
+        "id": "invisibility",
+        "seconds": 2,
+        "to": "self"
+      }
+    ],
+    "followups": [
+      {
+        "move": "night_strikes",
+        "chance": 100
+      }
+    ],
+    "line": "...Night falls. Count your steps."
+  },
+  "passives": [
+    {
+      "name": "Unseen",
+      "trigger": "on_kill",
+      "cooldown": 4,
+      "effects": [
+        {
+          "type": "effect",
+          "id": "invisibility",
+          "seconds": 2
+        },
+        {
+          "type": "effect",
+          "id": "speed",
+          "level": 1,
+          "seconds": 3
+        }
+      ]
+    }
+  ],
+  "boss": {
+    "health_scale": 350,
+    "poise": 80,
+    "weak_points": [
+      {
+        "point": "light",
+        "hint": "...Too bright."
+      },
+      "recovery"
+    ],
+    "phases": [
+      {
+        "at": 100
+      },
+      {
+        "at": 60,
+        "transition": {
+          "seconds": 1.0,
+          "line": "...You see me? Then see three."
+        }
+      },
+      {
+        "at": 25,
+        "transition": {
+          "seconds": 1.2,
+          "line": "No more hiding."
+        }
+      }
+    ],
+    "reactions": [
+      {
+        "when": "target_far",
+        "move": "kunai_fan",
+        "chance": 60,
+        "cooldown": 8
+      },
+      {
+        "when": "target_blocking",
+        "move": "shadow_step",
+        "chance": 60,
+        "cooldown": 10
+      },
+      {
+        "when": "target_eating",
+        "move": "shadow_step",
+        "chance": 70,
+        "cooldown": 10
+      }
+    ],
+    "intro": {
+      "line": "Leave. This is the only warning."
+    }
+  },
+  "personality": {
+    "temperament": "lone_wolf",
+    "traits": {
+      "aggression": 55,
+      "honour": 50,
+      "ambition": 40,
+      "caution": 60,
+      "greed": 40,
+      "sociability": 10,
+      "loyalty": 55,
+      "volatility": 30
+    },
+    "likes": [
+      "map",
+      "compass"
+    ],
+    "dislikes": [
+      "bell"
+    ],
+    "quirks": [
+      "counts his steps out loud when he thinks nobody is near"
+    ]
+  },
+  "leader": {
+    "title": "Head of the Quiet Ash",
+    "faction_names": [
+      "Quiet Ash Clan",
+      "The Ashen Veil"
+    ],
+    "short_name": "Quiet Ash",
+    "motto": "Leave no footprint.",
+    "colors": {
+      "primary": "#4A4E57",
+      "secondary": "#B3262E",
+      "accent": "#1E2740"
+    },
+    "banner": {
+      "base": "gray",
+      "patterns": [
+        {
+          "pattern": "stripe_downleft",
+          "color": "red"
+        },
+        {
+          "pattern": "border",
+          "color": "black"
+        }
+      ]
+    },
+    "base_style": "bamboo_village",
+    "culture": "east",
+    "economy_focus": [
+      "scouting",
+      "military"
+    ]
+  },
+  "talents": [
+    {
+      "id": "cartographer",
+      "realm": true
+    },
+    "spymaster"
+  ],
+  "voice": {
+    "blip": "hat",
+    "pitch": 0.95,
+    "rate": 3
+  },
+  "lines": {
+    "founding": [
+      "Quiet Ash. That is all you need to know."
+    ],
+    "greeting": [
+      "...",
+      "{player}. You're loud."
+    ],
+    "kill": [
+      "Gone."
+    ],
+    "escape": [
+      "...Another night."
+    ],
+    "fallen": [
+      "...One footprint too many."
+    ]
+  },
+  "mobility": {
+    "primary": {
+      "trait": "acrobat",
+      "tier": 3
+    },
+    "secondary": {
+      "trait": "climber",
+      "tier": 2
+    }
+  },
+  "art": {
+    "base": "male",
+    "form": "adult",
+    "build": "slim",
+    "scale": 98,
+    "palette": {
+      "skin": "#EFD2BE",
+      "hair": "#1C2233",
+      "eyes": "#9AA4B8",
+      "primary": "#1E2740",
+      "secondary": "#B3262E",
+      "accent": "#4A4E57",
+      "trim": "#4A4E57",
+      "metal": "#AEB4BE",
+      "leather": "#2A2E38"
+    },
+    "base_layer": {
+      "base_top": "secondary",
+      "base_bottom": "accent",
+      "shoes": "leather"
+    },
+    "parts": [
+      {
+        "part": "hair/high_ponytail_long",
+        "color": "hair",
+        "trim": "secondary",
+        "params": {
+          "length": 7,
+          "locks": 5
+        }
+      },
+      {
+        "part": "headwear/half_mask",
+        "color": "primary"
+      },
+      {
+        "part": "headwear/half_mask_down",
+        "color": "primary",
+        "phase": 3
+      },
+      {
+        "part": "accessories/scarf",
+        "color": "secondary",
+        "alt": "secondary",
+        "params": {
+          "tail": 12
+        }
+      },
+      {
+        "part": "outfit_top/wrap_top",
+        "color": "primary",
+        "trim": "accent"
+      },
+      {
+        "part": "outfit_bottom/trousers",
+        "color": "primary",
+        "alt": "accent",
+        "params": {
+          "wraps": 1
+        }
+      },
+      {
+        "part": "armour/bracers",
+        "color": "accent",
+        "trim": "metal",
+        "params": {
+          "length": 0.9
+        }
+      },
+      {
+        "part": "legwear/tabi_boots",
+        "color": "leather",
+        "trim": "metal"
+      },
+      {
+        "part": "accessories/sash_obi"
+      },
+      {
+        "part": "accessories/kunai_holster",
+        "color": "leather",
+        "alt": "metal",
+        "trim": "accent"
+      },
+      {
+        "part": "accessories/sleeve_kunai",
+        "color": "metal",
+        "alt": "leather",
+        "detail": "accent"
+      }
+    ],
+    "face": {
+      "eyes": "narrow",
+      "lashes": 0,
+      "flick": "none",
+      "brows": "straight",
+      "mouth": "small",
+      "overrides": {
+        "happy": {
+          "eyes": "open",
+          "mouth": "smile"
+        },
+        "angry": {
+          "eyes": "angry",
+          "mouth": "neutral"
+        }
+      }
+    },
+    "weapon": {
+      "prop": "weapons/short_blade",
+      "hand": "right",
+      "sheathed": "waist_back",
+      "color": "accent",
+      "trim": "accent",
+      "alt": "accent",
+      "detail": "metal",
+      "offhand": {
+        "prop": "weapons/kunai",
+        "sheathed": "none",
+        "color": "metal",
+        "trim": "secondary",
+        "alt": "accent"
+      }
+    },
+    "phases": [
+      {
+        "phase": 2
+      },
+      {
+        "phase": 3,
+        "hide": [
+          "mask",
+          "fine_mask"
+        ]
+      }
+    ]
+  },
+  "animations": {
+    "style": "twin_blades",
+    "blink": "calm",
+    "poses": {
+      "tob.kf_wind": {
+        "_comment": "Kunai Fan's wind-up: the hips and chest wound to his right and down on the knees, the left hand drawn across to his right shoulder with the kunai cocked back over it, the blade held low behind.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -23.24,
+            0.0,
+            6.27
+          ],
+          "shin_r": [
+            64.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -40.76,
+            0.0,
+            -6.27
+          ],
+          "leg_l": [
+            -42.32,
+            0.0,
+            -6.32
+          ],
+          "shin_l": [
+            64.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -21.68,
+            0.0,
+            6.32
+          ],
+          "body": [
+            16,
+            26,
+            0
+          ],
+          "waist": [
+            0,
+            6,
+            0
+          ],
+          "chest": [
+            4,
+            14,
+            0
+          ],
+          "neck": [
+            -18,
+            -30,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -79.5,
+            27.9,
+            -20.8
+          ],
+          "forearm_l": [
+            -74.6,
+            27.3,
+            0.0
+          ],
+          "hand_l": [
+            43.3,
+            -1.4,
+            19.0
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.kf_throw": {
+        "_comment": "Kunai Fan's release: unwound to the front, the left arm whipped out flat at chest height, the kunai flying from the fingers (three in a fan).",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -21.51,
+            0.0,
+            6.17
+          ],
+          "shin_r": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -38.49,
+            0.0,
+            -6.17
+          ],
+          "leg_l": [
+            -40.2,
+            0.0,
+            -6.2
+          ],
+          "shin_l": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -19.8,
+            0.0,
+            6.2
+          ],
+          "body": [
+            16,
+            -6,
+            0
+          ],
+          "waist": [
+            0,
+            -2,
+            0
+          ],
+          "chest": [
+            5,
+            -12,
+            0
+          ],
+          "neck": [
+            -18,
+            6,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -88.6,
+            -5.7,
+            -0.8
+          ],
+          "forearm_l": [
+            -1.0,
+            -19.8,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -37.0,
+            6.6
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.kf_follow": {
+        "_comment": "Kunai Fan's follow-through: the arm carried on out to his left front, the palm flat, the chest turned with it.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -21.51,
+            0.0,
+            6.17
+          ],
+          "shin_r": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -38.49,
+            0.0,
+            -6.17
+          ],
+          "leg_l": [
+            -40.2,
+            0.0,
+            -6.2
+          ],
+          "shin_l": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -19.8,
+            0.0,
+            6.2
+          ],
+          "body": [
+            15,
+            -18,
+            0
+          ],
+          "waist": [
+            0,
+            -4,
+            0
+          ],
+          "chest": [
+            5,
+            -18,
+            0
+          ],
+          "neck": [
+            -18,
+            18,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -75.2,
+            -39.1,
+            -13.8
+          ],
+          "forearm_l": [
+            -1.0,
+            -27.8,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -28.6,
+            -0.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ss_seal": {
+        "_comment": "Shadow Step's tell: down low with the head bowed over a hand seal before the chest (the smoke puff rises round him).",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -28.29,
+            0.0,
+            6.62
+          ],
+          "shin_r": [
+            76.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -47.71,
+            0.0,
+            -6.62
+          ],
+          "leg_l": [
+            -48.83,
+            0.0,
+            -6.75
+          ],
+          "shin_l": [
+            76.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -27.17,
+            0.0,
+            6.75
+          ],
+          "body": [
+            24,
+            4,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            8,
+            2,
+            0
+          ],
+          "neck": [
+            -26,
+            -6,
+            0
+          ],
+          "arm_r": [
+            -27.5,
+            -16.8,
+            -6.3
+          ],
+          "forearm_r": [
+            -102.7,
+            -8.7,
+            0.0
+          ],
+          "hand_r": [
+            43.3,
+            -60.0,
+            35.0
+          ],
+          "arm_l": [
+            -30.7,
+            11.0,
+            -6.7
+          ],
+          "forearm_l": [
+            -99.3,
+            6.0,
+            0.0
+          ],
+          "hand_l": [
+            28.6,
+            -18.1,
+            3.3
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ss_vanish": {
+        "_comment": "Shadow Step's release: he drops into the smoke, deep on the knees, both arms swept back and wide like smoke torn away, the head down (he turns invisible).",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -38.84,
+            0.0,
+            7.94
+          ],
+          "shin_r": [
+            104.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -65.16,
+            0.0,
+            -7.94
+          ],
+          "leg_l": [
+            -65.19,
+            0.0,
+            -8.44
+          ],
+          "shin_l": [
+            104.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -38.81,
+            0.0,
+            8.44
+          ],
+          "body": [
+            34,
+            -6,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            10,
+            0,
+            0
+          ],
+          "neck": [
+            -36,
+            6,
+            0
+          ],
+          "arm_r": [
+            14.0,
+            50.5,
+            -5.0
+          ],
+          "forearm_r": [
+            -112.1,
+            51.8,
+            0.0
+          ],
+          "hand_r": [
+            -11.4,
+            -60.0,
+            -11.4
+          ],
+          "arm_l": [
+            -49.6,
+            -54.3,
+            25.9
+          ],
+          "forearm_l": [
+            -96.0,
+            -80.0,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -50.7,
+            -7.8
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ss_low": {
+        "_comment": "Shadow Step after the vanish: still low, the arms coming back in.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -34.59,
+            0.0,
+            7.28
+          ],
+          "shin_r": [
+            92.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -57.41,
+            0.0,
+            -7.28
+          ],
+          "leg_l": [
+            -57.92,
+            0.0,
+            -7.56
+          ],
+          "shin_l": [
+            92.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -34.08,
+            0.0,
+            7.56
+          ],
+          "body": [
+            30,
+            -2,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            8,
+            0,
+            0
+          ],
+          "neck": [
+            -32,
+            2,
+            0
+          ],
+          "arm_r": [
+            20.3,
+            27.9,
+            0.8
+          ],
+          "forearm_r": [
+            -122.8,
+            26.4,
+            0.0
+          ],
+          "hand_r": [
+            12.4,
+            -60.0,
+            7.7
+          ],
+          "arm_l": [
+            -9.5,
+            -24.0,
+            -14.1
+          ],
+          "forearm_l": [
+            -77.0,
+            -19.4,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -51.2,
+            26.2
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.bs_rise": {
+        "_comment": "Backstab's wind-up: up out of the crouch behind his target, the right fist raised beside his head with the reversed blade pointing forward and down, the left hand reaching out to seize a shoulder.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -14.43,
+            0.0,
+            5.86
+          ],
+          "shin_r": [
+            44.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -29.57,
+            0.0,
+            -5.86
+          ],
+          "leg_l": [
+            -31.87,
+            0.0,
+            -5.84
+          ],
+          "shin_l": [
+            44.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -12.13,
+            0.0,
+            5.84
+          ],
+          "body": [
+            10,
+            18,
+            0
+          ],
+          "waist": [
+            0,
+            2,
+            0
+          ],
+          "chest": [
+            2,
+            14,
+            0
+          ],
+          "neck": [
+            -14,
+            -20,
+            0
+          ],
+          "arm_r": [
+            -83.4,
+            -11.4,
+            -2.1
+          ],
+          "forearm_r": [
+            -117.1,
+            5.6,
+            0.0
+          ],
+          "hand_r": [
+            31.6,
+            -48.1,
+            33.2
+          ],
+          "arm_l": [
+            -78.5,
+            1.5,
+            1.6
+          ],
+          "forearm_l": [
+            -25.0,
+            -15.3,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -20.8,
+            -0.7
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.bs_stab": {
+        "_comment": "Backstab lands: the blade driven down and forward into the back before him, the weight thrown onto the front knee, the left hand pulled in.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -26.63,
+            0.0,
+            6.49
+          ],
+          "shin_r": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -45.37,
+            0.0,
+            -6.49
+          ],
+          "leg_l": [
+            -46.64,
+            0.0,
+            -6.59
+          ],
+          "shin_l": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -25.36,
+            0.0,
+            6.59
+          ],
+          "body": [
+            26,
+            -6,
+            0
+          ],
+          "waist": [
+            0,
+            -2,
+            0
+          ],
+          "chest": [
+            8,
+            -8,
+            0
+          ],
+          "neck": [
+            -28,
+            8,
+            0
+          ],
+          "arm_r": [
+            -44.1,
+            -6.9,
+            -19.3
+          ],
+          "forearm_r": [
+            -47.9,
+            13.7,
+            0.0
+          ],
+          "hand_r": [
+            -25.0,
+            -39.4,
+            -26.7
+          ],
+          "arm_l": [
+            -46.5,
+            -4.5,
+            0.6
+          ],
+          "forearm_l": [
+            -68.4,
+            -11.3,
+            0.0
+          ],
+          "hand_l": [
+            73.2,
+            -24.3,
+            4.9
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.bs_pull": {
+        "_comment": "Backstab's recovery: the blade torn back out and down along his forearm, the body coming up.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -21.51,
+            0.0,
+            6.17
+          ],
+          "shin_r": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -38.49,
+            0.0,
+            -6.17
+          ],
+          "leg_l": [
+            -40.2,
+            0.0,
+            -6.2
+          ],
+          "shin_l": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -19.8,
+            0.0,
+            6.2
+          ],
+          "body": [
+            18,
+            4,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            5,
+            2,
+            0
+          ],
+          "neck": [
+            -20,
+            -4,
+            0
+          ],
+          "arm_r": [
+            -11.2,
+            5.8,
+            23.1
+          ],
+          "forearm_r": [
+            -97.8,
+            -2.6,
+            0.0
+          ],
+          "hand_r": [
+            42.6,
+            -60.0,
+            23.4
+          ],
+          "arm_l": [
+            -41.5,
+            -11.9,
+            -3.6
+          ],
+          "forearm_l": [
+            -46.4,
+            -12.2,
+            0.0
+          ],
+          "hand_l": [
+            62.5,
+            -17.7,
+            6.0
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sb_reach": {
+        "_comment": "Smoke Bomb's wind-up: the left hand dips to a pouch at his left hip for a smoke pellet.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -21.51,
+            0.0,
+            6.17
+          ],
+          "shin_r": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -38.49,
+            0.0,
+            -6.17
+          ],
+          "leg_l": [
+            -40.2,
+            0.0,
+            -6.2
+          ],
+          "shin_l": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -19.8,
+            0.0,
+            6.2
+          ],
+          "body": [
+            16,
+            -8,
+            0
+          ],
+          "waist": [
+            0,
+            -2,
+            0
+          ],
+          "chest": [
+            4,
+            -8,
+            0
+          ],
+          "neck": [
+            -18,
+            8,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -19.1,
+            -15.8,
+            -6.8
+          ],
+          "forearm_l": [
+            -1.0,
+            -12.5,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -14.2,
+            -0.1
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sb_lift": {
+        "_comment": "Smoke Bomb's tell: the pellet held up before his face in the left fist, the fuse hissing, the knees sinking.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -24.94,
+            0.0,
+            6.38
+          ],
+          "shin_r": [
+            68.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -43.06,
+            0.0,
+            -6.38
+          ],
+          "leg_l": [
+            -44.47,
+            0.0,
+            -6.45
+          ],
+          "shin_l": [
+            68.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -23.53,
+            0.0,
+            6.45
+          ],
+          "body": [
+            12,
+            6,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            2,
+            6,
+            0
+          ],
+          "neck": [
+            -14,
+            -8,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -81.0,
+            18.6,
+            2.9
+          ],
+          "forearm_l": [
+            -82.3,
+            -5.7,
+            0.0
+          ],
+          "hand_l": [
+            75.9,
+            -32.9,
+            -1.1
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sb_slam": {
+        "_comment": "Smoke Bomb bursts: dropped into a deep squat with the left fist slammed down to the ground before his feet, the blade arm swung up behind.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -43.41,
+            0.0,
+            9.17
+          ],
+          "shin_r": [
+            120.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -76.59,
+            0.0,
+            -9.17
+          ],
+          "leg_l": [
+            -75.94,
+            0.0,
+            -10.25
+          ],
+          "shin_l": [
+            120.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -44.06,
+            0.0,
+            10.25
+          ],
+          "body": [
+            40,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            10,
+            0,
+            0
+          ],
+          "neck": [
+            -40,
+            0,
+            0
+          ],
+          "arm_r": [
+            34.6,
+            35.5,
+            13.2
+          ],
+          "forearm_r": [
+            -125.3,
+            53.9,
+            0.0
+          ],
+          "hand_r": [
+            -2.1,
+            -60.0,
+            -3.1
+          ],
+          "arm_l": [
+            -54.4,
+            4.9,
+            -3.2
+          ],
+          "forearm_l": [
+            -8.4,
+            -3.2,
+            0.0
+          ],
+          "hand_l": [
+            35.4,
+            -6.1,
+            -2.7
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sb_hop": {
+        "_comment": "Smoke Bomb's hop back: in the air with the knees tucked high, the arms forward for balance.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "body": [
+            6,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            0,
+            0,
+            0
+          ],
+          "neck": [
+            -10,
+            0,
+            0
+          ],
+          "leg_r": [
+            -74,
+            0,
+            6
+          ],
+          "shin_r": [
+            110,
+            0,
+            0
+          ],
+          "foot_r": [
+            -24,
+            0,
+            -6
+          ],
+          "leg_l": [
+            -62,
+            0,
+            -6
+          ],
+          "shin_l": [
+            100,
+            0,
+            0
+          ],
+          "foot_l": [
+            -30,
+            0,
+            6
+          ],
+          "arm_r": [
+            -30.1,
+            0.4,
+            17.5
+          ],
+          "forearm_r": [
+            -79.6,
+            -6.7,
+            0.0
+          ],
+          "hand_r": [
+            40.8,
+            -60.0,
+            23.7
+          ],
+          "arm_l": [
+            -46.4,
+            -4.9,
+            1.5
+          ],
+          "forearm_l": [
+            -61.5,
+            -12.2,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -22.8,
+            3.2
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sb_land": {
+        "_comment": "Smoke Bomb's landing: down soft on deep knees, the blades low.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -33.07,
+            0.0,
+            7.09
+          ],
+          "shin_r": [
+            88.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -54.93,
+            0.0,
+            -7.09
+          ],
+          "leg_l": [
+            -55.59,
+            0.0,
+            -7.32
+          ],
+          "shin_l": [
+            88.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -32.41,
+            0.0,
+            7.32
+          ],
+          "body": [
+            22,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            0,
+            0
+          ],
+          "neck": [
+            -24,
+            0,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -24.7,
+            -16.4,
+            -2.5
+          ],
+          "forearm_l": [
+            -66.1,
+            -14.5,
+            0.0
+          ],
+          "hand_l": [
+            78.6,
+            -21.4,
+            10.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sc_seal1": {
+        "_comment": "Shadow Clones' tell begins: the hands brought together in a seal before the chest.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -21.51,
+            0.0,
+            6.17
+          ],
+          "shin_r": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -38.49,
+            0.0,
+            -6.17
+          ],
+          "leg_l": [
+            -40.2,
+            0.0,
+            -6.2
+          ],
+          "shin_l": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -19.8,
+            0.0,
+            6.2
+          ],
+          "body": [
+            14,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            4,
+            0,
+            0
+          ],
+          "neck": [
+            -16,
+            0,
+            0
+          ],
+          "arm_r": [
+            -27.5,
+            -16.8,
+            -6.3
+          ],
+          "forearm_r": [
+            -102.7,
+            -8.7,
+            0.0
+          ],
+          "hand_r": [
+            43.3,
+            -60.0,
+            35.0
+          ],
+          "arm_l": [
+            -30.7,
+            11.0,
+            -6.7
+          ],
+          "forearm_l": [
+            -99.3,
+            6.0,
+            0.0
+          ],
+          "hand_l": [
+            28.6,
+            -18.1,
+            3.3
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sc_seal2": {
+        "_comment": "Shadow Clones' tell: the seal raised before his face, the knees sinking, trembling with focus.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -26.63,
+            0.0,
+            6.49
+          ],
+          "shin_r": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -45.37,
+            0.0,
+            -6.49
+          ],
+          "leg_l": [
+            -46.64,
+            0.0,
+            -6.59
+          ],
+          "shin_l": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -25.36,
+            0.0,
+            6.59
+          ],
+          "body": [
+            14,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            2,
+            0,
+            0
+          ],
+          "neck": [
+            -16,
+            0,
+            0
+          ],
+          "arm_r": [
+            -65.2,
+            -16.1,
+            7.1
+          ],
+          "forearm_r": [
+            -96.0,
+            -9.4,
+            0.0
+          ],
+          "hand_r": [
+            73.4,
+            -60.0,
+            25.6
+          ],
+          "arm_l": [
+            -66.0,
+            10.8,
+            -6.2
+          ],
+          "forearm_l": [
+            -99.1,
+            0.5,
+            0.0
+          ],
+          "hand_l": [
+            59.0,
+            -30.2,
+            5.4
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sc_burst": {
+        "_comment": "Shadow Clones: the seal snapped apart, both arms flung wide as the two decoys step out of him, the chest open.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -29.91,
+            0.0,
+            6.77
+          ],
+          "shin_r": [
+            80.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -50.09,
+            0.0,
+            -6.77
+          ],
+          "leg_l": [
+            -51.05,
+            0.0,
+            -6.92
+          ],
+          "shin_l": [
+            80.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -28.95,
+            0.0,
+            6.92
+          ],
+          "body": [
+            10,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            -4,
+            0,
+            0
+          ],
+          "neck": [
+            -10,
+            0,
+            0
+          ],
+          "arm_r": [
+            -15.0,
+            40.6,
+            8.2
+          ],
+          "forearm_r": [
+            -106.0,
+            29.9,
+            0.0
+          ],
+          "hand_r": [
+            1.3,
+            -60.0,
+            -1.7
+          ],
+          "arm_l": [
+            -31.6,
+            -60.8,
+            -16.6
+          ],
+          "forearm_l": [
+            -58.8,
+            -23.7,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -60.0,
+            26.6
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ls_coil": {
+        "_comment": "Log Swap's tell: a flinch inward, the knees dipping, the arms closing in before the chest.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -24.94,
+            0.0,
+            6.38
+          ],
+          "shin_r": [
+            68.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -43.06,
+            0.0,
+            -6.38
+          ],
+          "leg_l": [
+            -44.47,
+            0.0,
+            -6.45
+          ],
+          "shin_l": [
+            68.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -23.53,
+            0.0,
+            6.45
+          ],
+          "body": [
+            18,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            0,
+            0
+          ],
+          "neck": [
+            -20,
+            0,
+            0
+          ],
+          "arm_r": [
+            -40.7,
+            -11.8,
+            12.4
+          ],
+          "forearm_r": [
+            -101.5,
+            -12.5,
+            0.0
+          ],
+          "hand_r": [
+            69.8,
+            -60.0,
+            25.7
+          ],
+          "arm_l": [
+            -33.1,
+            7.4,
+            1.2
+          ],
+          "forearm_l": [
+            -94.8,
+            -1.1,
+            0.0
+          ],
+          "hand_l": [
+            54.5,
+            -28.6,
+            5.0
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ls_hop": {
+        "_comment": "Log Swap: the hop back, knees tucked under him, both blades crossed before his face.",
+        "extends": "twin_blades.cross",
+        "bones": {
+          "body": [
+            -6,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            4,
+            0,
+            0
+          ],
+          "neck": [
+            -4,
+            0,
+            0
+          ],
+          "leg_r": [
+            -58,
+            0,
+            4
+          ],
+          "shin_r": [
+            96,
+            0,
+            0
+          ],
+          "foot_r": [
+            -30,
+            0,
+            -4
+          ],
+          "leg_l": [
+            -48,
+            0,
+            -4
+          ],
+          "shin_l": [
+            88,
+            0,
+            0
+          ],
+          "foot_l": [
+            -34,
+            0,
+            4
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ls_land": {
+        "_comment": "Log Swap's landing: down in a low crouch, the blades held low.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -29.91,
+            0.0,
+            6.77
+          ],
+          "shin_r": [
+            80.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -50.09,
+            0.0,
+            -6.77
+          ],
+          "leg_l": [
+            -51.05,
+            0.0,
+            -6.92
+          ],
+          "shin_l": [
+            80.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -28.95,
+            0.0,
+            6.92
+          ],
+          "body": [
+            20,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            0,
+            0
+          ],
+          "neck": [
+            -22,
+            0,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -24.7,
+            -16.4,
+            -2.5
+          ],
+          "forearm_l": [
+            -66.1,
+            -14.5,
+            0.0
+          ],
+          "hand_l": [
+            78.6,
+            -21.4,
+            10.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sd_crouch": {
+        "_comment": "Shadow Dash's tell: a sprinter's crouch, very low and pitched forward, the reversed blade trailing back along the forearm, the kunai forward low.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -40.13,
+            0.0,
+            8.21
+          ],
+          "shin_r": [
+            108.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -67.87,
+            0.0,
+            -8.21
+          ],
+          "leg_l": [
+            -67.74,
+            0.0,
+            -8.81
+          ],
+          "shin_l": [
+            108.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -40.26,
+            0.0,
+            8.81
+          ],
+          "body": [
+            36,
+            10,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            8,
+            4,
+            0
+          ],
+          "neck": [
+            -38,
+            -10,
+            0
+          ],
+          "arm_r": [
+            56.2,
+            18.3,
+            5.2
+          ],
+          "forearm_r": [
+            -108.0,
+            25.5,
+            0.0
+          ],
+          "hand_r": [
+            19.3,
+            -60.0,
+            11.2
+          ],
+          "arm_l": [
+            -50.5,
+            -6.0,
+            -2.1
+          ],
+          "forearm_l": [
+            -20.1,
+            -11.0,
+            0.0
+          ],
+          "hand_l": [
+            62.1,
+            -16.3,
+            4.2
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sd_dash": {
+        "_comment": "Shadow Dash: one long stride frozen in the dash, pitched far forward, the right arm thrown across the front with the blade cutting along the forearm, the kunai trailing behind.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "body": [
+            40,
+            -10,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            -8,
+            0
+          ],
+          "neck": [
+            -38,
+            10,
+            0
+          ],
+          "leg_r": [
+            -62,
+            0,
+            6
+          ],
+          "shin_r": [
+            56,
+            0,
+            0
+          ],
+          "foot_r": [
+            6,
+            0,
+            -6
+          ],
+          "leg_l": [
+            30,
+            0,
+            -6
+          ],
+          "shin_l": [
+            44,
+            0,
+            0
+          ],
+          "foot_l": [
+            10,
+            0,
+            6
+          ],
+          "arm_r": [
+            -82.5,
+            -22.3,
+            25.5
+          ],
+          "forearm_r": [
+            -29.5,
+            -33.4,
+            0.0
+          ],
+          "hand_r": [
+            60.9,
+            -60.0,
+            9.5
+          ],
+          "arm_l": [
+            -29.8,
+            -81.2,
+            14.4
+          ],
+          "forearm_l": [
+            -77.3,
+            -72.6,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -35.4,
+            -4.2
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sd_slash": {
+        "_comment": "Shadow Dash's cut carried through: the other stride, the blade swept on across to his left.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "body": [
+            40,
+            -22,
+            0
+          ],
+          "waist": [
+            0,
+            -4,
+            0
+          ],
+          "chest": [
+            6,
+            -14,
+            0
+          ],
+          "neck": [
+            -38,
+            22,
+            0
+          ],
+          "leg_r": [
+            28,
+            0,
+            6
+          ],
+          "shin_r": [
+            44,
+            0,
+            0
+          ],
+          "foot_r": [
+            10,
+            0,
+            -6
+          ],
+          "leg_l": [
+            -58,
+            0,
+            -6
+          ],
+          "shin_l": [
+            54,
+            0,
+            0
+          ],
+          "foot_l": [
+            6,
+            0,
+            6
+          ],
+          "arm_r": [
+            -76.9,
+            -36.7,
+            8.7
+          ],
+          "forearm_r": [
+            -17.1,
+            -30.0,
+            0.0
+          ],
+          "hand_r": [
+            72.9,
+            -60.0,
+            6.1
+          ],
+          "arm_l": [
+            -29.8,
+            -81.2,
+            14.4
+          ],
+          "forearm_l": [
+            -77.3,
+            -72.6,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -35.4,
+            -4.2
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sd_brake": {
+        "_comment": "Shadow Dash's brake: down hard on deep knees with the feet skidding, the blade out low to his left front, the kunai held back.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -37.48,
+            0.0,
+            7.7
+          ],
+          "shin_r": [
+            100.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -62.52,
+            0.0,
+            -7.7
+          ],
+          "leg_l": [
+            -62.71,
+            0.0,
+            -8.11
+          ],
+          "shin_l": [
+            100.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -37.29,
+            0.0,
+            8.11
+          ],
+          "body": [
+            30,
+            -10,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            -6,
+            0
+          ],
+          "neck": [
+            -32,
+            10,
+            0
+          ],
+          "arm_r": [
+            -40.3,
+            -28.6,
+            -34.8
+          ],
+          "forearm_r": [
+            -19.7,
+            9.4,
+            0.0
+          ],
+          "hand_r": [
+            41.3,
+            -60.0,
+            20.7
+          ],
+          "arm_l": [
+            -34.2,
+            -60.8,
+            21.2
+          ],
+          "forearm_l": [
+            -88.5,
+            -67.4,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -11.1,
+            -15.8
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sd_kneel": {
+        "_comment": "After the string, his weak point: down on the right knee, the blade arm resting across the left knee, the left hand hanging, the head bowed while he catches his breath.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            13.5,
+            0.0,
+            4.0
+          ],
+          "shin_r": [
+            78.5,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -62.0,
+            0.0,
+            -4.0
+          ],
+          "leg_l": [
+            -73.1,
+            0.0,
+            -9.7
+          ],
+          "shin_l": [
+            116.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -42.9,
+            0.0,
+            9.7
+          ],
+          "body": [
+            26,
+            -4,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            12,
+            0,
+            0
+          ],
+          "neck": [
+            -12,
+            4,
+            0
+          ],
+          "arm_r": [
+            -24.7,
+            -6.5,
+            -23.7
+          ],
+          "forearm_r": [
+            -38.2,
+            2.9,
+            0.0
+          ],
+          "hand_r": [
+            24.7,
+            -54.6,
+            9.7
+          ],
+          "arm_l": [
+            -28.4,
+            -13.3,
+            -8.3
+          ],
+          "forearm_l": [
+            -1.0,
+            -9.6,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -22.3,
+            4.4
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_l",
+          "shin_r"
+        ]
+      },
+      "tob.sd_rise": {
+        "_comment": "Getting up from the kneel: the weight onto the front foot, the right knee lifted off the ground.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -24,
+            0,
+            6
+          ],
+          "shin_r": [
+            100,
+            0,
+            0
+          ],
+          "foot_r": [
+            -40,
+            0,
+            -6
+          ],
+          "leg_l": [
+            -51.05,
+            0.0,
+            -6.92
+          ],
+          "shin_l": [
+            80.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -28.95,
+            0.0,
+            6.92
+          ],
+          "body": [
+            24,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            0,
+            0
+          ],
+          "neck": [
+            -24,
+            0,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -24.7,
+            -16.4,
+            -2.5
+          ],
+          "forearm_l": [
+            -66.1,
+            -14.5,
+            0.0
+          ],
+          "hand_l": [
+            78.6,
+            -21.4,
+            10.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ns_rise": {
+        "_comment": "Night Strikes, the third: a rising backhand cut from low left up to high right, the chest turning with it.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -21.51,
+            0.0,
+            6.17
+          ],
+          "shin_r": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -38.49,
+            0.0,
+            -6.17
+          ],
+          "leg_l": [
+            -40.2,
+            0.0,
+            -6.2
+          ],
+          "shin_l": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -19.8,
+            0.0,
+            6.2
+          ],
+          "body": [
+            12,
+            24,
+            0
+          ],
+          "waist": [
+            0,
+            4,
+            0
+          ],
+          "chest": [
+            2,
+            18,
+            0
+          ],
+          "neck": [
+            -16,
+            -26,
+            0
+          ],
+          "arm_r": [
+            -30.5,
+            40.0,
+            54.7
+          ],
+          "forearm_r": [
+            -91.1,
+            -1.7,
+            0.0
+          ],
+          "hand_r": [
+            70.4,
+            -60.0,
+            2.9
+          ],
+          "arm_l": [
+            -49.4,
+            -8.5,
+            -3.1
+          ],
+          "forearm_l": [
+            -34.6,
+            -11.7,
+            0.0
+          ],
+          "hand_l": [
+            64.2,
+            -17.9,
+            4.9
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ns_high": {
+        "_comment": "Night Strikes, before the last: both blades raised high, points down, the body rising.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -16.22,
+            0.0,
+            5.93
+          ],
+          "shin_r": [
+            48.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -31.78,
+            0.0,
+            -5.93
+          ],
+          "leg_l": [
+            -33.93,
+            0.0,
+            -5.91
+          ],
+          "shin_l": [
+            48.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -14.07,
+            0.0,
+            5.91
+          ],
+          "body": [
+            8,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            -2,
+            0,
+            0
+          ],
+          "neck": [
+            -12,
+            0,
+            0
+          ],
+          "arm_r": [
+            -76.6,
+            -22.5,
+            -3.8
+          ],
+          "forearm_r": [
+            -106.9,
+            -2.6,
+            0.0
+          ],
+          "hand_r": [
+            32.6,
+            -51.1,
+            31.0
+          ],
+          "arm_l": [
+            -88.2,
+            75.6,
+            40.7
+          ],
+          "forearm_l": [
+            -94.5,
+            -52.9,
+            0.0
+          ],
+          "hand_l": [
+            47.9,
+            -60.0,
+            -27.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ns_plunge": {
+        "_comment": "Night Strikes' finisher: both blades plunged down and forward together, deep on the knees.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -34.59,
+            0.0,
+            7.28
+          ],
+          "shin_r": [
+            92.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -57.41,
+            0.0,
+            -7.28
+          ],
+          "leg_l": [
+            -57.92,
+            0.0,
+            -7.56
+          ],
+          "shin_l": [
+            92.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -34.08,
+            0.0,
+            7.56
+          ],
+          "body": [
+            30,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            8,
+            0,
+            0
+          ],
+          "neck": [
+            -32,
+            0,
+            0
+          ],
+          "arm_r": [
+            -39.1,
+            -4.0,
+            -17.8
+          ],
+          "forearm_r": [
+            -44.9,
+            12.4,
+            0.0
+          ],
+          "hand_r": [
+            -26.0,
+            -43.4,
+            -29.0
+          ],
+          "arm_l": [
+            -66.5,
+            -14.5,
+            35.5
+          ],
+          "forearm_l": [
+            -1.0,
+            -55.5,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -31.5,
+            -19.6
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.nf_seal": {
+        "_comment": "Nightfall's tell begins: sunk low with the head bowed and the eyes shut over a seal before the chest (the smoke column rises).",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -31.51,
+            0.0,
+            6.92
+          ],
+          "shin_r": [
+            84.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -52.49,
+            0.0,
+            -6.92
+          ],
+          "leg_l": [
+            -53.31,
+            0.0,
+            -7.11
+          ],
+          "shin_l": [
+            84.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -30.69,
+            0.0,
+            7.11
+          ],
+          "body": [
+            22,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            8,
+            0,
+            0
+          ],
+          "neck": [
+            -18,
+            0,
+            0
+          ],
+          "arm_r": [
+            -27.5,
+            -16.8,
+            -6.3
+          ],
+          "forearm_r": [
+            -102.7,
+            -8.7,
+            0.0
+          ],
+          "hand_r": [
+            43.3,
+            -60.0,
+            35.0
+          ],
+          "arm_l": [
+            -30.7,
+            11.0,
+            -6.7
+          ],
+          "forearm_l": [
+            -99.3,
+            6.0,
+            0.0
+          ],
+          "hand_l": [
+            28.6,
+            -18.1,
+            3.3
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.nf_raise": {
+        "_comment": "Nightfall's tell: the seal raised high over his head, the chest lifted, the head tipped back into the column of smoke.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -26.63,
+            0.0,
+            6.49
+          ],
+          "shin_r": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -45.37,
+            0.0,
+            -6.49
+          ],
+          "leg_l": [
+            -46.64,
+            0.0,
+            -6.59
+          ],
+          "shin_l": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -25.36,
+            0.0,
+            6.59
+          ],
+          "body": [
+            4,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            -8,
+            0,
+            0
+          ],
+          "neck": [
+            -4,
+            0,
+            0
+          ],
+          "arm_r": [
+            -127.8,
+            -20.0,
+            8.2
+          ],
+          "forearm_r": [
+            -40.0,
+            -4.1,
+            0.0
+          ],
+          "hand_r": [
+            80.0,
+            -60.0,
+            18.8
+          ],
+          "arm_l": [
+            -127.4,
+            5.8,
+            -11.7
+          ],
+          "forearm_l": [
+            -54.3,
+            -9.7,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -27.7,
+            -0.7
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.nf_sweep": {
+        "_comment": "Nightfall falls: the seal torn apart and both arms swept down and out as he drops into the deepest crouch, the darkness spreading (he vanishes).",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -38.84,
+            0.0,
+            7.94
+          ],
+          "shin_r": [
+            104.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -65.16,
+            0.0,
+            -7.94
+          ],
+          "leg_l": [
+            -65.19,
+            0.0,
+            -8.44
+          ],
+          "shin_l": [
+            104.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -38.81,
+            0.0,
+            8.44
+          ],
+          "body": [
+            34,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            10,
+            0,
+            0
+          ],
+          "neck": [
+            -36,
+            0,
+            0
+          ],
+          "arm_r": [
+            -2.9,
+            34.8,
+            -0.7
+          ],
+          "forearm_r": [
+            -88.5,
+            28.4,
+            0.0
+          ],
+          "hand_r": [
+            -2.9,
+            -55.3,
+            -5.8
+          ],
+          "arm_l": [
+            -17.8,
+            -30.3,
+            -37.3
+          ],
+          "forearm_l": [
+            -18.5,
+            -12.5,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -30.3,
+            19.8
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.nf_coil": {
+        "_comment": "Nightfall's end (unseen, in the dark): coiled low and turned to his right, the blade cocked back at his shoulder and the kunai forward: Night Strikes starts here.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -26.63,
+            0.0,
+            6.49
+          ],
+          "shin_r": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -45.37,
+            0.0,
+            -6.49
+          ],
+          "leg_l": [
+            -46.64,
+            0.0,
+            -6.59
+          ],
+          "shin_l": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -25.36,
+            0.0,
+            6.59
+          ],
+          "body": [
+            18,
+            22,
+            0
+          ],
+          "waist": [
+            0,
+            4,
+            0
+          ],
+          "chest": [
+            6,
+            14,
+            0
+          ],
+          "neck": [
+            -20,
+            -24,
+            0
+          ],
+          "arm_r": [
+            -6.3,
+            19.7,
+            22.3
+          ],
+          "forearm_r": [
+            -116.8,
+            11.3,
+            0.0
+          ],
+          "hand_r": [
+            33.4,
+            -60.0,
+            17.3
+          ],
+          "arm_l": [
+            -51.0,
+            -8.6,
+            -2.5
+          ],
+          "forearm_l": [
+            -38.8,
+            -12.5,
+            0.0
+          ],
+          "hand_l": [
+            69.5,
+            -19.5,
+            4.6
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.p3_grab": {
+        "_comment": "Phase 3 begins: the left hand hooks the mask at his chin, the head a little down.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -16.22,
+            0.0,
+            5.93
+          ],
+          "shin_r": [
+            48.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -31.78,
+            0.0,
+            -5.93
+          ],
+          "leg_l": [
+            -33.93,
+            0.0,
+            -5.91
+          ],
+          "shin_l": [
+            48.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -14.07,
+            0.0,
+            5.91
+          ],
+          "body": [
+            10,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            0,
+            0,
+            0
+          ],
+          "neck": [
+            -8,
+            -4,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -56.8,
+            61.3,
+            29.6
+          ],
+          "forearm_l": [
+            -98.8,
+            -25.3,
+            0.0
+          ],
+          "hand_l": [
+            45.9,
+            -60.0,
+            -22.9
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ],
+        "position": {
+          "p3_mask_down": [
+            0,
+            1.3,
+            0.5
+          ]
+        },
+        "scale": {
+          "p3_mask_down": [
+            1.4,
+            1.36,
+            1.47
+          ]
+        }
+      },
+      "tob.p3_pull": {
+        "_comment": "Phase 3: the mask pulled down to his neck, the head coming up.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -18.0,
+            0.0,
+            6.0
+          ],
+          "shin_r": [
+            52.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -34.0,
+            0.0,
+            -6.0
+          ],
+          "leg_l": [
+            -36.0,
+            0.0,
+            -6.0
+          ],
+          "shin_l": [
+            52.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -16.0,
+            0.0,
+            6.0
+          ],
+          "body": [
+            10,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            0,
+            0,
+            0
+          ],
+          "neck": [
+            -16,
+            -4,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -14.9,
+            22.4,
+            56.6
+          ],
+          "forearm_l": [
+            -110.0,
+            -0.1,
+            0.0
+          ],
+          "hand_l": [
+            61.4,
+            -60.0,
+            -18.4
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.p3_reveal": {
+        "_comment": "Phase 3: the face bared for the first time, the chin up, the left hand dropping to his side.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -18.0,
+            0.0,
+            6.0
+          ],
+          "shin_r": [
+            52.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -34.0,
+            0.0,
+            -6.0
+          ],
+          "leg_l": [
+            -36.0,
+            0.0,
+            -6.0
+          ],
+          "shin_l": [
+            52.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -16.0,
+            0.0,
+            6.0
+          ],
+          "body": [
+            10,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            -2,
+            0,
+            0
+          ],
+          "neck": [
+            -22,
+            0,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -25.8,
+            -16.4,
+            -7.6
+          ],
+          "forearm_l": [
+            -43.9,
+            -12.1,
+            0.0
+          ],
+          "hand_l": [
+            65.5,
+            -15.7,
+            10.2
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.in_dip": {
+        "_comment": "Intro: the dip before the spring, the arms swung down and back.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -33.07,
+            0.0,
+            7.09
+          ],
+          "shin_r": [
+            88.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -54.93,
+            0.0,
+            -7.09
+          ],
+          "leg_l": [
+            -55.59,
+            0.0,
+            -7.32
+          ],
+          "shin_l": [
+            88.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -32.41,
+            0.0,
+            7.32
+          ],
+          "body": [
+            26,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            0,
+            0
+          ],
+          "neck": [
+            -28,
+            0,
+            0
+          ],
+          "arm_r": [
+            46.4,
+            35.2,
+            -4.7
+          ],
+          "forearm_r": [
+            -105.6,
+            47.6,
+            0.0
+          ],
+          "hand_r": [
+            -3.3,
+            -60.0,
+            -5.3
+          ],
+          "arm_l": [
+            -36.9,
+            -62.4,
+            22.9
+          ],
+          "forearm_l": [
+            -84.5,
+            -74.2,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            32.6,
+            -28.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.in_spring": {
+        "_comment": "Intro: the spring up, legs driving straight, the arms swept up.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "body": [
+            -2,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            -6,
+            0,
+            0
+          ],
+          "neck": [
+            -6,
+            0,
+            0
+          ],
+          "leg_r": [
+            6,
+            0,
+            4
+          ],
+          "shin_r": [
+            8,
+            0,
+            0
+          ],
+          "foot_r": [
+            30,
+            0,
+            -4
+          ],
+          "leg_l": [
+            -2,
+            0,
+            -4
+          ],
+          "shin_l": [
+            10,
+            0,
+            0
+          ],
+          "foot_l": [
+            28,
+            0,
+            4
+          ],
+          "arm_r": [
+            -42.4,
+            54.6,
+            44.1
+          ],
+          "forearm_r": [
+            -96.8,
+            3.1,
+            0.0
+          ],
+          "hand_r": [
+            69.2,
+            -60.0,
+            3.6
+          ],
+          "arm_l": [
+            -73.5,
+            -65.4,
+            -34.2
+          ],
+          "forearm_l": [
+            -53.4,
+            -9.8,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -60.0,
+            26.1
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.in_tuck": {
+        "_comment": "Intro: tucked tight at the top of the drop, knees to the chest, the blades in.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "body": [
+            24,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            8,
+            0,
+            0
+          ],
+          "neck": [
+            -24,
+            0,
+            0
+          ],
+          "leg_r": [
+            -104,
+            0,
+            6
+          ],
+          "shin_r": [
+            128,
+            0,
+            0
+          ],
+          "foot_r": [
+            -10,
+            0,
+            -6
+          ],
+          "leg_l": [
+            -98,
+            0,
+            -6
+          ],
+          "shin_l": [
+            124,
+            0,
+            0
+          ],
+          "foot_l": [
+            -12,
+            0,
+            6
+          ],
+          "arm_r": [
+            -18.7,
+            -6.9,
+            16.6
+          ],
+          "forearm_r": [
+            -98.0,
+            -12.3,
+            0.0
+          ],
+          "hand_r": [
+            63.7,
+            -60.0,
+            26.4
+          ],
+          "arm_l": [
+            -22.0,
+            -0.5,
+            8.8
+          ],
+          "forearm_l": [
+            -95.7,
+            -6.9,
+            0.0
+          ],
+          "hand_l": [
+            72.9,
+            -31.5,
+            4.6
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.in_reach": {
+        "_comment": "Intro: dropping, the legs reaching for the ground, the arms opening.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "body": [
+            16,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            4,
+            0,
+            0
+          ],
+          "neck": [
+            -18,
+            0,
+            0
+          ],
+          "leg_r": [
+            -36,
+            0,
+            6
+          ],
+          "shin_r": [
+            52,
+            0,
+            0
+          ],
+          "foot_r": [
+            -10,
+            0,
+            -6
+          ],
+          "leg_l": [
+            -40,
+            0,
+            -6
+          ],
+          "shin_l": [
+            56,
+            0,
+            0
+          ],
+          "foot_l": [
+            -12,
+            0,
+            6
+          ],
+          "arm_r": [
+            6.7,
+            33.4,
+            9.9
+          ],
+          "forearm_r": [
+            -127.1,
+            30.3,
+            0.0
+          ],
+          "hand_r": [
+            10.6,
+            -60.0,
+            5.1
+          ],
+          "arm_l": [
+            0.8,
+            -20.4,
+            -23.8
+          ],
+          "forearm_l": [
+            -99.8,
+            -20.9,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            53.3,
+            -3.0
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.in_land": {
+        "_comment": "Intro: landed in a crouch, the left hand on the ground before him, the blade held up behind, the head down.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -44.24,
+            0.0,
+            9.56
+          ],
+          "shin_r": [
+            124.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -79.76,
+            0.0,
+            -9.56
+          ],
+          "leg_l": [
+            -78.93,
+            0.0,
+            -10.9
+          ],
+          "shin_l": [
+            124.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -45.07,
+            0.0,
+            10.9
+          ],
+          "body": [
+            40,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            12,
+            0,
+            0
+          ],
+          "neck": [
+            -30,
+            0,
+            0
+          ],
+          "arm_r": [
+            39.4,
+            35.1,
+            19.8
+          ],
+          "forearm_r": [
+            -125.3,
+            62.4,
+            0.0
+          ],
+          "hand_r": [
+            -10.0,
+            -60.0,
+            -6.2
+          ],
+          "arm_l": [
+            -52.3,
+            4.8,
+            -0.7
+          ],
+          "forearm_l": [
+            -9.6,
+            -5.6,
+            0.0
+          ],
+          "hand_l": [
+            10.1,
+            -9.5,
+            -1.6
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.in_look": {
+        "_comment": "Intro: still in the crouch, the head up and the eyes on the challenger.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -43.41,
+            0.0,
+            9.17
+          ],
+          "shin_r": [
+            120.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -76.59,
+            0.0,
+            -9.17
+          ],
+          "leg_l": [
+            -75.94,
+            0.0,
+            -10.25
+          ],
+          "shin_l": [
+            120.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -44.06,
+            0.0,
+            10.25
+          ],
+          "body": [
+            32,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            0,
+            0
+          ],
+          "neck": [
+            -38,
+            0,
+            0
+          ],
+          "arm_r": [
+            39.4,
+            35.1,
+            19.8
+          ],
+          "forearm_r": [
+            -125.3,
+            62.4,
+            0.0
+          ],
+          "hand_r": [
+            -10.0,
+            -60.0,
+            -6.2
+          ],
+          "arm_l": [
+            -43.1,
+            3.1,
+            -1.0
+          ],
+          "forearm_l": [
+            -6.4,
+            -4.9,
+            0.0
+          ],
+          "hand_l": [
+            12.6,
+            -8.3,
+            -2.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.vi_flick": {
+        "_comment": "Victory: the blade flicked down clean at his right side.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -16.22,
+            0.0,
+            5.93
+          ],
+          "shin_r": [
+            48.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -31.78,
+            0.0,
+            -5.93
+          ],
+          "leg_l": [
+            -33.93,
+            0.0,
+            -5.91
+          ],
+          "shin_l": [
+            48.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -14.07,
+            0.0,
+            5.91
+          ],
+          "body": [
+            12,
+            6,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            2,
+            4,
+            0
+          ],
+          "neck": [
+            -14,
+            -6,
+            0
+          ],
+          "arm_r": [
+            -10.3,
+            30.5,
+            -13.7
+          ],
+          "forearm_r": [
+            -79.7,
+            26.7,
+            0.0
+          ],
+          "hand_r": [
+            -8.2,
+            -38.5,
+            -5.9
+          ],
+          "arm_l": [
+            -24.7,
+            -16.4,
+            -2.5
+          ],
+          "forearm_l": [
+            -66.1,
+            -14.5,
+            0.0
+          ],
+          "hand_l": [
+            78.6,
+            -21.4,
+            10.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.vi_stand": {
+        "_comment": "Victory: up out of the crouch, standing tall and turned half away, both blades lowered.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -1.53,
+            0.0,
+            5.6
+          ],
+          "shin_r": [
+            16.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -14.47,
+            0.0,
+            -5.6
+          ],
+          "leg_l": [
+            -17.86,
+            0.0,
+            -5.52
+          ],
+          "shin_l": [
+            16.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            1.86,
+            0.0,
+            5.52
+          ],
+          "body": [
+            4,
+            -24,
+            0
+          ],
+          "waist": [
+            0,
+            -6,
+            0
+          ],
+          "chest": [
+            0,
+            -6,
+            0
+          ],
+          "neck": [
+            -4,
+            20,
+            0
+          ],
+          "arm_r": [
+            17.1,
+            26.6,
+            -10.7
+          ],
+          "forearm_r": [
+            -69.8,
+            20.0,
+            0.0
+          ],
+          "hand_r": [
+            8.8,
+            -57.0,
+            3.1
+          ],
+          "arm_l": [
+            -11.1,
+            -1.8,
+            -11.9
+          ],
+          "forearm_l": [
+            -1.0,
+            -0.7,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -22.5,
+            9.8
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.vi_glance": {
+        "_comment": "Victory: a cold glance back over his right shoulder at the fallen.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -1.53,
+            0.0,
+            5.6
+          ],
+          "shin_r": [
+            16.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -14.47,
+            0.0,
+            -5.6
+          ],
+          "leg_l": [
+            -17.86,
+            0.0,
+            -5.52
+          ],
+          "shin_l": [
+            16.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            1.86,
+            0.0,
+            5.52
+          ],
+          "body": [
+            4,
+            -30,
+            0
+          ],
+          "waist": [
+            0,
+            -6,
+            0
+          ],
+          "chest": [
+            0,
+            -8,
+            0
+          ],
+          "neck": [
+            -6,
+            50,
+            0
+          ],
+          "arm_r": [
+            17.1,
+            26.6,
+            -10.7
+          ],
+          "forearm_r": [
+            -69.8,
+            20.0,
+            0.0
+          ],
+          "hand_r": [
+            8.8,
+            -57.0,
+            3.1
+          ],
+          "arm_l": [
+            -11.1,
+            -1.8,
+            -11.9
+          ],
+          "forearm_l": [
+            -1.0,
+            -0.7,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -22.5,
+            9.8
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ta_point": {
+        "_comment": "Taunt: risen a little out of the crouch, the kunai levelled at the enemy's face at arm's length.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -7.12,
+            0.0,
+            5.68
+          ],
+          "shin_r": [
+            28.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -20.88,
+            0.0,
+            -5.68
+          ],
+          "leg_l": [
+            -23.79,
+            0.0,
+            -5.61
+          ],
+          "shin_l": [
+            28.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -4.21,
+            0.0,
+            5.61
+          ],
+          "body": [
+            6,
+            -10,
+            0
+          ],
+          "waist": [
+            0,
+            -2,
+            0
+          ],
+          "chest": [
+            0,
+            -6,
+            0
+          ],
+          "neck": [
+            -8,
+            10,
+            0
+          ],
+          "arm_r": [
+            15.5,
+            25.8,
+            -13.1
+          ],
+          "forearm_r": [
+            -77.3,
+            18.3,
+            0.0
+          ],
+          "hand_r": [
+            9.5,
+            -55.5,
+            5.0
+          ],
+          "arm_l": [
+            -97.3,
+            -18.2,
+            -68.0
+          ],
+          "forearm_l": [
+            -1.0,
+            39.7,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -49.0,
+            23.6
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ls_bent": {
+        "_comment": "Last stand: bent over and breathing hard, the forearms on the thighs, the blades hanging.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -16.22,
+            0.0,
+            5.93
+          ],
+          "shin_r": [
+            48.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -31.78,
+            0.0,
+            -5.93
+          ],
+          "leg_l": [
+            -33.93,
+            0.0,
+            -5.91
+          ],
+          "shin_l": [
+            48.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -14.07,
+            0.0,
+            5.91
+          ],
+          "body": [
+            38,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            10,
+            0,
+            0
+          ],
+          "neck": [
+            -30,
+            0,
+            0
+          ],
+          "arm_r": [
+            -11.7,
+            16.7,
+            -17.3
+          ],
+          "forearm_r": [
+            -48.9,
+            15.4,
+            0.0
+          ],
+          "hand_r": [
+            -7.7,
+            -45.5,
+            -12.4
+          ],
+          "arm_l": [
+            -36.7,
+            -35.6,
+            19.1
+          ],
+          "forearm_l": [
+            -1.0,
+            -43.4,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -31.9,
+            -6.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.ls_ready": {
+        "_comment": "Last stand: set low and wide again, the reversed blade raised before his face, the kunai forward: no way out, so he fights.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -28.29,
+            0.0,
+            6.62
+          ],
+          "shin_r": [
+            76.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -47.71,
+            0.0,
+            -6.62
+          ],
+          "leg_l": [
+            -48.83,
+            0.0,
+            -6.75
+          ],
+          "shin_l": [
+            76.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -27.17,
+            0.0,
+            6.75
+          ],
+          "body": [
+            18,
+            6,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            4,
+            4,
+            0
+          ],
+          "neck": [
+            -22,
+            -6,
+            0
+          ],
+          "arm_r": [
+            -65.2,
+            -11.1,
+            8.3
+          ],
+          "forearm_r": [
+            -94.2,
+            -6.4,
+            0.0
+          ],
+          "hand_r": [
+            74.2,
+            -60.0,
+            25.1
+          ],
+          "arm_l": [
+            -58.0,
+            -7.9,
+            -5.0
+          ],
+          "forearm_l": [
+            -33.7,
+            -11.3,
+            0.0
+          ],
+          "hand_l": [
+            66.1,
+            -18.1,
+            4.8
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.es_throw": {
+        "_comment": "Escape (over the run): a smoke pellet flicked down behind him with the left hand, a glance back over the shoulder.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "body": [
+            14,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            2,
+            -10,
+            0
+          ],
+          "neck": [
+            -10,
+            40,
+            0
+          ],
+          "arm_r": [
+            57.4,
+            27.7,
+            -4.3
+          ],
+          "forearm_r": [
+            -124.4,
+            37.3,
+            0.0
+          ],
+          "hand_r": [
+            12.3,
+            -60.0,
+            4.8
+          ],
+          "arm_l": [
+            20.6,
+            -31.8,
+            -34.7
+          ],
+          "forearm_l": [
+            -1.0,
+            -57.7,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            18.4,
+            -32.1
+          ]
+        }
+      },
+      "tob.q_scarf": {
+        "_comment": "Scarf adjust: the right hand up at the wrap round his neck, tugging it higher; the left hand at the front tail.",
+        "extends": "stance.relaxed",
+        "bones": {
+          "neck": [
+            4,
+            6,
+            4
+          ],
+          "arm_r": [
+            -21.0,
+            -27.4,
+            -14.4
+          ],
+          "forearm_r": [
+            -115.2,
+            -19.8,
+            0.0
+          ],
+          "hand_r": [
+            80.0,
+            -60.0,
+            16.3
+          ],
+          "arm_l": [
+            1.8,
+            16.0,
+            -6.2
+          ],
+          "forearm_l": [
+            -115.5,
+            16.0,
+            0.0
+          ],
+          "hand_l": [
+            34.2,
+            -23.4,
+            18.2
+          ]
+        }
+      },
+      "tob.q_scarf2": {
+        "_comment": "Scarf adjust: the wrap tugged up, the head tipped down into it.",
+        "extends": "stance.relaxed",
+        "bones": {
+          "neck": [
+            12,
+            -4,
+            -2
+          ],
+          "arm_r": [
+            -28.2,
+            -22.3,
+            -18.1
+          ],
+          "forearm_r": [
+            -113.4,
+            -11.8,
+            0.0
+          ],
+          "hand_r": [
+            80.0,
+            60.0,
+            -13.8
+          ],
+          "arm_l": [
+            8.7,
+            16.0,
+            -4.7
+          ],
+          "forearm_l": [
+            -106.5,
+            16.7,
+            0.0
+          ],
+          "hand_l": [
+            24.6,
+            -11.1,
+            12.7
+          ]
+        }
+      },
+      "tob.q_crouch": {
+        "_comment": "Crouching scan: down in a low squat on the spot, leaning forward, the right hand shading his eyes, the left forearm on the knee.",
+        "extends": "stance.relaxed",
+        "bones": {
+          "leg_r": [
+            -53.84,
+            0.0,
+            -0.0
+          ],
+          "shin_r": [
+            116.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -62.16,
+            0.0,
+            0.0
+          ],
+          "leg_l": [
+            -53.84,
+            0.0,
+            -0.0
+          ],
+          "shin_l": [
+            116.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -62.16,
+            0.0,
+            0.0
+          ],
+          "body": [
+            34,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            0,
+            0
+          ],
+          "neck": [
+            -36,
+            0,
+            0
+          ],
+          "arm_r": [
+            -78.9,
+            39.3,
+            62.9
+          ],
+          "forearm_r": [
+            -80.9,
+            1.2,
+            0.0
+          ],
+          "hand_r": [
+            29.4,
+            -57.6,
+            17.9
+          ],
+          "arm_l": [
+            -34.7,
+            8.5,
+            -3.2
+          ],
+          "forearm_l": [
+            -3.1,
+            7.2,
+            0.0
+          ],
+          "hand_l": [
+            47.3,
+            5.0,
+            2.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.q_toss": {
+        "_comment": "Kunai flip: the left forearm raised upright out beside his head, palm forward, the kunai (slid out of the sleeve) above his fingers.",
+        "extends": "stance.relaxed",
+        "bones": {
+          "neck": [
+            -6,
+            -14,
+            0
+          ],
+          "chest": [
+            0,
+            -4,
+            0
+          ],
+          "arm_r": [
+            0,
+            0,
+            8
+          ],
+          "forearm_r": [
+            -7,
+            0,
+            0
+          ],
+          "hand_r": [
+            0,
+            0,
+            -2
+          ],
+          "arm_l": [
+            -10,
+            -20,
+            -75
+          ],
+          "forearm_l": [
+            -125,
+            0,
+            0
+          ],
+          "hand_l": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "tob.in_rise": {
+        "_comment": "Intro: rising out of the landing crouch, halfway.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -31.51,
+            0.0,
+            6.92
+          ],
+          "shin_r": [
+            84.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -52.49,
+            0.0,
+            -6.92
+          ],
+          "leg_l": [
+            -53.31,
+            0.0,
+            -7.11
+          ],
+          "shin_l": [
+            84.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -30.69,
+            0.0,
+            7.11
+          ],
+          "body": [
+            24,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            6,
+            0,
+            0
+          ],
+          "neck": [
+            -26,
+            0,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -24.7,
+            -16.4,
+            -2.5
+          ],
+          "forearm_l": [
+            -66.1,
+            -14.5,
+            0.0
+          ],
+          "hand_l": [
+            78.6,
+            -21.4,
+            10.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sd_set": {
+        "_comment": "Up from the kneel: the right foot set back down on its spot, still low.",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -26.63,
+            0.0,
+            6.49
+          ],
+          "shin_r": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -45.37,
+            0.0,
+            -6.49
+          ],
+          "leg_l": [
+            -46.64,
+            0.0,
+            -6.59
+          ],
+          "shin_l": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -25.36,
+            0.0,
+            6.59
+          ],
+          "body": [
+            20,
+            0,
+            0
+          ],
+          "waist": [
+            0,
+            0,
+            0
+          ],
+          "chest": [
+            5,
+            0,
+            0
+          ],
+          "neck": [
+            -22,
+            0,
+            0
+          ],
+          "arm_r": [
+            7.7,
+            12.7,
+            5.7
+          ],
+          "forearm_r": [
+            -112.1,
+            6.9,
+            0.0
+          ],
+          "hand_r": [
+            25.7,
+            -60.0,
+            19.6
+          ],
+          "arm_l": [
+            -24.7,
+            -16.4,
+            -2.5
+          ],
+          "forearm_l": [
+            -66.1,
+            -14.5,
+            0.0
+          ],
+          "hand_l": [
+            78.6,
+            -21.4,
+            10.5
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.sd_sweep": {
+        "_comment": "Shadow Dash: the cut carried on out in front of him as he comes down (the waypoint that keeps the blade off his chest between the stride and the brake).",
+        "extends": "twin_blades.stance",
+        "bones": {
+          "leg_r": [
+            -33.07,
+            0.0,
+            7.09
+          ],
+          "shin_r": [
+            88.0,
+            0.0,
+            0.0
+          ],
+          "foot_r": [
+            -54.93,
+            0.0,
+            -7.09
+          ],
+          "leg_l": [
+            -55.59,
+            0.0,
+            -7.32
+          ],
+          "shin_l": [
+            88.0,
+            0.0,
+            0.0
+          ],
+          "foot_l": [
+            -32.41,
+            0.0,
+            7.32
+          ],
+          "body": [
+            34,
+            -16,
+            0
+          ],
+          "waist": [
+            0,
+            -2,
+            0
+          ],
+          "chest": [
+            6,
+            -10,
+            0
+          ],
+          "neck": [
+            -34,
+            16,
+            0
+          ],
+          "arm_r": [
+            -56.9,
+            -38.4,
+            -14.0
+          ],
+          "forearm_r": [
+            -16.5,
+            -5.5,
+            0.0
+          ],
+          "hand_r": [
+            58.3,
+            -60.0,
+            17.8
+          ],
+          "arm_l": [
+            -34.7,
+            -66.8,
+            17.9
+          ],
+          "forearm_l": [
+            -83.7,
+            -70.7,
+            0.0
+          ],
+          "hand_l": [
+            80.0,
+            -15.3,
+            -14.4
+          ]
+        },
+        "knees": 0,
+        "fix": [
+          "floor"
+        ],
+        "floor": [
+          "foot_*"
+        ]
+      },
+      "tob.q_out": {
+        "_comment": "Kunai flip: the spare kunai slid out of the sleeve point first, its grip in the raised left fist.",
+        "extends": "tob.q_toss",
+        "position": {
+          "sleeve_kunai": [
+            0.0,
+            -5.85,
+            0.0
+          ]
+        }
+      },
+      "tob.q_up": {
+        "_comment": "Kunai flip: the kunai tossed up a hand's length above the fist.",
+        "extends": "tob.q_toss",
+        "position": {
+          "sleeve_kunai": [
+            0.0,
+            -14.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "signatures": {
+      "move.kunai_fan": {
+        "description": "Kunai Fan (move slot 0, a volley of 3 kunai 10 degrees apart, light: 0.4 / 0.2 / 0.4 s): the hips and chest wind to his right as the knees sink, the left hand drawn across to his right shoulder with the kunai cocked back over it (0.18 s); unwound and whipped out flat at chest height at 0.30 s (hit, tick 8: three kunai leave his fingers in a fan, the throw's whistle), carried on out to his left front, the palm flat (cast, tick 11); back in his crouch by 0.9 s. Feet planted.",
+        "length": 0.9,
+        "class": "light",
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.18,
+            "pose": "tob.kf_wind",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.24,
+            "pose": "tob.kf_wind"
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.kf_throw",
+            "ease": "easeInQuad",
+            "marker": "hit;vfx:kunai_fan",
+            "sound": "factionclash:hero.tobimaru_usugumo.kunai_throw"
+          },
+          {
+            "t": 0.45,
+            "pose": "tob.kf_follow",
+            "ease": "easeOutQuad",
+            "marker": "cast"
+          },
+          {
+            "t": 0.6,
+            "pose": "tob.kf_follow"
+          },
+          {
+            "t": 0.9,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "move.shadow_step": {
+        "description": "Shadow Step (move slot 1, on himself: Invisibility and Speed I for 3 s, heavy: 0.8 / 0.1 / 0.8 s; Backstab always follows): down low with the head bowed over a hand seal before the chest while the smoke puff rises round him (0.25 s, held and trembling to 0.62 s: the tell); at 0.70 s (hit, tick 16) he drops into the smoke, deep on the knees, both arms swept back and wide as if the smoke tore them away, and is gone (invisible); cast at 0.75 s; still low as the arms come in (0.8 s: Backstab starts here), and up into his crouch by 1.6 s when nothing follows. Feet planted.",
+        "length": 1.6,
+        "class": "heavy",
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.25,
+            "pose": "tob.ss_seal",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.62,
+            "pose": "tob.ss_seal"
+          },
+          {
+            "t": 0.7,
+            "pose": "tob.ss_vanish",
+            "ease": "easeInQuad",
+            "marker": "hit;vfx:smoke_vanish",
+            "face": {
+              "mouth": 4
+            }
+          },
+          {
+            "t": 0.75,
+            "marker": "cast"
+          },
+          {
+            "t": 0.8,
+            "pose": "tob.ss_low",
+            "ease": "easeOutQuad",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.0,
+            "pose": "tob.ss_low"
+          },
+          {
+            "t": 1.6,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ],
+        "layers": [
+          {
+            "primitive": "oscillate",
+            "params": {
+              "bones": {
+                "chest": [
+                  0.8,
+                  0,
+                  0
+                ],
+                "neck": [
+                  -0.8,
+                  0,
+                  0
+                ]
+              },
+              "period": 0.1,
+              "window": [
+                0.3,
+                0.36,
+                0.56,
+                0.62
+              ]
+            }
+          }
+        ]
+      },
+      "move.backstab": {
+        "description": "Backstab (Shadow Step's followup, light: 0.4 / 0.1 / 0.5 s; never on its own): it starts where Shadow Step leaves him, low in the smoke; up out of the crouch behind his target with the right fist raised beside his head, the reversed blade pointing forward and down, and the left hand reaching to seize a shoulder (0.18 s); the blade driven down and forward into the back before him at 0.30 s (hit, tick 8; the stab's sound a tick before), cast at 0.35 s; held a beat, torn back out (0.62 s) and back in his crouch by 0.9 s. Feet planted.",
+        "length": 0.9,
+        "class": "light",
+        "keys": [
+          {
+            "t": 0,
+            "pose": "tob.ss_low"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.18,
+            "pose": "tob.bs_rise",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.25,
+            "pose": "tob.bs_rise",
+            "sound": "factionclash:hero.tobimaru_usugumo.backstab"
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.bs_stab",
+            "ease": "easeInQuad",
+            "marker": "hit;vfx:backstab",
+            "face": {
+              "mouth": 4
+            }
+          },
+          {
+            "t": 0.35,
+            "marker": "cast"
+          },
+          {
+            "t": 0.45,
+            "pose": "tob.bs_stab",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.62,
+            "pose": "tob.bs_pull",
+            "ease": "easeOutQuad"
+          },
+          {
+            "t": 0.9,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "move.smoke_bomb": {
+        "description": "Smoke Bomb (move slot 2, a nova of 4: Darkness and Slowness, a hop back of 5, area: 1.0 / 0.1 / 0.8 s): the left hand dips to a pouch at his left hip (0.22 s) and holds a smoke pellet up before his face while the fuse hisses and the knees sink (0.5 s, trembling to 0.82 s: the tell); dropped into a deep squat with the fist slammed to the ground before his feet at 0.90 s (hit, tick 20: the smoke bursts; the server plays the burst), cast at 0.95 s; the hop back with the knees tucked high (1.05 s, the server carries him 5 blocks), down soft on deep knees (1.3 s) and back in his crouch by 1.8 s.",
+        "length": 1.8,
+        "class": "area",
+        "planted": false,
+        "steps": true,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.22,
+            "pose": "tob.sb_reach",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.5,
+            "pose": "tob.sb_lift",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 0.82,
+            "pose": "tob.sb_lift"
+          },
+          {
+            "t": 0.9,
+            "pose": "tob.sb_slam",
+            "ease": "easeInQuad",
+            "marker": "hit;vfx:smoke_bomb",
+            "face": {
+              "mouth": 4
+            }
+          },
+          {
+            "t": 0.95,
+            "pose": "tob.sb_slam",
+            "marker": "cast"
+          },
+          {
+            "t": 1.05,
+            "pose": "tob.sb_hop",
+            "root": [
+              0,
+              6.0,
+              0
+            ],
+            "ease": "easeOutQuad",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.18,
+            "pose": "tob.sb_hop",
+            "root": [
+              0,
+              5.0,
+              0
+            ],
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 1.3,
+            "pose": "tob.sb_land",
+            "ease": "easeInQuad"
+          },
+          {
+            "t": 1.4,
+            "pose": "tob.sb_land"
+          },
+          {
+            "t": 1.8,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ],
+        "layers": [
+          {
+            "primitive": "oscillate",
+            "params": {
+              "bones": {
+                "forearm_l": [
+                  1.5,
+                  0,
+                  0
+                ],
+                "chest": [
+                  0.6,
+                  0,
+                  0
+                ]
+              },
+              "period": 0.1,
+              "window": [
+                0.5,
+                0.56,
+                0.76,
+                0.82
+              ]
+            }
+          }
+        ]
+      },
+      "move.shadow_clones": {
+        "description": "Shadow Clones (move slot 3, two decoys for 10 s, heavy: 0.8 / 0.2 / 0.8 s; phases 2-3): the hands brought together in a seal before the chest (0.2 s), raised before his face as the knees sink, trembling with focus (0.45-0.62 s: the tell, the server's hand seal); the seal snapped apart at 0.70 s, both arms flung wide as the two decoys step out of him (hit, tick 16, the three puffs and the rush), held (cast, tick 19); back in his crouch by 1.7 s. Feet planted.",
+        "length": 1.7,
+        "class": "heavy",
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.2,
+            "pose": "tob.sc_seal1",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.45,
+            "pose": "tob.sc_seal2",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 0.62,
+            "pose": "tob.sc_seal2"
+          },
+          {
+            "t": 0.7,
+            "pose": "tob.sc_burst",
+            "ease": "easeOutQuad",
+            "marker": "hit;vfx:clones",
+            "sound": "factionclash:hero.tobimaru_usugumo.clones"
+          },
+          {
+            "t": 0.85,
+            "pose": "tob.sc_burst",
+            "marker": "cast"
+          },
+          {
+            "t": 1.05,
+            "pose": "tob.sc_burst"
+          },
+          {
+            "t": 1.7,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ],
+        "layers": [
+          {
+            "primitive": "oscillate",
+            "params": {
+              "bones": {
+                "forearm_r": [
+                  1.2,
+                  0,
+                  0
+                ],
+                "forearm_l": [
+                  1.2,
+                  0,
+                  0
+                ]
+              },
+              "period": 0.1,
+              "window": [
+                0.45,
+                0.5,
+                0.58,
+                0.62
+              ]
+            }
+          }
+        ]
+      },
+      "move.log_swap": {
+        "description": "Log Swap (move slot 4, a decoy left where he stood and a hop back of 4, light: 0.4 / 0.1 / 0.3 s; phases 2-3): a flinch inward with the knees dipping and the arms closing before the chest (0.15 s); the hop back at 0.30 s (hit, tick 8: the decoy stays, a puff and a wooden knock), knees tucked under him and both blades crossed before his face, cast at 0.35 s; down in a low crouch at 0.5 s and back in his stance by 0.7 s.",
+        "length": 0.7,
+        "class": "light",
+        "planted": false,
+        "steps": true,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.15,
+            "pose": "tob.ls_coil",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.22,
+            "pose": "tob.ls_coil"
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.ls_hop",
+            "root": [
+              0,
+              5.0,
+              0
+            ],
+            "ease": "easeOutQuad",
+            "marker": "hit;vfx:log_swap",
+            "sound": "factionclash:hero.tobimaru_usugumo.log_swap"
+          },
+          {
+            "t": 0.35,
+            "marker": "cast"
+          },
+          {
+            "t": 0.4,
+            "pose": "tob.ls_hop",
+            "root": [
+              0,
+              4.0,
+              0
+            ],
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 0.5,
+            "pose": "tob.ls_land",
+            "ease": "easeInQuad"
+          },
+          {
+            "t": 0.7,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "move.shadow_dash": {
+        "description": "Shadow Dash (move slot 5, a dash of 7 that follows itself, a string of up to four, heavy: 0.8 / 0.3 / 1.5 s; phase 3): a quick seal at the chest (0.15 s), down into a sprinter's crouch, very low and pitched forward with the blade trailing along the forearm (0.5-0.65 s: the tell); the dash at 0.70 s (hit, tick 16; the server carries him 7 blocks), one long stride pitched far forward with the right arm thrown across his front, the cut carried through on the other stride (0.85 s); the brake, down hard on deep knees (cast at 0.95 s, tick 21: the next dash of a string starts here); after the last, his weak point: down on the right knee at 1.3 s (the kneel sound), the blade arm across the front knee, the head bowed, breathing hard; up at 2.1 s, the right foot set back down (2.25 s), and in his crouch by 2.5 s.",
+        "length": 2.5,
+        "class": "heavy",
+        "planted": false,
+        "steps": true,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.15,
+            "pose": "tob.sc_seal1",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.28,
+            "pose": "tob.sc_seal1"
+          },
+          {
+            "t": 0.5,
+            "pose": "tob.sd_crouch",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 0.65,
+            "pose": "tob.sd_crouch"
+          },
+          {
+            "t": 0.7,
+            "pose": "tob.sd_dash",
+            "root": [
+              0,
+              5.0,
+              0
+            ],
+            "ease": "easeOutQuad",
+            "marker": "hit;vfx:dash_slash",
+            "sound": "factionclash:hero.tobimaru_usugumo.dash_slice",
+            "face": {
+              "mouth": 4
+            }
+          },
+          {
+            "t": 0.85,
+            "pose": "tob.sd_slash",
+            "root": [
+              0,
+              4.5,
+              0
+            ],
+            "ease": "linear"
+          },
+          {
+            "t": 0.9,
+            "pose": "tob.sd_sweep",
+            "root": [
+              0,
+              1.5,
+              0
+            ],
+            "ease": "linear"
+          },
+          {
+            "t": 0.95,
+            "pose": "tob.sd_brake",
+            "ease": "easeInQuad",
+            "marker": "cast",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.1,
+            "pose": "tob.sd_brake"
+          },
+          {
+            "t": 1.2,
+            "pose": "tob.sd_rise",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 1.3,
+            "pose": "tob.sd_kneel",
+            "ease": "easeInOutSine",
+            "sound": "factionclash:hero.tobimaru_usugumo.kneel",
+            "face": {
+              "mouth": 2,
+              "cheeks": 2
+            }
+          },
+          {
+            "t": 1.95,
+            "pose": "tob.sd_kneel"
+          },
+          {
+            "t": 2.08,
+            "pose": "tob.sd_rise",
+            "ease": "easeOutQuad",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 2.25,
+            "pose": "tob.sd_set",
+            "ease": "easeInQuad"
+          },
+          {
+            "t": 2.5,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ],
+        "layers": [
+          {
+            "primitive": "oscillate",
+            "params": {
+              "bones": {
+                "chest": [
+                  2.0,
+                  0,
+                  0
+                ],
+                "neck": [
+                  -1.5,
+                  0,
+                  0
+                ]
+              },
+              "period": 0.33,
+              "window": [
+                1.3,
+                1.4,
+                1.85,
+                1.95
+              ]
+            }
+          }
+        ]
+      },
+      "move.night_strikes": {
+        "description": "Night Strikes (Nightfall's followup, a combo of 4, light: 0.4 / 0.8 / 0.5 s; never on its own): it starts where Nightfall leaves him, coiled low in the dark; he reappears with a backhand cut from his right to his left (hit, tick 8), the kunai drawn back and stabbed straight in (tick 13), a rising backhand cut from low left to high right (tick 18), and both blades raised and plunged down together on deep knees (tick 23); a swing sound a tick before each strike; held, and back in his crouch by 1.6 s. Feet planted.",
+        "length": 1.6,
+        "class": "light",
+        "keys": [
+          {
+            "t": 0,
+            "pose": "tob.nf_coil"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.15,
+            "pose": "twin_blades.s_wind",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.25,
+            "sound": "factionclash:hero.tobimaru_usugumo.blade_swish"
+          },
+          {
+            "t": 0.3,
+            "pose": "twin_blades.s_follow",
+            "ease": "easeInQuad",
+            "marker": "hit;vfx:night_strike",
+            "face": {
+              "mouth": 4
+            }
+          },
+          {
+            "t": 0.42,
+            "pose": "twin_blades.k_wind",
+            "ease": "easeOutQuad"
+          },
+          {
+            "t": 0.5,
+            "sound": "factionclash:hero.tobimaru_usugumo.blade_swish"
+          },
+          {
+            "t": 0.55,
+            "pose": "twin_blades.k_stab",
+            "ease": "easeInQuad",
+            "marker": "hit;vfx:night_strike"
+          },
+          {
+            "t": 0.67,
+            "pose": "twin_blades.coil",
+            "ease": "easeOutQuad"
+          },
+          {
+            "t": 0.75,
+            "sound": "factionclash:hero.tobimaru_usugumo.blade_swish"
+          },
+          {
+            "t": 0.8,
+            "pose": "tob.ns_rise",
+            "ease": "easeInQuad",
+            "marker": "hit;vfx:night_strike"
+          },
+          {
+            "t": 0.93,
+            "pose": "tob.ns_high",
+            "ease": "easeOutQuad"
+          },
+          {
+            "t": 1.0,
+            "sound": "factionclash:hero.tobimaru_usugumo.blade_swish"
+          },
+          {
+            "t": 1.05,
+            "pose": "tob.ns_plunge",
+            "ease": "easeInQuad",
+            "marker": "hit;vfx:night_strike"
+          },
+          {
+            "t": 1.2,
+            "pose": "tob.ns_plunge",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.6,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "ultimate": {
+        "description": "Nightfall (the ultimate, a nova of 8: Darkness for everyone near, invisible for 2 s; 1.5 / 1.6 / 1.5 s; Night Strikes follows): sunk low with the eyes shut over a seal before the chest as the column of smoke rises round him (0.3 s); the seal raised slowly over his head, the chest lifted and the head tipped back into the smoke (0.9 s), trembling; the eyes open sharp at 1.25 s, and at 1.40 s (hit, tick 30) the seal is torn apart and both arms swept down and out as he drops into the deepest crouch: the darkness spreads and he is gone; unseen in the dark he coils low and turned to his right, the blade cocked back at his shoulder (2.5 s, cast at 2.95 s, tick 61: Night Strikes starts here); up into his crouch by 4.5 s if nothing follows.",
+        "length": 4.5,
+        "class": "ultimate",
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.nf_seal",
+            "ease": "easeOutCubic",
+            "face": {
+              "eyes": 2,
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.5,
+            "pose": "tob.nf_seal"
+          },
+          {
+            "t": 0.95,
+            "pose": "tob.nf_raise",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 1.25,
+            "pose": "tob.nf_raise",
+            "face": {
+              "eyes": 8,
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.32,
+            "pose": "tob.nf_raise"
+          },
+          {
+            "t": 1.4,
+            "pose": "tob.nf_sweep",
+            "ease": "easeInQuad",
+            "marker": "hit;vfx:nightfall",
+            "sound": "factionclash:hero.tobimaru_usugumo.nightfall_strike",
+            "face": {
+              "mouth": 4
+            }
+          },
+          {
+            "t": 1.65,
+            "pose": "tob.nf_sweep",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 2.5,
+            "pose": "tob.nf_coil",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 2.95,
+            "pose": "tob.nf_coil",
+            "marker": "cast"
+          },
+          {
+            "t": 3.5,
+            "pose": "tob.nf_coil"
+          },
+          {
+            "t": 4.5,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ],
+        "layers": [
+          {
+            "primitive": "oscillate",
+            "params": {
+              "bones": {
+                "forearm_r": [
+                  1.0,
+                  0,
+                  0
+                ],
+                "forearm_l": [
+                  1.0,
+                  0,
+                  0
+                ],
+                "chest": [
+                  0.6,
+                  0,
+                  0
+                ]
+              },
+              "period": 0.1,
+              "window": [
+                0.95,
+                1.0,
+                1.25,
+                1.32
+              ]
+            }
+          }
+        ]
+      },
+      "phase.2": {
+        "description": "Phase 2 (inside the 1.0 s transition, '...You see me? Then see three.'): the hands snap together in a seal before the chest (0.15 s, the hand seal's two snaps), raised before his face as the knees sink (0.3-0.55 s), then torn apart with the arms flung wide as the smoke bursts round him (0.65 s); back in his crouch by 0.9 s.",
+        "length": 0.9,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.15,
+            "pose": "tob.sc_seal1",
+            "ease": "easeOutCubic",
+            "sound": "factionclash:hero.tobimaru_usugumo.hand_seal"
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.sc_seal2",
+            "ease": "easeOutQuad"
+          },
+          {
+            "t": 0.55,
+            "pose": "tob.sc_seal2"
+          },
+          {
+            "t": 0.65,
+            "pose": "tob.sc_burst",
+            "ease": "easeOutQuad",
+            "marker": "vfx:smoke_burst"
+          },
+          {
+            "t": 0.9,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "phase.3": {
+        "description": "Phase 3 (inside the 1.2 s transition, 'No more hiding.'): the left hand hooks the cloth mask at his chin (0.25 s) and pulls it down to his neck (0.5 s, the cloth sound), the head coming up; his face bared for the first time, the chin up (0.7 s); back in his crouch by 1.1 s. The phase look hides the mask and shows it pulled down (headwear/half_mask_down), which this clip raises to the mask's place and drags down.",
+        "length": 1.1,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "tob.p3_grab",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.25,
+            "pose": "tob.p3_grab",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.p3_grab",
+            "sound": "factionclash:hero.tobimaru_usugumo.mask_pull"
+          },
+          {
+            "t": 0.5,
+            "pose": "tob.p3_pull",
+            "ease": "easeInQuad"
+          },
+          {
+            "t": 0.7,
+            "pose": "tob.p3_reveal",
+            "ease": "easeOutQuad",
+            "face": {
+              "eyes": 8,
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.85,
+            "pose": "tob.p3_reveal"
+          },
+          {
+            "t": 1.1,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "intro": {
+        "description": "Intro (code 16, 'Leave. This is the only warning.'): the dip (0.12 s) and the spring, the arms swept up (0.2 s), tucked tight at the top (0.38 s, the falling rush), the legs reaching down as he drops (0.52 s) into a crouch with the left hand on the ground and the blade up behind him, the head down (0.6 s, the soft landing); the head comes up, the eyes on the challenger (1.0 s); up into his crouch by 1.5 s.",
+        "length": 1.5,
+        "planted": false,
+        "steps": true,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.12,
+            "pose": "tob.in_dip",
+            "ease": "easeOutQuad"
+          },
+          {
+            "t": 0.2,
+            "pose": "tob.in_spring",
+            "root": [
+              0,
+              5.0,
+              0
+            ],
+            "ease": "easeOutQuad",
+            "sound": "factionclash:hero.tobimaru_usugumo.intro"
+          },
+          {
+            "t": 0.38,
+            "pose": "tob.in_tuck",
+            "root": [
+              0,
+              11.0,
+              0
+            ],
+            "ease": "easeOutQuad"
+          },
+          {
+            "t": 0.52,
+            "pose": "tob.in_reach",
+            "root": [
+              0,
+              5.0,
+              0
+            ],
+            "ease": "easeInQuad"
+          },
+          {
+            "t": 0.6,
+            "pose": "tob.in_land",
+            "ease": "easeInQuad",
+            "marker": "vfx:land_dust"
+          },
+          {
+            "t": 0.8,
+            "pose": "tob.in_land"
+          },
+          {
+            "t": 1.0,
+            "pose": "tob.in_look",
+            "ease": "easeInOutSine",
+            "face": {
+              "eyes": 8,
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.15,
+            "pose": "tob.in_look"
+          },
+          {
+            "t": 1.32,
+            "pose": "tob.in_rise",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 1.5,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "victory": {
+        "description": "Victory (code 20, '...Gone.'): the blade flicked down clean at his right side (0.25 s), up out of the crouch, standing tall and turned half away with both blades lowered (0.6 s), a cold glance back over his right shoulder with half-lidded eyes (1.0 s) and a quiet 'hm' (1.2 s); back in his crouch by 2.0 s. Feet planted.",
+        "length": 2.0,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.25,
+            "pose": "tob.vi_flick",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.6,
+            "pose": "tob.vi_stand",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 1.0,
+            "pose": "tob.vi_glance",
+            "ease": "easeInOutSine",
+            "face": {
+              "eyes": 1,
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.2,
+            "sound": "factionclash:hero.tobimaru_usugumo.hm"
+          },
+          {
+            "t": 1.45,
+            "pose": "tob.vi_glance",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 2.0,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "taunt": {
+        "description": "Taunt (code 14, '{player}. You're loud.'): risen a little out of the crouch with the kunai levelled at the enemy's face at arm's length (0.3 s), a quiet 'hm' (0.6 s) and a slow shake of the head with half-lidded eyes (0.7-1.1 s); back in his crouch by 1.5 s. Feet planted.",
+        "length": 1.5,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.ta_point",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.6,
+            "pose": "tob.ta_point",
+            "sound": "factionclash:hero.tobimaru_usugumo.hm",
+            "face": {
+              "eyes": 1,
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.15,
+            "pose": "tob.ta_point",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.5,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ],
+        "layers": [
+          {
+            "primitive": "oscillate",
+            "params": {
+              "bones": {
+                "neck": [
+                  0,
+                  9,
+                  0
+                ]
+              },
+              "period": 0.36,
+              "window": [
+                0.65,
+                0.7,
+                1.05,
+                1.12
+              ]
+            }
+          }
+        ]
+      },
+      "last_stand": {
+        "description": "Last stand (when he cannot get away): bent over and breathing hard with the forearms on his thighs and the blades hanging (0.3-0.8 s), then set low and wide again with the reversed blade raised before his face and the kunai forward (1.1 s); back in his crouch by 1.6 s. Feet planted.",
+        "length": 1.6,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 2,
+              "cheeks": 2
+            }
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.ls_bent",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.8,
+            "pose": "tob.ls_bent"
+          },
+          {
+            "t": 1.1,
+            "pose": "tob.ls_ready",
+            "ease": "easeInOutSine",
+            "face": {
+              "eyes": 8,
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.25,
+            "pose": "tob.ls_ready"
+          },
+          {
+            "t": 1.35,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.6,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ],
+        "layers": [
+          {
+            "primitive": "oscillate",
+            "params": {
+              "bones": {
+                "chest": [
+                  2.5,
+                  0,
+                  0
+                ],
+                "neck": [
+                  -2,
+                  0,
+                  0
+                ]
+              },
+              "period": 0.3,
+              "window": [
+                0.3,
+                0.35,
+                0.75,
+                0.8
+              ]
+            }
+          }
+        ]
+      },
+      "escape": {
+        "description": "Escape (over the run, '...Another night.'): a smoke pellet flicked down behind him with the left hand and a glance back over the shoulder (0.15-0.3 s), then the arms back into the run by 0.6 s. Upper body only.",
+        "length": 0.6,
+        "bones": [
+          "waist",
+          "chest",
+          "neck",
+          "arm_*",
+          "forearm_*",
+          "hand_*"
+        ],
+        "plays_over": "move.run",
+        "settle_to": "move.run",
+        "planted": false,
+        "secondary": false,
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.15,
+            "pose": "tob.es_throw",
+            "ease": "easeOutCubic",
+            "marker": "vfx:smoke_puff"
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.es_throw"
+          },
+          {
+            "t": 0.6,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "personal.1": {
+        "description": "Idle quirk, the scarf adjust: the right hand comes up to the wrap round his neck and tugs it higher while the left hand smooths the front tail (0.5 s), the head tipped down into it (1.0 s), a last tug (1.4 s) and the hands back down by 2.4 s.",
+        "length": 2.4,
+        "bones": [
+          "waist",
+          "chest",
+          "neck",
+          "arm_*",
+          "forearm_*",
+          "hand_*",
+          "scarf_tail_r"
+        ],
+        "plays_over": "move.idle",
+        "settle_to": "move.idle",
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.5,
+            "pose": "tob.q_scarf",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 1.0,
+            "pose": "tob.q_scarf2",
+            "ease": "easeInOutSine",
+            "face": {
+              "eyes": 1,
+              "mouth": 0
+            }
+          },
+          {
+            "t": 1.2,
+            "pose": "tob.q_scarf",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 1.4,
+            "pose": "tob.q_scarf2",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 1.7,
+            "pose": "tob.q_scarf2",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 2.4,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ]
+      },
+      "personal.2": {
+        "description": "Idle quirk, the crouching scan: down in a low squat on the spot (0.6 s), leaning forward with the right hand shading his eyes and the left forearm on the knee, the head turning slowly from his right to his left (0.8-2.2 s), and up again by 2.8 s. Feet planted.",
+        "length": 2.8,
+        "plays_over": "move.idle",
+        "settle_to": "move.idle",
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.6,
+            "pose": "tob.q_crouch",
+            "ease": "easeInOutSine",
+            "face": {
+              "eyes": 8,
+              "mouth": 0
+            }
+          },
+          {
+            "t": 2.2,
+            "pose": "tob.q_crouch",
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 2.8,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ],
+        "layers": [
+          {
+            "primitive": "oscillate",
+            "params": {
+              "bones": {
+                "neck": [
+                  0,
+                  26,
+                  0
+                ]
+              },
+              "period": 1.4,
+              "window": [
+                0.7,
+                0.8,
+                2.1,
+                2.2
+              ]
+            }
+          }
+        ]
+      },
+      "personal.3": {
+        "description": "Idle quirk, the kunai flip: the left forearm comes up before his shoulder (0.3 s) and a spare kunai slides out of the sleeve into his fingers (0.5 s, the twirl's whirr); tossed up turning once over and caught (0.7-1.1 s), tossed again (1.2-1.6 s), then slid back into the sleeve (1.85 s) and the arm down by 2.4 s.",
+        "length": 2.4,
+        "bones": [
+          "waist",
+          "chest",
+          "neck",
+          "arm_*",
+          "forearm_*",
+          "hand_*",
+          "sleeve_kunai"
+        ],
+        "plays_over": "move.idle",
+        "settle_to": "move.idle",
+        "keys": [
+          {
+            "t": 0,
+            "pose": "@stance"
+          },
+          {
+            "t": 0.05,
+            "face": {
+              "mouth": 0
+            }
+          },
+          {
+            "t": 0.3,
+            "pose": "tob.q_toss",
+            "ease": "easeOutCubic"
+          },
+          {
+            "t": 0.5,
+            "pose": "tob.q_out",
+            "ease": "easeOutQuad",
+            "sound": "factionclash:hero.tobimaru_usugumo.kunai_twirl"
+          },
+          {
+            "t": 0.7,
+            "pose": "tob.q_out"
+          },
+          {
+            "t": 0.9,
+            "pose": "tob.q_up",
+            "ease": "easeOutQuad"
+          },
+          {
+            "t": 1.1,
+            "pose": "tob.q_out",
+            "ease": "easeInQuad"
+          },
+          {
+            "t": 1.2,
+            "pose": "tob.q_out"
+          },
+          {
+            "t": 1.4,
+            "pose": "tob.q_up",
+            "ease": "easeOutQuad"
+          },
+          {
+            "t": 1.6,
+            "pose": "tob.q_out",
+            "ease": "easeInQuad"
+          },
+          {
+            "t": 1.65,
+            "pose": "tob.q_out"
+          },
+          {
+            "t": 1.85,
+            "pose": "tob.q_toss",
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 2.4,
+            "pose": "@stance",
+            "ease": "easeInOutSine"
+          }
+        ],
+        "layers": [
+          {
+            "primitive": "spin",
+            "params": {
+              "bones": {
+                "sleeve_kunai": [
+                  360,
+                  0,
+                  0
+                ]
+              },
+              "t0": 0.7,
+              "t1": 1.1,
+              "ease": "linear"
+            }
+          },
+          {
+            "primitive": "spin",
+            "params": {
+              "bones": {
+                "sleeve_kunai": [
+                  -360,
+                  0,
+                  0
+                ]
+              },
+              "t0": 1.2,
+              "t1": 1.6,
+              "ease": "linear"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

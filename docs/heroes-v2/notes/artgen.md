@@ -5421,3 +5421,214 @@ nothing built or rendered calls, and `render/scene.py` and `render/hero_previews
 - **The banner's procedural sway** (`back/standard`'s chain) adds to `phase.3`'s keys in game; a look in the client.
 - Not run here (Gradle and Java are off limits in this task): the Java suites (`HeroAssetsTest`, `BuiltinHeroesTest`,
   `verifyHeroAssets`), GameTests, the in-game and campaign checks (gates 3 and 5), and the jar.
+
+## C4: Tobimaru Usugumo (2026-12-02)
+
+HEROES_V2.md 15.2 row C4, Tobimaru's half (Ilsabet's is above). This adds his source file, his art, his signature
+animations and the pieces he needed. His kit is the slice fixture's
+(`src/test/resources/heroes/slice/tobimaru_usugumo.json`, copied field for field; his server definition belongs to the
+engine side). He has one body for good (the owner's rule, HEROES_V2 3.6): **adult, male, slim build, drawn at 98%**
+(SLICE_PLAN 3.6), 52 px tall (1.78 blocks). Every preview shows him only in that body. He has no tail. No hit tick,
+marker or timing file of an existing clip changed: the libraries, `_fallback`, Natsuho, Hinae, Benika, Yugen, Kagenori,
+Ambrose, Ilsabet, the test rig, the Wither and the Ender Dragon build and preview byte for byte as before, and his
+animation and timing files are new.
+
+### What exists
+
+| Path | What |
+|---|---|
+| `herosrc/heroes/tobimaru_usugumo.hero.json` | the source: the kit, `art` (body, palette, parts, face with two overrides, the reversed short blade and the kunai, phase looks) and `animations` (style `twin_blades`, blink `calm`, 58 poses of his own, 19 signatures) |
+| `herosrc/parts/headwear/half_mask_down.json` | new: the cloth half mask pulled down round his neck, worn with `"phase": 3` over the mask (below) |
+| `herosrc/parts/accessories/sleeve_kunai.json` | new: a spare kunai hidden inside his left forearm, for his kunai flip (below) |
+| generated | `geo/hero` (65 bones of the 100 budget, 173 cubes of the 300, 82 of the 130 beyond the fine distance), `textures/entity/hero` (256x128 texture and glow mask; no `_p2` texture: nothing of his changes colour), `heroes/*.visual.json`, `animations/hero/tobimaru_usugumo.animation.json`, `data/factionclash/hero_timings/tobimaru_usugumo.json` |
+| `render/hero_previews.py` | a climber II's climb down in the acrobat's locomotion film; his captions (`OWN_CAPTIONS`) |
+| `tests/test_tobimaru.py` | 14 tests (below) |
+
+### His look
+
+The quiet ash ninja of the sample outfit (G6a-c): short dark-navy hair in a high ponytail tied with red, the navy cloth
+half mask over his mouth and jaw, the long red scarf (his only colour), a navy wrap top, wrapped trousers with ash
+wraps, ash arm guards with steel rims, split-toe boots, the faction sash and the kunai holster on his right thigh. The
+reversed short blade rides across the small of his back when carried; the kunai is in his left hand only while the
+weapon is drawn. The palette is SLICE_PLAN 3.6's (`primary` navy #1E2740, `secondary` scarf red #B3262E, `accent` ash
+#4A4E57, `metal` steel #AEB4BE, `leather` #2A2E38 for the boots and the holster; no glow colour: nothing of his glows).
+Face: `narrow` eyes, no lashes, no flick, `straight` brows, the `small` mouth; blink `calm`. Two overrides fit a lone
+wolf of few words: his `happy` is a rare faint smile with open eyes (no happy squint), and his `angry` a silent glare
+(angry eyes over a level mouth, never a shout).
+
+- **Phase 2** (60%): no change of look. The kit gives phase 2 a hand seal and smoke, which are its clip's (and the
+  engine's `vfx:smoke_burst`); its new moves (the decoys) are the change.
+- **Phase 3** (25%): he pulls the mask down: the phase look hides the mask (`mask`, `fine_mask`) and shows it lowered
+  round his neck (below), so his mouth shows for the first time. His eyes do not glow (the kit names only the mask, and
+  a glow would break the one colour he allows himself).
+
+**The lowered mask** (`headwear/half_mask_down`). A phase look's hide works from the first tick of the phase, so a
+mask merely hidden in phase 3 would vanish on `phase.3`'s first tick, before his hand reaches it. The new part is the
+same navy band pulled down round his neck: a loose ring under the chin (its top 0.1 px under the head's bottom face,
+its sides 0.45 px thick and 3.8 px out from the neck's centre, so a scarf's wrap stays inside it at any head turn), a
+front panel hanging lower where it was pulled, a fold and a knot. Head-local (offset `head_y`), on its own bone
+`mask_down` (`p3_mask_down`, shown from phase 3) under `head` with its pivot at the ring's centre, so it turns with the
+head and a scale key grows it evenly; behind the face plane at rest (the clear-face rule holds). `phase.3` raises it to
+where the half mask sits (position (0, 1.3, 0.5), scale (1.40, 1.36, 1.47): its front lands within 0.4 px of the mask's)
+and his left hand drags it down to its rest by 0.5 s. It `requires` `headwear/half_mask`; 5 cubes.
+
+**The sleeve kunai** (`accessories/sleeve_kunai`). His kit's third idle quirk twirls a kunai, but his drawn kunai is the
+weapon's (`weapon_l`), which an idle (weapon sheathed) never shows, and the kunai part carries no sheathed copy. The new
+part is a spare kunai (point, wrapped grip, ring) on its own bone under `forearm_l`, lying entirely inside the forearm
+at rest, point toward the wrist, its lengths a share of the forearm so it stays inside on every base (lint, and a test
+on four bases). `personal.3` slides it out point first until its grip is in his fist (position y -5.85 along the
+forearm), tosses it a hand's length up turning once over (a `spin` layer, unwound by a pre/post key) and catches it,
+twice, and slides it back. 3 cubes.
+
+He keeps the approved scarf (`accessories/scarf`, tail 12); its two tails are a declared chain, so in game the engine's
+procedural sway swings them (the previews draw them at rest).
+
+Navy against the others: his two largest colour regions (the navy clothes, the navy hair) differ from the other slice
+heroes' by delta-E 13.5-78.4 and 4.7-86.5 (the closest pairs: his hair against Kagenori's near-black hair, 4.7, and his
+navy against Hinae's black hair, 13.5); his archetype (ninja) is his own, so `check` gives no NOTE. Front and side
+silhouettes at 4x overlap 0.58 (Yugen) to 0.80 (Ilsabet) with the seven (the NOTE is at 0.90).
+
+### Signature animations
+
+His own file has the 19 signatures; the twin_blades library and the core cover the rest: his basic string `attack.1-3`
+(backhand slash, kunai stab and slash, the whirl), the guard, the locomotion, the hurt and the death. Each move's clip
+has the kit's frames to the tick: the `hit` on the release and a `cast` on the active part's last tick; Night Strikes
+(the ultimate's followup, a combo of 4) has a `hit` on each strike, 5 ticks apart (MovePlan takes the markers as the
+form's hit ticks when the counts match).
+
+| Clip | Length | Class | Server frames (ticks) | What happens |
+|---|---|---|---|---|
+| `move.kunai_fan` | 0.9 s | light | 8 / 4 / 8 | the hips and chest wind to his right as the knees sink, the left hand drawn across to his right shoulder with the kunai cocked back; unwound and whipped out flat at chest height (`hit` 8, three kunai in a fan, `kunai_throw`), carried on out to his left front (`cast` 11) |
+| `move.shadow_step` | 1.6 s | heavy | 16 / 2 / 16 | low with the head bowed over a hand seal before the chest, trembling (the tell, the server's smoke puff); he drops into the smoke, arms swept back and wide (`hit` 16: invisible), `cast` 17; still low as the arms come in (Backstab starts here) |
+| `move.backstab` | 0.9 s | light | 8 / 2 / 10 | Shadow Step's followup, starting on its pose: up behind the target, the right fist raised beside his head with the reversed blade pointing down and forward, the left hand reaching to seize a shoulder; the blade driven down into the back before him (`hit` 8, `backstab` a tick before), `cast` 9, torn out |
+| `move.smoke_bomb` | 1.8 s | area | 20 / 2 / 16 | the left hand dips to a pouch at his hip, holds the pellet up before his face while the fuse hisses (the tell); dropped into a deep squat with the fist slammed to the ground (`hit` 20: the burst, the server's), `cast` 21; the hop back with the knees tucked high (root +6 px; the server carries him 5 blocks), down soft on deep knees |
+| `move.shadow_clones` | 1.7 s | heavy | 16 / 4 / 16 | a seal before the chest raised before his face as the knees sink, trembling (the tell); torn apart with both arms flung wide as the decoys step out of him (`hit` 16, `clones`), held (`cast` 19) |
+| `move.log_swap` | 0.7 s | light | 8 / 2 / 6 | a flinch inward; the hop back with the knees tucked and both blades crossed before his face (`hit` 8, `log_swap`: the decoy stays), `cast` 9, down in a low crouch |
+| `move.shadow_dash` | 2.5 s | heavy | 16 / 6 / 30 | a quick seal, a sprinter's crouch pitched far forward with the blade trailing (the tell); the dash, one long stride frozen in the air with the right arm thrown across his front (`hit` 16, `dash_slice`), the cut carried through on the other stride, the brake on deep knees (`cast` 21: a string's next dash starts here); after the last, his weak point: down on the right knee (the `kneel` sound, the move's `end`), the blade arm across the front knee, the head bowed, panting; up, the right foot set back on its spot |
+| `move.night_strikes` | 1.6 s | light | 8 / 16 / 10, hits 8, 13, 18, 23 | Nightfall's followup, starting on its pose: he reappears with a backhand cut from his right to his left, the kunai drawn back and stabbed in, a rising backhand cut from low left to high right, both blades raised and plunged down together on deep knees; a `blade_swish` a tick before each |
+| `ultimate` | 4.5 s | ultimate | 30 / 32 / 30 | Nightfall: sunk low with the eyes shut over a seal before the chest while the smoke column rises; the seal raised slowly over his head, trembling; the eyes open sharp at 1.25 s, and the seal torn apart as both arms sweep down and out and he drops into the deepest crouch (`hit` 30: darkness, he vanishes; `nightfall_strike`); unseen, he coils low turned to his right, the blade cocked at his shoulder (`cast` 61: Night Strikes starts here) |
+| `phase.2`, `phase.3` | 0.9, 1.1 s | - | - | inside the 1.0 s and 1.2 s transitions: the hand seal (`hand_seal`) raised before his face, torn apart as the smoke bursts round him ("...You see me? Then see three."); the left hand hooks the mask at his chin and drags it down to his neck (`mask_pull`), the chin up, the face bared ("No more hiding.") |
+| `intro` | 1.5 s | - | - | "drops from above into a crouch" (the start rule keeps the clip's first frame on his stance): the dip, the spring (root +5 px, the `intro` sound), tucked tight at the top (+11), the legs reaching down, the landing in a crouch with the left hand on the ground and the blade up behind (`vfx:land_dust`), the head up, eyes on the challenger ("Leave. This is the only warning.") |
+| `victory`, `taunt` | 2.0, 1.5 s | - | - | the blade flicked down clean, standing tall and turned half away, a cold glance back over his shoulder and a quiet `hm`; the kunai levelled at the enemy's face, an `hm` and a slow shake of the head ("You're loud.") |
+| `last_stand`, `escape` | 1.6, 0.6 s | - | - | bent over panting with the forearms on his thighs, then set low and wide with the reversed blade raised before his face; over the run, a smoke pellet flicked down behind him and a glance back ("...Another night."): upper body only |
+| `personal.1-3` | 2.4, 2.8, 2.4 s | - | - | the scarf adjust (the wrap tugged up, the head tipped into it); the crouching scan (a low squat on his idle spots, a hand shading his eyes, the head turning slowly from right to left); the kunai flip (the sleeve kunai, above; `kunai_twirl`) |
+
+- **He escapes** (SLICE_PLAN 3.6: a lone wolf owes nobody his death), so he has an `escape` clip, as Natsuho and Yugen.
+  **No `ultimate.loop`**, as for the others.
+- **Followups that never play alone** start where their move leaves him (as Benika's Crash Waves): Backstab on Shadow
+  Step's low pose at the end of its active part, Night Strikes on Nightfall's coil at its `cast`; a test compares every
+  bone both key within 2 degrees (the baked hair and sleeves aside). Shadow Dash follows itself from its brake.
+- **Invisible while it plays**: Shadow Step's recovery, Backstab (inside the 3 s of invisibility) and Nightfall's active
+  part play while he is unseen; they are animated in full all the same (a decoy copies him 2 ticks late, A4).
+- **Markers**: the client sounds of SOUND.md 4.7 are markers in the clips their slots name: the client releases of
+  Kunai Fan, Backstab, Shadow Clones, Log Swap, Shadow Dash and Nightfall (`nightfall_strike` is a swing, a client
+  sound), one `blade_swish` per Night Strike, Shadow Dash's `end` (`kneel`), both phases (`hand_seal`, a wind-up-kind
+  sound in phase 2's client slot, marked as Ilsabet's `rally` is: the client's keyframe handler plays a marker whatever
+  its kind), the intro, the kunai twirl and his `hm` emote (the victory and the taunt). Smoke Bomb's burst (heavy), the
+  wind-ups, the impacts, Unseen's puff and his invisible steps are the server's.
+- **Faces**: every clip keys `face_ctrl`; the moves key the mouth and leave the eyes to the mood (the wind-up's focused
+  eyes); Nightfall closes them over the seal and opens them sharp before the release. Until phase 3 the mask hides the
+  mouth frames.
+- **Rules**: every own clip passes the quality rules on all six bases (no foot slides, planted feet within 0.5 px, the
+  soles on the ground, the joint limits), and both blades stay clear of his body and above the ground on every tick
+  (`grips.animation_problems`). The arm poses were solved on his own skeleton (the scratch solver of the earlier slice
+  heroes) for grip points and prop directions in the chest's frame; the reversed blade lies along the grip's +z, so its
+  targets give the blade's direction and the solver aims the grip's -z the other way. The legs of every planted pose
+  were solved for his twin_blades stance's sole spots (the stance's knee is 26 degrees: the leg solver now reads it), the
+  kneel for the front sole on its spot and the right knee level with it, the crouching scan on his idle stance's spots.
+  Waypoints where a plain blend failed: the dash's cut carried on out in front of him (the blade had crossed his chest
+  for two ticks between the stride and the brake), the right foot lifted on the way into and out of the kneel and set
+  down before the stance, the intro's halfway rise.
+
+### Generator additions (every other hero builds and previews byte for byte as before)
+
+- **`render/hero_previews.py`**: an acrobat who is also a climber II or III films `climb_idle > climb_down` after the
+  acrobat's set (MOBILITY_AND_WORK 1.4, 15.6: a climber II climbs down faces); Natsuho, a climber I, keeps the acrobat's
+  set exactly. His captions (`OWN_CAPTIONS`).
+- **Parts**: `headwear/half_mask_down` and `accessories/sleeve_kunai` (new). The parts sheets show them; only
+  `previews/parts/head_headwear.png` (the lowered mask, drawn with the mask it requires: the phase look hides that one
+  in game) and `details_accessories.png` (the sleeve kunai's row shows bare forearms: it lies inside them at rest)
+  changed.
+
+### Previews (`docs/heroes-v2/previews/heroes/tobimaru_usugumo/` and `heroes/lineup.png`)
+
+His set, as the others', with a hand-written README: `turnaround.png`, `faces.png`, `phases.png`, `sheet.png`, a GIF per
+move (Shadow Clones and Log Swap in phase 2, Shadow Dash in phase 3, their first kit phases; Backstab after Shadow Step
+and Night Strikes after Nightfall, the only way they play), `ultimate.gif` (with Night Strikes), `string.gif`,
+`moments.gif`, `idles.gif` and `locomotion.gif` (walk > run, the acrobat's jumps, air jump, wall kick, landing roll, climb
+and mantle, and the climber II's climb down). The lineup now has him between the Wither and Yugen (alphabetical), at 1.78
+blocks.
+
+### Tests (596 -> 610: `tests/test_tobimaru.py`, 14)
+
+- His one body: adult, male, slim, 98, no phase changes it, no tail; the kit is the fixture's; the budgets.
+- Every move's and the ultimate's frames equal the kit's (Night Strikes' four strikes at ticks 8, 13, 18, 23), the
+  `visual.json` move list is the kit's in its order, and `assets.check_frames` passes on the written chain.
+- His own clips pass every rule on every base (the 19, with `escape`, no `ultimate.loop`); both blades clear of his body
+  on every tick.
+- Backstab and Night Strikes start on the pose their move leaves him in.
+- The lowered mask: hidden before phase 3 and shown from it while the mask is hidden; under the chin and behind the face
+  plane at rest; `phase.3` starts it raised to the mask's place and size and ends it at rest.
+- The sleeve kunai: inside the forearm at rest on four bases; out past the fingers and turning in the flip; back at rest
+  at the end.
+- Every client slot has its marker (four swishes in Night Strikes), no server slot is a marker; `face_ctrl` in every
+  clip, his happy and angry faces, the eyes shut over Nightfall's seal.
+- The previews: his locomotion (the climb down; a climber I has none), his clips' phases and followups, his captions, the
+  lineup.
+
+Sabotage (each restored afterwards, every file byte for byte): Night Strikes' third strike a tick late fails
+`test_move_frames_equal_the_kit`; the sleeve kunai moved out through the forearm fails `test_the_sleeve_kunai`;
+`phase.3` without the lowered mask raised to the mask's place, and the lowered mask moved in front of the face plane,
+each fail `test_phase_3_pulls_the_mask_down`; no climb down for a climber II fails `test_locomotion_follows_his_traits`;
+Backstab starting from his stance fails `test_followups_start_where_their_move_leaves_him`; the dash's sweep with the
+right arm swung 40 degrees down (`tob.sd_sweep`) fails `test_blades_clear_of_his_body` (the blade 1.7 px into his left
+leg). A first draft of that last case turned the arm 40 degrees the other way and passed, rightly: it lifts the arm away
+from his body and is no defect, so it was replaced. The mask case first failed with an error (a missing track); the test
+now asserts the tracks first, so it fails as a failure.
+
+### Checks run
+
+`herogen build tobimaru_usugumo` (65 bones, 173 cubes, 256x128 texture); `herogen check tobimaru_usugumo` (all of 14.2,
+the tail rule included) OK and `check --all --style` OK (its one NOTE, the test rig's `lunge`, is old); `build --check
+--all` OK (the libraries, `_fallback`, Natsuho, Hinae, Benika, Yugen, Kagenori, Ambrose, Ilsabet, the test rig, the
+Wither and the Ender Dragon build byte for byte as committed; its one NOTE, the Ender Dragon's palette, is old); `lint`
+of his thirteen parts (high_ponytail_long, half_mask, half_mask_down, scarf, wrap_top, trousers, bracers, tabi_boots,
+sash_obi, kunai_holster, sleeve_kunai, short_blade, kunai) on every base: 278 builds and checks, 0 problems;
+`parts-previews` re-rendered (only `head_headwear.png` and `details_accessories.png` changed); `sfxgen check` OK; his
+clips' rules on every base (0 problems) and the blades' body clearance on every tick; `hero-previews tobimaru_usugumo
+--check`, `hero-previews natsuho_komezaki hinae_shirasuzu benika_akagane yugen_kagaribi kagenori_tsurumine
+ambrose_nettlewick ilsabet_frostmere the_wither the_ender_dragon --check` and `hero-previews --lineup --check` OK;
+`anim-previews --locomotion --check` OK; all seven sabotage cases (above), each restored byte for byte; the Python
+suite, 610 tests, OK. `anim-previews --core` and `--styles`, `render-previews` and `icons --check` were not rerun:
+nothing they read changed (the one shared file, `render/hero_previews.py`, is read only by the hero previews and the
+tail rule, both checked above).
+
+### Decisions
+
+1. **His kit is the fixture's verbatim** (as the other slice heroes').
+2. **The lowered mask is a phase part over the mask**, not a hidden mask: a phase look hides from the phase's first
+   tick, so the mask would vanish before his hand reaches it; `phase.3` raises the lowered band to the mask's place and
+   drags it down.
+3. **A spare kunai in the sleeve** for the kunai flip, not the weapon's kunai (hidden in an idle) nor a prop that
+   follows the hand with dense keys: hidden inside the forearm, it needs no follow solve and nothing shows at rest.
+4. **No phase-2 look and no glow**: the kit gives phase 2 only its clip's seal and smoke, and phase 3 only the mask.
+5. **The approved scarf is kept** (`accessories/scarf`); its tails are left to the engine's procedural sway, not keyed.
+6. **The intro jumps and drops into its crouch** from his stance: the start rule keeps the first frame on the stance.
+7. **Followups start on their move's pose**, so the chains play without a pop.
+
+### Open items
+
+- **Engine side**: his definition in `data/factionclash/heroes/` (the fixture's fields); the `last_stand` and `escape`
+  action codes (6.13); his `vfx:` markers (`kunai_fan`, `smoke_vanish`, `backstab`, `smoke_bomb`, `clones`, `log_swap`,
+  `dash_slash`, `night_strike`, `nightfall`, `smoke_burst`, `land_dust`, `smoke_puff`).
+- **The phase-3 flash**: the lowered mask's bone shows and the mask hides the moment the phase becomes 3, while
+  `phase.3` starts with the band raised over his mouth; for the action's 2-tick blend his mouth shows bare. As Kagenori's
+  helmet, the engine can set the phase bit a tick after it sends the clip if it shows in game.
+- **Followup films**: Shadow Dash follows itself (up to four), and the shared films leave a move's followup of itself
+  out, so no film chains the dashes; in game the next dash starts at the brake (`cast` 21).
+- **The scarf** sways only by the engine's procedural lag in game; a longer, chained scarf tail that trails in the clips
+  would be a new part (left: the approved look keeps `accessories/scarf`).
+- **In game**: the lowered mask turning with his head over the scarf, the sleeve kunai's toss, and the invisible moves'
+  decoys copying the clips want a look in the client.
+- Not run here (Gradle and Java are off limits in this task): the Java suites (`HeroAssetsTest`, `BuiltinHeroesTest`,
+  `verifyHeroAssets`), GameTests, the in-game and campaign checks (gates 3 and 5), and the jar.
