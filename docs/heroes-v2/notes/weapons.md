@@ -559,8 +559,9 @@ The weapon must read as its class in close-up, at lineup scale and at fight dist
 - **Face to the camera** (PROPOSED until T4 back-tests it): each cue's drawn width, the narrow side of its projected
   outline, at least 2.0 px times the hero's scale in K15's frames (3/4 front) and in the stowed carry from 3/4 back.
   This catches a flat head turned edge-on, which the model-space width (K9) passes (head plane, 2.1).
-- **The scabbard does not outdraw the weapon**: a scabbard that stays on the body while the weapon is drawn has a
-  projected area at most the weapon's visible area at 3/4, or a value within 15 of the outfit next to it.
+- **Recommended, not a floor: the scabbard does not outdraw the weapon**: a scabbard that stays on the body while
+  the weapon is drawn has a projected area at most the weapon's visible area at 3/4, or a value within 15 of the
+  outfit next to it. A NOTE (K16): no made weapon was back-tested on it (1.5), and lesson 6 is judged in review.
 - **Small classes declare a carrier** (2.7), and a fan meets the open-leaf rule.
 - **Recommended, not a floor: two value bands** inside the weapon, at least 25 L* apart (a dark grip and a light head,
   a dark vamplate and a light shaft), so a cue that sits near one backdrop still has a band that reads on it. A NOTE
@@ -585,7 +586,8 @@ The weapon must read as its class in close-up, at lineup scale and at fight dist
 - **Phase looks**: a hero with phases changes the weapon's look in at least one phase (a `phase_glow`, a phase cube
   set, a frost crust). A NOTE, not an error.
 - **The sheathed copy** may make detail cubes fine with `"fine": "sheathed"`, which keeps the LOD count low.
-- Checks: K10 (counts); the quality is the visual review's.
+- Checks: K10 (fewer than three palette slots is a NOTE); the materials, wraps, trims and marks and their quality
+  are the visual review's (V3).
 
 ### W5. Motion that shows the weapon
 
@@ -737,7 +739,8 @@ Each check names its rule, its level and the task that builds it.
 - **K8** (W3; ERROR; T3): the drawn length over H is within the class range, on every base the hero builds.
 - **K9** (W3; ERROR; T3): each `reads.cue` group is non-fine, and its second-largest extent times the hero's scale is
   at least 2.0 px (in model space; K18 measures the drawn width).
-- **K10** (W8; ERROR; T3): the part has at most 30 cubes, at most 12 of them non-fine.
+- **K10** (W8, W4; T3): the part has at most 30 cubes, at most 12 of them non-fine: ERROR. It names fewer than three
+  palette slots: NOTE.
 - **K11** (W5; ERROR; T3): the style has hand poses visible to `grips` (none is an error: the check would pass
   empty); `grips.problems` with this weapon (coplanar faces included); `grips.animation_problems` on every drawn tick
   of the hero's own clips, with the second hand checked on every drawn tick of a `hand: both` weapon except in clips
@@ -1366,6 +1369,9 @@ under the table.
 | O12 | One Ilsabet sheet carries the caption | accepted | 7.2: every sheet showing her carries it |
 | O13 | The demo's id is provisional | accepted | 7.2 and T0: T0 fixes the id and every path |
 | O14 | `sword_plain` wording; T12 skips G8 | accepted | W2 "the 14 made parts"; T12 (as P11) |
+
+The final re-read also matched two rules to their checks: W3's scabbard line is labelled a NOTE (K16), as K16 always
+was, and W4's slot count is a NOTE of K10, the rest of W4 being the review's (V3).
 
 Why three are in part:
 
