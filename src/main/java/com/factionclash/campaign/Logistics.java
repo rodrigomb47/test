@@ -137,16 +137,27 @@ public final class Logistics {
     }
 
     /**
-     * The base's arrows shortage line (arrows.md 6.10): the count and its trend, and what the base does about it. Since
-     * task T9 "the blacksmith fletches" (ahead of swords and armour while the shortage is on), said only while the base
-     * has a living blacksmith.
+     * The base's arrows shortage line (arrows.md 6.10): the count and its trend, and what the base does about it: "the
+     * blacksmith fletches" (task T9; ahead of swords and armour while the shortage is on) while the base has a living
+     * blacksmith, and "the trader buys" (task T11; from the fletchers it meets, and it keeps the flint and feathers)
+     * while it has a living trader, both members of the base whether at home or away.
      */
     public static String arrowShortage(CampaignData data, BaseState b) {
         Ledger arrows = ledger(b, Resource.ARROWS);
         String line = String.format("arrows are running low (%d in the storehouse and quivers at home, %s)", arrows.latest(), forecast(arrows));
-        boolean smith = data.faction(b.faction).roster.values().stream()
-                .anyMatch(r -> r.alive && r.baseId == b.id && r.role == NpcRole.BLACKSMITH);
-        return smith ? line + " - the blacksmith fletches" : line;
+        java.util.List<String> doing = new java.util.ArrayList<>();
+        if (hasLiving(data, b, NpcRole.BLACKSMITH)) {
+            doing.add("the blacksmith fletches");
+        }
+        if (hasLiving(data, b, NpcRole.TRADER)) {
+            doing.add("the trader buys");
+        }
+        return doing.isEmpty() ? line : line + " - " + String.join(", ", doing);
+    }
+
+    /** A living member of the base in this role, by its faction's roster (at home or away). */
+    private static boolean hasLiving(CampaignData data, BaseState b, NpcRole role) {
+        return data.faction(b.faction).roster.values().stream().anyMatch(r -> r.alive && r.baseId == b.id && r.role == role);
     }
 
     /**

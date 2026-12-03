@@ -1,8 +1,11 @@
 package com.factionclash.work;
 
 import com.factionclash.campaign.BaseState;
+import com.factionclash.campaign.FactionState;
+import com.factionclash.campaign.Logistics;
 import com.factionclash.campaign.Report;
 import com.factionclash.logic.Affix;
+import com.factionclash.logic.combat.ArrowRules;
 import com.factionclash.npc.FactionNpc;
 import com.factionclash.npc.ToolKind;
 import com.factionclash.storage.FactionStorage;
@@ -46,6 +49,12 @@ import java.util.function.Predicate;
  * tools better than what the storehouse holds (bread too when food is short), then brings everything home.
  * Villagers gain trading experience and unlock their next offers as with a player; the orbs they drop go to the
  * faction's experience. One trip at most every half day, by day, while the villagers are awake.
+ *
+ * <p>Arrows ({@code docs/design/arrows.md} 5.4, task T11): while the base's arrows (its storehouse and the quivers of
+ * its members at home) are below their target, the trader sets out with an arrow budget fixed at home, what is short of
+ * the target and at most {@link ArrowRules#TRADE_BUY_MAX}, buys plain arrows from one-price offers (a fletcher's 16 for
+ * an emerald) while the budget lasts, and keeps the base's flint and feathers for the blacksmith's arrows instead of
+ * selling them. At the village it spends from that budget: it never looks at the storehouse from afar.
  */
 public class TraderJob extends Job {
     enum State { PLAN, TRAVEL, TRADE, RETURN }
@@ -98,6 +107,11 @@ public class TraderJob extends Job {
     private final Set<Item> villageBuys = new HashSet<>();
     /** This trip's totals by item name: goods sold and goods bought. */
     private final Map<String, Integer> sold = new LinkedHashMap<>(), bought = new LinkedHashMap<>();
+    /**
+     * Plain arrows still to buy on this trip (arrows.md 5.4): set at home before it sets out, from the base's arrows as
+     * it sees them there, lowered by each purchase, zero once home. Saved (absent: 0, the next plan sets it).
+     */
+    private int arrowBudget;
 
     public TraderJob(FactionNpc npc) {
         super(npc);
@@ -111,8 +125,14 @@ public class TraderJob extends Job {
 
     @Override
     public String workplaceInfo() {
-        return village == null ? "No village to trade with" : "Trading with the village at " + village.toShortString()
-                + (villageBuys.isEmpty() ? "" : " (it buys " + villageBuys.size() + " kinds of goods)");
+        return (village == null ? "No village to trade with" : "Trading with the village at " + village.toShortString()
+                + (villageBuys.isEmpty() ? "" : " (it buys " + villageBuys.size() + " kinds of goods)"))
+                + (arrowBudget > 0 ? ", to buy up to " + arrowBudget + " arrows" : "");
+    }
+
+    /** The plain arrows it may still buy on this trip (arrows.md 5.4): 0 between trips and at or above the target. */
+    public int arrowBudget() {
+        return arrowBudget;
     }
 
     @Override
@@ -161,24 +181,10 @@ public class TraderJob extends Job {
         if (!atStorage()) {
             return;
         }
-        unloadNow();
-        // pack the surplus: what this village bought last time, or every good worth selling on a first visit
-        int kinds = 0;
-        boolean rationing = com.factionclash.campaign.Logistics.rationing(b);
-        for (Map.Entry<Item, Integer> e : SELL.entrySet()) {
-            Item item = e.getKey();
-            if (kinds >= PACK_KINDS || !villageBuys.isEmpty() && !villageBuys.contains(item)
-                    || rationing && item.components().has(net.minecraft.core.component.DataComponents.FOOD)) {
-                continue;
-            }
-            int spare = FactionStorage.count(level(), b, s -> s.is(item)) - e.getValue();
-            if (spare >= 8 && takeFromStorage(s -> s.is(item), Math.min(PACK_EACH, spare)) > 0) {
-                kinds++;
-            }
-        }
-        takeFromStorage(s -> s.is(Items.EMERALD), 64 * 3);
+        packForTrip(b);
         if (Inv.count(npc.inventory(), s -> !isProvision(s)) == 0) {
             status("Nothing to trade: no surplus goods or emeralds", "Idle");
+            arrowBudget = 0;
             lastTrip = now() - TRIP_INTERVAL / 2;
             waitFor(1200);
             return;
@@ -189,6 +195,38 @@ public class TraderJob extends Job {
         current = null;
         tripStarted = now();
         state = State.TRAVEL;
+    }
+
+    /**
+     * At the storehouse, setting out: unloads, fixes the trip's arrow budget from the base's arrows as it sees them here
+     * (the storehouse and the quivers of the members at home, {@code Logistics.measure}: one measure for the
+     * blacksmith, the shortage line and the trader, arrows.md 3.4) against {@link Logistics#arrowTarget()}, at most
+     * {@link ArrowRules#TRADE_BUY_MAX}, then packs the surplus (what this village bought last time, or every good worth
+     * selling on a first visit; no food while rationing) and up to 192 emeralds. While the base's arrows are below the
+     * target (a budget above 0) it packs no flint or feathers: they are the blacksmith's arrows (arrows.md 5.4).
+     * Unloading first leaves what it carried home, the arrows it bought too, in the storehouse instead of taking it on
+     * the next trip.
+     */
+    public void packForTrip(BaseState b) {
+        unloadNow();
+        arrowBudget = ArrowRules.tradeBudget(Logistics.measure(level(), data(), b, Logistics.Resource.ARROWS),
+                Logistics.arrowTarget(), ArrowRules.TRADE_BUY_MAX);
+        boolean fletching = arrowBudget > 0;
+        int kinds = 0;
+        boolean rationing = Logistics.rationing(b);
+        for (Map.Entry<Item, Integer> e : SELL.entrySet()) {
+            Item item = e.getKey();
+            if (kinds >= PACK_KINDS || !villageBuys.isEmpty() && !villageBuys.contains(item)
+                    || rationing && item.components().has(net.minecraft.core.component.DataComponents.FOOD)
+                    || fletching && (item == Items.FLINT || item == Items.FEATHER)) {
+                continue;
+            }
+            int spare = FactionStorage.count(level(), b, s -> s.is(item)) - e.getValue();
+            if (spare >= 8 && takeFromStorage(s -> s.is(item), Math.min(PACK_EACH, spare)) > 0) {
+                kinds++;
+            }
+        }
+        takeFromStorage(s -> s.is(Items.EMERALD), 64 * 3);
     }
 
     /** The nearest village within reach where the scouts saw villagers with trades (an abandoned one is no use). */
@@ -258,19 +296,46 @@ public class TraderJob extends Job {
         if (++timer % TRADE_TICKS != 0) {
             return;
         }
-        Trade done = tradeOnce(npc, v, TraderJob::forSale, s -> wanted(s));
+        Trade done = tradeWith(v);
         if (done == null) {
             visited.add(v.getUUID());
             return;
+        }
+        com.factionclash.achieve.FactionAchievements.criterion(level().getServer(), npc.getFaction(), "adventure/trade", "traded", npc.npcName());
+        npc.awardXp(1);
+    }
+
+    /**
+     * One trade with this villager ({@link #tradeOnce}, with what the trader sells and wants) and its bookkeeping: the
+     * trip's totals, the goods this village buys, and arrows bought against the trip's budget, which its faction counts
+     * ({@code arrowStats} bought, arrows.md 6.10). Returns the trade, or null when nothing more can be traded with it.
+     */
+    public Trade tradeWith(AbstractVillager v) {
+        Trade done = tradeOnce(npc, v, TraderJob::forSale, this::wanted);
+        if (done == null) {
+            return null;
         }
         if (done.selling()) {
             sold.merge(done.paid().getHoverName().getString(), done.paid().getCount(), Integer::sum);
             villageBuys.add(done.paid().getItem());
         } else {
             bought.merge(done.got().getHoverName().getString(), done.got().getCount(), Integer::sum);
+            if (done.got().is(Items.ARROW)) {
+                arrowBudget = Math.max(0, arrowBudget - done.got().getCount());
+                countBought(done.got().getCount());
+            }
         }
-        com.factionclash.achieve.FactionAchievements.criterion(level().getServer(), npc.getFaction(), "adventure/trade", "traded", npc.npcName());
-        npc.awardXp(1);
+        return done;
+    }
+
+    /** Its faction's {@code arrowStats} bought (arrows.md 6.10); a faction the campaign does not know is not counted. */
+    private void countBought(int n) {
+        FactionState f = data().factions.get(npc.getFaction());
+        if (f == null) {
+            return;
+        }
+        f.countArrows(FactionState.ArrowStat.BOUGHT, n);
+        data().setDirty();
     }
 
     private void home() {
@@ -278,6 +343,7 @@ public class TraderJob extends Job {
             return;
         }
         unloadNow();
+        arrowBudget = 0;
         lastTrip = now();
         state = State.PLAN;
         if (!sold.isEmpty() || !bought.isEmpty()) {
@@ -302,8 +368,16 @@ public class TraderJob extends Job {
         return SELL.containsKey(s.getItem());
     }
 
-    /** Worth buying: armour, weapons and tools better than the storehouse's best of that kind; bread when food is short. */
+    /**
+     * Worth buying: plain arrows while the trip's arrow budget lasts (arrows.md 5.4: the budget fixed at home, never a
+     * look at the storehouse from the village; the last offer may take it past the target by less than one offer's
+     * arrows); armour, weapons and tools better than the storehouse's best of that kind; bread when food is short.
+     * Tipped and spectral arrows are not bought.
+     */
     private boolean wanted(ItemStack s) {
+        if (s.is(Items.ARROW)) {
+            return arrowBudget > 0;
+        }
         BaseState b = base();
         if (b == null) {
             return false;
@@ -450,6 +524,7 @@ public class TraderJob extends Job {
         }
         tag.putLong("lastTrip", lastTrip);
         tag.putLong("tripStarted", tripStarted);
+        tag.putInt("arrowBudget", arrowBudget);
         ListTag buys = new ListTag();
         for (Item i : villageBuys) {
             buys.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(i).toString()));
@@ -467,6 +542,7 @@ public class TraderJob extends Job {
         village = readPos(tag, "village");
         lastTrip = tag.contains("lastTrip") ? tag.getLong("lastTrip") : -TRIP_INTERVAL;
         tripStarted = tag.getLong("tripStarted");
+        arrowBudget = Math.max(0, tag.getInt("arrowBudget")); // absent in an older save: 0, the next plan sets it
         villageBuys.clear();
         ListTag buys = tag.getList("buys", Tag.TAG_STRING);
         for (int i = 0; i < buys.size(); i++) {

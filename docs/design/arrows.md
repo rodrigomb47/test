@@ -3,8 +3,8 @@
 Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
 the starting stock and the base's arrows, T3, carry and restock, T4, consumption (each shot uses its arrow up), and
 T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, T7, out of arrows, T8, the council's own party
-and the ranged hire, T9, the blacksmith fletches, and T10, the pen's chickens, built 2026-12-03 (section 11.1); T11-T13
-not built.**
+and the ranged hire, T9, the blacksmith fletches, T10, the pen's chickens, and T11, the trader buys arrows, built
+2026-12-03 (section 11.1); T12 (the docs) and T13 (the live check) not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -722,7 +722,7 @@ its shooter fired (by UUID or owner), never all arrows in a box.
 | `soldiersSweepTheirArrowsAfterAFight` | arrows in the ground 8 blocks off inside the walls, in sight: a soldier that shot within the last 1200 ticks picks them up within 600; a soldier that never fought does not walk to them (400 ticks); an arrow behind a wall is left |
 | `theBlacksmithFletches` | storehouse 10 arrows, 4 flint, 4 feathers, sticks: the plan holds "arrows for the archers" for 4 (read as the existing blacksmith test reads `planOrders`), then 16 more arrows in storage (as built in T9, batch `arrows_fletch`, also: the shortage line's clause only with a blacksmith; 2 flint give 2 crafts; the base's arrows at the target with a quiver at home give none, one under gives 1; the order after swords, and ahead of them while the shortage is on; the sidearm order by the spare swords; one gather takes both orders' sticks; `arrowStats.crafted` 16; 11.1) |
 | `theBlacksmithDigsFlintFromGravel` | 4 gravel, a Fortune III shovel stored (100% flint, deterministic): 4 flint, no gravel left at the spot (as built in T9, batch `arrows_flint`: 6 gravel, 5 feathers and 1 flint stored and a gravel block left at the spot; it takes 4 gravel and the Fortune shovel, digs the left block first, and 6 flint, 2 gravel and the shovel end in the storehouse; first the shovel's choice: never Silk Touch, the most Fortune, a builder at home with none served first; 11.1) |
-| `theTraderBuysArrowsFromAFletcher` | at `tradeOnce` level, as the existing trader test: a fletcher villager with the arrow offer and the trader with emeralds and a saved budget of 32: it buys 32 and then stops; with the storehouse filled above target after the budget was set, it still buys up to its budget (it does not look home); above target its plan sets no budget and packs feathers; below target it packs none |
+| `theTraderBuysArrowsFromAFletcher` | at `tradeOnce` level, as the existing trader test: a fletcher villager with the arrow offer and the trader with emeralds and a saved budget of 32: it buys 32 and then stops; with the storehouse filled above target after the budget was set, it still buys up to its budget (it does not look home); above target its plan sets no budget and packs feathers; below target it packs none (as built in T11, batch `arrows_trade`, through the trader's own `packForTrip` and `tradeWith`; also: the shortage line's clause, an archer's quiver at home in the count, spectral and tipped offers left, `arrowStats.bought`, the bought arrows left in the storehouse at the next packing, the store emptied after a budget of 0, the cap of 128 and a budget of 20 buying two offers; 11.1) |
 | `theStartingPenHasChickensAndTheButcherCullsThem` | `BaseBuilder.spawnAnimals` (made public, as built: the GameTests are in another package) at a pen marker on the platform gives 2 chickens; a test base flagged as an older save (`starterGranted`, no `chickensGranted`) with an empty pen gets 2 at the director pass, and none at the next; a pen of 13 adult chickens (as built: 10 gave only 6 culls, P(no feather) 3^-6, about 1.4e-3): the butcher culls down to 4; feathers in its cargo (9 culls, P(no feather) 3^-9, about 5e-5) |
 | `aDryArcherCountsItsSidearm` | `partyPower()` of an archer with 0 arrows and an empty storehouse is its sidearm's, while `power()` (what a scout sees) is unchanged |
 | `noRangedHireWithoutAQuiver` | storehouse 48 arrows and a bow: the need is melee "garrison growth"; with 49, "ranged support" |
@@ -759,7 +759,7 @@ Existing GameTests that change (section 1's list):
 | the sweep ignores its 1200-tick window | `soldiersSweepTheirArrowsAfterAFight` |
 | the sweep fetches arrows it cannot see | `soldiersSweepTheirArrowsAfterAFight` |
 | the sweep ignores enemies in sight | `ArrowRulesTest.sweepSafe`, and since T6 `soldiersSweepTheirArrowsAfterAFight` |
-| the trader reads the storehouse at the village | `theTraderBuysArrowsFromAFletcher` (the storehouse is filled after its budget is set) |
+| the trader reads the storehouse at the village | `theTraderBuysArrowsFromAFletcher` (the storehouse is filled after its budget is set; as built in T11 it got 0 arrows, not 32) |
 | two archers counted on the same stock | `ArrowRulesTest.partySharesNeverCountTheSameArrowsTwice` |
 | the hero kit arrow consumed | `aBowHerosKitArrowStaysAndCannotBePickedUp` |
 
@@ -1442,6 +1442,62 @@ sidearm. Built as 5.1, 6.1 and 6.10 say, with these details and differences (the
   entities are not loaded, a base with no pen, `BaseBuilder.build` setting the flag (a new base's pen has its pair, so
   a pass would only set it), and the yield over days (T13's live check: chickens and feathers per day).
 - No config key (no toml change). No reflection outside the tests.
+
+**T11 (2026-12-03): the trader buys arrows.** Built as 5.4, 6.10 and 6.11 say, with these details and differences
+(the code is the truth):
+
+- The budget: `TraderJob.packForTrip`, called by its plan at the storehouse as it sets out, unloads, then sets
+  `arrowBudget = ArrowRules.tradeBudget(the base's arrows, Logistics.arrowTarget(), TRADE_BUY_MAX)`, the base's arrows
+  being `Logistics.measure(ARROWS)`, the storehouse's and the quivers of the members at home, the one measure of 3.4
+  (counted after its own unload, so what it carried home, the arrows it bought too, stays in the storehouse and is not
+  taken off on the next trip; `home()` unloads as before, this is the second guard). It is saved with the job
+  (`arrowBudget`; absent: 0), lowered by each purchase and set to 0 once the trader is home (or when a plan finds
+  nothing to trade), so the dump's `workplace` line (", to buy up to N arrows") shows it only during a trip.
+- Buying: `wanted` takes a plain `minecraft:arrow` result while the budget is above 0 and reads nothing else (no
+  storehouse, no base state). `tradeOnce` still takes only one-price offers paid in emeralds, so the novice fletcher's
+  16 for an emerald is bought and the master's tipped arrows (two prices) are not; a spectral or tipped arrow offered
+  for one price is not bought either. Difference: "while the budget lasts" is read as "while it is above 0", so the last
+  offer may take the base past the target by less than one offer's arrows (a budget of 20 buys two offers of 16). A
+  strict reading (only an offer that fits) would leave a base 1-15 arrows short buying nothing at all.
+- `TraderJob.tradeWith(villager)` (public, for the GameTest) is one `tradeOnce` with the trader's own sale and want
+  rules plus the bookkeeping the trading loop had (the trip's totals, the goods the village buys) and the arrow
+  purchase: the budget lowered and `arrowStats.bought` counted (a faction the campaign does not know is not counted).
+  The static `tradeOnce` is unchanged (the existing trader test calls it).
+- Flint and feathers: while the budget is above 0 (the base's arrows below the target as seen at home), `packForTrip`
+  packs no flint or feathers; at or above the target it packs those above 32 each, as before. A trader carries only what
+  it packed, so nothing else is needed at the village.
+- The shortage line: `Logistics.arrowShortage` adds "the trader buys" while the base has a living trader (at home or
+  away), after "the blacksmith fletches" when it has both: "... - the blacksmith fletches, the trader buys".
+- Test (`ArrowGameTests`, batch `arrows_trade`): `theTraderBuysArrowsFromAFletcher`, at `tradeOnce` level through the
+  trader's `packForTrip` and `tradeWith` with no AI. The shortage line with neither, with a trader (" - the trader
+  buys") and with both. A fletcher with a spectral and a tipped arrow for one emerald, the master's two-price tipped
+  arrows, and the novice's 16 for 1. With 48 in an archer's quiver at home and the target less 80 stored, the budget is
+  32, and the trader packs its 16 wheat and 6 emeralds but no flint or feathers (48 of each stored); an empty tag loads
+  a budget of 0 and the saved one 32. With the storehouse then filled above the target it still buys 32 (two offers),
+  then stops with 4 emeralds and the offer's stock left, the spectral and tipped offers unused, and its faction counts
+  32 bought. Packing again, it leaves those 32 in the storehouse. Above the target the budget is 0 and it packs 16 flint
+  and 16 feathers; with the storehouse and the quiver then emptied it trades nothing. With no arrows at home the budget
+  is 128. A budget of 20 buys 32.
+- Sabotaged, each failing the test (14 cases, each file restored and compared identical): the base's arrows measured
+  again at the village (the budget recomputed in `wanted`, the 9.3 row: 0 arrows bought, not 32); the budget not lowered
+  by a purchase (96 bought); the budget not saved (0 across a save); not loaded (an older save's trader has 32); the cap
+  of 128 ignored (256 with no arrows at home); the storehouse alone measured (80, the archer's quiver not counted);
+  flint and feathers packed below the target (16 each); never packed (0 above the target); `arrowStats.bought` not
+  counted (0, not 32); spectral and tipped arrows bought too (spectral bought, no plain); the shortage line's "the
+  trader buys" missing, and always there (in a base with neither); a strict budget, only an offer that fits (a budget of
+  20 buys 16, not 32); no unload before the count (the trader still carries the 32 it bought; first caught at a
+  precondition, then given its own check, which the rerun hit).
+- Not covered by a GameTest: the trading loop itself (`trade`, a villager walked to; the existing trader test is at the
+  same level), the plan's call to `packForTrip` at the storehouse, the budget zeroed at home, and the trips over days
+  (T13's live check: `arrowStats.bought` and the trader's chat summaries).
+- Left as it is (an open item, not T11's): the trader's other wants still look home from the village, gear through
+  `FactionStorage.findBest` and bread through the base's rationing flag (section 1's knowledge leak, which this design
+  does not copy).
+- Suites: 1198 unit tests and 496 GameTests, all green in the fourth full run. The three before it each had one or two
+  single failures, none of them an arrow test: `minerClearsAFloodedTunnelCell`, `stunStopsPlayerLikeNpc`,
+  `aMinerTakesTheAmethystClusterItsTunnelUncovers` and the known `soldiersHoldOutOfReachOfAPlayerTheyCannotReach`; each
+  passed twice alone, so they are noted as timing flakes (the machine was shared with another workflow's work).
+- No config key (no toml change). No reflection in the test.
 
 ## 12. Critique (2026-11-25)
 

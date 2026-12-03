@@ -529,9 +529,10 @@ woodcutters fell the natural trees around the base, replant them, and keep a gro
   day (setting out between 23500 and 9000 day time), abandoned after 24000 ticks. Packs up to 8 kinds × 64 of
   surplus above the reserves (wheat, potatoes, carrots 64; beetroot 32; sticks 64; string, leather 16; feathers,
   flint, cod, salmon 32; stone 64; granite, andesite, diorite 128; coal 96; white wool 8; pumpkins, melons, rotten
-  flesh, paper, clay, rabbit hide 0; no food while rationing) and up to 192 emeralds. Buys only gear of iron or
-  better (or a bow/crossbow) when the storehouse has none of that kind at that rank or better, at most 2 per kind
-  per trip; bread only while rationing. One trade per second.
+  flesh, paper, clay, rabbit hide 0; no food while rationing; no flint or feathers while the base's arrows are below
+  their target, section Arrows) and up to 192 emeralds. Buys only gear of iron or better (or a bow/crossbow) when the
+  storehouse has none of that kind at that rank or better, at most 2 per kind per trip; bread only while rationing;
+  plain arrows within the trip's arrow budget (section Arrows). One trade per second.
 * Raids: rally point 28 blocks short of the target toward home, on the axis that runs furthest (a diagonal approach
   stays outside its walls); the assault starts when 70% of the living raiders are within 12 blocks of it or after 6000
   ticks; a raid that has lost more than half its party is called off.
@@ -764,17 +765,18 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`, `war.arrowTarget`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6-T10 (2026-12-03)
+## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`, `war.arrowTarget`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6-T11 (2026-12-03)
 The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
 T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), carry and restock (T3),
 consumption (T4), pickup by touch (T5), the sweep after a fight (T6), running out (T7), the council's party with
-the ranged hire (T8), the blacksmith's arrows, flint and sidearms (T9) and the pen's chickens for feathers (T10):
+the ranged hire (T8), the blacksmith's arrows, flint and sidearms (T9), the pen's chickens for feathers (T10) and
+the trader's arrows (T11):
 archers and crossbowmen
 carry their arrows in the backpack, shoot only while they have one they would shoot at their target, and use one up
 with each shot; anyone may pick their shots up, every faction NPC picks up the arrows it touches as a player does,
 and soldiers fetch the arrows they can see round them after a fight. Out of arrows they run for the storehouse when
-it is near, or draw a sidearm, and a raider with neither goes home. The values marked "to come" are not read yet. All
-PROPOSED; each config key is added by the task that reads it.
+it is near, or draw a sidearm, and a raider with neither goes home. All PROPOSED; each config key was added by the task
+that reads it.
 * Starting stock (T2): `campaign.starterArrows` **512** (0-4096; the owner's answer 1), put in each starting
   settlement's storehouse with its starter supplies, in stacks of 64, in place of the old 4 arrows. A standing
   settlement of an older save is granted them once on the director's pass (`BaseState.arrowsGranted`). What does not
@@ -805,7 +807,8 @@ PROPOSED; each config key is added by the task that reads it.
 * The target (T9): `war.arrowTarget` **256** (0-2048), read as max(target, ranged places x `war.quiverArrows` + 1)
   (`Logistics.arrowTarget`; ranged places = round(`recruitment.rangedShare` x 12), **5** by default), so 256 with
   quivers of 48 and 321 with 64: no setting can leave the ranged hire waiting for arrows that are never made. The
-  blacksmith fletches and digs flint while the base's arrows are below it (the trader's buying is still to come, T11).
+  blacksmith fletches and digs flint, and the trader buys arrows and keeps the flint and feathers, while the base's
+  arrows are below it.
 * A run for arrows mid-fight (T7; `combat/ResupplyGoal`, priority 2 as the withdrawal, so it takes over from the fight
   goals): an archer or crossbowman (not a hero with a bound kit arrow) with a live target, no arrow it would shoot at
   that target and fewer than its quiver, standing in its home area within **32** blocks of its storehouse stand, runs
@@ -848,7 +851,16 @@ PROPOSED; each config key is added by the task that reads it.
   ranged member at home with no sword or axe, less the sidearms the storehouse can spare already (the archers' own
   count: stored swords and axes beyond one for each melee member at home without one), so every one it makes can be
   taken.
-* Trader (to come, T11): at most **128** arrows a trip.
+* The trader (T11, `TraderJob`): setting out from the storehouse it fixes its trip's arrow budget (`arrowBudget`,
+  saved with its job): what the base's arrows, as it counts them there (storehouse + quivers at home), are short of
+  the target, at most **128** a trip (`ArrowRules.TRADE_BUY_MAX`, 8 emeralds at a novice fletcher's 16 arrows for one),
+  none at or above it. At the village it buys plain arrows from one-price emerald offers while the budget is above 0,
+  each purchase lowering it by the arrows got, so the last offer may take the base past the target by less than one
+  offer; never a spectral or tipped arrow (a master fletcher's tipped arrows cost two prices, which it never takes).
+  It spends the budget whatever the storehouse holds by then: from the village it cannot see home. While the budget
+  is above 0 it packs no flint or feathers (they stay for the blacksmith); at or above the target it sells those
+  above 32 each, as before. Each arrow bought counts in `arrowStats.bought`, and the shortage line adds "the trader
+  buys" while the base has a living trader ("- the blacksmith fletches, the trader buys" with both).
 * Feathers (T10): the starting pen gets **2** chickens (a breeding pair) beside its 2 cows and 2 pigs; a standing
   settlement of an older save whose pen holds no chicken gets the pair once, on the director's pass
   (`BaseBuilder.starterChickens`, `BaseState.chickensGranted`, saved; a pen that keeps one already only gets the flag).

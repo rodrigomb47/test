@@ -56,9 +56,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * picks up an NPC's shot, and every faction NPC picks up the arrows it touches by a survival player's rule); T6, the
  * sweep (after a fight a soldier fetches the arrows it can see round it, never one behind a wall, and only within the
  * window after its last shot or blow and with no enemy in sight); T7, out of arrows (a run to the storehouse mid-fight,
- * the sidearm drawn and put away, a spent raider leaving its raid); T9, the blacksmith's arrow and sidearm orders and the
- * flint it digs out of gravel beside the workshop stand. Every shooting test has a wall behind its targets and counts the
- * arrows by their shooter.
+ * the sidearm drawn and put away, a spent raider leaving its raid); T8, the council's own party (a dry archer counts its
+ * sidearm) and the ranged hire that needs a quiver in store; T9, the blacksmith's arrow and sidearm orders and the
+ * flint it digs out of gravel beside the workshop stand; T10, the starting pen's chickens and the butcher's culls; T11,
+ * the trader's arrow budget, the plain arrows it buys from a fletcher and the flint and feathers it keeps. Every
+ * shooting test has a wall behind its targets and counts the arrows by their shooter.
  */
 @GameTestHolder(FactionClash.MODID)
 @PrefixGameTestTemplate(false)
@@ -2780,6 +2782,179 @@ public final class ArrowGameTests {
                     t.succeed();
                 }
             });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    // ---- task T11: the trader buys arrows (arrows.md 5.4) ----
+
+    /** A one-price offer, as a vanilla novice's: {@code emeralds} for {@code result}, 12 uses. */
+    private static net.minecraft.world.item.trading.MerchantOffer emeraldOffer(int emeralds, ItemStack result) {
+        return new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, emeralds),
+                result, 12, 1, 0.05F);
+    }
+
+    /** The trader's trades with this villager until nothing more is traded (at most 20), as its trading loop makes them. */
+    private static java.util.List<String> tradeAll(com.factionclash.work.TraderJob job, net.minecraft.world.entity.npc.Villager v) {
+        java.util.List<String> done = new java.util.ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            com.factionclash.work.TraderJob.Trade d = job.tradeWith(v);
+            if (d == null) {
+                break;
+            }
+            done.add(d.text());
+        }
+        return done;
+    }
+
+    /** {@code n} plain arrows into the base's storehouse, a stack of 64 at a time. */
+    private static void storeArrows(ServerLevel level, BaseState b, int n) {
+        for (int left = n; left > 0; left -= 64) {
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, Math.min(64, left)));
+        }
+    }
+
+    /**
+     * {@code theTraderBuysArrowsFromAFletcher} (arrows.md 5.4, 6.10, 9.2, task T11), at {@code tradeOnce} level as the
+     * existing trader test ({@code FCGameTests.traderTradesWithAVillagerLikeAPlayer}): the trader's own packing at the
+     * storehouse ({@code packForTrip}) and its own trades ({@code tradeWith}), with no AI. The shortage line says "the
+     * trader buys" only in a base with a trader, after "the blacksmith fletches" when it has both. Setting out with the
+     * base's arrows 32 short of the target (the storehouse and an archer's quiver at home), its budget is 32 and it packs
+     * no flint or feathers (its wheat and emeralds as before); an older save's trader has no budget, and the budget
+     * survives a save. With the storehouse filled above the target after that, it still buys its 32 from a fletcher (two
+     * novice offers of 16 for an emerald), and then stops with emeralds and the offer's stock left; it takes no spectral
+     * or tipped arrow, one price or two, and its faction counts 32 bought. Above the target it sets out with no budget
+     * and packs the flint and feathers above the 32 it keeps; with the storehouse emptied after that it buys none. With
+     * no arrows at home the budget is 128 (a trip's cap), not the whole target. A budget of 20 buys two offers of 16: the
+     * last may take the base past the target by less than one offer.
+     */
+    @GameTest(template = "platform", timeoutTicks = 60, batch = "arrows_trade")
+    public static void theTraderBuysArrowsFromAFletcher(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 8, 60);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            int target = Logistics.arrowTarget();
+            int quiver = FCConfig.QUIVER_ARROWS.get();
+            t.assertTrue(target > com.factionclash.logic.combat.ArrowRules.TRADE_BUY_MAX && target - quiver - 32 > 0,
+                    "precondition: the target " + target + " is above a trip's cap and a quiver plus 32");
+
+            // the shortage line: "the trader buys" with a trader at the base, after "the blacksmith fletches" with both
+            String neither = Logistics.arrowShortage(t.data, b);
+            t.assertTrue(!neither.contains("fletches") && !neither.contains("trader"), "the shortage line of a base with neither: " + neither);
+            FactionNpc trader = t.npc(4, 6, NpcRole.TRADER);
+            trader.setNoAi(true);
+            String withTrader = Logistics.arrowShortage(t.data, b);
+            t.assertTrue(withTrader.endsWith(") - the trader buys"), "the shortage line of a base with a trader: " + withTrader);
+            FactionNpc smith = t.npc(8, 6, NpcRole.BLACKSMITH);
+            smith.setNoAi(true);
+            String both = Logistics.arrowShortage(t.data, b);
+            t.assertTrue(both.endsWith(") - the blacksmith fletches, the trader buys"), "the shortage line with a blacksmith and a trader: " + both);
+            com.factionclash.work.TraderJob job = (com.factionclash.work.TraderJob) trader.job();
+
+            // a fletcher: spectral and tipped arrows for one price, the master's tipped arrows for two, the novice's 16 for 1
+            net.minecraft.world.entity.npc.Villager fletcher = t.track(h.spawn(EntityType.VILLAGER, new BlockPos(5, 2, 6)));
+            fletcher.setNoAi(true);
+            fletcher.setVillagerData(fletcher.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FLETCHER));
+            net.minecraft.world.item.trading.MerchantOffers offers = new net.minecraft.world.item.trading.MerchantOffers();
+            offers.add(emeraldOffer(1, new ItemStack(Items.SPECTRAL_ARROW, 8)));
+            offers.add(emeraldOffer(1, tipped(Potions.POISON, 5)));
+            offers.add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 2),
+                    java.util.Optional.of(new net.minecraft.world.item.trading.ItemCost(Items.ARROW, 5)), tipped(Potions.SLOWNESS, 5), 12, 30, 0.05F));
+            net.minecraft.world.item.trading.MerchantOffer plain = emeraldOffer(1, new ItemStack(Items.ARROW, 16));
+            offers.add(plain);
+            fletcher.setOffers(offers);
+
+            // setting out 32 short of the target: the storehouse and an archer's quiver at home are the base's arrows
+            FactionNpc archer = t.npc(12, 12, NpcRole.ARCHER);
+            archer.setNoAi(true);
+            GameTestBases.quiver(archer, quiver);
+            storeArrows(level, b, target - quiver - 32);
+            FactionStorage.insert(level, b, new ItemStack(Items.FEATHER, 48));
+            FactionStorage.insert(level, b, new ItemStack(Items.FLINT, 48));
+            FactionStorage.insert(level, b, new ItemStack(Items.WHEAT, 64));
+            FactionStorage.insert(level, b, new ItemStack(Items.WHEAT, 16));
+            FactionStorage.insert(level, b, new ItemStack(Items.EMERALD, 6));
+            t.assertTrue(Logistics.measure(level, t.data, b, Logistics.Resource.ARROWS) == target - 32, "precondition: the base's arrows are "
+                    + Logistics.measure(level, t.data, b, Logistics.Resource.ARROWS) + ", not " + (target - 32));
+            job.packForTrip(b);
+            t.assertTrue(job.arrowBudget() == 32, "setting out with the base's arrows 32 short of the target the budget is " + job.arrowBudget());
+            t.assertTrue(countIn(trader.inventory(), s -> s.is(Items.FEATHER)) == 0 && countIn(trader.inventory(), s -> s.is(Items.FLINT)) == 0
+                            && stored(level, b, s -> s.is(Items.FEATHER)) == 48 && stored(level, b, s -> s.is(Items.FLINT)) == 48,
+                    "below the target the trader packed " + countIn(trader.inventory(), s -> s.is(Items.FEATHER)) + " feathers and "
+                            + countIn(trader.inventory(), s -> s.is(Items.FLINT)) + " flint");
+            t.assertTrue(countIn(trader.inventory(), s -> s.is(Items.WHEAT)) == 16 && countIn(trader.inventory(), s -> s.is(Items.EMERALD)) == 6,
+                    "the trader packed " + countIn(trader.inventory(), s -> s.is(Items.WHEAT)) + " wheat and "
+                            + countIn(trader.inventory(), s -> s.is(Items.EMERALD)) + " emeralds, not its 16 and 6");
+
+            // the budget is saved; an older save's trader (no key) has none until its next plan
+            var registries = level.registryAccess();
+            CompoundTag saved = new CompoundTag();
+            job.save(saved, registries);
+            job.load(new CompoundTag(), registries);
+            t.assertTrue(job.arrowBudget() == 0, "an older save's trader has a budget of " + job.arrowBudget());
+            job.load(saved, registries);
+            t.assertTrue(job.arrowBudget() == 32, "the budget across a save: " + job.arrowBudget());
+
+            // the storehouse filled above the target after the budget was set: at the village it buys its 32 all the same
+            storeArrows(level, b, target);
+            int boughtBefore = stat(t, FactionState.ArrowStat.BOUGHT);
+            java.util.List<String> trades = tradeAll(job, fletcher);
+            int got = countIn(trader.inventory(), s -> s.is(Items.ARROW));
+            t.assertTrue(got == 32 && trades.size() == 2, "with a budget of 32 the trader got " + got + " arrows: " + trades);
+            t.assertTrue(job.arrowBudget() == 0 && plain.getUses() == 2 && countIn(trader.inventory(), s -> s.is(Items.EMERALD)) == 4,
+                    "after its 32: budget " + job.arrowBudget() + ", the offer used " + plain.getUses() + " times, "
+                            + countIn(trader.inventory(), s -> s.is(Items.EMERALD)) + " emeralds left");
+            t.assertTrue(countIn(trader.inventory(), s -> s.is(Items.SPECTRAL_ARROW) || s.is(Items.TIPPED_ARROW)) == 0
+                            && offers.get(0).getUses() == 0 && offers.get(1).getUses() == 0 && offers.get(2).getUses() == 0,
+                    "the trader bought spectral or tipped arrows: " + trades);
+            t.assertTrue(stat(t, FactionState.ArrowStat.BOUGHT) - boughtBefore == 32, "arrows bought counted: "
+                    + (stat(t, FactionState.ArrowStat.BOUGHT) - boughtBefore) + ", not 32");
+
+            // above the target: no budget, and the flint and feathers above the 32 kept go with it
+            FactionStorage.insert(level, b, new ItemStack(Items.EMERALD, 2));
+            int storedBefore = FactionStorage.count(level, b, s -> s.is(Items.ARROW));
+            job.packForTrip(b);
+            // it unloads first: the 32 it bought stay home in the storehouse, not carried off on the next trip
+            t.assertTrue(countIn(trader.inventory(), Logistics::isArrow) == 0
+                            && FactionStorage.count(level, b, s -> s.is(Items.ARROW)) - storedBefore == 32,
+                    "setting out again the trader still carries " + countIn(trader.inventory(), Logistics::isArrow)
+                            + " arrows; the storehouse gained " + (FactionStorage.count(level, b, s -> s.is(Items.ARROW)) - storedBefore));
+            t.assertTrue(job.arrowBudget() == 0, "above the target (the base's arrows " + Logistics.measure(level, t.data, b, Logistics.Resource.ARROWS)
+                    + ") the budget is " + job.arrowBudget());
+            t.assertTrue(countIn(trader.inventory(), s -> s.is(Items.FEATHER)) == 16 && countIn(trader.inventory(), s -> s.is(Items.FLINT)) == 16,
+                    "above the target the trader packed " + countIn(trader.inventory(), s -> s.is(Items.FEATHER)) + " feathers and "
+                            + countIn(trader.inventory(), s -> s.is(Items.FLINT)) + " flint, not 16 of each");
+            // the storehouse and the quiver emptied after that: at the village it buys none
+            FactionStorage.extract(level, b, Logistics::isArrow, 4096);
+            archer.inventory().clearContent();
+            archer.inventory().setChanged();
+            t.assertTrue(Logistics.measure(level, t.data, b, Logistics.Resource.ARROWS) == 0, "precondition: no arrows at home");
+            boughtBefore = stat(t, FactionState.ArrowStat.BOUGHT);
+            trades = tradeAll(job, fletcher);
+            t.assertTrue(trades.isEmpty() && countIn(trader.inventory(), Logistics::isArrow) == 0 && plain.getUses() == 2
+                            && stat(t, FactionState.ArrowStat.BOUGHT) == boughtBefore,
+                    "with no budget, the storehouse emptied after it set out, the trader traded " + trades);
+
+            // no arrows at home: a trip's cap of 128, not the whole target; the flint and feathers kept again
+            job.packForTrip(b);
+            t.assertTrue(job.arrowBudget() == com.factionclash.logic.combat.ArrowRules.TRADE_BUY_MAX,
+                    "with no arrows at home the budget is " + job.arrowBudget());
+            t.assertTrue(countIn(trader.inventory(), s -> s.is(Items.FEATHER) || s.is(Items.FLINT)) == 0,
+                    "below the target the trader packed flint or feathers");
+
+            // a budget of 20: two offers of 16, the second taking the base past the target by 12
+            storeArrows(level, b, target - 20);
+            job.packForTrip(b);
+            t.assertTrue(job.arrowBudget() == 20, "20 short of the target the budget is " + job.arrowBudget());
+            trades = tradeAll(job, fletcher);
+            got = countIn(trader.inventory(), s -> s.is(Items.ARROW));
+            t.assertTrue(got == 32 && job.arrowBudget() == 0 && trades.size() == 2, "with a budget of 20 the trader got " + got
+                    + " arrows (budget left " + job.arrowBudget() + "): " + trades);
+            t.succeed();
         } catch (RuntimeException | Error e) {
             t.cleanup();
             throw e;
