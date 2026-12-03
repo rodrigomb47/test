@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * What a Hollow lair's choice reads ({@code docs/design/lair_energy.md} 4.2): only the lair's own. Its energy; its
- * monsters by kind (living and loaded, with the raiders away not yet missed); its cap ({@link LairRules#cap}); its range
+ * monsters (by kind those living and loaded, and how many away it has not missed yet); its cap ({@link LairRules#cap}); its range
  * ({@link LairRules#range}) and whether it senses a settlement ({@link LairRules#nearestSensed}); whether it is
  * threatened ({@link LairRules#threatened}); its buildings; and what the world allows this period, which the
  * world-reading side fills in so the choice itself stays pure: whether this period is a spawn tick (one in four,
@@ -17,16 +17,20 @@ import java.util.List;
  * and no nest stands there yet, else null. A view built with nothing set is a lair with none of the energy keys saved (an
  * old save's lair, design 6.7): energy 0, no buildings, a range of 96.</p>
  */
-public record LairView(int energy, int zombies, int skeletons, int cap, int range, boolean sensed, boolean threatened,
-                       boolean spawnTick, boolean peaceful, boolean freeSpawnCell, Building spire, List<Building> nests,
-                       Building nestSite) {
+public record LairView(int energy, int zombies, int skeletons, int away, int cap, int range, boolean sensed,
+                       boolean threatened, boolean spawnTick, boolean peaceful, boolean freeSpawnCell, Building spire,
+                       List<Building> nests, Building nestSite) {
     public LairView {
         nests = List.copyOf(nests);
     }
 
-    /** The lair's monsters. */
+    /**
+     * The lair's monsters: those in the level by kind, and {@code away}, those it still counts that are not in the level
+     * (a raider away in an unloaded place, not yet missed: design 3.3), whose kind it does not see. The cap counts them
+     * all; the next kind comes from the ones in the level (task T4).
+     */
     public int monsters() {
-        return zombies + skeletons;
+        return zombies + skeletons + away;
     }
 
     /**
@@ -76,6 +80,7 @@ public record LairView(int energy, int zombies, int skeletons, int cap, int rang
         private int energy;
         private int zombies;
         private int skeletons;
+        private int away;
         private int cap = 5;
         private int range = LairRules.range(LairRules.DEFAULT_DETECT_BASE, LairRules.DEFAULT_DETECT_MAX, 0);
         private boolean sensed;
@@ -98,6 +103,12 @@ public record LairView(int energy, int zombies, int skeletons, int cap, int rang
         public Builder monsters(int zombies, int skeletons) {
             this.zombies = zombies;
             this.skeletons = skeletons;
+            return this;
+        }
+
+        /** Monsters the lair counts that are not in the level (their kind unseen). */
+        public Builder away(int v) {
+            away = v;
             return this;
         }
 
@@ -152,7 +163,7 @@ public record LairView(int energy, int zombies, int skeletons, int cap, int rang
         }
 
         public LairView build() {
-            return new LairView(energy, zombies, skeletons, cap, range, sensed, threatened, spawnTick, peaceful, freeSpawnCell,
+            return new LairView(energy, zombies, skeletons, away, cap, range, sensed, threatened, spawnTick, peaceful, freeSpawnCell,
                     spire, nests, nestSite);
         }
     }

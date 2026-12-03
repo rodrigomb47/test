@@ -197,16 +197,20 @@ public final class FCConfig {
                 .defineInRange("raidPartySize", 3, 1, 20);
         RAID_INTERVAL_TICKS = b.comment("Minimum ticks between raids launched by one faction.")
                 .defineInRange("raidIntervalTicks", 36000, 1200, 480000);
-        LAIR_BASE_CAP = b.comment("Monsters a Hollow lair keeps at the start.")
+        LAIR_BASE_CAP = b.comment("Monsters a Hollow lair keeps with no working nest; each working nest adds 4, up to lairMaxCap",
+                        "(lairEnergy true). With lairEnergy false: the monsters a lair keeps at the start.")
                 .defineInRange("lairBaseCap", 5, 0, 40);
-        LAIR_MAX_CAP = b.comment("Monsters a Hollow lair grows to over time.")
+        LAIR_MAX_CAP = b.comment("The most monsters a Hollow lair keeps, with its nests (lairEnergy true: 5, 9, then 12 with two",
+                        "nests). With lairEnergy false: what its cap grows to, +1 a day.")
                 .defineInRange("lairMaxCap", 12, 0, 80);
         LAIR_RAID_INTERVAL_TICKS = b.comment("Minimum ticks between Hollow raids from one lair.")
                 .defineInRange("lairRaidIntervalTicks", 30000, 1200, 480000);
         LAIR_ENERGY = b.comment("Hollow lairs gather energy (1 every 400 ticks by day, 3 at night, 10 for a person's death on a lair's",
-                        "ground or a kill its monster carries home) and pay it for new monsters (a zombie 12, a skeleton 16;",
-                        "docs/design/lair_energy.md). false: the lairs of before, for comparison runs (a lost monster is replaced",
-                        "for free, nothing gathered).")
+                        "ground or a kill its monster carries home) and pay it for new monsters (a zombie 12, a skeleton 16) and for",
+                        "the blocks of their nests (2 each; a working nest raises the cap by 4 and new monsters come out of it). A",
+                        "lair keeps its whole ground (28 blocks round its centre) force-loaded. docs/design/lair_energy.md.",
+                        "false: the lairs of before, for comparison runs (a lost monster is replaced for free, the cap grows +1 a",
+                        "day, nothing gathered or grown, only the hall's box force-loaded).")
                 .define("lairEnergy", true);
         LAIR_DETECT_BASE = b.comment("How far a Hollow lair senses settlements with no watch spire, in blocks (lair_energy.md 3.4; not read",
                         "yet: lairs still sense settlements within 300 blocks until the spire is built).")

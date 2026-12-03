@@ -489,8 +489,12 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   the target's heart, loot its storage and carry it home. Hollow lairs grow and raid nearby settlements. Each lair
   gathers energy (a little every 20 seconds, three times as much at night, and more for each person who dies on its
   ground or is killed by one of its monsters, which carries that kill home) and pays it for every new monster: a lair
-  that has lost its monsters cannot buy them back at once, and none appears on a blocked spawn point or in peaceful
-  (`war.lairEnergy`; false gives the free respawn of before).
+  that has lost its monsters cannot buy them back at once, and none appears on a blocked spawn point or in peaceful.
+  A lair also grows up to two nests of mossy stone and bone in its diagonal corners, by itself, one vanilla block every
+  5 seconds with the particles and sound of spreading sculk (2 energy a block; anyone can break them and the lair grows
+  them back): a working nest lets the lair keep 4 more monsters (5, 9, then 12), and new monsters come out of it. A
+  lair keeps its whole ground loaded, so those monsters walk out with no player near (`war.lairEnergy`; false gives
+  the free respawn, the cap growing by one a day and no nests, as before).
 * **Levels**: completed work earns XP for the NPC that did it; every level grants one capped affix (e.g. faster
   digging, instant sapling regrowth); reloads never re-stack bonuses. Affixes for the newer systems: **Thrifty**
   (gear wears less), **Hardy** (hunger drains slower), **Duelist** (stronger critical hits, melee soldiers),
@@ -593,7 +597,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1247 JUnit tests for the pure rules (the Hollow's energy, its buildings' plans and its choice of
+* `./gradlew test` — 1250 JUnit tests for the pure rules (the Hollow's energy, its buildings' plans and its choice of
   what to buy, written ahead of the game using them; a faction's fall: who has fallen, the stamp, a hero's fate (a hero
   presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
@@ -673,7 +677,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 513 GameTests on a real headless server, including **the Hollow's energy** (a lair
+* `./gradlew runGameTestServer` — 517 GameTests on a real headless server, including **the Hollow's energy** (a lair
   gathers 1 a pulse by day and 3 at night up to 300; a person's death on its ground gives 10 once, a generic kill
   nothing; its monster carries a kill made away home and gives it only there, a skeleton's arrow is its shooter's kill
   and a dying shooter carries nothing; a monster is bought at its kind's cost within the cap, a skeleton then a zombie
@@ -682,7 +686,13 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   lair's buildings** (a nest grows one block a step in plan order at 2 energy a block, round someone else's block,
   never onto anyone standing in a cell and never floating, and grows a broken block back in its place; workers,
   fighters, stuck NPCs and explosions leave a lair's plan alone, and a fallen lair's buildings are ruins anyone may
-  mine; buildings saved with the lair),
+  mine; buildings saved with the lair), **the lair's nests** (a lair finds a site in a diagonal corner and grows its
+  nest itself, its cap 5 until 48 of the nest's 53 blocks stand and 9 after, the next monster coming out of the nest;
+  six blocks broken drop the cap to 5 with the monsters above it living on, and a repair brings it back; two nests take
+  turns and the hall is used when both are blocked; no site in a settlement's clearance, a corner with none left alone
+  for a day; someone standing in a finished nest's only missing cell does not stop the spawns; the lair's whole ground
+  force-loaded, so a monster out of a far nest walks with no player near, only the hall's box with
+  `war.lairEnergy` false and nothing after its fall),
   **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an

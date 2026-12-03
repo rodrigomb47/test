@@ -39,6 +39,14 @@ public final class GameTestBases {
     }
 
     /**
+     * A fresh id from the test range for a record a test makes itself (a settlement record with no blocks): a leftover is
+     * removed before the next run's first test base, as any test base is.
+     */
+    public static int testId() {
+        return FIRST_ID + NEXT.getAndIncrement();
+    }
+
+    /**
      * Arms a ranged NPC with {@code n} plain arrows in its backpack ({@code docs/design/arrows.md} 2.1, task T3: an NPC's
      * arrows are the arrows it carries, as a player's are; the old one-arrow slot holds a hero's kit arrow only).
      */
@@ -113,9 +121,11 @@ public final class GameTestBases {
      * fixed random around {@code relCentre} (relative; its floor one block below), its roof closed (no holes), registered
      * as a lair of the Hollow with an id from the test range, at the starting cap ({@code war.lairBaseCap}) and with no
      * monsters (a test spawns or buys its own), with the Hollow standing. Its chunks are not forced (the test's area is
-     * loaded). Cleanup discards every monster of the lair (the entities in its {@code lairMobs}, and what
+     * loaded): its {@link BaseState#forcedGround} starts as if they were, and a test of the forcing sets it to null (task
+     * T4). Its quadrants hold no nest site ({@link BaseState#testGround} with no origin) until the test sets its own.
+     * Cleanup discards every monster of the lair (the entities in its {@code lairMobs}, and what
      * {@link Handle#track} was given), releases the chunk areas the lair's step held for them, removes every block the
-     * buildings the test began have grown (task T3) and drops their plans, removes the record and gives the Hollow back its state as
+     * buildings the test began have grown (task T3) and drops their plans, releases any chunk its step forced, removes the record and gives the Hollow back its state as
      * it was. A test that places nests sets {@link BaseState#testGround} to bring the quadrants onto its field.
      * In the {@code platform} template the centre (12, 2, 12) puts the hall's floor on the platform's floor and its
      * roof at relative y 6, within the template.
@@ -146,6 +156,11 @@ public final class GameTestBases {
         lair.lairCap = com.factionclash.config.FCConfig.LAIR_BASE_CAP.get();
         lair.lastLairGrowth = level.getGameTime();
         lair.lastLairRaid = level.getGameTime();
+        // no nest site on a test platform unless the test brings the quadrants onto its field (task T4: the search finds
+        // no origin and marks each quadrant barren); and its ground counts as forced already, so its step forces nothing
+        // in the shared test world unless the test asks (sets forcedGround to null)
+        lair.testGround = new int[] {com.factionclash.logic.campaign.LairRules.GROUND + 1, 0};
+        lair.forcedGround = com.factionclash.campaign.LairEnergy.enabled();
         data.bases.put(lair.id, lair);
         Handle handle = new Handle(h, data, lair);
         // the Hollow stands for the test (a fallen Hollow's lairs neither step nor gather); the cleanup gives it back its
@@ -179,6 +194,8 @@ public final class GameTestBases {
             lair.lairBuildings.clear();
             lair.structures.removeIf(com.factionclash.structure.LairBuildings::lairRecord);
             lair.invalidatePlanIndex();
+            // whatever its step forced (task T4), released: NeoForge's tickets are not the framework's to clear
+            com.factionclash.util.ChunkLoading.forceBase(level, lair, false);
         });
         if (timeoutTicks - 2 > h.getTick()) {
             h.runAtTickTime(timeoutTicks - 2, handle::cleanup);

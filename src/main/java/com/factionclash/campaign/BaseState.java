@@ -145,6 +145,27 @@ public final class BaseState {
      * and 28 do not fit a test field); null = the real ones ({@code LairRules.QUADRANT_MIN}, {@code LairRules.GROUND}).
      */
     public transient int[] testGround;
+    /**
+     * Until when each diagonal quadrant of this lair is barren ({@code lair_energy.md} 3.2.3, task T4): a game time; a
+     * quadrant whose search found no nest site is not searched again before it. Missing in old saves, which means none.
+     */
+    public final Map<com.factionclash.logic.campaign.LairRules.Quadrant, Long> barrenQuadrants =
+            new java.util.EnumMap<>(com.factionclash.logic.campaign.LairRules.Quadrant.class);
+    /** The next nest's site the lair's search found and has not begun yet (task T4; never saved: found again after a restart). */
+    public transient LairSites.Found nestSite;
+    /**
+     * Whether this server has forced the lair's chunks as its whole ground (true) or as its hall's box (false); null until
+     * its first step after a server start, which forces them (task T4; {@code LairRuntime.step}). A GameTest's lair starts
+     * with it set, so only a test that asks for it forces anything.
+     */
+    public transient Boolean forcedGround;
+    /** Which working nest a new monster comes out of next, when the lair has two (they take turns; task T4, never saved). */
+    public transient int nestTurn;
+    /**
+     * The lair's last choice ({@code LairPolicy}; task T4, never saved): for GameTests, and from task T6 the dump and the
+     * log line.
+     */
+    public transient com.factionclash.logic.campaign.LairPolicy.Decision lairDecision;
 
     /** Transient index of planned blocks (rebuilt on demand, never saved). */
     private transient Map<Long, net.minecraft.world.level.block.state.BlockState> planIndex;
@@ -306,6 +327,11 @@ public final class BaseState {
             }
             t.put("lairBuildings", built);
         }
+        if (!barrenQuadrants.isEmpty()) {
+            CompoundTag quadrants = new CompoundTag();
+            barrenQuadrants.forEach((q, until) -> quadrants.putLong(q.name(), until));
+            t.put("barrenQuadrants", quadrants);
+        }
         CompoundTag led = new CompoundTag();
         ledgers.forEach((k, l) -> {
             CompoundTag e = new CompoundTag();
@@ -406,6 +432,12 @@ public final class BaseState {
         }
         if (b.kind == Kind.LAIR) {
             com.factionclash.structure.LairBuildings.restore(b); // its plans agree with its buildings
+        }
+        CompoundTag quadrants = t.getCompound("barrenQuadrants"); // (absent in an old save: none barren)
+        for (com.factionclash.logic.campaign.LairRules.Quadrant q : com.factionclash.logic.campaign.LairRules.Quadrant.values()) {
+            if (quadrants.contains(q.name())) {
+                b.barrenQuadrants.put(q, quadrants.getLong(q.name()));
+            }
         }
         CompoundTag led = t.getCompound("ledgers");
         for (String k : led.getAllKeys()) {

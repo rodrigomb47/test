@@ -273,4 +273,65 @@ class LairPolicyTest {
         is(Action.WAIT, 4, "seek", LairPolicy.decide(old));
         is(Action.GROW, 4, "seek", LairPolicy.decide(LairView.builder().monsters(5, 3).spawnTick(true).energy(2).build()));
     }
+
+    // ------------------------------------------------------------------ task T4's interim choice
+
+    @Test
+    void theInterimChoiceRepairsFirstThenSpawnsToTheCapThenBroods() {
+        // repair first, even under the cap with a monster to pay for; a broken nest before a broken spire
+        Decision repair = LairPolicy.interim(lair().monsters(2, 1).energy(50).nest(nestBroken(NE)).spire(spireBroken()).build());
+        is(Action.GROW, 3, "repair", repair);
+        assertEquals(NE, repair.building().name());
+        assertEquals(LairView.SPIRE, LairPolicy.interim(lair().energy(50).nest(nestDone(NE)).spire(spireBroken()).build()).building().name());
+        // then a spawn while under the cap, before any nest
+        Decision spawn = LairPolicy.interim(lair().monsters(2, 1).energy(50).nest(nestHalf(NE)).nestSite(site(Quadrant.SE)).build());
+        is(Action.SPAWN, 5, "muster", spawn);
+        assertEquals(Kind.SKELETON, spawn.kind(), "2 : 1 buys a skeleton");
+        // at the cap: the begun nest first, then a new one at the quadrant's site, then nothing
+        Decision begun = LairPolicy.interim(lair().energy(50).nest(nestHalf(NE)).nestSite(site(Quadrant.SE)).build());
+        is(Action.GROW, 6, "brood", begun);
+        assertEquals(NE, begun.building().name());
+        Decision fresh = LairPolicy.interim(lair().energy(50).nest(nestDone(NE)).nestSite(site(Quadrant.SE)).build());
+        is(Action.GROW, 6, "brood", fresh);
+        assertEquals(SE, fresh.building().name());
+        is(Action.SAVE, 8, "save", LairPolicy.interim(lair().energy(50).nest(nestDone(NE)).nest(nestDone(SE)).nestSite(site(Quadrant.SW)).build()));
+        // it neither seeks with the spire nor reads a threat, the garrison's four or a reserve (tasks T5 and T6)
+        is(Action.SAVE, 8, "save", LairPolicy.interim(lair().energy(50).spire(spireUnfinished()).threatened(true).build()));
+        is(Action.GROW, 6, "brood", LairPolicy.interim(lair().energy(2).sensed(true).nestSite(site(Quadrant.NE)).build()));
+    }
+
+    @Test
+    void theInterimChoiceGivesWayWhenItCannotActAndWaitsWhenItCannotPay() {
+        // a repair with no growable cell (someone stands in it) gives way: the spawn goes on
+        Building held = new Building(NE, 53, 52, 1, true, false);
+        is(Action.SPAWN, 5, "muster", LairPolicy.interim(lair().monsters(2, 2).energy(50).nest(held).build()));
+        // a repair it cannot pay waits, and nothing below it runs
+        is(Action.WAIT, 3, "repair", LairPolicy.interim(lair().monsters(2, 2).energy(1).nest(nestBroken(NE)).build()));
+        // a spawn with no free spawn cell, or in peaceful, gives way to the nest
+        is(Action.GROW, 6, "brood", LairPolicy.interim(lair().monsters(2, 2).energy(50).freeSpawnCell(false).nestSite(site(Quadrant.NE)).build()));
+        is(Action.GROW, 6, "brood", LairPolicy.interim(lair().monsters(2, 2).energy(50).peaceful(true).nestSite(site(Quadrant.NE)).build()));
+        // a spawn it cannot pay, or off its spawn tick, waits: under the cap the lair never broods
+        Decision poor = LairPolicy.interim(lair().monsters(2, 2).energy(11).nestSite(site(Quadrant.NE)).build());
+        is(Action.WAIT, 5, "muster", poor);
+        assertEquals(Kind.ZOMBIE, poor.kind());
+        is(Action.WAIT, 5, "muster", LairPolicy.interim(lair().monsters(2, 2).energy(50).spawnTick(false).nestSite(site(Quadrant.NE)).build()));
+        // a nest it cannot pay waits; one with no growable cell gives way to the next nest's site
+        is(Action.WAIT, 6, "brood", LairPolicy.interim(lair().energy(1).nestSite(site(Quadrant.NE)).build()));
+        Building stuck = new Building(NE, 53, 30, 23, false, false);
+        Decision next = LairPolicy.interim(lair().energy(50).nest(stuck).nestSite(site(Quadrant.SE)).build());
+        is(Action.GROW, 6, "brood", next);
+        assertEquals(SE, next.building().name());
+    }
+
+    @Test
+    void monstersAwayCountTowardTheCapButNotTheMix() {
+        // 2 zombies and a skeleton in the level and 2 away (unloaded on a raid, not missed yet): the lair is full
+        LairView full = lair().monsters(2, 1).away(2).energy(50).nestSite(site(Quadrant.NE)).build();
+        assertEquals(5, full.monsters());
+        is(Action.GROW, 6, "brood", LairPolicy.interim(full));
+        // with one away it buys, and the kind comes from those it sees (2 : 1 asks for a skeleton)
+        Decision one = LairPolicy.interim(lair().monsters(2, 1).away(1).energy(50).build());
+        is(Action.SPAWN, 5, "muster", one);
+        assertEquals(Kind.SKELETON, one.kind());
+    }
 }

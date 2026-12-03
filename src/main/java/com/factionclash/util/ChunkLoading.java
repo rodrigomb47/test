@@ -56,19 +56,93 @@ public final class ChunkLoading {
         return FCConfig.KEEP_FACTION_AREAS_LOADED.get();
     }
 
+    /** The half-size of the square a Hollow lair forces round its centre: its ground's radius (lair_energy.md 3.2.4). */
+    public static final int LAIR_GROUND = com.factionclash.logic.campaign.LairRules.GROUND;
+
+    /** What this server last forced for each base, by the base's id (empty after a restart until it is forced again). */
+    private static final Map<Integer, java.util.Set<Long>> BASE_CHUNKS = new HashMap<>();
+
+    /**
+     * Forces a base's chunks, ticking ({@code add}), or releases them. A settlement forces the chunks of its MIN/MAX box. A
+     * Hollow lair forces its hall's box and, under the energy rules ({@code war.lairEnergy}), its whole ground: the square
+     * of {@link #LAIR_GROUND} round its centre, which holds every building it can grow, so a monster that comes out of a
+     * nest there ticks with no player near (docs/design/lair_energy.md 3.2.4: vanilla ticks entities only in a forced
+     * chunk, not in the loaded ones beside it). A release frees everything the base may have forced: its box, a lair's
+     * ground square and whatever this server recorded forcing for it ({@link #forcedChunks}).
+     */
     public static void forceBase(ServerLevel level, BaseState base, boolean add) {
+        forceBase(level, base, add, base.kind == BaseState.Kind.LAIR && com.factionclash.campaign.LairEnergy.enabled());
+    }
+
+    /**
+     * Forces ({@code add}) a base's chunks, a lair's whole ground with {@code ground} (else only its hall's box, and the
+     * rest of its ground square released: the tickets are saved with the world, so turning the energy rules off must undo
+     * them), or releases them all. Forcing is idempotent: a chunk already held is neither held twice nor loaded again.
+     * The tickets are held by the base's heart point, so each base's are its own.
+     */
+    public static void forceBase(ServerLevel level, BaseState base, boolean add, boolean ground) {
         BlockPos owner = base.point(BaseState.HEART);
         BlockPos min = base.point(BaseState.MIN);
         BlockPos max = base.point(BaseState.MAX);
         if (owner == null || min == null || max == null) {
             return;
         }
-        boolean on = add && enabled();
-        for (int cx = min.getX() >> 4; cx <= max.getX() >> 4; cx++) {
-            for (int cz = min.getZ() >> 4; cz <= max.getZ() >> 4; cz++) {
-                CONTROLLER.forceChunk(level, owner, cx, cz, on, true);
+        boolean lair = base.kind == BaseState.Kind.LAIR && base.center != null;
+        java.util.Set<Long> box = boxChunks(base);
+        java.util.Set<Long> want = new java.util.LinkedHashSet<>();
+        if (add && enabled()) {
+            want.addAll(box);
+            if (lair && ground) {
+                want.addAll(lairGround(base.center));
             }
         }
+        // every chunk the base may hold: its box, a lair's ground square, and what this server recorded forcing for it
+        // (a GameTest moves a lair's centre)
+        java.util.Set<Long> all = new java.util.LinkedHashSet<>(box);
+        if (lair) {
+            all.addAll(lairGround(base.center));
+        }
+        all.addAll(BASE_CHUNKS.getOrDefault(base.id, java.util.Set.of()));
+        all.addAll(want);
+        for (long c : all) {
+            CONTROLLER.forceChunk(level, owner, ChunkPos.getX(c), ChunkPos.getZ(c), want.contains(c), true);
+        }
+        if (want.isEmpty()) {
+            BASE_CHUNKS.remove(base.id);
+        } else {
+            BASE_CHUNKS.put(base.id, want);
+        }
+    }
+
+    /** The chunks of a base's MIN/MAX box (a lair's hall), or none when it has no box. */
+    public static java.util.Set<Long> boxChunks(BaseState base) {
+        BlockPos min = base.point(BaseState.MIN);
+        BlockPos max = base.point(BaseState.MAX);
+        return min == null || max == null ? java.util.Set.of() : chunks(min.getX(), min.getZ(), max.getX(), max.getZ());
+    }
+
+    /** The chunks of a lair's ground: the square of {@link #LAIR_GROUND} round {@code centre} (16 to 25 chunks). */
+    public static java.util.Set<Long> lairGround(BlockPos centre) {
+        return chunks(centre.getX() - LAIR_GROUND, centre.getZ() - LAIR_GROUND, centre.getX() + LAIR_GROUND, centre.getZ() + LAIR_GROUND);
+    }
+
+    /** The chunks that hold the blocks from (x0, z0) to (x1, z1). */
+    private static java.util.Set<Long> chunks(int x0, int z0, int x1, int z1) {
+        java.util.Set<Long> out = new java.util.LinkedHashSet<>();
+        for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+            for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                out.add(ChunkPos.asLong(cx, cz));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The chunks this server last forced for the base (as {@link ChunkPos#asLong} values), empty when it forces none: a
+     * test's view of {@link #forceBase}, as {@link #travellerRadius} is of a traveller's area.
+     */
+    public static java.util.Set<Long> forcedChunks(BaseState base) {
+        return java.util.Set.copyOf(BASE_CHUNKS.getOrDefault(base.id, java.util.Set.of()));
     }
 
     /** Keeps the 3x3 chunks around an NPC (or Hollow mob) ticking while it is away from its base area. */

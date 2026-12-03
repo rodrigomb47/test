@@ -1056,19 +1056,22 @@ the lair energy round. All values PROPOSED except the owner's 512.
   soldier backbone). A hero's war power is `2.25 x sqrt(maxHealth / 20) x (1.5 + level / 30) x war.heroPowerPercent /
   100` (`heroPowerPercent` **100**, 0-200; 0 counts a hero as one soldier by heads, as before). The target score reads
   the defence in soldier units. With no hero on either side every decision is the same as before.
-* Hollow lairs: start with 5 monsters, +1 per day up to 12; raid every 30000 ticks on the nearest settlement within 300 blocks
+* Hollow lairs: start with 5 monsters; the cap is `war.lairBaseCap` (**5**) plus **4** for each working nest, at most
+  `war.lairMaxCap` (**12**): 5, 9, then 12 (lair_energy T4, 2026-12-03; with `war.lairEnergy` false it grows +1 per day
+  up to 12, as before); raid every 30000 ticks on the nearest settlement within 300 blocks
   (an exception kept: the Hollow senses settlements in its territory). A missing monster is **bought** with the
   lair's energy (below; `war.lairEnergy`, default true): on one director period in four (every **400** ticks) while the
-  lair is under its cap, of the kind that keeps its mix, paid at its cost once it is in the world; none while the lair
-  cannot pay, a block, a fluid or someone stands on the hall's spawn point or the cell above it, or the world is
-  peaceful (lair_energy T2, 2026-12-03). The five starting monsters are free (zombie, skeleton, zombie, skeleton,
-  zombie). With `war.lairEnergy` false a missing monster is replaced for free (60% zombies), as before. A lair monster
+  lair is under its cap, of the kind that keeps its mix, paid at its cost once it is in the world; it comes out of the
+  first spawn point with a free cell, each working nest's inside (two nests take turns) and then the hall's; none while
+  the lair cannot pay, every spawn point holds a block, a fluid or someone in it or the cell above it, or the world is
+  peaceful (lair_energy T2 and T4, 2026-12-03). The five starting monsters are free (zombie, skeleton, zombie, skeleton,
+  zombie). With `war.lairEnergy` false a missing monster is replaced for free (60% zombies) at the hall, as before. A lair monster
   that falls within **28** blocks of its lair (PROPOSED `LairRules.GROUND`, read by `FactionDirector.LAIR_GROUND`) is
   missed at once; one that falls further off after **6000** ticks away (knowledge review of 2026-11-19).
 * The Hollow's energy (`docs/design/lair_energy.md`; the pure rules in task T1, in the game since task T2, 2026-12-03:
-  the pulse, the kill energy and the paid spawns; the growth engine since task T3, the same day, with buildings placed
-  only by GameTests so far; nests and the spire's sense in a campaign come with its later tasks, until then the cap and
-  the sense of the "Hollow lairs" bullet above). All PROPOSED, in `LairRules` unless named:
+  the pulse, the kill energy and the paid spawns; the growth engine since task T3; nests in a campaign since task T4,
+  the same day; the spire and its sense come with task T5, until then the sense of the "Hollow lairs" bullet above).
+  All PROPOSED, in `LairRules` unless named:
   energy **0** to **300**; a pulse every **400** ticks gives **1** by day and **3** at night (13000 to 23000), **110** a
   day; **+10** for a person's death (a faction NPC, a hero or a player) on the lair's ground, whoever killed them, or
   away when its own living monster killed them, by blow or arrow (carried by that monster and given once it is back
@@ -1083,7 +1086,17 @@ the lair energy round. All values PROPOSED except the owner's 512.
   **53** (walls 26, roof 25, cobwebs 2). Nests stand in the four quadrants of the **28**-block ground, every cell at
   least **12** from both axes (`QUADRANT_MIN`, 34 possible places a quadrant), on ground with a spread of at most **2**
   and within **6** of the hall's floor, farther along x or z than the largest workplace radius plus **8** from any
-  settlement's centre (**72** with the defaults, so 73 is the nearest); a quadrant with no site waits **24000** ticks.
+  settlement's centre (**72** with the defaults, so 73 is the nearest), more than **8** from any standing base's
+  workplace origin, outside every other base's land plus **8** (`LairSites.LAND_MARGIN`) and in no base's plan, on the
+  map (margin **8**), with every cell from the ground to the nest's roof open and no fluid on the ground; the site with
+  the least spread, then the nearest the centre. The search reads one quadrant per director period (north-east,
+  south-east, south-west, north-west, skipping one with a nest); a quadrant with no site waits **24000** ticks.
+  Until task T6 the lair chooses by task T4's interim rule: repair a finished building that lost blocks, else buy a
+  monster while under its cap, else grow a nest (the begun one first, else a new one at the site found), else save; a
+  rule that cannot act this period gives way, one that cannot pay (or a purchase off its spawn tick) waits and nothing
+  below it runs, so a lair under its cap grows no nest; no reserve, threat or garrison rule yet. A lair under the
+  energy rules force-loads its whole ground, the chunks of the square **±28** round its centre (16 to 25 chunks,
+  ticking), so a monster out of a nest walks with no player near; with `war.lairEnergy` false only its hall's box.
   Growth (`LairGrowth`, T3): a step grows at most **one** vanilla block, the first in plan order that is missing (air
   or a replaceable cell with no fluid) and can grow now: loaded, with nobody standing in it (a cobweb's whole cell) and
   resting on or beside a block with a collision shape; it is paid **2** once placed, with 6 soul particles and sculk's

@@ -897,8 +897,8 @@ losses today; each faction has one settlement until Phase 3's new bases), and on
 one older than `RECON_FRESH` is out (no fading, as 5.2).
 
 **Lairs: no share for now** (`RESERVE_SHARE_LAIR` = 0; question 2) and no sightings (a lair's monsters cannot be told
-from wild ones, 3.7). Lairs start at 5 monsters and grow to 12 (today by one a day; under the lair-energy design by the
-energy they spend and the nests they grow). With a half, a party of 3, the smallest,
+from wild ones, 3.7). Lairs start at 5 monsters and grow to 12 (by one a day until lair_energy T4; since then by the
+nests they grow, 5, 9 then 12, and the energy they spend on monsters). With a half, a party of 3, the smallest,
 could raid only a lair counted at 4 or fewer (5 counted make a plan of 8, two thirds 5, against the party's 4.5);
 without it, one of up to 7. All three logged lair raids were won without a loss (8 monsters against 3 twice, 12
 against 8), and a lair's count already errs high at night (3.7). The lair-energy design (`docs/design/lair_energy.md`)

@@ -2,8 +2,8 @@
 
 Design, 2026-11-25, with a critique the same day (section 11); the owner accepted the three defaults of section 10 on
 2026-11-26. Being built: T1 (the pure rules, no game change), T2 (the energy in the game: gathering, kill energy,
-paid spawns) and T3 (the growth engine, placed only by GameTests so far) on 2026-12-03, their notes in 9.1; tasks T1 to
-T9 (section 9;
+paid spawns), T3 (the growth engine) and T4 (nests in the campaign: sites, the cap by nests, the forced ground, an
+interim choice) on 2026-12-03, their notes in 9.1; tasks T1 to T9 (section 9;
 cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own) build it. It answers the
 open question about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of
 2026-11-25 already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now
@@ -1185,6 +1185,106 @@ repairs only in a started campaign, and the director's repair scan (`FactionDire
 only, so the lair's plan could never have fed the builders' queue through the scan; only the blast hook needed the
 skip. `BaseState.contains` (the land `inForeignArea` reads) reaches 32 blocks further up and down than the box plus its
 margin, which is why the whole spire, crown included, lies in the lair's land.
+
+**T4 (2026-12-03): nests in the campaign.** Commit T4_COMMIT ("Lair energy, task T4: nests in the campaign"). What it
+added:
+
+- **The forced ground** (`ChunkLoading.forceBase(level, base, add, ground)`; the old three-argument form passes `ground`
+  as "a lair under the energy rules"). A lair under the energy rules forces, ticking, the chunks of the square ±28 round
+  its centre (`ChunkLoading.lairGround`, 16 to 25 chunks; the hall's box lies inside it); with `war.lairEnergy` false
+  only its hall's box, the rest of the square released (the tickets are saved with the world, so turning the rules off
+  must undo them). A release frees the box, the square and whatever this server recorded forcing for the base (by base
+  id; `ChunkLoading.forcedChunks(base)` reads it, the accessor 7.2's test 15 asks for), so the fall
+  (`CampaignManager.destroyBase`) clears exactly what was forced. `LairRuntime.step` applies it on the lair's first step
+  after a server start and whenever the key has changed since (the transient `BaseState.forcedGround`);
+  `BaseBuilder.buildLair` already forces through the three-argument form when it builds a lair.
+- **`campaign/LairSites`** (new): the site search of 3.2.3. One quadrant per director period, in the order north-east,
+  south-east, south-west, north-west, skipping a quadrant that holds a nest and one still barren; the search runs while
+  fewer than two nests are begun and no site is waiting. Each of the 34 origins is read from the heightmap
+  (`MOTION_BLOCKING_NO_LEAVES`, the ground being the block under it) and must have: no fluid on the ground;
+  `LairRules.groundAccepted` (spread at most 2, within 6 of the hall's ground); every cell from the ground up to the
+  nest's roof open (air or a replaceable plant, no fluid), in no base's plan and outside every other base's land plus 8
+  (`BaseZones.inForeignArea`, `LairSites.LAND_MARGIN`); each footprint column beyond the settlement clearance of every
+  standing settlement (`LairRules.clearance` from the configured radii, Chebyshev) and more than 8 from every workplace
+  of a standing base; and the map (`MapBounds`, margin 8). The best by `LairRules.SITE_ORDER` waits in the transient
+  `BaseState.nestSite` and is checked again when the lair begins its nest there; a site no longer valid is dropped and
+  searched for again. A quadrant with no valid origin is barren for 24000 ticks (`BaseState.barrenQuadrants`, saved as
+  `barrenQuadrants`, absent in an old save); one with a column in an unloaded chunk is not searched that period.
+- **The cap by nests**: under the energy rules, every step, `LairRules.cap(lairBaseCap, lairMaxCap, working nests)`,
+  kept in `BaseState.lairCap` (the dump reads it); the cap's daily growth runs only with `war.lairEnergy` false.
+- **Spawns from a nest** (`LairRuntime.spawnPoints`): the spawn cell inside each working nest (`LairPlans.spawnCell`,
+  the middle of its inside), two nests taking turns (the transient `BaseState.nestTurn`: after a monster comes out of
+  one, the other is tried first), then the hall's spawn point; the first with a free cell is used.
+- **The interim choice** (`LairPolicy.interim`, pure; `LairRuntime.spend` reads the world for it and acts): repair a
+  complete building that misses cells that can grow (the nests first, then the spire; rule 3, "repair"), else buy a
+  monster while under the cap (rule 5, "muster"), else grow a nest, the begun and unfinished one first and else a new
+  one at the site found (rule 6, "brood"), else save (rule 8). "Can't act, can't pay" as in `decide`. It reads no
+  threat, no `MIN_HOME` and no reserve (T6 brings them), and grows no spire (T5). The decision is kept in the transient
+  `BaseState.lairDecision` (for tests now; the dump and the log line are T6's and T7's).
+- **Config**: the comments of `war.lairBaseCap`, `war.lairMaxCap` and `war.lairEnergy` say what they mean now (no key
+  added); `docs/factionclash-common.toml` regenerated.
+- **Tests**: `LairNestGameTests` (new, 4): 7.2's test 5 (`aNestGrowsInAQuadrantAndRaisesTheCap`, batch `lair_nest`), 6
+  (`breakingANestRemovesItsEffect`, `lair_nest_broken`), 8 (`nestsNeverInAnotherBasesLandOrWorkArea`, `lair_nest_sites`)
+  and 15 (`theLairsGroundIsForceLoaded`, `lair_ground`); test 7 now checks the cap by nests, test 9 its last case, test
+  13 the barren quadrants and test 14 the forcing and the search with the key off; three unit tests of the interim
+  choice in `LairPolicyTest`. Suites: 1250 unit tests (1247 before) and 517 GameTests (513 before). All pass: the second
+  full GameTest run passed 517 of 517. The first failed four: test 15 itself (its fixed 20-tick wait for the far chunks,
+  now a bounded wait, below), `sixteenHeroesFightWithinBudget` (a timing budget, with the machine's load near 19 on 4
+  cores) and two known flakes (`escapingHeroFleesAtThresholdFromNpcsAndPlayer`,
+  `aMinerTakesTheAmethystClusterItsTunnelUncovers`); all four passed two filtered reruns.
+
+Sabotages of 7.3 (T4's rows), each run on its own test, seen to fail and restored (the files compared with their backups
+afterwards):
+
+- **A nest working below 48** (`NEST_WORKS` 47) fails test 6 ("with 47 standing the cap is 9, not 5").
+- **The ground not forced**, tried three ways, fails test 15 each time: the ground left out of `forceBase` ("the first
+  step forced 4 chunks (20 expected)"); the record of the ground kept but only the box forced (no north-east site found
+  far off: its columns are not loaded); the ground forced on the first step and released on every step after it (the
+  monster out of the far nest did not walk 3 blocks toward the centre in 400 ticks; run again after the change to the
+  test's wait, with the same result). Forcing the ground without NeoForge's ticking flag passed: a forced ticket alone
+  already gives entity ticking (vanilla's level 31); the flag adds block ticks and natural spawning with no player near,
+  so that variant is no sabotage of the rule.
+- **A repair that waits on an occupied cell and blocks the spawns** (the repair chosen for a complete nest with a
+  missing cell even when none can grow) fails test 9's last case ("cap 9, 0 monsters at -", the decision a repair with
+  `canGrow=false`) and `LairPolicyTest.theInterimChoiceGivesWayWhenItCannotActAndWaitsWhenItCannotPay`.
+
+**The cost of the forced ground.** Measured after this commit, on a dedicated server: the number is added with the
+commit's hash.
+
+What differs from the text above, or settles a point it leaves open:
+
+- **`LairView` has `away`**: the monsters of the lair not in the level (raiders far off, or in unloaded chunks) count
+  toward the cap but not toward the mix by kind (rule 5 reads the kinds of those in the level). T1's view had no such
+  field, so a lair with raiders away would have bought past its cap.
+- **A nest is begun when the choice first grows it**, at the site found, after checking the site again (`grow` in
+  `LairRuntime`); that period grows its first block. A site found while the lair is under its cap waits, since the
+  choice broods only at the cap (T1's note on the spawn tick); after a restart the site is searched for again.
+- **"A quadrant filled with stone is barren"** (test 8): the ground is read from the heightmap, so a solid block is
+  never "in the way" of a site; it is the ground. Stone 7 high makes the quadrant barren because its ground lies more
+  than 6 above the hall's (`SITE_DEPTH`). What stands in the way is what the heightmap passes over (leaves) or a plant
+  that cannot be replaced; logs are the ground, and their height breaks the spread or the depth.
+- **The search runs early**: with one nest begun and unfinished, the second nest's site is searched for and waits; rule
+  6 grows the begun nest first and begins the second only when the first cannot grow that period, or is done.
+- **The workplace margin** counts the workplaces of every standing base (all settlements' today); the land margin and
+  the plan are checked on every cell from the ground up to the roof, roots included.
+- **Test 6** fills the six broken cells with someone's dirt (not missing, so not regrown: the nest stays at 47 while the
+  cap and the spawns are checked; with one dirt block removed, the lair repairs that cell first). Beyond the row, test 6
+  also grows a second nest (cap 12) and checks that monsters come out of the two nests in turn, out of the other when
+  one's spawn cell is taken, and out of the hall when both are.
+- **Test 15** moves the lair's record 1000 blocks west (no player near, nothing loaded): the box's chunks stay on the
+  platform (the MIN and MAX points do not move), the ground's square is forced there, a north-east site is found, the
+  test grows the nest, and once the far place ticks entities (the test waits up to 300 ticks for it: a busy server takes
+  a while to generate chunks that far out; the first version checked after 20 ticks and failed once in a full run under
+  heavy load; it logs the wait, 5 ticks run alone and 34 in the full run) the monster out of the nest must walk 3 blocks
+  toward the centre within 400 ticks (its leash, 10). It runs on the shared test world, so `registerLair` starts every
+  other test's lair with `forcedGround` already set: only tests 15 and 14 force anything, and the cleanup releases it.
+- **`registerLair`** also gives a test lair a `testGround` with no origin until a test sets its own, so no lair test
+  begins a nest by accident.
+- **`war.keepFactionAreasLoaded` false** forces nothing for any base, a lair's ground included.
+
+Where the code has moved since the design (checked 2026-12-03): no other GameTest steps a lair (the director runs only
+in a started campaign, and the two tests that set `CampaignData.started` set it back within one tick), so only the lair
+tests force a lair's ground. Nothing else in 3.2.3 to 3.3 differs from the code T1 to T3 left.
 
 ## 10. Questions for the owner
 

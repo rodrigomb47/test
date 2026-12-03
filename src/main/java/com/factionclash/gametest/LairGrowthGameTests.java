@@ -204,12 +204,14 @@ public final class LairGrowthGameTests {
     // ------------------------------------------------------------------ GameTest 9, its first two cases
 
     /**
-     * lair_energy.md 7.2 test 9, its first two cases (the third, spawning while a repair waits, is task T4's): dirt in a
-     * nest's first cell is someone else's block, left there and not missing, and growth goes on with the next cell. A
-     * mock player standing in a wall cell holds both cells it stands in, and an NPC soldier standing inside the nest holds
-     * the cobweb's cell above it (a cobweb has no collision, so its whole cell counts): every other cell grows, then the
-     * step can do nothing (whatever the energy: can't act comes before can't pay) and pays nothing. Once both have moved
-     * away the three cells grow in their own places and the nest is complete, the dirt still there.
+     * lair_energy.md 7.2 test 9: dirt in a nest's first cell is someone else's block, left there and not missing, and
+     * growth goes on with the next cell. A mock player standing in a wall cell holds both cells it stands in, and an NPC
+     * soldier standing inside the nest holds the cobweb's cell above it (a cobweb has no collision, so its whole cell
+     * counts): every other cell grows, then the step can do nothing (whatever the energy: can't act comes before can't
+     * pay) and pays nothing. Once both have moved away the three cells grow in their own places and the nest is complete,
+     * the dirt still there. The last case (task T4): while the mock player stands in the only missing cell of the
+     * finished nest (a broken cobweb's, its head there), the lair's step still spawns (the repair cannot act, so it gives
+     * way), out of the working nest.
      */
     @GameTest(template = FIELD, timeoutTicks = 40, batch = "lair_foreign")
     public static void growthSkipsAForeignBlockAndNeverWallsSomeoneIn(GameTestHelper h) {
@@ -273,6 +275,35 @@ public final class LairGrowthGameTests {
             t.assertTrue(after.complete() && after.standing() == 52 && after.foreign() == 1 && after.missing() == 0
                             && level.getBlockState(cells.get(0).pos()).is(Blocks.DIRT) && lair.lairEnergy == energy - 3 * LairRules.BLOCK_COST,
                     "the finished nest: " + after + ", cell 0 holds " + level.getBlockState(cells.get(0).pos()) + ", energy " + lair.lairEnergy);
+            // the last case (task T4): the cobweb broken and the player standing under it inside the nest (its head in the
+            // cobweb's cell), the only missing cell of the finished nest is held; the repair gives way and the lair, under
+            // its cap (9: the nest works), still spawns
+            level.setBlock(cobweb, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            player.moveTo(cobweb.getX() + 0.5, cobweb.getY() - 1, cobweb.getZ() + 0.5);
+            LairGrowth.Survey heldNow = LairGrowth.survey(level, t.data, lair, nest);
+            t.assertTrue(heldNow.complete() && heldNow.missing() == 1 && !heldNow.canGrow() && heldNow.standing() == 51,
+                    "the broken cobweb with the player under it: " + heldNow);
+            for (LairRules.Quadrant q : LairRules.Quadrant.values()) {
+                lair.barrenQuadrants.put(q, Long.MAX_VALUE); // no second nest's site in this case
+            }
+            lair.lastLairRaid = Long.MAX_VALUE / 4;
+            int before = lair.lairEnergy;
+            long p = LairGameTests.pulseTick(level.getGameTime());
+            alone(t, () -> {
+                com.factionclash.campaign.LairRuntime.step(level, t.data, lair, p, LairGameTests.DAY);
+                return true;
+            });
+            int[] cell = LairPlans.spawnCell();
+            BlockPos inside = origin.offset(cell[0], cell[1], cell[2]);
+            net.minecraft.world.entity.Mob spawned = lair.lairMobs.isEmpty() ? null
+                    : level.getEntity(lair.lairMobs.iterator().next()) instanceof net.minecraft.world.entity.Mob m ? m : null;
+            t.assertTrue(lair.lairCap == 9 && lair.lairMobs.size() == 1 && spawned != null && spawned.blockPosition().equals(inside)
+                            && level.getBlockState(cobweb).isAir()
+                            && lair.lairEnergy == before + LairRules.GAIN_DAY - LairRules.cost(com.factionclash.campaign.LairRuntime.kindOf(spawned)),
+                    "with the player in the nest's only missing cell: cap " + lair.lairCap + ", " + lair.lairMobs.size() + " monsters at "
+                            + (spawned == null ? "-" : spawned.blockPosition().toShortString()) + " (the nest's spawn cell " + inside.toShortString()
+                            + "), the cobweb's cell holds " + level.getBlockState(cobweb) + ", energy " + lair.lairEnergy + " (decision "
+                            + lair.lairDecision + ")");
             t.succeed();
         } catch (RuntimeException | Error e) {
             t.cleanup();

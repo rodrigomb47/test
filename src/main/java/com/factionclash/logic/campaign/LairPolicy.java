@@ -128,6 +128,44 @@ public final class LairPolicy {
         return new Decision(Action.SAVE, 8, null, null, SAVING);
     }
 
+    /**
+     * The interim choice of task T4, before the spire grows (T5) and the full choice is wired in (T6): <b>repair</b> a
+     * complete building that misses growable cells (the nests first; rule 3, "repair"), else <b>spawn</b> while under
+     * the cap (rule 5, "muster"), else <b>grow a nest</b>, the begun one first (rule 6, "brood"), else <b>save</b> (rule
+     * 8). "Can't act, can't pay" as in {@link #decide}: a rule that cannot act this period gives way to the next, one
+     * that could act but cannot pay (or a spawn off a spawn tick) waits and nothing below it runs. It keeps no reserve and
+     * reads no threat and no {@link LairRules#MIN_HOME} (task T6 brings them); since a spawn that can act waits off its
+     * spawn tick, a lair under its cap never broods.
+     */
+    public static Decision interim(LairView v) {
+        boolean underCap = v.monsters() < v.cap();
+        Kind kind = LairRules.nextKind(v.zombies(), v.skeletons());
+        boolean spawnCanAct = underCap && !v.peaceful() && v.freeSpawnCell();
+        boolean spawnCanPay = v.spawnTick() && LairRules.affords(v.energy(), LairRules.cost(kind));
+        // repair: the nests first, then the spire
+        List<Building> broken = new ArrayList<>(v.nests());
+        broken.add(v.spire());
+        for (Building b : broken) {
+            if (b.complete() && b.growable()) {
+                return grow(v, 3, b, REPAIR, LairRules.BLOCK_COST);
+            }
+        }
+        // spawn to the cap
+        if (spawnCanAct) {
+            return new Decision(spawnCanPay ? Action.SPAWN : Action.WAIT, 5, null, kind, MUSTER);
+        }
+        // brood: the begun nest first, then a new one at the quadrant's site
+        for (Building n : v.nests()) {
+            if (!n.complete() && n.growable()) {
+                return grow(v, 6, n, BROOD, LairRules.BLOCK_COST);
+            }
+        }
+        if (v.nests().size() < LairRules.NEST_MAX && v.nestSite() != null && v.nestSite().growable()) {
+            return grow(v, 6, v.nestSite(), BROOD, LairRules.BLOCK_COST);
+        }
+        return new Decision(Action.SAVE, 8, null, null, SAVING);
+    }
+
     /** Rule 4: the spire, while nothing is sensed and it is unfinished; null when the rule does not apply or cannot act. */
     private static Decision seek(LairView v) {
         if (v.sensed() || v.spire().complete() || !v.spire().growable()) {

@@ -16,6 +16,7 @@ import com.factionclash.npc.FactionNpc;
 import com.factionclash.npc.NpcRole;
 import com.factionclash.registry.ModEntities;
 import com.factionclash.structure.LairBuildings;
+import com.factionclash.util.ChunkLoading;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -201,8 +202,10 @@ public final class LairGameTests {
      * energy buys nothing. With 100 it buys nothing, and pays nothing, while its spawn cell holds a block (or one above it),
      * water, or someone standing there, nor in peaceful difficulty. Then over 800 ticks of the real cadence (the step every
      * 100 ticks on the lair's phase, a purchase on one period in four) it buys a skeleton and then a zombie (the 7 : 5
-     * mix), each paid at its cost, and stops at 5. The cap grows by one a day (kept until nests are built), and the next
-     * spawn tick buys the sixth.
+     * mix), each paid at its cost, and stops at 5. The cap by nests (task T4): a day on, the cap is still 5 (it no longer
+     * grows by days). A nest begun on the platform's north-west quadrant grows instead of a purchase while a block stands
+     * on the hall's spawn point (the spawn cannot act, so the lair broods); grown to 48 blocks it raises the cap to 9, and
+     * the next spawn tick buys a monster out of the nest's spawn cell.
      */
     @GameTest(template = "platform", timeoutTicks = 1000, batch = "lair_buy")
     public static void monstersAreBoughtWithinTheCap(GameTestHelper h) {
@@ -271,6 +274,7 @@ public final class LairGameTests {
             long start = h.getTick() + 1;
             int[] steps = {0}, pulses = {0};
             List<LairRules.Kind> bought = new ArrayList<>();
+            List<Mob> boughtMobs = new ArrayList<>();
             h.onEachTick(t.guard(() -> {
                 if (h.getTick() < start || h.getTick() >= start + 800) {
                     return;
@@ -286,6 +290,7 @@ public final class LairGameTests {
                 LairRuntime.step(level, t.data, lair, now, DAY);
                 for (Mob m : settleNew(t, known, places)) {
                     bought.add(LairRuntime.kindOf(m));
+                    boughtMobs.add(m);
                 }
             }));
             h.runAtTickTime(start + 802, t.guard(() -> {
@@ -301,17 +306,51 @@ public final class LairGameTests {
                 LairRuntime.step(level, t.data, lair, q, DAY);
                 t.assertTrue(lair.lairMobs.size() == 5 && lair.lairEnergy == 100 + 3 - paid,
                         "a full lair: " + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy");
-                // the cap by days: a day after its last growth the cap is 6, and the next spawn tick buys a zombie (3 : 2)
+                // no cap by days (task T4): a day after its last growth the cap is still 5
                 long quiet = q + LairRules.PERIOD;
                 lair.lastLairGrowth = quiet - 24000;
                 LairRuntime.step(level, t.data, lair, quiet, DAY);
-                t.assertTrue(lair.lairCap == 6 && lair.lastLairGrowth == quiet && lair.lairMobs.size() == 5,
+                t.assertTrue(lair.lairCap == 5 && lair.lairMobs.size() == 5,
                         "a day on, the cap is " + lair.lairCap + " and the lair has " + lair.lairMobs.size() + " monsters");
-                LairRuntime.step(level, t.data, lair, q + LairRules.PULSE, DAY);
-                List<Mob> sixth = settleNew(t, known, places);
-                t.assertTrue(lair.lairMobs.size() == 6 && sixth.size() == 1 && LairRuntime.kindOf(sixth.get(0)) == LairRules.Kind.ZOMBIE
-                                && lair.lairEnergy == 100 + 4 - paid - LairRules.ZOMBIE_COST,
-                        "under the grown cap: " + lair.lairMobs.size() + " monsters, " + lair.lairEnergy + " energy");
+                // the cap by nests: a nest on the platform's north-west quadrant (inner edge 8, ground 17)
+                lair.testGround = new int[] {8, 17};
+                LairBuilding nest = LairBuildings.nest(level, lair, LairRules.Quadrant.NW, lair.center.offset(-12, 0, -12));
+                t.assertTrue(LairGrowth.begin(t.data, lair, nest), "the nest was not begun");
+                // one monster dies on the ground (4 left, under the cap); with a block on the hall's spawn point the spawn
+                // cannot act, and the lair grows its nest instead
+                genericKill(boughtMobs.get(1));
+                h.setBlock(SPAWN, Blocks.COBBLESTONE);
+                int before = lair.lairEnergy;
+                long p2 = q + LairRules.PULSE;
+                LairRuntime.step(level, t.data, lair, p2, DAY);
+                h.setBlock(SPAWN, Blocks.AIR);
+                t.assertTrue(lair.lairMobs.size() == 4 && settleNew(t, known, places).isEmpty()
+                                && LairGrowth.survey(level, t.data, lair, nest).standing() == 1
+                                && lair.lairEnergy == before + LairRules.GAIN_DAY - LairRules.BLOCK_COST,
+                        "with the spawn point blocked: " + lair.lairMobs.size() + " monsters, the nest "
+                                + LairGrowth.survey(level, t.data, lair, nest).standing() + " blocks, energy " + lair.lairEnergy);
+                // grown to 48 the nest works: the cap is 9, and the next spawn tick buys a monster out of it
+                lair.lairEnergy = 200;
+                while (LairGrowth.survey(level, t.data, lair, nest).standing() < 48) {
+                    t.assertTrue(LairGrowth.step(level, t.data, lair, nest) == LairGrowth.Result.GREW, "the nest stopped growing");
+                }
+                LairRuntime.step(level, t.data, lair, p2 + LairRules.PERIOD, DAY);
+                t.assertTrue(lair.lairCap == 9 && lair.lairMobs.size() == 4, "with a working nest the cap is " + lair.lairCap);
+                int[] cell = LairPlans.spawnCell();
+                BlockPos inside = nest.origin.offset(cell[0], cell[1], cell[2]);
+                int energy = lair.lairEnergy;
+                LairRuntime.step(level, t.data, lair, p2 + LairRules.PULSE, DAY);
+                List<Mob> out = new ArrayList<>();
+                for (UUID u : List.copyOf(lair.lairMobs)) {
+                    if (!known.contains(u) && level.getEntity(u) instanceof Mob m) {
+                        out.add(m);
+                    }
+                }
+                t.assertTrue(lair.lairMobs.size() == 5 && out.size() == 1 && out.get(0).blockPosition().equals(inside)
+                                && lair.lairEnergy == energy + LairRules.GAIN_DAY - LairRules.cost(LairRuntime.kindOf(out.get(0))),
+                        "under the cap of 9: " + lair.lairMobs.size() + " monsters, the new one at "
+                                + (out.isEmpty() ? "-" : out.get(0).blockPosition().toShortString()) + " (the nest's spawn cell "
+                                + inside.toShortString() + "), energy " + lair.lairEnergy);
                 t.succeed();
             }));
         } catch (RuntimeException | Error e) {
@@ -416,12 +455,13 @@ public final class LairGameTests {
     // ------------------------------------------------------------------ GameTest 13 (its energy part)
 
     /**
-     * lair_energy.md 7.2 test 13, its T2 and T3 parts: a save and load keeps the energy, when the lair was last threatened,
-     * its monsters and its buildings (the spire with a root in a roof hole, a finished nest with roots: each the same
-     * building, {@code complete} kept, each plan the same record and the same planned cells); a building's record lost
-     * from a save is made again from the building at load. A lair saved before the energy (no such keys) loads with 0
-     * energy, never threatened and no buildings (a {@code hollow_} record left with no building is dropped), and keeps
-     * its monsters and cap. What a monster carries home is in its own data and saved with it.
+     * lair_energy.md 7.2 test 13, its T2, T3 and T4 parts: a save and load keeps the energy, when the lair was last
+     * threatened, its monsters, its buildings (the spire with a root in a roof hole, a finished nest with roots: each the
+     * same building, {@code complete} kept, each plan the same record and the same planned cells) and its barren quadrants
+     * with the time each is left alone until; a building's record lost from a save is made again from the building at load.
+     * A lair saved before the energy (no such keys) loads with 0 energy, never threatened, no buildings (a {@code hollow_}
+     * record left with no building is dropped) and no barren quadrant, and keeps its monsters and cap. What a monster
+     * carries home is in its own data and saved with it.
      */
     @GameTest(template = "platform", timeoutTicks = 20, batch = "lair_save")
     public static void lairEnergySavesAndOldSavesLoad(GameTestHelper h) {
@@ -448,6 +488,9 @@ public final class LairGameTests {
                             && LairGrowth.begin(t.data, lair, spire) && LairGrowth.begin(t.data, lair, nest),
                     "the buildings were not begun: spire roots " + java.util.Arrays.toString(spire.roots));
             nest.complete = true;
+            // barren quadrants (task T4): until when each is left alone
+            lair.barrenQuadrants.put(LairRules.Quadrant.NE, 123456L);
+            lair.barrenQuadrants.put(LairRules.Quadrant.SW, 98765L);
             t.assertTrue(lair.planIndex().size() == LairPlans.SPIRE_BLOCKS + 1 + LairPlans.NEST_BLOCKS + 3,
                     "the lair's plan has " + lair.planIndex().size() + " cells");
             CompoundTag saved = lair.save(level.registryAccess());
@@ -462,6 +505,8 @@ public final class LairGameTests {
             t.assertTrue(back.structures.size() == 2 && LairBuildings.matches(record(back, LairView.SPIRE), spire)
                             && LairBuildings.matches(record(back, nest.name()), nest) && back.planIndex().equals(lair.planIndex()),
                     "the plans after a save and load: " + back.structures.size() + " records, " + back.planIndex().size() + " cells");
+            t.assertTrue(back.barrenQuadrants.equals(lair.barrenQuadrants) && back.nestSite == null,
+                    "the barren quadrants after a save and load: " + back.barrenQuadrants);
             // a building's record lost from the save is made again from the building
             List<com.factionclash.campaign.StructureRecord> records = new ArrayList<>(lair.structures);
             lair.structures.removeIf(r -> LairView.SPIRE.equals(r.name));
@@ -476,14 +521,16 @@ public final class LairGameTests {
             old.remove("lairEnergy");
             old.remove("lastThreatAt");
             old.remove("lairBuildings");
+            old.remove("barrenQuadrants");
             BaseState before = BaseState.load(old, level.registryAccess());
             t.assertTrue(before.lairEnergy == 0 && before.lastThreatAt == 0 && before.lairCap == 7
                             && before.lairMobs.equals(lair.lairMobs) && before.lairMobs.contains(z.getUUID()) && before.lairMobs.contains(s.getUUID()),
                     "an old save: energy " + before.lairEnergy + ", threatened at " + before.lastThreatAt + ", cap " + before.lairCap
                             + ", monsters " + before.lairMobs.size());
             t.assertTrue(before.lairBuildings.isEmpty() && before.structures.stream().noneMatch(LairBuildings::lairRecord)
-                            && before.planIndex().isEmpty(),
-                    "an old save: " + before.lairBuildings.size() + " buildings, " + before.structures.size() + " records");
+                            && before.planIndex().isEmpty() && before.barrenQuadrants.isEmpty(),
+                    "an old save: " + before.lairBuildings.size() + " buildings, " + before.structures.size() + " records, barren "
+                            + before.barrenQuadrants);
             // what a monster carries is saved with it
             z.getPersistentData().putInt(LairEnergy.CARRIED_TAG, 20);
             CompoundTag mob = new CompoundTag();
@@ -505,7 +552,8 @@ public final class LairGameTests {
      * the one of before. A missing monster is replaced for free on a spawn tick, nothing is gathered (no pulse, no kill
      * energy, nothing carried or given home), the cap grows by one a day, the raid senses a settlement within 300
      * blocks and none beyond (checked at the launch, then ended), and nothing grows (task T3: a begun spire stays bare
-     * and costs nothing).
+     * and costs nothing). Task T4: no nest site is searched for and no nest begun though its quadrants have room, and
+     * its step forces only its hall's box (the ground's ring released).
      */
     @GameTest(template = "platform", timeoutTicks = 40, batch = "lair_off")
     public static void lairEnergyOffIsTodaysLair(GameTestHelper h) {
@@ -522,12 +570,17 @@ public final class LairGameTests {
             monster(t, EntityType.SKELETON, 10, 14);
             Set<UUID> known = new HashSet<>(lair.lairMobs);
             lair.lairEnergy = 50;
+            lair.testGround = new int[] {8, 17}; // the platform's quadrants: room for a nest, which the lair of before never grows
             // a free monster on the spawn tick, at night: no pulse, nothing paid
             long p = pulseTick(level.getGameTime());
             LairRuntime.step(level, t.data, lair, p, NIGHT);
             List<Mob> fresh = settleNew(t, known, new java.util.ArrayDeque<>(List.of(new BlockPos(13, 2, 16))));
             t.assertTrue(lair.lairMobs.size() == 4 && fresh.size() == 1 && lair.lairEnergy == 50,
                     "with war.lairEnergy false: " + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy after a spawn tick");
+            // only the hall's box forced (task T4), the ground's ring released; no site searched, no nest
+            t.assertTrue(ChunkLoading.forcedChunks(lair).equals(ChunkLoading.boxChunks(lair)) && Boolean.FALSE.equals(lair.forcedGround),
+                    "with war.lairEnergy false the lair forces " + ChunkLoading.forcedChunks(lair).size() + " chunks ("
+                            + ChunkLoading.boxChunks(lair).size() + ", its box)");
             // no kill energy, nothing carried, nothing given home
             FactionNpc a = person(t, ENEMY, 22, 12);
             killBy(a, level.damageSources().mobAttack(z));
@@ -583,6 +636,9 @@ public final class LairGameTests {
             LairGrowth.Result grew = LairGrowth.step(level, t.data, lair, spire);
             t.assertTrue(grew == LairGrowth.Result.OFF && level.getBlockState(lair.center.offset(0, LairPlans.PLINTH_Y, 0)).isAir()
                     && lair.lairEnergy == energy, "with war.lairEnergy false the spire grew: " + grew + ", energy " + lair.lairEnergy);
+            t.assertTrue(lair.lairBuildings.size() == 1 && lair.nestSite == null && lair.barrenQuadrants.isEmpty() && lair.lairDecision == null,
+                    "with war.lairEnergy false the lair looked for a nest's site or chose: " + lair.lairBuildings.size() + " buildings, site "
+                            + lair.nestSite + ", barren " + lair.barrenQuadrants + ", decision " + lair.lairDecision);
             t.succeed();
         } catch (RuntimeException | Error e) {
             t.cleanup();

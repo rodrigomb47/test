@@ -3,7 +3,11 @@ package com.factionclash.campaign;
 import com.factionclash.FactionClash;
 import com.factionclash.config.FCConfig;
 import com.factionclash.faction.FactionType;
+import com.factionclash.logic.campaign.LairPlans;
+import com.factionclash.logic.campaign.LairPolicy;
 import com.factionclash.logic.campaign.LairRules;
+import com.factionclash.logic.campaign.LairView;
+import com.factionclash.structure.LairBuildings;
 import com.factionclash.util.ChunkLoading;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,18 +30,21 @@ import java.util.UUID;
 
 /**
  * A Hollow lair's step, once per director period ({@code docs/design/lair_energy.md} 4.1; until task T2 this was
- * {@code FactionDirector.lair}). In order: the roll call of its monsters (a death on its ground is known at once, one far
- * off after {@link #MISSED_AFTER} ticks away); under the energy rules the pulse of gathering and the kills its monsters
- * carry home ({@link LairEnergy}); the cap's daily growth (kept until nests are built, task T4); a spawn on one period in
- * four while the lair is under its cap; the monsters' chunk areas; its raid ({@link #raid}, the 300-block sense kept
- * until the spire is built, task T5).
+ * {@code FactionDirector.lair}). In order: on its first step on this server its chunks are forced (under the energy rules
+ * its whole ground, the square of 28 round its centre, so a monster out of a nest ticks with no player near; task T4); the
+ * roll call of its monsters (a death on its ground is known at once, one far off after {@link #MISSED_AFTER} ticks
+ * away); under the energy rules the pulse of gathering and the kills its monsters carry home ({@link LairEnergy}), then
+ * the choice of what to spend on ({@link #spend}: task T4's interim choice, {@link LairPolicy#interim}); the monsters'
+ * chunk areas; its raid ({@link #raid}, the 300-block sense kept until the spire is built, task T5).
  *
- * <p><b>Spawning.</b> Under the energy rules a monster is <b>bought</b>: its kind keeps the lair's mix
- * ({@link LairRules#nextKind}), it costs {@link LairRules#cost} and is paid once it is in the level; a lair that cannot
- * pay waits. There is no spawn, and no payment, in peaceful difficulty (vanilla would discard the monster on its next
- * tick) or when no spawn point has a {@link #freeSpawnCell free cell} (a block or someone on it would suffocate the new
- * monster or wall it in). With {@code war.lairEnergy} false the lair is the one of before: a missing monster is replaced
- * for free, of a random kind (60% zombies), wherever its spawn point is.</p>
+ * <p><b>Spawning.</b> Under the energy rules a monster is <b>bought</b>, on one period in four, while the lair is under
+ * its cap (5, plus 4 for each working nest, at most 12): its kind keeps the lair's mix ({@link LairRules#nextKind}), it
+ * costs {@link LairRules#cost} and is paid once it is in the level; a lair that cannot pay waits. It comes out of a
+ * working nest if the lair has one (two take turns), else at the hall's spawn point. There is no spawn, and no payment,
+ * in peaceful difficulty (vanilla would discard the monster on its next tick) or when no spawn point has a
+ * {@link #freeSpawnCell free cell} (a block or someone on it would suffocate the new monster or wall it in). With
+ * {@code war.lairEnergy} false the lair is the one of before: its cap grows by one a day, a missing monster is replaced
+ * for free, of a random kind (60% zombies), at the hall's spawn point, and nothing grows.</p>
  *
  * <p>The director runs the step only in a started campaign, so GameTests call it themselves, with the period's {@code t}
  * (and, where it matters, the day's time).</p>
@@ -69,23 +76,32 @@ public final class LairRuntime {
             return;
         }
         boolean energy = LairEnergy.enabled();
+        if (lair.forcedGround == null || lair.forcedGround != energy) {
+            // its first step on this server, or the key changed: under the energy rules it forces its whole ground, so a
+            // monster out of a nest ticks with no player near; with the key off only its hall's box, the ring released
+            // (forced tickets are saved with the world: lair_energy.md 3.2.4)
+            ChunkLoading.forceBase(level, lair, true, energy);
+            lair.forcedGround = energy;
+        }
         List<Mob> mobs = rollCall(level, data, lair, t);
         if (energy && LairRules.onPulse(t)) {
             LairEnergy.pulse(data, lair, dayTime);
         }
         if (energy) {
             LairEnergy.carryHome(data, lair, mobs);
-        }
-        int tracked = lair.lairMobs.size();
-        if (t - lair.lastLairGrowth >= 24000) {
-            lair.lastLairGrowth = t;
-            lair.lairCap = Math.min(FCConfig.LAIR_MAX_CAP.get(), lair.lairCap + 1);
-            data.setDirty();
-        }
-        if (tracked < lair.lairCap && LairRules.onPulse(t)) {
-            Mob m = energy ? buy(level, data, lair, mobs) : BaseBuilder.spawnLairMob(level, data, lair);
-            if (m != null) {
-                mobs.add(m);
+            spend(level, data, lair, mobs, t);
+        } else {
+            // the lair of before: the cap grows by one a day, and a missing monster is replaced for free
+            if (t - lair.lastLairGrowth >= 24000) {
+                lair.lastLairGrowth = t;
+                lair.lairCap = Math.min(FCConfig.LAIR_MAX_CAP.get(), lair.lairCap + 1);
+                data.setDirty();
+            }
+            if (lair.lairMobs.size() < lair.lairCap && LairRules.onPulse(t)) {
+                Mob m = BaseBuilder.spawnLairMob(level, data, lair);
+                if (m != null) {
+                    mobs.add(m);
+                }
             }
         }
         for (Mob m : mobs) {
@@ -93,6 +109,101 @@ public final class LairRuntime {
                     > FactionDirector.LAIR_GROUND * FactionDirector.LAIR_GROUND);
         }
         raid(level, data, lair, mobs, t);
+    }
+
+    // ------------------------------------------------------------------ the choice (task T4's interim one)
+
+    /**
+     * What the lair spends its energy on this period, under the energy rules (lair_energy.md 4, task T4's interim choice,
+     * {@link LairPolicy#interim}): its buildings are surveyed, its cap is {@code war.lairBaseCap} plus 4 for each working
+     * nest ({@link LairRules#cap}; the cap's daily growth is gone), the next nest's site is searched for one quadrant at a
+     * time ({@link LairSites}), and then it repairs a finished building, buys a monster up to its cap, or grows a nest,
+     * with "can't act, can't pay". A new nest is begun at its site (checked again first) when the choice first grows it.
+     * Returns the decision, also kept in {@link BaseState#lairDecision}.
+     */
+    static LairPolicy.Decision spend(ServerLevel level, CampaignData data, BaseState lair, List<Mob> mobs, long t) {
+        LairView.Building spire = LairView.Building.unbegun(LairView.SPIRE, LairPlans.SPIRE_BLOCKS);
+        List<LairView.Building> nests = new ArrayList<>();
+        List<LairBuilding> working = new ArrayList<>();
+        for (LairBuilding b : lair.lairBuildings) {
+            LairGrowth.Survey s = LairGrowth.survey(level, data, lair, b);
+            if (b.kind == LairBuilding.Kind.SPIRE) {
+                spire = s.building();
+            } else {
+                nests.add(s.building());
+                if (LairRules.nestWorks(s.standing())) {
+                    working.add(b);
+                }
+            }
+        }
+        int cap = LairRules.cap(FCConfig.LAIR_BASE_CAP.get(), FCConfig.LAIR_MAX_CAP.get(), working.size());
+        if (cap != lair.lairCap) {
+            lair.lairCap = cap;
+            data.setDirty();
+        }
+        if (lair.nestSite == null && nests.size() < LairRules.NEST_MAX) {
+            LairSites.search(level, data, lair, t);
+        }
+        int zombies = 0, skeletons = 0;
+        for (Mob m : mobs) {
+            if (kindOf(m) == LairRules.Kind.SKELETON) {
+                skeletons++;
+            } else {
+                zombies++;
+            }
+        }
+        List<BlockPos> points = spawnPoints(lair, working);
+        LairView.Builder v = LairView.builder()
+                .energy(lair.lairEnergy)
+                .monsters(zombies, skeletons)
+                .away(Math.max(0, lair.lairMobs.size() - mobs.size()))
+                .cap(cap)
+                .spawnTick(LairRules.onPulse(t))
+                .peaceful(level.getDifficulty() == Difficulty.PEACEFUL)
+                .freeSpawnCell(freeSpawnPoint(level, points) != null)
+                .spire(spire);
+        nests.forEach(v::nest);
+        if (lair.nestSite != null && nests.size() < LairRules.NEST_MAX) {
+            v.nestSite(LairView.Building.unbegun(lair.nestSite.name(), LairPlans.NEST_BLOCKS));
+        }
+        LairPolicy.Decision d = LairPolicy.interim(v.build());
+        lair.lairDecision = d;
+        switch (d.action()) {
+            case SPAWN -> {
+                Mob m = buy(level, data, lair, d.kind(), points, working.size());
+                if (m != null) {
+                    mobs.add(m);
+                }
+            }
+            case GROW -> grow(level, data, lair, d.building().name());
+            default -> {
+            }
+        }
+        return d;
+    }
+
+    /**
+     * Grows one block of the lair's building named {@code name}; a nest not begun yet is begun first at the site the search
+     * found, if that site is still valid (else the site is dropped and the search goes on next period).
+     */
+    static LairGrowth.Result grow(ServerLevel level, CampaignData data, BaseState lair, String name) {
+        LairBuilding b = LairGrowth.building(lair, name);
+        if (b == null) {
+            LairSites.Found site = lair.nestSite;
+            lair.nestSite = null;
+            if (site == null || !site.name().equals(name)) {
+                return LairGrowth.Result.CANT_ACT;
+            }
+            LairSites.Found now = LairSites.recheck(level, data, lair, site);
+            if (now == null) {
+                return LairGrowth.Result.CANT_ACT;
+            }
+            b = LairBuildings.nest(level, lair, now.quadrant(), now.origin());
+            if (!LairGrowth.begin(data, lair, b)) {
+                return LairGrowth.Result.CANT_ACT;
+            }
+        }
+        return LairGrowth.step(level, data, lair, b);
     }
 
     /**
@@ -152,10 +263,35 @@ public final class LairRuntime {
         return LairRules.nextKind(zombies, skeletons);
     }
 
-    /** The lair's spawn points, in the order they are tried: the hall's (its {@code SPAWN} point). */
-    public static List<BlockPos> spawnPoints(BaseState lair) {
+    /**
+     * The lair's spawn points, in the order they are tried (lair_energy.md 3.3): the spawn cell inside each working nest
+     * in {@code working}, taking turns ({@link BaseState#nestTurn}: the nest after the last one used comes first), then
+     * the hall's {@code SPAWN} point.
+     */
+    public static List<BlockPos> spawnPoints(BaseState lair, List<LairBuilding> working) {
+        List<BlockPos> out = new ArrayList<>();
+        int n = working.size();
+        int[] cell = LairPlans.spawnCell();
+        for (int i = 0; i < n; i++) {
+            LairBuilding nest = working.get(Math.floorMod(lair.nestTurn + i, n));
+            out.add(nest.origin.offset(cell[0], cell[1], cell[2]));
+        }
         BlockPos hall = lair.point(BaseState.SPAWN);
-        return hall == null ? List.of() : List.of(hall);
+        if (hall != null) {
+            out.add(hall);
+        }
+        return out;
+    }
+
+    /** The lair's working nests now (at least {@link LairRules#NEST_WORKS} of their planned blocks standing). */
+    public static List<LairBuilding> workingNests(ServerLevel level, BaseState lair) {
+        List<LairBuilding> out = new ArrayList<>();
+        for (LairBuilding b : lair.lairBuildings) {
+            if (b.kind == LairBuilding.Kind.NEST && LairRules.nestWorks(LairGrowth.survey(level, null, lair, b).standing())) {
+                out.add(b);
+            }
+        }
+        return out;
     }
 
     /**
@@ -173,9 +309,9 @@ public final class LairRuntime {
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(at).expandTowards(0, 1, 0), LivingEntity::isAlive).isEmpty();
     }
 
-    /** The first spawn point with a free cell, or null. */
-    public static BlockPos freeSpawnPoint(ServerLevel level, BaseState lair) {
-        for (BlockPos p : spawnPoints(lair)) {
+    /** The first of {@code points} with a free cell, or null. */
+    public static BlockPos freeSpawnPoint(ServerLevel level, List<BlockPos> points) {
+        for (BlockPos p : points) {
             if (level.isLoaded(p) && freeSpawnCell(level, p)) {
                 return p;
             }
@@ -183,20 +319,26 @@ public final class LairRuntime {
         return null;
     }
 
+    /** The lair's first spawn point with a free cell (its working nests in turn, then the hall), or null. */
+    public static BlockPos freeSpawnPoint(ServerLevel level, BaseState lair) {
+        return freeSpawnPoint(level, spawnPoints(lair, workingNests(level, lair)));
+    }
+
     /**
-     * Buys a monster (the step has checked the cap and the spawn tick): none in peaceful difficulty or with no free spawn
-     * cell; none that the lair cannot pay for (it waits). Paid once the monster is in the level, with 8 soul particles at
-     * its feet. Returns the monster, or null.
+     * Buys a monster of {@code kind} (the choice has checked the cap and the spawn tick) at the first of {@code points}
+     * with a free cell: none in peaceful difficulty or with no free spawn cell; none that the lair cannot pay for (it
+     * waits). Paid once the monster is in the level, with 8 soul particles at its feet. A monster that comes out of one of
+     * the first {@code nests} points (a working nest's) passes the next turn to the other nest. Returns the monster, or
+     * null.
      */
-    public static Mob buy(ServerLevel level, CampaignData data, BaseState lair, List<Mob> mobs) {
+    public static Mob buy(ServerLevel level, CampaignData data, BaseState lair, LairRules.Kind kind, List<BlockPos> points, int nests) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return null;
         }
-        BlockPos at = freeSpawnPoint(level, lair);
+        BlockPos at = freeSpawnPoint(level, points);
         if (at == null) {
             return null;
         }
-        LairRules.Kind kind = nextKind(mobs);
         int cost = LairRules.cost(kind);
         if (!LairRules.affords(lair.lairEnergy, cost)) {
             return null;
@@ -206,6 +348,9 @@ public final class LairRuntime {
             return null;
         }
         LairEnergy.add(data, lair, -cost);
+        if (points.indexOf(at) < nests) {
+            lair.nestTurn = Math.floorMod(lair.nestTurn + points.indexOf(at) + 1, Math.max(1, nests));
+        }
         level.sendParticles(ParticleTypes.SOUL, at.getX() + 0.5, at.getY() + 0.1, at.getZ() + 0.5, 8, 0.3, 0.1, 0.3, 0.02);
         return m;
     }
