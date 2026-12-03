@@ -176,6 +176,21 @@ public final class LairGrowth {
      * (for good: a complete building that loses blocks is repaired first, design 3.2.5).
      */
     public static Survey survey(ServerLevel level, CampaignData data, BaseState lair, LairBuilding b) {
+        Survey s = peek(level, b);
+        if (s.missing() == 0 && !b.complete) {
+            b.complete = true;
+            if (data != null) {
+                data.setDirty();
+            }
+        }
+        return new Survey(s.name(), s.planned(), s.standing(), s.missing(), s.foreign(), b.complete, s.next(), s.column());
+    }
+
+    /**
+     * The building as it stands now, changing nothing (for the dump, task T7): as {@link #survey}, but a building found
+     * with nothing missing is not marked complete; {@link Survey#complete} is the record's own flag.
+     */
+    public static Survey peek(ServerLevel level, LairBuilding b) {
         List<Placed> cells = LairBuildings.cells(b);
         int planned = 0, standing = 0, missing = 0, foreign = 0, column = 0;
         BlockPos next = null;
@@ -200,12 +215,6 @@ public final class LairGrowth {
                         next = c.pos();
                     }
                 }
-            }
-        }
-        if (missing == 0 && !b.complete) {
-            b.complete = true;
-            if (data != null) {
-                data.setDirty();
             }
         }
         return new Survey(b.name(), planned, standing, missing, foreign, b.complete, next, column);

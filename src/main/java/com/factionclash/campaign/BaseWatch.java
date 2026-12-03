@@ -4,10 +4,13 @@ import com.factionclash.combat.CombatRules;
 import com.factionclash.config.FCConfig;
 import com.factionclash.faction.FactionType;
 import com.factionclash.logic.campaign.Intel;
+import com.factionclash.logic.campaign.LairPlans;
+import com.factionclash.logic.campaign.LairRules;
 import com.factionclash.logic.campaign.ReconOptic;
 import com.factionclash.logic.campaign.ReconRules;
 import com.factionclash.logic.campaign.ReconWatch;
 import com.factionclash.npc.FactionNpc;
+import com.factionclash.structure.LairBuildings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -87,7 +90,80 @@ public final class BaseWatch {
                 return null; // nothing of it in sight (behind a hill)
             }
         }
-        return new Report(kind, b.center, now, b.faction, 0, Report.positionNote(b.faction, kind));
+        // a lair's buildings in sight add to the text (lair_energy.md 4.5, task T7): never what makes the lair seen
+        String buildings = b.isSettlement() ? "" : lairSeen(level, observer, b).text();
+        return new Report(kind, b.center, now, b.faction, 0, Report.positionNote(b.faction, kind) + buildings);
+    }
+
+    // ------------------------------------------------------------------ a lair's buildings in sight (lair_energy.md 4.5)
+
+    /**
+     * The buildings of a lair one look saw: the true height of its spire (blocks from the hall's roof up to the spire's
+     * highest standing block: the plinth alone is 1, the whole spire with its crown 34; 0 for none seen) and how many of its
+     * nests. {@link #text} is what it adds to the look's report.
+     */
+    public record LairSeen(int spireHeight, int nests) {
+        public static final LairSeen NONE = new LairSeen(0, 0);
+
+        /** ", a spire about 20 high, 1 nest" ({@link LairRules#seenText}), or nothing. */
+        public String text() {
+            return LairRules.seenText(spireHeight, nests);
+        }
+
+        /** The most of each of two looks (a recon keeps the best of its samples). */
+        public LairSeen max(LairSeen o) {
+            return o == null ? this : new LairSeen(Math.max(spireHeight, o.spireHeight), Math.max(nests, o.nests));
+        }
+    }
+
+    /**
+     * The buildings of lair {@code b} that {@code observer} sees from where it stands (lair_energy.md 4.5, task T7): one ray
+     * from its eyes to the spire's highest standing block (the crown's lantern on a whole spire) and one to each nest's
+     * roof centre. A building is seen when its ray is clear to the spot or ends on a block of that building's own (its
+     * planned block standing in one of its cells): a wall of the nest, the column under the crown. A nest with nothing
+     * standing but its roots is not there to be seen. It reads only blocks in the observer's view, never the lair's record
+     * of energy, decisions or plans: player-side presentation only, which no council reads (design 6.1). The caller keeps
+     * the reach (a passing look's {@link #SIGHT}, a recon's samples); {@link #clear}'s 128 blocks bound each ray.
+     */
+    public static LairSeen lairSeen(ServerLevel level, LivingEntity observer, BaseState b) {
+        if (b == null || b.isSettlement() || b.lairBuildings.isEmpty() || observer.level() != level) {
+            return LairSeen.NONE;
+        }
+        int spire = 0, nests = 0;
+        for (LairBuilding building : b.lairBuildings) {
+            Map<BlockPos, LairBuildings.Placed> standing = new java.util.HashMap<>();
+            BlockPos top = null;
+            for (LairBuildings.Placed c : LairBuildings.cells(building)) {
+                if (c.counts() && LairGrowth.state(level, c) == LairGrowth.CellState.STANDING) {
+                    standing.put(c.pos(), c);
+                    if (top == null || c.pos().getY() > top.getY()) {
+                        top = c.pos();
+                    }
+                }
+            }
+            if (top == null) {
+                continue; // nothing of it stands but its roots
+            }
+            if (building.kind == LairBuilding.Kind.SPIRE) {
+                if (sees(level, observer, Vec3.atCenterOf(top), standing)) {
+                    spire = Math.max(spire, top.getY() - (building.origin.getY() + LairPlans.ROOF_Y));
+                }
+            } else if (sees(level, observer, Vec3.atCenterOf(building.origin.offset(LairRules.NEST_SIZE / 2, 2, LairRules.NEST_SIZE / 2)), standing)) {
+                nests++;
+            }
+        }
+        return new LairSeen(spire, nests);
+    }
+
+    /** A ray from {@code e}'s eyes to {@code to}: clear, or ending on one of {@code own}'s standing blocks. */
+    private static boolean sees(Level level, Entity e, Vec3 to, Map<BlockPos, LairBuildings.Placed> own) {
+        Vec3 eye = e.getEyePosition();
+        if (eye.distanceToSqr(to) > 128 * 128) {
+            return false;
+        }
+        HitResult hit = level.clip(new ClipContext(eye, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e));
+        return hit.getType() == HitResult.Type.MISS
+                || hit instanceof net.minecraft.world.phys.BlockHitResult bh && own.containsKey(bh.getBlockPos());
     }
 
     // ------------------------------------------------------------------ the focused look (docs/design/recon.md 3.6)

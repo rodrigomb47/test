@@ -128,6 +128,11 @@ final class ReconTrip {
     int holds;
     long heldTicks;
     long holdSince = -1;
+    /**
+     * A lair's buildings its samples saw (lair_energy.md 4.5, task T7): the tallest spire and the most nests of any one
+     * sample ({@code BaseWatch.lairSeen}), added to the report's text it brings home. Text for players only.
+     */
+    BaseWatch.LairSeen buildings = BaseWatch.LairSeen.NONE;
 
     // ---- not saved: worked out again after a load ----
     /** The operators' truth of the target's box at the watch's last sample ({@code BaseWatch.truth}; null: not taken yet). */
@@ -215,6 +220,7 @@ final class ReconTrip {
         }
         String note = what().substring(4) + (r == null ? ", no vantage found" : r.good() ? ", " + r.soldiers()
                 + (lair() ? " monsters" : " soldiers") + " counted from " + r.vantage() + through(r) : ", could not see inside");
+        note += buildings.text();
         Report rep = new Report(kind, target, r == null ? now : Math.max(1, r.at()), subject, r == null || !r.good() ? 0 : r.soldiers(),
                 Character.toUpperCase(note.charAt(0)) + note.substring(1));
         rep.recon = r;
@@ -282,6 +288,10 @@ final class ReconTrip {
             t.putLong("heldTicks", heldTicks);
             t.putLong("holdSince", holdSince);
         }
+        if (buildings.spireHeight() > 0 || buildings.nests() > 0) {
+            t.putInt("spireSeen", buildings.spireHeight());
+            t.putInt("nestsSeen", buildings.nests());
+        }
         return t;
     }
 
@@ -328,6 +338,7 @@ final class ReconTrip {
         r.dirtRetry = t.getBoolean("dirtRetry");
         r.holds = t.getInt("holds");
         r.heldTicks = t.getLong("heldTicks");
+        r.buildings = new BaseWatch.LairSeen(Math.max(0, t.getInt("spireSeen")), Math.max(0, t.getInt("nestsSeen")));
         r.holdSince = t.contains("holdSince") ? t.getLong("holdSince") : -1;
         if (r.phase == Phase.PILLAR && r.pillar == null) {
             r.phase = Phase.FOOT; // (a pillar that could not be read: the column is walked to again)

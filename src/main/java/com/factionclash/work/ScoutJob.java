@@ -1938,6 +1938,7 @@ public class ScoutJob extends Job {
         ReconOptic o = ReconOptics.inUse(npc);
         ReconWatch.Sample s = BaseWatch.reconSample(level(), npc, t, now());
         r.looked(s, q.height, o.id());
+        sawBuildings(r, t, s);
         if (s != null && r.firstGood < 0 && ReconRules.goodLook(s.points(), s.middle())) {
             r.firstGood = q.height;
             q.goal = Math.max(q.height, ReconRules.stopHeight(q.height));
@@ -2087,6 +2088,17 @@ public class ScoutJob extends Job {
         r.watch.add(s);
         if (s != null && !o.none()) {
             r.optic = o.id();
+        }
+        sawBuildings(r, t, s);
+    }
+
+    /**
+     * At a lair, the buildings in sight with a sample taken (lair_energy.md 4.5, task T7): the trip keeps the most it saw,
+     * for its report's text.
+     */
+    private void sawBuildings(ReconTrip r, BaseState t, ReconWatch.Sample s) {
+        if (s != null && r.lair()) {
+            r.buildings = r.buildings.max(BaseWatch.lairSeen(level(), npc, t));
         }
     }
 

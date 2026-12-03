@@ -1074,7 +1074,7 @@ the lair energy round. All values PROPOSED except the owner's 512.
 * The Hollow's energy (`docs/design/lair_energy.md`; the pure rules in task T1, in the game since task T2, 2026-12-03:
   the pulse, the kill energy and the paid spawns; the growth engine since task T3; nests in a campaign since task T4,
   the same day; the watch spire and its sense since task T5, the same day; the full choice, the threat and the raid
-  party by kind since task T6, the same day).
+  party by kind since task T6, the same day; what a look tells of the buildings since task T7, the same day).
   All PROPOSED, in `LairRules` unless named:
   energy **0** to **300**; a pulse every **400** ticks gives **1** by day and **3** at night (13000 to 23000), **110** a
   day; **+10** for a person's death (a faction NPC, a hero or a player) on the lair's ground, whoever killed them, or
@@ -1111,7 +1111,12 @@ the lair energy round. All values PROPOSED except the owner's 512.
   one that cannot pay (or a purchase off its spawn tick) waits and nothing below it runs, so a lair under its cap grows
   no nest and no spire beyond seeking. Growth by the repair, brood and watch rules keeps the reserve once a settlement
   is sensed. The server log tells each change of the reason, at most one line a lair every **1200** ticks
-  (`LairPolicy.LOG_EVERY`): "Hollow lair 5: brood (nest NE 14/53, energy 42)"; nothing is said in chat. A lair
+  (`LairPolicy.LOG_EVERY`): "Hollow lair 5: brood (nest NE 14/53, energy 42)"; nothing is said in chat. A look at a
+  lair (a passing look, or a recon's samples, the most any one saw) adds the buildings in sight to the report's text
+  (task T7): one ray to the spire's highest standing block and one to each nest's roof centre, each seen when it is
+  clear or ends on that building's own block; the spire's height above the roof is told exact under **5** and to the
+  nearest **5** above, halves up (`SEEN_HEIGHT_STEP`): "The Hollow lair seen, a spire about 20 high, 1 nest". Text
+  only: it never makes a lair seen, and no council reads it. A lair
   under the
   energy rules force-loads its whole ground, the chunks of the square **±28** round its centre (16 to 25 chunks,
   ticking), so a monster out of a nest walks with no player near; with `war.lairEnergy` false only its hall's box.

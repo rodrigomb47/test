@@ -21,6 +21,12 @@ is copied as a "log" record; each launch writes a "launch" record with the plan 
 given up, watches with the truth, recons delivered, launches with their plan. Nothing is judged here: warcheck.py does it,
 so a fix there needs no new run.
 
+The Hollow's lairs (docs/design/lair_energy.md 4.5 and 7.4, task T7): <out_dir>/lair.jsonl gets one "poll" record per
+poll (each lair's energy, cap, monsters, sense range, sensed settlement, threat, raid, buildings, last decision and its
+monsters by UUID, from a dump that has them) and each FC_LAIR line of the server log as a "log" record (a decision, a
+raid with its party, a raid's end with why and its survivors, each lair monster's death with its place and killer);
+<out_dir>/lair.log is the same for a reader. warcheck.py's "lairs" section reads lair.jsonl.
+
   python3 tools/rolltrack.py <server_dir> <out_dir> [interval_s] [home_radius]
 Stops when <out_dir>/STOP exists. The server must be up with RCON (tools/rcon.py defaults).
 """
@@ -149,6 +155,9 @@ class War:
         self.chat = open(os.path.join(OUT, "chat.log"), "a")
         self.rj = open(os.path.join(OUT, "recon.jsonl"), "a")
         self.rl = open(os.path.join(OUT, "recon.log"), "a")
+        self.lj = open(os.path.join(OUT, "lair.jsonl"), "a")
+        self.ll = open(os.path.join(OUT, "lair.log"), "a")
+        self.lairs = {}
         self.council, self.launched, self.target, self.reports, self.left = {}, {}, {}, {}, {}
         self.orders, self.trips = {}, {}
         self.log_pos = 0
@@ -223,7 +232,64 @@ class War:
         self.wl.flush()
         self.wj.flush()
         self.recon(d, t, day)
+        self.lair(d, t, day)
         self.tail(day)
+
+    def lair(self, d, t, day):
+        """One "poll" record of the lairs (a dump with the lair fields of task T7), and lair.log's changes: a lair's cap,
+        range, sensed settlement, threat, raid, buildings or decision changed (its energy and monsters told beside)."""
+        rec = {"kind": "poll", "t": t, "lairs": []}
+        for b in d["bases"]:
+            if b["kind"] != "LAIR" or "lairRange" not in b:
+                continue
+            mons = b.get("lairMonsters", [])
+            built = [{k: x.get(k) for k in ("name", "kind", "standing", "planned", "column", "works", "complete", "canGrow")}
+                     for x in b.get("lairBuildings", [])]
+            dec = b.get("lairDecision")
+            rec["lairs"].append({"id": b["id"], "destroyed": b["destroyed"], "energy": b.get("lairEnergy"), "cap": b["lairCap"],
+                                 "mobs": b["lairMobs"], "range": b["lairRange"], "sensed": b.get("lairSensed"),
+                                 "threatened": b.get("lairThreatened"), "raidTarget": b.get("lairRaidTarget"),
+                                 "energyOn": b.get("lairEnergyOn"), "buildings": built, "decision": dec, "monsters": mons})
+            bs = ",".join(f"{x['name']}={x['standing']}/{x['planned']}" + ("" if x["kind"] == "SPIRE" or x.get("works") else "!")
+                          for x in built) or "-"
+            sig = (b["destroyed"], b["lairCap"], b["lairRange"], b.get("lairSensed"), b.get("lairThreatened"),
+                   b.get("lairRaidTarget"), bs, (dec or {}).get("reason"))
+            if self.lairs.get(b["id"]) != sig:
+                home = sum(1 for m in mons if m.get("onGround"))
+                away = sum(1 for m in mons if m.get("loaded") is not False and not m.get("onGround"))
+                gone = sum(1 for m in mons if m.get("loaded") is False)
+                self.ll.write(f"{day:8.3f} lair {b['id']:<3d} STATE{' FALLEN' if b['destroyed'] else ''} energy={b.get('lairEnergy')} "
+                              f"mobs={b['lairMobs']}/{b['lairCap']} (home {home}, away {away}, unloaded {gone}) range={b['lairRange']} "
+                              f"sensed={b.get('lairSensed')} threatened={b.get('lairThreatened')} raid={b.get('lairRaidTarget')} "
+                              f"buildings {bs} decide={(dec or {}).get('reason', '-')}\n")
+                self.lairs[b["id"]] = sig
+        self.lj.write(json.dumps(rec) + "\n")
+        self.lj.flush()
+        self.ll.flush()
+
+    def lair_log(self, j):
+        """An FC_LAIR line (task T7): a "log" record in lair.jsonl and its line in lair.log."""
+        rec = {"kind": "log", **j}
+        self.lj.write(json.dumps(rec) + "\n")
+        jd = j.get("t", 0) / 24000.0
+        ev, lair = j.get("ev"), j.get("lair")
+        if ev == "decision":
+            self.ll.write(f"{jd:8.3f} lair {lair:<3d} DECIDE rule {j.get('rule')} {j.get('text')}\n")
+        elif ev == "raid":
+            party = j.get("party", [])
+            self.ll.write(f"{jd:8.3f} lair {lair:<3d} RAID base {j.get('target')} ({j.get('subject')}) with {len(party)}: "
+                          + ", ".join(f"{m['mob']} {m['uuid'][:8]}" for m in party) + "\n")
+        elif ev == "raid_end":
+            sv = j.get("survivors", [])
+            self.ll.write(f"{jd:8.3f} lair {lair:<3d} RAID END base {j.get('target')} ({j.get('subject') or '-'}): {j.get('why')}, "
+                          f"{len(sv)} survivors" + (": " + ", ".join(f"{m['mob']} {m['uuid'][:8]}" for m in sv) if sv else "")
+                          + f" (launched day {j.get('launchedAt', 0) / 24000:.3f})\n")
+        elif ev == "death":
+            k = j.get("killer") or {}
+            who = k.get("type", "none") + (f" {k['name']}" if k.get("name") else "") + (f" ({k['faction']})" if k.get("faction") else "")
+            self.ll.write(f"{jd:8.3f} lair {lair:<3d} DEATH {j.get('mob')} {j.get('uuid', '')[:8]} at {j.get('pos')} "
+                          f"{'home' if j.get('onGround') else 'away'}" + (f" on raid {j['raid']}" if j.get("raid", -1) >= 0 else "")
+                          + f" by {who}, cause {j.get('cause')}" + ("" if j.get("counted", True) else " (not counted)") + "\n")
 
     def recon(self, d, t, day):
         """One "poll" record of focused reconnaissance, and recon.log's changes: orders placed, taken, reported; each
@@ -289,6 +355,12 @@ class War:
         except OSError:
             return
         for ln in data.splitlines():
+            if "FC_LAIR {" in ln:
+                try:
+                    self.lair_log(json.loads(ln.split("FC_LAIR ", 1)[1]))
+                except ValueError:
+                    pass
+                continue
             if "FC_RECON {" in ln:
                 try:
                     j = json.loads(ln.split("FC_RECON ", 1)[1])
@@ -320,6 +392,8 @@ class War:
         self.chat.flush()
         self.rj.flush()
         self.rl.flush()
+        self.lj.flush()
+        self.ll.flush()
 
 
 def main():

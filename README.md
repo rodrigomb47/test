@@ -501,7 +501,10 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   someone on its ground or one of them has died there (for 30 seconds after), a garrison of 4, repairs, the spire while
   it is blind, monsters up to what it can keep, nests, the spire on; once it senses a settlement, every block it grows
   leaves 16 energy for a new monster. A raid takes half its monsters in the lair's own mix of zombies and skeletons. The
-  server log tells each change of a lair's choice, never the chat. A lair keeps its whole
+  server log tells each change of a lair's choice, never the chat. A scout who looks at a lair tells the buildings it
+  saw ("The Hollow lair seen, a spire about 20 high, 1 nest"), on the station's map; no council reads it. Operators get
+  each lair's state in `fc admin dump` and a log record of its choices, raids and monsters' deaths for the tools
+  (`tools/sim.py`, `rolltrack.py`, `warcheck.py`). A lair keeps its whole
   ground loaded, so its monsters walk out with no player near (`war.lairEnergy`; false gives the free respawn, the cap
   growing by one a day, no nests or spire and the 300-block sense, as before).
 * **Levels**: completed work earns XP for the NPC that did it; every level grants one capped affix (e.g. faster
@@ -606,9 +609,9 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1250 JUnit tests for the pure rules (the Hollow's energy, its buildings' plans, its choice of
-  what to buy and the log line that tells it; a faction's fall: who has fallen, the stamp, a hero's fate (a hero
-  presumed lost dies with its faction too); what
+* `./gradlew test` — 1252 JUnit tests for the pure rules (the Hollow's energy, its buildings' plans, its choice of
+  what to buy and the log line that tells it, what a look tells of its buildings; a faction's fall: who has fallen,
+  the stamp, a hero's fate (a hero presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
   minute's watch) and fresh (half a day), the faces counted with no extrapolation, the plan of half again the count
   (none at a lair or in a counter-attack), raised by the soldiers seen away, the target chosen by its plan and not its
@@ -686,7 +689,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 521 GameTests on a real headless server, including **the Hollow's energy** (a lair
+* `./gradlew runGameTestServer` — 523 GameTests on a real headless server, including **the Hollow's energy** (a lair
   gathers 1 a pulse by day and 3 at night up to 300; a person's death on its ground gives 10 once, a generic kill
   nothing; its monster carries a kill made away home and gives it only there, a skeleton's arrow is its shooter's kill
   and a dying shooter carries nothing; a monster is bought at its kind's cost within the cap, a skeleton then a zombie
@@ -714,7 +717,10 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   lair still grows its spire; a survival player threatens it as a soldier does, a creative player does not; a raider
   fighting, a fight off the ground or with the lair 60 blocks away is no threat; a monster killed on the ground is, a
   generic kill is not; the server log tells a change of the lair's choice at most once in 1200 ticks; with
-  `war.lairEnergy` false nothing threatens it),
+  `war.lairEnergy` false nothing threatens it), **a look at a lair** (a passing look tells the spire about 20 high and
+  the nest in sight, not a nest behind a stone screen, no lair from its roof with nothing of the lair in view, and the
+  ruins of a fallen one; a recon scout's report keeps the spire it saw through a save and load; the dump reads the
+  buildings without marking one complete; a monster's death record names a player, an NPC or an operator's kill),
   **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
@@ -904,7 +910,9 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   ore), **breeding by feeding** (two fed cows make a calf; babies can't be fed to breed) and **butcher rules**
   (babies and the breeding stock are spared).
 * `tools/sim.py` + `tools/rcon.py` drive a real NeoForge dedicated server over RCON (`/tick sprint`) and print a
-  per-day summary of every faction (see the source for usage).
+  per-day summary of every faction, with a line per Hollow lair (see the source for usage). `tools/rolltrack.py`
+  records a live campaign beside the truth and `tools/warcheck.py` reads its folder: launches, the roll call, recons
+  and the lairs (`docs/HANDOFF.md` section 4).
 
 ### Dedicated-server simulation results (installed jar, NeoForge 21.1.209, fixed seed)
 

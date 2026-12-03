@@ -153,6 +153,19 @@ public final class LairRuntime {
     }
 
     /**
+     * The range {@link #senseRange} gives now, changing nothing (the dump, task T7): its spire surveyed with
+     * {@link LairGrowth#peek}, so a building found whole is not marked complete by an operator's look.
+     */
+    public static int rangeNow(ServerLevel level, BaseState lair) {
+        if (!LairEnergy.enabled()) {
+            return OLD_SENSE;
+        }
+        LairBuilding spire = LairGrowth.building(lair, LairView.SPIRE);
+        int column = spire == null ? 0 : LairGrowth.peek(level, spire).column();
+        return LairRules.range(FCConfig.LAIR_DETECT_BASE.get(), FCConfig.LAIR_DETECT_MAX.get(), column);
+    }
+
+    /**
      * The settlement the lair senses nearest within {@code range}, or null: under the energy rules the nearest standing
      * settlement whose centre lies within the range horizontally, the edge included ({@link LairRules#nearestSensed});
      * with {@code war.lairEnergy} false the nearest standing one closer than {@link #OLD_SENSE} in 3D, as before. It
@@ -296,6 +309,7 @@ public final class LairRuntime {
         if (LairPolicy.logDue(d.reason(), lair.lairLoggedReason, t, lair.lairLoggedAt)) {
             // the operators' line (lair_energy.md 4.5): never said in chat
             FactionClash.LOGGER.info("Hollow lair {}: {}", lair.id, LairPolicy.describe(d, read));
+            LairLog.write(LairLog.decision(lair, d, read, t)); // the same, for tools/rolltrack.py (task T7)
             lair.lairLoggedReason = d.reason();
             lair.lairLoggedAt = t;
         }
@@ -507,6 +521,8 @@ public final class LairRuntime {
             BaseState target = data.base(lair.lairRaidTarget);
             List<Mob> raiders = mobs.stream().filter(m -> m.getPersistentData().getInt("factionclash_raid") == lair.lairRaidTarget + 1).toList();
             boolean over = target == null || target.destroyed || raiders.isEmpty() || t - lair.lastLairRaid > 24000;
+            // why it is over, for the operators' FC_LAIR raid_end line (lair_energy.md 7.4, task T7)
+            String why = target == null || target.destroyed ? "target_gone" : raiders.isEmpty() ? "no_raiders" : "timeout";
             if (!over) {
                 BlockPos heart = target.point(BaseState.HEART);
                 int atHeart = 0;
@@ -525,10 +541,12 @@ public final class LairRuntime {
                         level.destroyBlockProgress(-lair.id - 1000, heart, -1);
                         CampaignManager.destroyBase(level, target, FactionType.HOLLOW, "Hollow raiders");
                         over = true;
+                        why = "fell";
                     }
                 }
             }
             if (over) {
+                LairLog.write(LairLog.raidEnd(lair, lair.lairRaidTarget, target, raiders, lair.lastLairRaid, t, why));
                 endRaid(data, lair, raiders);
             }
             return;
@@ -555,6 +573,7 @@ public final class LairRuntime {
         lair.lairRaidProgress = 0;
         data.setDirty();
         FactionClash.LOGGER.info("Hollow lair {} raids {} with {} monsters", lair.id, target.faction.displayName, n);
+        LairLog.write(LairLog.raid(lair, target, party, t));
     }
 
     /**

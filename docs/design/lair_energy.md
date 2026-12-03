@@ -1526,6 +1526,113 @@ What differs from the text above, or settles a point it leaves open:
 - **T1's note on the spawn tick** ("T6's live run should check that lairs still reach their cap of 5 and begin their
   nests") goes to T9: T6's row has no campaign, and T9 (7.4) runs one on the full choice.
 
+**T7 (2026-12-03): presentation and tools.** Commit T7_COMMIT ("Lair energy, task T7: presentation and tools"). What it
+added:
+
+- **The buildings in a look's text** (4.5): `BaseWatch.lairSeen` casts one ray from the looker's eyes to the spire's
+  highest standing block and one to each nest's roof centre (at most 128 blocks each, as `clear` bounds a ray). A
+  building is seen when its ray is clear or ends on one of that building's own standing blocks; a building with nothing
+  standing but its roots is not looked for. The spire's height is its top block above the hall's roof (`ROOF_Y`), so a
+  column of 19 is 20 high; it is told exact under 5 and to the nearest 5 above, halves up (`LairRules.seenHeight`,
+  PROPOSED `SEEN_HEIGHT_STEP` 5). `LairRules.seenText` gives ", a spire about 20 high, 1 nest" (nothing when nothing is
+  seen). `BaseWatch.look` adds it to a standing lair's note: "The Hollow lair seen, a spire about 20 high, 1 nest". It
+  never makes a lair seen: the look still needs the lair's yard, its heart's place or one of its monsters in view, and a
+  fallen lair's look is its ruins, with no word of its buildings. A recon trip keeps the most it saw
+  (`ReconTrip.buildings`: the tallest spire and the most nests of any one sample, from `ScoutJob.sawBuildings` at each
+  sample at a lair; saved as `spireSeen` and `nestsSeen`), and the report it files ends with it ("Hollow lair, 3
+  monsters counted from ground, a spire about 5 high"). The station's map list and tooltip show the note as before. No
+  council reads it: `Report.note` is display only (the map list, the tooltip, and a merge that copies the newer report's
+  note).
+- **The dump's lair fields** (`FCCommands.lairDump`, each lair in `fc admin dump`, changing nothing): `lairRange`
+  (`LairRuntime.rangeNow`, the range a step would read now), `lairSensed` (the settlement sensed, -1 for none or a
+  fallen lair), `lairThreatAt`, `lairThreatened`, `lairRaidTarget`, `lairLastRaid`, `lairEnergyOn`, `lairBuildings`
+  (each with `name`, `kind`, `origin`, `standing`, `planned`, `missing`, `foreign`, `complete`, `canGrow`, and a nest's
+  `works` or the spire's `column`), `lairDecision` (`action`, `rule`, `reason`, and the `building` or `mob` it concerns;
+  null before a lair's first step after a start, with the key off, or never made) and `lairMonsters` (each monster the
+  lair counts: `uuid`, `mob`, `pos`, `onGround`, `raid`, `health`, or `loaded: false` when the level does not hold it).
+  The buildings are read with `LairGrowth.peek`, which changes nothing; `survey` is now `peek` plus the complete mark.
+- **The log for the tools** (`campaign/LairLog`): one `FC_LAIR {json}` line in the server log, each with `ev`, `t` and
+  `lair`, for each decision line (beside T6's prose line, at the same moments), each raid's launch (the target, its
+  centre, the party by UUID, kind and place), each raid's end (`why`: `fell`, `target_gone`, `no_raiders` or `timeout`;
+  the survivors) and each lair monster's death that was not cancelled (its UUID, kind and place, `onGround`, its raid,
+  `counted` (whether the lair still counted it), the damage's message id as `cause`, `generic` for an operator's `/kill`
+  or the Hollow's fall, and the killer: `player`, `hero`, `npc`, `mob` or `none`, with its name and faction).
+- **The tools**: `sim.py` prints a lair line under each lair base
+  (`lair 6: mobs=5/5 energy=18 range=176 spire=16/32 nests=42/53! decide=brood sensed=1 threatened=no raid=1 away=1
+  unloaded=2`; "!" after a nest that does not work). `rolltrack.py` writes `lair.jsonl` (a "poll" record per poll from
+  the dump, and each `FC_LAIR` line as a "log" record) and `lair.log` (a STATE line when a lair's state changes, and
+  DECIDE, RAID, RAID END and DEATH lines). `warcheck.py`'s "lairs" section gives each lair at the first and last poll,
+  its decisions by reason, each raid with its party by kind, its end and each raider's fate (died where and by whom;
+  alive at the end and home by a later poll, or not seen home; unknown), and every death with a tally by place (home or
+  away) and killer type, an operator's kill and a monster the lair no longer counted marked.
+- **Config**: no key added; `docs/factionclash-common.toml` unchanged.
+- **Tests**:
+  - `LairLookGameTests` (new, 2). `aLookTellsTheSpireAndTheNestInSight` (batch `lair_look`, skyAccess): a whole nest
+    and a spire grown to a column of 19. An enemy NPC outside the hall with a monster and both buildings in sight gets
+    "The Hollow lair seen, a spire about 20 high, 1 nest"; a stone screen before the nest leaves only the spire in the
+    text; from the hall's roof, with no monster in sight and the inside out of view, the look sees no lair; fallen, with
+    its heart broken, the look from inside is the ruins' note. The dump's fields: the range, the sensed settlement as
+    `LairRuntime.sensed` gives it, the nest read whole and not marked complete, its `works`, the spire's column. The
+    death records: a monster killed by a mock player, one killed by an NPC (`npc`, its faction) and an operator's kill
+    (`generic`, no killer, not counted).
+  - `aLairReconBringsTheBuildingsItSaw` (batch `lair_look_recon`, skyAccess): `ReconTripGameTests.lairRecon`'s lair
+    (walls of half 3 with a gap in each, the band scaled to 15 to 17, three zombies) with a spire record whose plinth
+    and first 4 column blocks the test sets in place. Once a sample has seen the spire, the test takes it down and
+    saves and loads the scout; the report filed at home still ends ", a spire about 5 high", with its count of 3.
+  - `LairRulesTest`: the height to the nearest 5 and the text (2 new).
+  - Suites: 1252 unit tests (1250 before) and 523 GameTests (521 before). Both full runs passed at the first try, the
+    GameTests 523 of 523 with no flake.
+
+Sabotages, T7's own, each run on its tests, seen to fail and restored; each file compared with its backup after:
+
+- The look's ray ignored (every building seen) fails `aLookTellsTheSpireAndTheNestInSight` ("behind the screen:
+  LairSeen[spireHeight=20, nests=1]").
+- The text never added in `look` fails it ("the look's report: The Hollow lair seen").
+- The dump read with `survey` (marking complete) fails it ("the dump: ... the nest's record complete true").
+- A killer NPC named `mob` fails it ("killed by an NPC: ...").
+- The trip's `spireSeen` not saved fails `aLairReconBringsTheBuildingsItSaw` ("after the load the trip would bring:
+  Hollow lair, could not see inside"); the samples keeping no buildings, and `brought` without the text, each fail it
+  ("no sample saw the spire before the report was filed").
+- `seenHeight` rounding down fails both new `LairRulesTest` tests; the nests' plural dropped fails the text test.
+
+What differs from the text above, or settles a point it leaves open:
+
+- **4.5's example predates recon R5.** Since R5 a passing look gives no count ("The Hollow lair seen"), and a recon's
+  report gives the count from its watch ("Hollow lair, 3 monsters counted from ground"). There is no "4 monsters seen,
+  24% of its ground in view": the buildings follow whichever note the look or the recon writes.
+- **The height told**: 4.5 says "about 20". Built: exact under 5, else the nearest multiple of 5, halves up. The height
+  counts from the roof, so the plinth alone is 1.
+- **The dump's names**: the fields carry a `lair` prefix beside the `lairEnergy`, `lairCap` and `lairMobs` of before,
+  and add what the tools needed (the threat, the raid, the monsters by UUID). The decision's reason is its text in the
+  dump, `sim.py` writes its spaces as "_".
+- **The spire in the lines**: `sim.py` shows the spire as its column of 32 (as 4.5 wrote it); `rolltrack.py`'s STATE
+  line and `warcheck.py` show every building as standing of planned blocks (the spire's 54). A nest's `missing` counts
+  every missing cell of its plan, roots included, so it can exceed `planned` (counted blocks only).
+- **The log lines with the key off**: the raid, raid end and death lines are written whatever `war.lairEnergy` says;
+  decisions exist only under the energy rules.
+- **Survivors** are the raiders loaded and alive at the raid's end; one in an unloaded chunk is not among them, and
+  `warcheck.py` calls its fate unknown.
+- **The recon test does not use `GameTestBases.registerLair`**: a recon's vantage and grid need `lairRecon`'s walled
+  test base (its gaps and its scaled band). It registers that base and removes it, the spire's blocks and the scout at
+  the end, as `lairRecon` does.
+- **A fallen lair in the dump** keeps its last decision and its counted monsters (a raider that died away stays in
+  `lairMobs` until the lair misses it, and a fallen lair takes no more steps), and its range is that of its ruined
+  spire; it senses nothing (`lairSensed` -1). Presentation only.
+- **The short run** (7.4's tools on real logs; T9 runs the campaign): a fresh world from `setup_server.sh` on the jar
+  of the tree, `war.lairRaidIntervalTicks` lowered to 6000 in that server's config only, `days.sh` to day 1.87 with
+  `rolltrack.py` every 8 s, one council raid on a lair by order (`fc admin raid tide_alliance 5`; lair 5 fell at day
+  1.12) and one `/kill` of a lair monster. Every `FC_LAIR` line came: decisions, 3 lair raids (2 ended `no_raiders`, 1
+  still out), 11 deaths (away by NPC 4, a swordsman's and a woodcutter's; away by none 1, burning; home by NPC 4, in the
+  council's raid; home by none 2, the `/kill` marked `generic` and one burning). Two scouts' lair reports in the saved
+  campaign carried the text ("The Hollow lair seen, a spire about 10 high"; "... a spire about 15 high, 1 nest"). No
+  raider was alive at a raid's end, so `warcheck.py`'s survivor branch was checked on a copy of the run's records with a
+  made-up raid (one survivor home by a later poll, one not seen home, one dead). The outputs (`lair.log`,
+  `lair.jsonl`, `warcheck.txt`, the `sim.py` summaries) are kept with the round's notes.
+- **Not in T7's row, left for the lead** (7.4 items 5 and 6, which T9 checks): no log line tells a lair block broken
+  and what broke it, and no tool times a nest's new monster to the leash (the dump's monster places at each poll give
+  only a rough look). `knowledge.md` 9 and `recon.md` 3.7 and 8 were checked: nothing they say is false after T7 (the
+  look's rule and the recon's count are unchanged; only the text grows).
+
 ## 10. Questions for the owner
 
 1. **Detection as a sense tied to the spire?** The lair senses settlements within 96 blocks, plus 5 for each block of

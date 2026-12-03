@@ -123,6 +123,8 @@ def summary(d):
             # the Hollow's energy (docs/design/lair_energy.md 4.5); a dump from before it has none
             energy = f" energy={b['lairEnergy']}" if "lairEnergy" in b else ""
             print(line + f" mobs={b['lairMobs']}/{b['lairCap']}{energy}")
+            if "lairRange" in b:
+                print("      " + lair_line(b))
     for f in d["factions"]:
         if f.get("council"):
             print(f"  council {f['faction']:15s} {f['council']}")
@@ -155,6 +157,28 @@ def summary(d):
     worn = [n for n in d["npcs"] if n["toolDamage"] > 0]
     print(f"  npcs loaded={len(d['npcs'])} with damaged tools={len(worn)} max level={max([n['level'] for n in d['npcs']] or [0])} "
           f"recoveries={sum(n['recoveries'] for n in d['npcs'])}")
+
+
+def lair_line(b):
+    """A lair's line (docs/design/lair_energy.md 4.5, task T7), from a dump with the lair's fields:
+    "lair 5: mobs=8/9 energy=42 range=136 spire=8/32 nests=53/53,14/53 decide=brood", then the sensed settlement, the
+    threat, the raid under way and the monsters not loaded. The spire is its column's bone blocks of 32 ("-": not begun);
+    each nest its blocks standing of 53, "!" when it does not work; the decision is its reason ("-": none since the
+    server started, or the energy rules off), spaces as "_"."""
+    spire = [x for x in b.get("lairBuildings", []) if x["kind"] == "SPIRE"]
+    nests = [x for x in b.get("lairBuildings", []) if x["kind"] == "NEST"]
+    d = b.get("lairDecision")
+    out = (f"lair {b['id']}: mobs={b['lairMobs']}/{b['lairCap']} energy={b.get('lairEnergy', 0)} range={b['lairRange']}"
+           f" spire={str(spire[0]['column']) + '/32' if spire else '-'}"
+           f" nests={','.join(str(x['standing']) + '/' + str(x['planned']) + ('' if x.get('works') else '!') for x in nests) or '-'}"
+           f" decide={d['reason'].replace(' ', '_') if d else '-'}")
+    away = [m for m in b.get("lairMonsters", []) if m.get("loaded") is not False and not m.get("onGround")]
+    unloaded = sum(1 for m in b.get("lairMonsters", []) if m.get("loaded") is False)
+    out += (f" sensed={b['lairSensed'] if b.get('lairSensed', -1) >= 0 else '-'}"
+            f" threatened={'yes' if b.get('lairThreatened') else 'no'}"
+            f" raid={b['lairRaidTarget'] if b.get('lairRaidTarget', -1) >= 0 else '-'}"
+            f" away={len(away)} unloaded={unloaded}" + ("" if b.get("lairEnergyOn", True) else " (energy rules off)"))
+    return out
 
 
 def arrows_line(d, b):

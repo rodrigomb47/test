@@ -33,8 +33,9 @@
 - `lair_energy.md`: the Hollow's energy (designed 2026-11-25, the owner's answers of 2026-11-26 in section 10; being
   built: T1, the pure rules, T2, the energy in the game (gathering, kill energy, paid spawns), T3, the growth engine,
   T4, nests in the campaign (sites, the cap by nests, the forced ground, an interim choice), T5, the watch spire and
-  the sense it grows, and T6, the full choice (the threat, the garrison, the reserve, the log line, the raid party by
-  kind), on 2026-12-03, their as-built notes in 9.1): lairs that gather energy and
+  the sense it grows, T6, the full choice (the threat, the garrison, the reserve, the log line, the raid party by
+  kind), and T7, presentation and tools (the buildings a look tells, the dump's lair fields, the `FC_LAIR` log lines,
+  the tools' lair lines), on 2026-12-03, their as-built notes in 9.1): lairs that gather energy and
   spend it on nests, more monsters and a wider sense of settlements; tasks T1 to T9.
 
 - `strategic_buildings.md`: a design not built yet (2026-12-02, for the owner's request of 2026-11-26): strategic

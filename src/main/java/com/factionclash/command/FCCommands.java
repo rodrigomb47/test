@@ -636,6 +636,80 @@ public final class FCCommands {
         return k.toString();
     }
 
+    /**
+     * A lair's state for operators ({@code docs/design/lair_energy.md} 4.5, task T7), changing nothing: its sense range now
+     * and the settlement it senses ({@code lairSensed}, -1: none), its threat, its raid, whether the energy rules are on,
+     * each building as it stands ({@code LairGrowth.peek}: standing and planned blocks, missing and foreign cells, whether
+     * it is complete and can grow now, a nest's {@code works}, the spire's {@code column}), its last decision (null after a
+     * restart before its first step, with the energy rules off, or never made), and each monster it counts: where, on its
+     * ground or not, on which raid, or {@code loaded: false} when the level does not hold it now.
+     */
+    public static void lairDump(ServerLevel level, CampaignData data, BaseState b, JsonObject o) {
+        int range = com.factionclash.campaign.LairRuntime.rangeNow(level, b);
+        o.addProperty("lairRange", range);
+        BaseState sensed = b.destroyed ? null : com.factionclash.campaign.LairRuntime.sensed(data, b, range);
+        o.addProperty("lairSensed", sensed == null ? -1 : sensed.id);
+        o.addProperty("lairThreatAt", b.lastThreatAt);
+        o.addProperty("lairThreatened", com.factionclash.logic.campaign.LairRules.threatened(level.getGameTime(), b.lastThreatAt));
+        o.addProperty("lairRaidTarget", b.lairRaidTarget);
+        o.addProperty("lairLastRaid", b.lastLairRaid);
+        o.addProperty("lairEnergyOn", com.factionclash.campaign.LairEnergy.enabled());
+        JsonArray built = new JsonArray();
+        for (com.factionclash.campaign.LairBuilding lb : b.lairBuildings) {
+            com.factionclash.campaign.LairGrowth.Survey s = com.factionclash.campaign.LairGrowth.peek(level, lb);
+            JsonObject x = new JsonObject();
+            x.addProperty("name", s.name());
+            x.addProperty("kind", lb.kind.name());
+            x.addProperty("origin", lb.origin.toShortString());
+            x.addProperty("standing", s.standing());
+            x.addProperty("planned", s.planned());
+            x.addProperty("missing", s.missing());
+            x.addProperty("foreign", s.foreign());
+            x.addProperty("complete", lb.complete);
+            x.addProperty("canGrow", s.canGrow());
+            if (lb.kind == com.factionclash.campaign.LairBuilding.Kind.NEST) {
+                x.addProperty("works", com.factionclash.logic.campaign.LairRules.nestWorks(s.standing()));
+            } else {
+                x.addProperty("column", s.column());
+            }
+            built.add(x);
+        }
+        o.add("lairBuildings", built);
+        com.factionclash.logic.campaign.LairPolicy.Decision d = b.lairDecision;
+        if (d == null) {
+            o.add("lairDecision", com.google.gson.JsonNull.INSTANCE);
+        } else {
+            JsonObject dj = new JsonObject();
+            dj.addProperty("action", d.action().name());
+            dj.addProperty("rule", d.rule());
+            dj.addProperty("reason", d.reason());
+            if (d.building() != null) {
+                dj.addProperty("building", d.building().name());
+            }
+            if (d.kind() != null) {
+                dj.addProperty("mob", d.kind().name().toLowerCase());
+            }
+            o.add("lairDecision", dj);
+        }
+        JsonArray monsters = new JsonArray();
+        for (java.util.UUID u : b.lairMobs) {
+            JsonObject m = new JsonObject();
+            m.addProperty("uuid", u.toString());
+            Entity e = level.getEntity(u);
+            if (e instanceof net.minecraft.world.entity.Mob mob && mob.isAlive()) {
+                m.addProperty("mob", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath());
+                m.addProperty("pos", mob.blockPosition().toShortString());
+                m.addProperty("onGround", com.factionclash.campaign.FactionDirector.atLair(b, mob.blockPosition()));
+                m.addProperty("raid", mob.getPersistentData().getInt("factionclash_raid") - 1);
+                m.addProperty("health", Math.round(mob.getHealth() * 10) / 10.0);
+            } else {
+                m.addProperty("loaded", false);
+            }
+            monsters.add(m);
+        }
+        o.add("lairMonsters", monsters);
+    }
+
     public static JsonObject snapshot(ServerLevel level) {
         CampaignData data = CampaignData.get(level.getServer());
         JsonObject root = new JsonObject();
@@ -660,6 +734,9 @@ public final class FCCommands {
             o.addProperty("lairMobs", b.lairMobs.size());
             o.addProperty("lairCap", b.lairCap);
             o.addProperty("lairEnergy", b.lairEnergy); // the Hollow's energy (docs/design/lair_energy.md 4.5)
+            if (b.kind == BaseState.Kind.LAIR) {
+                lairDump(level, data, b, o);
+            }
             BlockPos station = b.point(BaseState.STATION);
             o.addProperty("stationPresent", station != null && level.getBlockState(station).is(com.factionclash.registry.ModBlocks.REPORTING_STATION.get()));
             if (b.isSettlement()) {

@@ -34,6 +34,14 @@ Sections (docs/design/knowledge.md 12, the knowledge review's live check; docs/d
   frozen    members standing on one spot with a moving status ("Walking", "Marching", "Digging") for a quarter day or
             more: a stuck member the stuck recovery does not see (an archer holding a far target was one; a fisherman
             waiting at its spot for daylight keeps "Walking to the fishing spot" and is no fault)
+  (lair.jsonl, written by rolltrack.py since lair_energy task T7:)
+  lairs     each lair at the first and last poll (energy, cap, monsters, range, buildings as standing/planned blocks, a
+            '!' after a nest that does not work, decision) and how often its
+            decision's reason changed; each raid: its target, the party by kind, its end (fell, target gone, no raiders,
+            timeout), the survivors, and each raider's fate matched by UUID (died: where and by whom; alive at the end and
+            home by a later poll, or not seen home; unknown);
+            every lair monster's death with its place (home or away), its raid and its killer, and the deaths by killer
+            home and away; deaths of monsters the lair no longer counted, and operators' kills, told apart
 """
 import json
 import os
@@ -504,3 +512,93 @@ found += [r for r in runs.values() if r[2] - r[1] >= 6000 and r[0][1].startswith
 for key, a, b, who in sorted(found, key=lambda r: r[1]):
     print(f"  {day(a):6.2f}-{day(b):6.2f} ({day(b - a):.2f} d) {who[0]:15s} {who[1]:16s} {who[2]:12s} {key[0]:>16s} {key[1][:48]}")
 print(f"  {len(found)} found")
+
+# ---------------------------------------------------------------- the Hollow's lairs (lair_energy.md 4.5 and 7.4, task T7)
+print("\n=== lairs: state, raids, survivors and deaths ===")
+lair_recs = jsonl("lair.jsonl")
+if not lair_recs:
+    print("  (no lair.jsonl: a rolltrack.py run from before lair_energy task T7, or no lair in the dump)")
+lpolls = [r for r in lair_recs if r.get("kind") == "poll" and r.get("lairs")]
+llogs = [r for r in lair_recs if r.get("kind") == "log"]
+
+
+def lair_state(x):
+    bs = ",".join(f"{b['name']}={b['standing']}/{b['planned']}" + ("" if b["kind"] == "SPIRE" or b.get("works") else "!")
+                  for b in x.get("buildings", [])) or "-"
+    return (f"energy={x.get('energy')} mobs={x.get('mobs')}/{x.get('cap')} range={x.get('range')} buildings {bs} "
+            f"decide={(x.get('decision') or {}).get('reason', '-')}" + (" FALLEN" if x.get("destroyed") else ""))
+
+
+if lpolls:
+    first = {x["id"]: (lpolls[0]["t"], x) for x in lpolls[0]["lairs"]}
+    last = {}
+    changes = {}
+    for pr in lpolls:
+        for x in pr["lairs"]:
+            reason = (x.get("decision") or {}).get("reason")
+            prev = last.get(x["id"])
+            if prev is not None and (prev[1].get("decision") or {}).get("reason") != reason:
+                changes[x["id"]] = changes.get(x["id"], 0) + 1
+            last[x["id"]] = (pr["t"], x)
+            first.setdefault(x["id"], (pr["t"], x))
+    for lid in sorted(last):
+        print(f"  lair {lid}: day {day(first[lid][0]):.3f} {lair_state(first[lid][1])}")
+        print(f"  {'':{len(str(lid)) + 6}s} day {day(last[lid][0]):.3f} {lair_state(last[lid][1])}; "
+              f"{changes.get(lid, 0)} changes of decision at the polls")
+decisions = [r for r in llogs if r.get("ev") == "decision"]
+by_reason = {}
+for r in decisions:
+    by_reason.setdefault((r["lair"], r.get("reason")), []).append(r["t"])
+for (lid, reason), ts in sorted(by_reason.items(), key=lambda kv: (kv[0][0], kv[1][0])):
+    print(f"  lair {lid} decided {reason!r} {len(ts)} time(s), first day {day(ts[0]):.3f}")
+
+deaths = [r for r in llogs if r.get("ev") == "death"]
+died = {r.get("uuid"): r for r in deaths}
+raids = [r for r in llogs if r.get("ev") == "raid"]
+ends = [r for r in llogs if r.get("ev") == "raid_end"]
+
+
+def who(r):
+    k = r.get("killer") or {}
+    return k.get("type", "none") + (f" {k['name']}" if k.get("name") else "") + (f" ({k['faction']})" if k.get("faction") else "")
+
+
+print(f"  raids: {len(raids)} launched, {len(ends)} ended")
+for r in raids:
+    end = next((e for e in ends if e["lair"] == r["lair"] and e["t"] >= r["t"] and e.get("target") == r.get("target")), None)
+    party = r.get("party", [])
+    kinds = {}
+    for m in party:
+        kinds[m["mob"]] = kinds.get(m["mob"], 0) + 1
+    survivors = {m["uuid"] for m in (end or {}).get("survivors", [])}
+    print(f"  {day(r['t']):7.3f} lair {r['lair']} RAID base {r.get('target')} ({r.get('subject')}) with {len(party)} "
+          f"{dict(sorted(kinds.items()))}: " + (f"over day {day(end['t']):.3f}, {end.get('why')}, {len(survivors)} survivors"
+                                                if end else "not over in this record"))
+    for m in party:
+        d = died.get(m["uuid"])
+        if d is not None and d["t"] >= r["t"]:
+            fate = f"died day {day(d['t']):.3f} at {d.get('pos')} {'home' if d.get('onGround') else 'away'} by {who(d)}"
+        elif m["uuid"] in survivors:
+            # alive at the raid's end and sent home (the leash back at the lair): home once a later poll has it on the ground
+            back = next((pr["t"] for pr in lpolls if pr["t"] >= end["t"] for x in pr["lairs"] if x["id"] == r["lair"]
+                         for mm in x.get("monsters", []) if mm.get("uuid") == m["uuid"] and mm.get("onGround")), None)
+            fate = "alive at the raid's end, " + (f"home by day {day(back):.3f}" if back is not None
+                                                  else "not seen on the lair's ground at a later poll")
+        else:
+            fate = "unknown (not loaded at the end, or still out)"
+        print(f"      {m['mob']:9s} {m['uuid'][:8]} {fate}")
+
+print(f"  deaths: {len(deaths)}")
+tally = {}
+for r in deaths:
+    k = ("home" if r.get("onGround") else "away", (r.get("killer") or {}).get("type", "none"))
+    tally[k] = tally.get(k, 0) + 1
+    print(f"  {day(r['t']):7.3f} lair {r['lair']} {r.get('mob', '?'):9s} {r.get('uuid', '')[:8]} at {r.get('pos')} "
+          f"{'home' if r.get('onGround') else 'away'}" + (f" on raid {r['raid']}" if r.get("raid", -1) >= 0 else "")
+          + f" by {who(r)}, cause {r.get('cause')}" + ("" if r.get("counted", True) else "  <- not counted")
+          + ("  <- an operator's kill" if r.get("generic") else ""))
+for (where, kt), n in sorted(tally.items()):
+    print(f"    {where:4s} by {kt:6s} {n}")
+print(f"  {sum(1 for r in deaths if not r.get('counted', True))} deaths of monsters the lair no longer counted; "
+      f"{sum(1 for r in deaths if r.get('generic'))} operators' kills")
+

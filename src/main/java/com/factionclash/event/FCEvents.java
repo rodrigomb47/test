@@ -146,11 +146,15 @@ public final class FCEvents {
             // the Hollow follows the roll call too (knowledge review of 2026-11-19, equal treatment): a monster that falls
             // at its lair is missed at once; one that falls far off (on a raid) is missed only when it stays away
             // (the lair's step, LairRuntime, keeps it for its absence first), so the lair does not replace it at once
+            boolean counted = lair != null && lair.lairMobs.contains(event.getEntity().getUUID());
             if (lair != null && com.factionclash.campaign.FactionDirector.atLair(lair, event.getEntity().blockPosition())
                     && lair.lairMobs.remove(event.getEntity().getUUID())) {
                 data.setDirty();
             }
             if (lair != null && !event.isCanceled()) {
+                // the operators' record of each lair monster's death, its place and its killer (lair_energy.md 7.4, task T7)
+                com.factionclash.campaign.LairLog.write(com.factionclash.campaign.LairLog.death(lair, event.getEntity(),
+                        event.getSource(), counted, level.getGameTime()));
                 // a monster's death on its lair's ground threatens the lair (docs/design/lair_energy.md 4.2)
                 com.factionclash.campaign.LairRuntime.monsterDied(level, data, lair, event.getEntity(), event.getSource());
             }

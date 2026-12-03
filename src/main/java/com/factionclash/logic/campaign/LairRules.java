@@ -486,4 +486,41 @@ public final class LairRules {
             .thenComparingLong(Site::distSq)
             .thenComparingInt(s -> s.origin().x())
             .thenComparingInt(s -> s.origin().z());
+
+    // ------------------------------------------------------------------ what a look sees (design 4.5, task T7)
+
+    /**
+     * PROPOSED: a look tells a spire's height to the nearest this many blocks once it is this tall ("a spire about 20
+     * high"); a lower one exactly.
+     */
+    public static final int SEEN_HEIGHT_STEP = 5;
+
+    /**
+     * A spire's height as a look tells it, from its true {@code height} (blocks from the hall's roof up to its highest
+     * standing block: the plinth alone is 1, the whole spire with its crown 34): below {@link #SEEN_HEIGHT_STEP} exactly,
+     * else to the nearest multiple of it, halves up (12 is "about 10", 13 "about 15", 34 "about 35"). 0 or less: no spire.
+     */
+    public static int seenHeight(int height) {
+        if (height < SEEN_HEIGHT_STEP) {
+            return Math.max(0, height);
+        }
+        return (height + SEEN_HEIGHT_STEP / 2) / SEEN_HEIGHT_STEP * SEEN_HEIGHT_STEP;
+    }
+
+    /**
+     * What a look adds to a lair's report for the buildings it saw (design 4.5): ", a spire about 20 high, 1 nest", ", a
+     * spire about 5 high", ", 2 nests", or nothing. {@code spireHeight}: the true height of the spire seen
+     * ({@link #seenHeight} tells it), 0 or less for none seen; {@code nests}: the nests seen. Text for players only: no
+     * faction's choice reads it.
+     */
+    public static String seenText(int spireHeight, int nests) {
+        StringBuilder out = new StringBuilder();
+        if (spireHeight > 0) {
+            out.append(", a spire about ").append(seenHeight(spireHeight)).append(" high");
+        }
+        if (nests > 0) {
+            out.append(", ").append(nests).append(nests == 1 ? " nest" : " nests");
+        }
+        return out.toString();
+    }
 }

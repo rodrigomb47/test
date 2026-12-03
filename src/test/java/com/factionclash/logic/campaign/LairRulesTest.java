@@ -481,4 +481,30 @@ class LairRulesTest {
         assertEquals(136, LairRules.clearance(64, 128, 64, 64));
         assertEquals(136, LairRules.clearance(64, 64, 128, 64));
     }
+
+    // ------------------------------------------------------------------ what a look sees (design 4.5, task T7)
+
+    @Test
+    void aLookTellsASpiresHeightToTheNearestFive() {
+        assertEquals(0, LairRules.seenHeight(0), "no spire");
+        assertEquals(0, LairRules.seenHeight(-3));
+        assertEquals(1, LairRules.seenHeight(1), "the plinth alone, exactly");
+        assertEquals(4, LairRules.seenHeight(4));
+        assertEquals(5, LairRules.seenHeight(5));
+        assertEquals(5, LairRules.seenHeight(7));
+        assertEquals(10, LairRules.seenHeight(8), "halves up");
+        assertEquals(10, LairRules.seenHeight(12));
+        assertEquals(15, LairRules.seenHeight(13));
+        assertEquals(20, LairRules.seenHeight(21));
+        assertEquals(35, LairRules.seenHeight(34), "the whole spire, crown included");
+    }
+
+    @Test
+    void aLookAddsTheBuildingsItSawToTheReport() {
+        assertEquals("", LairRules.seenText(0, 0), "nothing seen: nothing added");
+        assertEquals(", a spire about 20 high, 1 nest", LairRules.seenText(21, 1));
+        assertEquals(", a spire about 3 high", LairRules.seenText(3, 0));
+        assertEquals(", 2 nests", LairRules.seenText(0, 2));
+        assertEquals(", a spire about 35 high, 2 nests", LairRules.seenText(34, 2));
+    }
 }
