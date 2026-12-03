@@ -2,8 +2,8 @@
 "no need to rework the heroes already made").
 
 Fast checks against the golden tests/golden/artpass_baseline.json (written by frozen.py --record). The full proof, a
-fresh build of all 18 made ids and the libraries, is `python3 tools/herogen/frozen.py` (minutes); here only
-`_fallback` is built, as a canary for the assembler and painter path.
+fresh build of all 18 made ids and the libraries, is `herogen frozen` (or `python3 tools/herogen/frozen.py`; minutes);
+here only `_fallback` is built, as a canary for the assembler and painter path.
 """
 import hashlib
 import os
@@ -11,6 +11,7 @@ import unittest
 
 from helpers import HEROGEN  # noqa: F401  (puts tools/herogen on sys.path)
 
+import artpass
 import build
 import frozen
 import madeset
@@ -94,6 +95,9 @@ class ArtpassFrozenTest(unittest.TestCase):
         self.assertEqual(MADE_IDS_SHA256, hashlib.sha256("\n".join(sorted(ids)).encode("utf-8")).hexdigest())
         self.assertEqual(MADE_IDS_SHA256, madeset.MADE_IDS_SHA256)
         self.assertEqual(sorted(ids), self.golden["ids"])
+        # step 0b: the rule's grandfathered set is exactly the pin (artpass-ae.md 1.5 test 5 and 4)
+        self.assertEqual(frozenset(ids), artpass.GRANDFATHERED)
+        self.assertEqual([], artpass.check_grandfathered())
 
 
 if __name__ == "__main__":

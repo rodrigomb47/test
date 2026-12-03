@@ -199,6 +199,7 @@ class Model:
         self.mount = None              # the mounted copy of a carrier weapon (G6c, for G10)
         self.carrier_kinds = {}        # G10: bone -> the kinds of the mounts/* parts drawn on it
         self.artifact_bones = {}       # B5: artifact id -> the artifact_<id> bones of its worn part (drawn only while worn)
+        self.artpass = None            # art pass A-E: the hero's parsed art.artpass (artpass.Spec), set by build.assemble
         self.tex_w, self.tex_h = self.rig["budgets"]["textures"][0]
         for name in self.rig_order:
             if self.catalogue[name].required:

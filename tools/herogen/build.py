@@ -19,6 +19,7 @@ import os
 import numpy as np
 from PIL import Image
 
+import artpass
 import face as facemod
 import palette
 from anim import library as animlib
@@ -34,14 +35,22 @@ ASSETS = "src/main/resources/assets/factionclash"
 
 
 STYLE_DIR = os.path.join(HEROSRC, "style")
+# Art pass A-E (artpass-ae.md 5.2): the demo fixtures, never shipped; style_ids() keeps its top-level glob
+ARTPASS_DIR = os.path.join(STYLE_DIR, "artpass")
 
 
 def hero_path(hero_id):
-    """herosrc/heroes/<id>.hero.json, or herosrc/style/<id>.hero.json for the style fixtures (built for previews and
-    tests only; their assets are never written to the mod's resources)."""
+    """herosrc/heroes/<id>.hero.json, or herosrc/style/<id>.hero.json for the style fixtures, or
+    herosrc/style/artpass/<id>.hero.json for the art pass demo fixtures (both built for previews and tests only; their
+    assets are never written to the mod's resources)."""
     path = os.path.join(HEROSRC, "heroes", hero_id + ".hero.json")
-    style = os.path.join(STYLE_DIR, hero_id + ".hero.json")
-    return style if not os.path.exists(path) and os.path.exists(style) else path
+    if os.path.exists(path):
+        return path
+    for folder in (STYLE_DIR, ARTPASS_DIR):
+        fixture = os.path.join(folder, hero_id + ".hero.json")
+        if os.path.exists(fixture):
+            return fixture
+    return path
 
 
 def hero_ids():
@@ -51,6 +60,12 @@ def hero_ids():
 
 def style_ids():
     return sorted(os.path.basename(p)[:-len(".hero.json")] for p in glob.glob(os.path.join(STYLE_DIR,
+                                                                                           "*.hero.json")))
+
+
+def artpass_ids():
+    """The art pass demo fixtures (herosrc/style/artpass/, artpass-ae.md 5.2): `check --artpass`, never shipped."""
+    return sorted(os.path.basename(p)[:-len(".hero.json")] for p in glob.glob(os.path.join(ARTPASS_DIR,
                                                                                            "*.hero.json")))
 
 
@@ -117,10 +132,18 @@ def base_layer_of(art):
 
 
 def assemble(hero):
-    """Model with parts and weapon applied and UVs packed (not painted)."""
+    """Model with parts and weapon applied and UVs packed (not painted). `model.artpass` is the parsed art.artpass
+    block (None without one: every art pass option off, the old path); an option whose step is not built yet is
+    refused (artpass.refuse_unbuilt)."""
     art = hero["art"]
     base_id, build_name = base_id_of(hero)
+    try:
+        spec = artpass.parse(art)
+        artpass.refuse_unbuilt(spec, art)
+    except HerogenError as e:
+        raise HerogenError("%s: %s" % (hero["id"], e))
     model = Model(hero["id"], base_id, build_name)
+    model.artpass = spec
     for i, entry in enumerate(art.get("parts", []) or []):
         apply_part(model, entry, i)
     if art.get("weapon"):
@@ -339,6 +362,11 @@ def check_library_files(files, root=ROOT):
 
 
 def write_files(files, root=ROOT):
+    """Write {path: bytes} under `root`. While the art pass round is open nothing goes under <repository>/src/ unless
+    HEROGEN_WRITE_SRC=1 (artpass-ae.md 1.6): every path is checked before any is written."""
+    refused = [r for r in (artpass.src_write_refused(p, root) for p in sorted(files)) if r]
+    if refused:
+        raise HerogenError("%s%s" % (refused[0], " (and %d more)" % (len(refused) - 1) if len(refused) > 1 else ""))
     for path, data in sorted(files.items()):
         full = os.path.join(root, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)

@@ -10,7 +10,9 @@ films and sheets). G7 makes `check` cover all of 14.2: the file-level rules of a
 ones the Java HeroAssetsTest mirrors), `--slice`, and the distinctness NOTEs of distinct.py. C1 adds `hero-previews
 <id>` (a hero's own set in its one body, render/hero_previews.py). R6 and B5 add `icons [build|sheet] [--check]` (the
 artifact and boss token item textures, icons.py, and their contact sheet, render/iconsheet.py); `check` without ids
-covers the icons too."""
+covers the icons too. The art pass A-E (docs/heroes-v2/notes/artpass-ae.md, step 0b) adds the write rules of its 1.6
+to `build` and `icons` (the art-round lock, fixtures never in src/, new heroes need the pass), its rule to `check`
+(`--artpass` adds the demo fixtures) and `frozen` (the golden of the made set, frozen.py)."""
 import argparse
 import json
 import os
@@ -18,6 +20,7 @@ import sys
 
 import numpy as np
 
+import artpass
 import build
 import palette
 from util import HerogenError
@@ -50,7 +53,41 @@ def _library(check):
     return 0
 
 
+def _write_rules(args):
+    """The three write-mode rules of artpass-ae.md 1.6, in this order, before anything is built or written:
+    the art-round lock, fixtures never reach src/, and a new hero in herosrc/heroes needs the art pass (section 4).
+    [refusals]; empty when the build may write."""
+    locked = artpass.write_locked()
+    if locked:
+        return [locked]
+    ids = _ids(args)
+    heroes = set(build.hero_ids())
+    fixtures = set(build.style_ids()) | set(build.artpass_ids())
+    out = []
+    for hid in ids:
+        if hid in fixtures and hid not in heroes:
+            out.append("%s is a style or art-pass fixture: built for previews and tests only, never written to src/"
+                       % hid)
+        elif hid not in heroes:
+            out.append("%s has no source in herosrc/heroes: nothing is written to src/ for it" % hid)
+    if out:
+        return out
+    for hid in ids:
+        hero = build.load_hero(hid)
+        # a made hero is checked from its source alone; a new one as assembled (in memory, nothing written)
+        errors, _ = artpass.problems(hid, hero, None if hid in artpass.GRANDFATHERED else build.assemble(hero))
+        out += errors
+    return out
+
+
 def cmd_build(args):
+    if not args.check:
+        refused = _write_rules(args)
+        for r in refused:
+            print("ERROR " + r)
+        if refused:
+            print("ERROR build refused: nothing was built or written")
+            return 1
     bad = _library(args.check)
     for hid in _ids(args):
         files, b = build.build_files(hid)
@@ -162,8 +199,12 @@ def _check_ids(args):
         missing = [h for h in assets.slice_ids() if h not in have]
         if missing:
             print("NOTE  slice heroes without a source in herosrc/heroes yet (C1-C4): %s" % ", ".join(missing))
-        return ids + list(args.ids or []) + (build.style_ids() if args.style else [])
-    return _ids(args)
+        return (ids + list(args.ids or []) + (build.style_ids() if args.style else [])
+                + (build.artpass_ids() if getattr(args, "artpass", False) else []))
+    ids = _ids(args)
+    if getattr(args, "artpass", False):           # the art pass demo fixtures (artpass-ae.md 5.2)
+        ids = list(ids) + build.artpass_ids()
+    return ids
 
 
 def cmd_check(args):
@@ -194,6 +235,11 @@ def cmd_check(args):
             shipped.update(animlib.core().files())
             shipped.update(animlib.style(animlib.style_of(b.hero)).files())
             problems, notes = assets.check_files(hid, shipped, definition, table)
+        # the art pass rule (artpass-ae.md 4): a NOTE per made hero, an error for a new hero without the pass; never
+        # in assets.check_committed, whose messages the Java HeroAssetsTest compares with its own
+        ap_errors, ap_notes = artpass.problems(hid, b.hero, b)
+        problems += ap_errors
+        notes += ap_notes
         problems += _anim_problems(hid, b)
         if not args.no_ties:
             problems += tie_problems(hid, files, b)
@@ -258,6 +304,10 @@ def cmd_icons(args):
         return 0
     if args.check:
         return 1 if _icon_problems() else 0
+    locked = artpass.write_locked()      # the art-round lock (artpass-ae.md 1.6): the textures go under src/
+    if locked:
+        print("ERROR icons: " + locked)
+        return 1
     shapes, materials, specs = icons.load()
     errors = [e for k in sorted(specs) for e in icons.check_spec(k, specs[k], shapes, materials)]
     for e in errors:
@@ -557,6 +607,18 @@ def cmd_hero_previews(args):
     return 1 if bad else 0
 
 
+def cmd_frozen(args):
+    """Art pass A-E (artpass-ae.md 1.5): verify that the 18 made ids, their sources and committed previews and the
+    libraries still match the golden (minutes), or record it (`--record`; refused when it exists unless `--force`,
+    which only the lead uses)."""
+    import frozen
+    if args.force and not args.record:
+        print("ERROR frozen: --force goes with --record", file=sys.stderr)
+        return 2
+    return frozen.main((["--record"] if args.record else []) + (["--force"] if args.force else [])
+                       + (["-q"] if args.quiet else []))
+
+
 def cmd_stats(args):
     for hid in _ids(args):
         files, b = build.build_files(hid)
@@ -585,6 +647,8 @@ def main(argv=None):
     c.add_argument("--slice", action="store_true", help="the eight slice heroes (SLICE_PLAN 6.3) that have a source")
     c.add_argument("--no-ties", action="store_true", help="skip the coplanar-face rule (it renders six views)")
     c.add_argument("--no-distinct", action="store_true", help="skip the distinctness NOTEs (they render two views)")
+    c.add_argument("--artpass", action="store_true", help="also check the art pass demo fixtures "
+                                                          "(herosrc/style/artpass)")
     c.set_defaults(fn=cmd_check)
     v = sub.add_parser("previews", help="write the style preview set (bases, lineup, face close-ups, character "
                                         "sheets, test rig, fallback) to docs/heroes-v2/previews/style")
@@ -690,6 +754,13 @@ def main(argv=None):
                                                          "fresh build; sheet: render in a temporary folder and fail "
                                                          "if a committed sheet differs")
     ic.set_defaults(fn=cmd_icons)
+    fz = sub.add_parser("frozen", help="art pass A-E: verify the made set against its golden "
+                                       "(tools/herogen/tests/golden/artpass_baseline.json), or --record it")
+    fz.add_argument("--record", action="store_true", help="write the golden (refused when it exists)")
+    fz.add_argument("--force", action="store_true", help="with --record: overwrite the golden (the lead only, in a "
+                                                         "commit of its own)")
+    fz.add_argument("-q", "--quiet", action="store_true", help="no progress lines")
+    fz.set_defaults(fn=cmd_frozen)
     s = sub.add_parser("stats", help="budgets per hero")
     s.add_argument("ids", nargs="*")
     s.add_argument("--style", action="store_true", help="include the style fixtures")

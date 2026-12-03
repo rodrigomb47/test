@@ -1,7 +1,8 @@
 # Art pass A-E: the build plan
 
 Designer round, 2026-12-03; revised the same day after a critic's review (section 9 lists every finding and what
-was done with it). **This file is a plan. Nothing in it is built yet.** Baseline: the art tree of commit `c4f62b1` on
+was done with it). **This file is a plan. Built so far: steps 0a and 0b (2026-12-03); a section that is built says
+so at its top.** Baseline: the art tree of commit `c4f62b1` on
 `claude/minecraft-mod-build-9amjyg`. HEAD was `5b428cd` when this was written (two Java-round commits later);
 `git diff c4f62b1 5b428cd -- herosrc tools/herogen docs/heroes-v2/previews` is empty, so both name the same art tree.
 "As at `c4f62b1`" below means that tree. If other rounds commit before step 0a, the baseline is the art tree at the
@@ -188,6 +189,12 @@ modules that keep the off path, never `assets.py`), `tools/herogen/staging/overl
 
 ### 1.5 The proof
 
+*Built in steps 0a and 0b (2026-12-03): the golden and the pin in 0a (`f88cecb`), test 5's `GRANDFATHERED` clause
+and `herogen frozen` in 0b. Measured: `herogen frozen` takes 1.5-2.5 minutes on a quiet machine (143 s in step 0a,
+95 s in step 0b's worktree), not 4-6; with the whole check set running beside it on four CPUs it took 346 s.
+`test_artpass_frozen.py` takes about 30-37 s on its own, not 0.3 s, because test 4 builds the core animation library
+once per process (about 25 s). As built: `artgen.md`, "Art pass A-E".*
+
 **Step 0a records a golden** (section 6), as its own commit, before any edit to an existing `tools/herogen`
 module.
 
@@ -248,6 +255,11 @@ ends by itself: it holds until such a decision, and then it is re-recorded, not 
 - `python3 -m unittest discover tools/herogen/tests`
 
 ### 1.6 A guard against writing into src/
+
+*Built in step 0b (2026-12-03). As built: one check serves both sinks (`artpass.src_write_refused` resolves the path
+against its root and refuses it under `<repository>/src/`, so a temporary root is never refused); rule 2 also
+refuses an id with no source at all; the negative tests are in `test_artpass_rule.py` (`WriteGuardTest`,
+`SinkTest`).*
 
 Today two herogen writers put files under `src/`: `build.write_files` (`herogen build` without `--check`, hero
 outputs and the shared animation libraries) and `icons.write` (`herogen icons` without `--check`, item textures).
@@ -871,6 +883,11 @@ fails; (7) `p2_` bones counted in phase 1 → test 4 fails.
 8. Docs: HEROES_V2 4.6 (moods) and the B row of 15.10; README, BALANCE and HANDOFF go through the lead.
 
 ## 4. The enforcement rule
+
+*Built in step 0b (2026-12-03), except what later steps add: C's thresholds (until step 2 any new hero gets "C: not
+measurable before step 2", so the rule fails closed, and a made hero's NOTE carries no hair numbers yet), the helmet
+waiver and negative tests 3, 5 and 11 (step 2), and negative test 2 (step 3). As built: `artgen.md`, "Art pass A-E",
+step 0b.*
 
 **Where**: new `tools/herogen/artpass.py`.
 

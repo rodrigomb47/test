@@ -46,6 +46,7 @@ import os
 
 import numpy as np
 
+import artpass
 import palette
 import util
 from util import HerogenError
@@ -803,6 +804,11 @@ def stale_files(files, out_dir=OUT_DIR):
 
 
 def write(files):
+    """Write {absolute path: bytes}. While the art pass round is open nothing goes under <repository>/src/ unless
+    HEROGEN_WRITE_SRC=1 (artpass-ae.md 1.6): every path is checked before any is written."""
+    refused = [r for r in (artpass.src_write_refused(p, util.ROOT) for p in sorted(files)) if r]
+    if refused:
+        raise HerogenError("%s%s" % (refused[0], " (and %d more)" % (len(refused) - 1) if len(refused) > 1 else ""))
     for path, data in sorted(files.items()):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as f:

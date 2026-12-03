@@ -5691,6 +5691,27 @@ their tests failed (a sabotage each), then restored.
   are the overworld's; the water landing pours under where it falls, not where a fast push will land it. Tests: 1074
   unit tests (3 new) and 356 GameTests (4 new, `gametest/HeroTerrainReviewGameTests`).
 
+### 15.10 Art pass A-E (owner, 2026-12-02; notes/artpass-ae.md)
+
+The owner's decision on the options of `notes/reference-study-2.md` section 4: "a b c d e you can do all that but no
+need to rework the heroes already made". So the 18 made ids (the 12 sources in `herosrc/heroes/` and the 6 style
+fixtures) keep their art byte for byte, every new hero uses the pass, and nothing under `src/` changes while the art
+round runs beside the Java round. The build plan, one self-contained brief per step, is `notes/artpass-ae.md` section 6;
+each step's as-built notes are in `notes/artgen.md`, "Art pass A-E". Status words: "built in the tool" when a step's
+commit is in; C, D and E stay "built in the tool, measurement owed" until the Java round measures them in game (APJ).
+
+| ID | Task | Depends | Size | Done when |
+|---|---|---|---|---|
+| AP0 | The golden and the 18-id pin (`madeset.py`, `frozen.py`, `tests/golden/artpass_baseline.json`); the art-round lock (`artpass.ART_ROUND_OPEN`, `HEROGEN_WRITE_SRC=1`) in both sinks and in `herogen build` and `herogen icons`; fixtures never written to `src/`; the new-hero rule of the plan's section 4 in `herogen check`, in `herogen build` and in the unit suite; `herogen frozen` (steps 0a and 0b) | - | M | the plan's 1.5 tests 1-5 and section 4's negative tests 1, 4 and 6-10 pass. Built in the tool 2026-12-03: step 0a (`f88cecb`) and step 0b (`artpass.py`, the write guards, `check --artpass`, `herogen frozen`; 658 Python tests). Options A, C, D and E are parsed but refused at build until their steps (`artpass.NOT_BUILT`) |
+| APA | A: one flat tone per cube from a 9-step ramp, with jitter and outline (the plan's 2.1, step 1) | AP0 | M | not started |
+| APC | C: fuller hair, `hair_mass/` add-ons, the hair measure (`hairmass.py`) and C's thresholds in the rule, the helmet waiver if question 3 keeps it (2.2, step 2) | APA | M | not started |
+| APD | D: fringes and props, the `trims/` and `props/` parts and the kit sheet (2.3, step 3) | APC | M | not started |
+| APE | E: a tapered torso of 3 or 4 pieces in place of `chest` and `waist` on teen and adult bases (2.4, step 4) | APD | M | not started |
+| APB | B: the eight emote symbols, a shared overlay staged outside `src/` (section 3, step 5) | AP0 | M | not started |
+| APX | The demo: an original adult fixture in `herosrc/style/artpass/` with A-E on, its off twin in memory, `herogen artpass-previews` and its golden (section 5, step 6) | APA-APE | M | not started |
+| APR | Review gates: the A look check (step 1r), the review gate on the demo and the kit (step 7), then the owner's look; the lead lifts the lock after them (questions 18-20) | APA, APX | S | not started |
+| APJ | The Java round's part (the plan's section 7): B in game, a 1/16/64-hero render measurement with C, D and E, an in-game screenshot of the demo for A, new heroes written into `src/` only through the rule | APB, APX, APR | M | not started |
+
 ---
 
 ## 16. Risks and mitigations

@@ -5839,3 +5839,191 @@ libraries, `_fallback`, the test rig, Natsuho, Hinae, the bosses and the other f
 fresh); `hero-previews --check` for all ten heroes and `--lineup --check`; `parts-previews --check`;
 `render-previews --check`; `anim-previews --core`, `--styles` and `--locomotion --check`; `icons --check` and
 `icons sheet --check`; `lint`.
+
+
+## Art pass A-E (2026-12-03; notes/artpass-ae.md)
+
+The owner's decision (2026-12-02), on the options of `reference-study-2.md` section 4: "a b c d e you can do all that
+but no need to rework the heroes already made". The plan is `notes/artpass-ae.md`; it is binding, and where it and
+the code disagree the code holds and the step says so here. One subsection per step. The 18 made ids (12 sources in
+`herosrc/heroes/`, 6 style fixtures) build byte for byte as before at every step, and nothing under `src/` is
+written while the art round runs beside the Java round.
+
+**The lead's answers to the plan's questions** (2026-12-03): the defaults of questions 1-23 are accepted. Questions
+16 (the bangs threshold), 18 (A's root light) and 19 (E's taper) are settled in steps 2, 1r and 7. For question 3
+the lead's task text keeps the default (no waivers) and says the lead tells the owner, who may overrule it; the plan
+as committed in `21c96b8` already records the owner's answer of the same day, "There can be helmet", as a helmet
+waiver for C only (section 4, "Waivers"; negative test 11), built in step 2. Step 0b builds nothing of it, so the
+two do not conflict yet; the lead settles which holds before step 2 (open item below).
+
+### Step 0a: the golden and the pin (`f88cecb`)
+
+- **Files** (all new; no existing file changed): `tools/herogen/madeset.py` (`MADE_IDS`, `MADE_IDS_SHA256`, a leaf
+  module), `tools/herogen/frozen.py` (`record(force=False)`, `verify() -> [problems]`, a command line with
+  `--record`, `--force`, `-q`; it imports `build` inside its functions only),
+  `tools/herogen/tests/golden/artpass_baseline.json`, `tools/herogen/tests/test_artpass_frozen.py` (tests 1-5 of
+  1.5 and a test 4b: the golden holds the geometry, texture, visual, animation and timing files of every made id and
+  the `_core` library).
+- **Precondition**: started at `8c84368`; `git diff --quiet c4f62b1 HEAD -- herosrc tools/herogen
+  docs/heroes-v2/previews` passed; `herogen build --check --all` passed (2 min 12 s); the source ids equal
+  `MADE_IDS` (sha256 `eac688d6...47a1`). Rechecked at `3b105aa` after other rounds' commits: the art tree was
+  unchanged.
+- **The golden**, recorded at `8c84368` in 136 s: 18 ids, 183 inputs, 136 outputs (120 hero files and 16 library
+  files; built PNGs hashed on their decoded RGBA pixels), 265 previews; 77 KB. `frozen.py` verify in a separate
+  process: OK in 143 s.
+- **Decisions**: `outputs` is one flat map with the libraries in it, as the plan writes it. `record()` refuses when
+  the golden exists (exit 1; `--force` alone is a usage error), when the source ids are not `MADE_IDS`, when the art
+  tree has uncommitted changes, or when a made hero or library does not build to its committed files; it does not
+  refuse because HEAD moved (other rounds commit all the time), only because the art tree changed.
+- **Numbers against the plan**: `test_artpass_frozen.py` takes about 30 s on its own, not 0.3 s: test 4 builds
+  `_fallback` in 0.3 s only once the core animation library is built, which takes about 25 s once per process.
+- **Tests**: 616 -> 622 (`test_artpass_frozen.py`, 6).
+- **Sabotage** (worktree, each undone after): one byte of `herosrc/parts/hair/bob.json` fails test 1; one byte of
+  `previews/heroes/lineup.png` fails test 2; `art.artpass` in the test rig's source fails test 3; a 19th id fails
+  test 5 (18 != 19), and an id replaced (18 kept) fails test 5 on the sha256 literal; `ROOT_LIT` 0.3 -> 0.6 in the
+  painter makes `frozen.py` fail with 24 FROZEN lines, one per made texture (phase textures included), in 2 min 22 s,
+  and fails test 4 (the `_fallback` canary).
+- **Checks** (all passed; the Java round's GameTest server ran at the same time, so the times are long):
+  `build --check --all` 141 s, `check --all --style` 496 s, `frozen.py` 143 s, `render-previews --check` 367 s,
+  `parts-previews --check` 2524 s, `anim-previews --core --check` 900 s, `--styles --check` 1273 s,
+  `--locomotion --check` 421 s, `hero-previews <id> --check` for the ten heroes 301-574 s each,
+  `hero-previews --lineup --check` 184 s, `icons --check` 1 s, `icons sheet --check` 4 s, `previews --out` and
+  `diff -r` against `previews/style` 110 s, `lint` 2800 s, the full suite 1999 s (622 tests, OK).
+
+### Step 0b: the lock, the write guards and the rule skeleton
+
+**What exists.** A new hero cannot reach `src/` without the art pass, a style or demo fixture never reaches it, and
+while the art round is open nothing reaches it at all unless `HEROGEN_WRITE_SRC=1` is set. The rule of the plan's
+section 4 runs in `herogen check`, in `herogen build` (write mode) and in the unit suite. Options A, C, D and E are
+parsed and validated, but a build that turns one on is refused until its step is built, so nothing half-built is
+ever produced. The made set is untouched: `herogen frozen` passes and every committed preview checks.
+
+**Files**:
+
+- `tools/herogen/artpass.py` (new; at its top it imports only the standard library and `madeset`; `util` is
+  imported inside the two functions that raise, so the module stays a leaf for the Java round's `import assets`):
+  - The lock: `ART_ROUND_OPEN = True`, `write_locked()`, `under_src(path, root)`, `src_write_refused(path, root)`
+    and the message of 1.6. `REPO_ROOT` comes from the file's own path, so a worktree checks its own `src/`.
+  - `GRANDFATHERED = frozenset(madeset.MADE_IDS)`, `check_grandfathered(ids)` (the set, its size of 18 and the
+    sha256 pin), `ARTPASS_CATEGORIES`, `TORSO_PART = "artpass/torso"` and `TORSO_REPLACES = ("chest", "waist")`.
+  - The block of 1.1: frozen dataclasses `Spec`, `Tones`, `Hair`, `Torso` and `parse(art)`. `version` must be 1;
+    `tones` takes `steps` 7 or 9, `jitter` 0-2, `outline` and `root_light` true or false, `no_jitter` a list of
+    part ids the hero wears (its parts, its weapon's prop and its off-hand prop); `hair` takes `volume` 0-1.5 and
+    `bangs` "normal" or "heavy"; `torso` takes `pieces` 3 or 4, `taper` 0.25-1.0, `depth_taper` 0-0.5. A sub-block
+    present with no keys takes the defaults; an absent one is off. An unknown key, a wrong type (a bool is not a
+    number, 9.0 is not a whole number), a value out of range or a `no_jitter` id not worn is an error that names the
+    key ("art.artpass.tones.steps is 8, out of range (7 or 9)"); `_comment` is allowed at each level.
+  - `NOT_BUILT = {"A": 1, "C": 2, "D": 3, "E": 4}`, `options_on(spec, art)` and `refuse_unbuilt(spec, art)`: "art
+    pass option <X> is not built yet (step <N>)". Each step removes its letter.
+  - The rule: `missing(hero_id, hero, built)` and `problems(hero_id, hero, built) -> (errors, notes)`, with the
+    messages of section 4. The source-only items come first (an invalid block, no block or no `tones` (A), no
+    `torso` on a teen or adult base (E)); then, from the hero as built, C, D and the budgets. Without a build the
+    rule names "C, D and the budgets: not measured (the rule needs the hero as built)", so it fails closed. A made
+    hero with the block gets the "made hero" error; without it, one NOTE.
+  - `counts(model)`: the cubes and LOD cubes (cubes outside `fine_` bones) the pass added, C by part category
+    `hair_mass/`, D by `trims/` and `props/`, E by the part id `TORSO_PART` less the two base boxes it replaces.
+  - `off_twin(hero)` (5.3): a deep copy with id `<id>_off`, no `art.artpass`, and no worn part of `hair_mass/`,
+    `trims/` or `props/`.
+- `tools/herogen/rig.py`: `Model.__init__` sets `self.artpass = None`.
+- `tools/herogen/build.py`: `import artpass`; `ARTPASS_DIR` (`herosrc/style/artpass/`) as the third lookup of
+  `hero_path`; `artpass_ids()`; `assemble` parses the block (errors prefixed with the hero id), refuses an option not
+  built yet, and sets `model.artpass`; `write_files` checks every path before it writes any.
+- `tools/herogen/icons.py`: the same check in `write`.
+- `tools/herogen/cli.py`: `_write_rules(args)` at the top of `cmd_build` in write mode, before `_library`: the lock,
+  then "fixtures never reach src/" (a style or demo fixture, or an id with no source in `herosrc/heroes`), then the
+  new-hero rule (a made id from its source alone, a new one as assembled in memory); each refusal is printed as an
+  ERROR line, then "ERROR build refused: nothing was built or written", exit 1. The lock on `cmd_icons`'s write path,
+  after its `sheet` and `--check` branches. `check` runs `artpass.problems` after the file rules; `check --artpass`
+  adds `build.artpass_ids()` (empty until step 6). `herogen frozen [--record [--force]] [-q]` runs `frozen.main`;
+  `--force` without `--record` is a usage error (exit 2).
+- `tools/herogen/tests/artpass_fixtures.py` (new): in-memory test heroes, deep copies of the six style fixtures under
+  new ids, one per base (`make_hero(base, hero_id, block, form, parts)`), `newcomer()` (`style_garrick` as
+  `style_newcomer`), and `add_cubes(model, part, n, bone, fine)` to count budgets for parts that do not exist yet.
+  Never files.
+- `tools/herogen/tests/test_artpass_rule.py` (new, 36 tests): the pin; the parse (24 error cases, the defaults, the
+  ranges, the worn ids, every option refused while not built, the preview tools not counted as D, `assemble` setting the
+  spec); negative tests 1, 4, 6, 7, 8 (lock, fixtures, new heroes, the variable reaching a recording sink, `--check`
+  untouched, both sinks called directly, a temporary root never refused), 9 and 10; the made hero's NOTE; the rule
+  failing closed without a build; the budgets and D's credit on synthetic cubes (D 8 cubes pass, 7 fail, 41 fail, 3 LOD
+  fail; C 31 cubes and 7 LOD fail; E with 3 and 4 pieces passes, 5 fails); `test_every_source`; a made source with the
+  block; the demo folder read by `check --artpass`; the off twin building on the old path; `herogen frozen`'s arguments.
+  In the write-guard tests every sink and builder is patched to raise, so a test that went wrong could not write into
+  the tree.
+- `tools/herogen/tests/test_artpass_frozen.py`: test 5 also asserts `GRANDFATHERED == frozenset(MADE_IDS)` and
+  `check_grandfathered() == []`.
+
+**Where the code and the plan differ** (none touches a guarantee):
+
+- One check serves both sinks: `src_write_refused` joins the path to its root, resolves it, and refuses it when it
+  lies under `<repository>/src/`. That covers `build.write_files`'s relative paths and `icons.write`'s absolute ones
+  alike, and a temporary root is never refused (the plan words it as "when its root is the repository root").
+- Rule 2 of 1.6 also refuses an id with no source anywhere ("<id> has no source in herosrc/heroes: nothing is written
+  to src/ for it"), so a typo is not passed to the builder.
+- The not-built gate also covers worn parts, beyond the brief: a hero wearing a `hair_mass/` part file turns C on,
+  and a `trims/` or `props/` part file turns D on, so no step's parts can be built before that step. Steps 1-4 each
+  remove their letter from `artpass.NOT_BUILT`. Only part files count: an inline part is "inline" whatever
+  `category` it declares. The first full check run found this: `anim-previews --styles --check` stopped with
+  "style_tansy_hammer_pickaxe: art pass option D is not built yet (step 3)", because the preview tools of
+  `anim/core_preview.py` and `anim/style_preview.py` are inline parts with category "props". Fixed in
+  `artpass.part_category`, with `test_preview_tools_are_not_D` (it fails twice with the old code), and the whole
+  check set and every sabotage were run again on the fixed code.
+- A made hero's NOTE reads "art pass: a made hero, keeps its art (owner, 2026-12-02: 'no need to rework the heroes
+  already made'); hair numbers from step 2": the hair measure is step 2's `hairmass.py`, which adds the numbers.
+- C's thresholds are constants in `artpass` (`MASS_MIN` 1.8, `BODY_MIN` 1.6, `LOD_MIN` 1.4); until step 2,
+  `c_missing` gives every new hero "C: not measurable before step 2 (hair mass >= 1.8, body >= 1.6, lod >= 1.4 from
+  then on)".
+
+**Numbers**: `herogen check --all --style` prints 18 new lines against step 0a's run, one art-pass NOTE per made id, and
+nothing else changed (no new error). The art-pass tests run in about 37 s on a quiet machine (`test_artpass_rule.py`
+alone 5 s, 16 s under load; `test_artpass_frozen.py` the rest, as in step 0a).
+
+**Tests**: 622 -> 658 (`test_artpass_rule.py`, 36; `test_artpass_frozen.py` keeps its 6 with test 5 extended).
+
+**Sabotage** (a throwaway worktree on tmpfs at the fixed code, each change undone after; there the rule tests passed
+before (16 s) and after (15 s), and `test_artpass_frozen.py` before (95 s)):
+
+- `"artpass": {"version": 1}` in `natsuho_komezaki`'s source: `test_every_source` fails ("a made hero with
+  art.artpass"), and `herogen check natsuho_komezaki --no-ties --no-distinct` exits 1 with "natsuho_komezaki is a
+  made hero (owner, 2026-12-02: 'no need to rework the heroes already made'); it keeps its art: remove art.artpass",
+  besides the source-hash lines any changed source prints.
+- The lock moved below `_library` in `cmd_build`: 7 write-guard failures, each now reaching the patched library
+  builder: the lock test's four `build` subtests and its check that "0", "true" and "" do not lift the lock, the
+  fixtures test and the new-hero test. Its `icons` subtests still pass: `cmd_icons` has its own lock.
+- The check removed from `build.write_files`: `test_8_build_sink_refuses_src` fails ("HerogenError not raised").
+- A 19th grandfathered id: `test_5_pin`, `test_grandfathered_is_the_pin` and `test_every_made_id_has_a_source` fail.
+- A new source `herosrc/heroes/zz_newcomer.hero.json` (`style_garrick` under a new id): `test_every_source` fails,
+  and `herogen check --all` exits 1 with "zz_newcomer: new heroes use the art pass (owner, 2026-12-02;
+  docs/heroes-v2/notes/artpass-ae.md): A: no art.artpass block; C: not measurable before step 2 (hair mass >= 1.8,
+  body >= 1.6, lod >= 1.4 from then on); D: no worn part from trims/ or props/; E: no torso on an adult base (only
+  chibi keeps the box)", besides the errors for its missing built files.
+- The same five on the code before the inline-part fix gave the same results.
+
+**Checks** (all passed, on the final code: the eight files of the step hashed when the run started matched at its
+end). The first full run stopped at the regression above; this is the run after the fix, seven streams side by side
+on four CPUs, so the times are long. The root disk was full for a while during the step, so logs and temporary files
+went to tmpfs. `build --check --all` 382 s, `check --all --style` 1158 s (the 18 new lines above), `herogen frozen`
+347 s, `render-previews --check` 657 s, `parts-previews --check` 5533 s, `anim-previews --core --check` 810 s,
+`--styles --check` 3025 s, `--locomotion --check` 743 s, `hero-previews <id> --check` for the ten heroes 389-1141 s
+each, `hero-previews --lineup --check` 320 s, `icons --check` 1 s, `icons sheet --check` 6 s, `previews --out` and
+`diff -r` against `previews/style` 154 s, `lint` 5888 s (2720 builds and checks, 0 problems), the full suite 3840 s
+(658 tests, OK).
+
+**Decisions**:
+
+- `artpass` imports only `madeset` and the standard library at its top; `util.HerogenError` is imported where it
+  is raised. The chain the Java round's `HeroAssetsTest` loads (`assets` -> `build` -> `artpass` -> `madeset`) has no
+  cycle, and the save check (`assets.check_committed('test_rig', ...)` plus `cli` and `artpass`) printed
+  "problems 0" after every save.
+- `assets.py` is not edited, so `HeroAssetsTest`'s message comparison does not change; the rule runs in
+  `cli.cmd_check`, never in `assets.check_committed`.
+- E's budget counts pieces beyond the two base boxes they replace: 3 or 4 pieces add 1 or 2 cubes (within
+  `E_MAX_ADDED` 2), so a fifth piece fails.
+
+**Open items**:
+
+- Question 3: the lead's task text keeps "no waivers"; the plan (`21c96b8`) records the owner's "There can be
+  helmet". The lead settles it before step 2, which builds the waiver if it stands.
+- The art-round lock stays on until the lead sets `ART_ROUND_OPEN = False` after step 7 and the owner's look
+  (question 20); meanwhile the Java round writes into `src/` with `HEROGEN_WRITE_SRC=1`.
+- Steps 1-4 each remove their letter from `NOT_BUILT`; step 2 replaces `c_missing` with the measure and adds the
+  hair numbers to the made heroes' NOTE.
