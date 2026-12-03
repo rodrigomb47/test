@@ -1314,6 +1314,10 @@ If the owner says yes without choosing, A keeps her design and makes the name tr
 Each has the default the build uses if the owner just says ok. Not asked here: whether Ilsabet changes. The lead's
 offer stands (HANDOFF item 21; section 9).
 
+**Answered (owner, 2026-12-03): "Default for the 2 questions".** Both defaults below are now decisions: each new
+weapon is shown with its batch's previews (plus the early look at the first lance while this rule is built), and a
+thrown weapon flies and comes back like a Loyalty trident.
+
 1. **When do you want to see each new weapon?** Before its hero is built (one more stop per hero), or with each
    batch's previews? *Default: with each batch's previews (every batch's images include a sheet for each new
    weapon). While this rule is built you also get an early look at the first lance as soon as it is drawn, before

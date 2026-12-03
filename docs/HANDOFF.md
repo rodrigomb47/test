@@ -370,6 +370,9 @@ commits, language and testing are in `/CLAUDE.md`.
       want you to change the one already made"; the lead offered a fix in case the owner meant one.
     - A standing permission: hero looks ("skins") and animations may be ambitious. Bigger budgets still go through
       the 1/16/64 render measurement. The lead does not read it as a request for alternate costumes.
+    - The design is in `docs/heroes-v2/notes/weapons.md` (2026-12-03). Its two questions were answered "Default for
+      the 2 questions": each new weapon is shown with its batch's previews (plus an early look at the first lance),
+      and a thrown weapon flies and comes back like a Loyalty trident.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
