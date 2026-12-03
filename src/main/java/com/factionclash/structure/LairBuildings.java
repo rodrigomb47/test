@@ -137,6 +137,109 @@ public final class LairBuildings {
     }
 
     /**
+     * Takes into the spire's plan, as roots, the roof cells under its plinth that are open now and were not roots yet (review
+     * finding 5): the roof is read once when the spire begins, and a roof block broken after that would leave the plinth
+     * above it nothing to grow on. A root, once planned, stays planned (it is a broken roof block the lair regrows). Returns
+     * whether the plan changed; the caller updates the lair's record of it.
+     */
+    public static boolean rootSpire(ServerLevel level, LairBuilding spire) {
+        if (spire.kind != LairBuilding.Kind.SPIRE) {
+            return false;
+        }
+        if (spire.roots.length < 9) {
+            spire.roots = java.util.Arrays.copyOf(spire.roots, 9);
+        }
+        boolean changed = false;
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                int i = (x + 1) * 3 + (z + 1);
+                BlockPos p = spire.origin.offset(x, LairPlans.ROOF_Y, z);
+                if (spire.roots[i] == 0 && level.isLoaded(p) && open(level.getBlockState(p))) {
+                    spire.roots[i] = 1;
+                    changed = true;
+                }
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * Whether a monster at the spawn cell of a nest with its footprint's corner at {@code origin} (its floor) and its mouth
+     * on side {@code mouth} can walk out of it now (design 3.2.2: "a zombie or a skeleton can walk out"; review findings 1
+     * and 6): through the nest's inside to a mouth column, each 2 cells high with nothing it collides with (a cobweb slows
+     * it, no more) and no lava, and on to the cell beyond that column on the nest's floor level, open the same 2 high, with
+     * ground under it at most {@link LairRules#MOUTH_DROP} below (or water to swim in). A step up out of the mouth is no
+     * way out: the nest's roof lies over the mouth, and a monster's jump needs that head room. Unloaded cells are no way.
+     */
+    public static boolean wayOut(ServerLevel level, BlockPos origin, LairRules.Side mouth) {
+        int size = LairRules.NEST_SIZE, last = size - 1;
+        int[] start = LairPlans.spawnCell();
+        boolean[][] seen = new boolean[size][size];
+        java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+        if (walkable(level, origin.offset(start[0], 0, start[2]))) {
+            seen[start[0]][start[2]] = true;
+            queue.add(new int[]{start[0], start[2]});
+        }
+        while (!queue.isEmpty()) {
+            int[] c = queue.poll();
+            if (LairPlans.inMouth(c[0], c[1], 0, mouth)) {
+                BlockPos beyond = origin.offset(c[0] + mouth.dx, 0, c[1] + mouth.dz);
+                if (walkable(level, beyond) && ground(level, beyond)) {
+                    return true;
+                }
+            }
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int i = c[0] + d[0], j = c[1] + d[1];
+                if (i < 0 || j < 0 || i > last || j > last || seen[i][j]) {
+                    continue;
+                }
+                boolean inside = i >= 1 && i <= last - 1 && j >= 1 && j <= last - 1;
+                if ((inside || LairPlans.inMouth(i, j, 0, mouth)) && walkable(level, origin.offset(i, 0, j))) {
+                    seen[i][j] = true;
+                    queue.add(new int[]{i, j});
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Whether a monster fits at {@code feet}: it and the cell above loaded, with no collision shape and no lava. */
+    private static boolean walkable(ServerLevel level, BlockPos feet) {
+        return passable(level, feet) && passable(level, feet.above());
+    }
+
+    private static boolean passable(ServerLevel level, BlockPos p) {
+        if (!level.isLoaded(p)) {
+            return false;
+        }
+        BlockState s = level.getBlockState(p);
+        return s.getCollisionShape(level, p).isEmpty() && !s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA);
+    }
+
+    /** Whether something to stand on (or water to swim in) lies at most {@link LairRules#MOUTH_DROP} below {@code feet}. */
+    private static boolean ground(ServerLevel level, BlockPos feet) {
+        for (int d = 1; d <= LairRules.MOUTH_DROP + 1; d++) {
+            BlockPos p = feet.below(d);
+            if (!level.isLoaded(p)) {
+                return false;
+            }
+            BlockState s = level.getBlockState(p);
+            if (s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) {
+                return false;
+            }
+            if (!s.getCollisionShape(level, p).isEmpty() || s.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a monster bought into the working nest {@code nest} could walk out of it now ({@link #wayOut}). */
+    public static boolean wayOut(ServerLevel level, LairBuilding nest) {
+        return nest.kind == LairBuilding.Kind.NEST && nest.mouth != null && wayOut(level, nest.origin, nest.mouth);
+    }
+
+    /**
      * A nest of {@code lair} in quadrant {@code q} with its footprint's corner at {@code origin} (its floor), as it would be
      * begun now: its mouth on the side towards the hall ({@link LairRules#mouth}), and under each footprint column as many
      * roots as there are open cells between the floor and the ground, at most {@link LairRules#SITE_SPREAD}.

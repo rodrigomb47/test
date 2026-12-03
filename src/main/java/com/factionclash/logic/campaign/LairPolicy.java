@@ -27,7 +27,9 @@ import java.util.List;
  * <p><b>Can't act, can't pay.</b> A rule whose action cannot happen this period gives way to the next rule: a spawn in
  * peaceful difficulty or with no free spawn cell, a growth with no cell it can grow. A rule that could act but cannot pay
  * <b>waits</b>: the lair saves for it and nothing below it runs, so the lair never spends on a nest the energy a needed
- * monster is waiting for. A spawn on a period that is not a spawn tick waits too. Growth by rules 3, 6 and 7 needs
+ * monster is waiting for. A spawn on a period that is not a spawn tick waits too. One exception (review finding 7): a
+ * repair (rule 3) the lair cannot pay gives way to a muster (rule 5) it can act on and pay on this spawn tick, so a player
+ * who breaks a block every period cannot keep the lair from ever buying a monster. Growth by rules 3, 6 and 7 needs
  * {@link LairRules#growthNeed}: the block's price plus {@link LairRules#RESERVE} once a settlement is sensed; rule 4 and
  * spawning spend everything. Nothing here is said in chat; the decision and its reason are for the operators.</p>
  *
@@ -101,7 +103,13 @@ public final class LairPolicy {
         }
         for (Building b : broken) {
             if (b.complete() && b.growable()) {
-                return grow(v, 3, b, REPAIR, LairRules.growthNeed(v.sensed()));
+                Decision repair = grow(v, 3, b, REPAIR, LairRules.growthNeed(v.sensed()));
+                if (repair.action() == Action.WAIT && spawnCanAct && spawnCanPay) {
+                    // a repair it cannot pay gives way to a muster it can (review finding 7): else a player who breaks a
+                    // block every period keeps the lair waiting on the repair for good, and it never buys a monster
+                    return new Decision(Action.SPAWN, 5, null, kind, MUSTER);
+                }
+                return repair;
             }
         }
         // 4. seek

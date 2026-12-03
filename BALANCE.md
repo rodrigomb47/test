@@ -1082,12 +1082,16 @@ the lair energy round. All values PROPOSED except the owner's 512.
   away when its own living monster killed them, by blow or arrow (carried by that monster and given once it is back
   on the ground; lost if it dies first); nothing for a generic kill (a faction's fall, `/kill`). Costs: zombie **12**,
   skeleton **16**, a building block **2**; once a settlement is sensed, growth
-  keeps **16** in reserve; below **4** monsters at home the lair rebuilds its garrison first. The cap: the base (**5**)
+  keeps **16** in reserve; below **4** monsters in all (at home and away) the lair rebuilds its garrison first. The cap: the base (**5**)
   plus **4** for each working nest (at most **2**, a nest working from **48** of its **53** blocks), held to the max
   (**12**). The sense: **96** blocks plus **5** per block of the spire's column (**32** blocks), at most **256**, by
   horizontal distance, edge included (`war.lairDetectBase`, `war.lairDetectMax`, read since T5; the range is read once
   a step, before anything grows, and both the choice and the raid use it). The spire grows on the hall's roof over the
-  heart, begun the first time the lair grows it, with a root in each roof hole under its plinth. New
+  heart, begun the first time the lair grows it, with a root in each roof hole under its plinth (and in each roof cell
+  under it broken later, read again every survey, so the lair regrows its own roof there). A block grows on or beside
+  a block with a collision shape, or a cell of its own building that someone else's block holds (a torch or water in the
+  column: the spire grows on past it); the crown's lantern needs a block's top under it; a cell above the build limit
+  is no part of the plan (a spire on a high heart is complete without it). New
   monsters keep the mix at **7** zombies to **5** skeletons; a raid takes max(2, half) of them, by kind (each next
   raider of the kind furthest above its share of the lair's mix at the launch, ties to the zombie, so those left at home
   keep it; with `war.lairEnergy` false the first in the roll call's order, as before). A threat holds growth back for
@@ -1100,17 +1104,23 @@ the lair energy round. All values PROPOSED except the owner's 512.
   and within **6** of the hall's floor, farther along x or z than the largest workplace radius plus **8** from any
   settlement's centre (**72** with the defaults, so 73 is the nearest), more than **8** from any standing base's
   workplace origin, outside every other base's land plus **8** (`LairSites.LAND_MARGIN`) and in no base's plan, on the
-  map (margin **8**), with every cell from the ground to the nest's roof open and no fluid on the ground; the site with
+  map (margin **8**), with every cell from the ground to the nest's roof open and no fluid on the ground, and a way out:
+  from the spawn cell through the inside and a mouth column to the cell beyond it on the nest's floor, each **2** high
+  with nothing a monster collides with and no lava, and ground (or water) at most **3** below beyond the mouth
+  (`MOUTH_DROP`, PROPOSED; a step up out of the mouth is no way: the nest's roof is over it); the site with
   the least spread, then the nearest the centre. The search reads one quadrant per director period (north-east,
   south-east, south-west, north-west, skipping one with a nest); a quadrant with no site waits **24000** ticks.
   The lair's choice each director period (`LairPolicy.decide`, since task T6), the first rule that applies: threatened
   and under its cap, buy a monster ("defend"; while it waits for one, only the seeking spire may grow); under **4**
-  monsters (`MIN_HOME`), buy one ("rebuild the garrison"); repair a finished building that lost blocks (the spire first
+  monsters in all, at home and away (`MIN_HOME`), buy one ("rebuild the garrison"); repair a finished building that lost blocks (the spire first
   while it senses no settlement, else the nests first; "repair"); while it senses no settlement, grow the spire ("seek",
   spending everything); under its cap, buy a monster ("muster"); grow a nest, the begun one first, else a new one at the
   site found ("brood"); grow the spire on ("watch farther"); else save. A rule that cannot act this period gives way,
   one that cannot pay (or a purchase off its spawn tick) waits and nothing below it runs, so a lair under its cap grows
-  no nest and no spire beyond seeking. Growth by the repair, brood and watch rules keeps the reserve once a settlement
+  no nest and no spire beyond seeking; except a repair that cannot pay, which gives way to a muster that can act and pay
+  this period, so a player who breaks a spire block every period cannot hold the lair from ever mustering. A bought
+  monster comes out of a working nest only while it has a way out (read each period, as for a site); a nest with none
+  is passed over for the hall's spawn point. Growth by the repair, brood and watch rules keeps the reserve once a settlement
   is sensed. The server log tells each change of the reason, at most one line a lair every **1200** ticks
   (`LairPolicy.LOG_EVERY`): "Hollow lair 5: brood (nest NE 14/53, energy 42)"; nothing is said in chat. A look at a
   lair (a passing look, or a recon's samples, the most any one saw) adds the buildings in sight to the report's text
@@ -1120,10 +1130,13 @@ the lair energy round. All values PROPOSED except the owner's 512.
   only: it never makes a lair seen, and no council reads it. A lair
   under the
   energy rules force-loads its whole ground, the chunks of the square **±28** round its centre (16 to 25 chunks,
-  ticking), so a monster out of a nest walks with no player near; with `war.lairEnergy` false only its hall's box.
+  ticking), so a monster out of a nest walks with no player near; with `war.lairEnergy` false only its hall's box. A
+  new campaign releases the old bases' chunks before it forgets them, and on load the mod drops any block ticket of its
+  own whose owner is no standing base's heart (tickets are saved with the world).
   Growth (`LairGrowth`, T3): a step grows at most **one** vanilla block, the first in plan order that is missing (air
   or a replaceable cell with no fluid) and can grow now: loaded, with nobody standing in it (a cobweb's whole cell) and
-  resting on or beside a block with a collision shape; it is paid **2** once placed, with 6 soul particles and sculk's
+  resting on or beside a block with a collision shape (or a cell of its own building that someone else's block holds),
+  and its block able to stand there; it is paid **2** once placed, with 6 soul particles and sculk's
   spreading sound. A cell held by someone else's block is skipped and not missing; a broken block grows back in its
   own place; nothing grows with `war.lairEnergy` false, at a fallen lair or once the Hollow has fallen. A building's
   plan is the lair's plan, as a settlement's is: workers, fighters and stuck NPCs leave its cells alone, and from the

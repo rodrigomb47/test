@@ -400,6 +400,13 @@ public final class LairRules {
         return alongX <= alongZ ? xSide : zSide;
     }
 
+    /**
+     * PROPOSED: the most the ground beyond a nest's mouth may lie below the nest's floor for a monster to walk out (review
+     * finding 1): a monster with nothing to chase takes a fall of up to 3 blocks (vanilla's comfortable fall), and a step
+     * up out of the mouth is no way out (the nest's roof over the mouth leaves no head room to jump).
+     */
+    public static final int MOUTH_DROP = 3;
+
     // ------------------------------------------------------------------ where a nest may go (design 3.2.3)
 
     /** PROPOSED: the most the ground's height may vary across a nest's footprint (so at most 2 roots per column). */

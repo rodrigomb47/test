@@ -255,6 +255,25 @@ class LairPolicyTest {
         assertEquals(Kind.SKELETON, bought.kind());
     }
 
+    @Test
+    void aRepairTheLairCannotPayGivesWayToAMusterItCanPay() {
+        // review finding 7: a player who breaks a spire block every period would otherwise keep the lair waiting on the
+        // repair (18 with the reserve) for good, and it would never buy a monster
+        LairView.Builder seeing = lair().cap(9).sensed(true).energy(17).spire(spireBroken());
+        Decision d = LairPolicy.decide(seeing.build());
+        is(Action.SPAWN, 5, "muster", d, "a spawn tick, a zombie (12) it can pay");
+        assertEquals(Kind.ZOMBIE, d.kind());
+        is(Action.SPAWN, 5, "muster", LairPolicy.decide(lair().cap(9).sensed(true).energy(17).spire(spireDone()).nest(nestBroken(NE)).build()),
+                "a nest's repair the same");
+        // a repair it can pay comes first, as before
+        is(Action.GROW, 3, "repair", LairPolicy.decide(seeing.energy(18).build()));
+        // no spawn it can pay or no spawn it can make: the repair waits, and nothing below it runs
+        is(Action.WAIT, 3, "repair", LairPolicy.decide(seeing.energy(17).spawnTick(false).build()), "between spawn ticks");
+        is(Action.WAIT, 3, "repair", LairPolicy.decide(seeing.spawnTick(true).energy(11).build()), "11: not even a zombie");
+        is(Action.WAIT, 3, "repair", LairPolicy.decide(seeing.energy(17).freeSpawnCell(false).build()), "no free spawn cell");
+        is(Action.WAIT, 3, "repair", LairPolicy.decide(seeing.freeSpawnCell(true).cap(5).build()), "at its cap");
+    }
+
     // ------------------------------------------------------------------ 12. an old save's lair
 
     @Test

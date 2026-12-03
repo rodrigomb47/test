@@ -28,8 +28,10 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -287,6 +289,7 @@ public final class LairRuntime {
             }
         }
         List<BlockPos> points = spawnPoints(lair, working);
+        Set<BlockPos> shut = shutNests(level, working);
         LairView.Builder v = LairView.builder()
                 .energy(lair.lairEnergy)
                 .monsters(zombies, skeletons)
@@ -294,7 +297,7 @@ public final class LairRuntime {
                 .cap(cap)
                 .spawnTick(LairRules.onPulse(t))
                 .peaceful(level.getDifficulty() == Difficulty.PEACEFUL)
-                .freeSpawnCell(freeSpawnPoint(level, points) != null)
+                .freeSpawnCell(freeSpawnPoint(level, points, shut) != null)
                 .range(range)
                 .sensed(sensed(data, lair, range) != null)
                 .threatened(LairRules.threatened(t, lair.lastThreatAt))
@@ -315,7 +318,7 @@ public final class LairRuntime {
         }
         switch (d.action()) {
             case SPAWN -> {
-                Mob m = buy(level, data, lair, d.kind(), points, working.size());
+                Mob m = buy(level, data, lair, d.kind(), points, working.size(), shut);
                 if (m != null) {
                     mobs.add(m);
                 }
@@ -461,33 +464,56 @@ public final class LairRuntime {
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(at).expandTowards(0, 1, 0), LivingEntity::isAlive).isEmpty();
     }
 
-    /** The first of {@code points} with a free cell, or null. */
-    public static BlockPos freeSpawnPoint(ServerLevel level, List<BlockPos> points) {
+    /**
+     * The spawn cells of the nests in {@code working} that a monster could not walk out of now ({@link LairBuildings#wayOut},
+     * review findings 1 and 6): a player's blocks across the mouth, ground risen beyond it. A monster bought there would be
+     * shut in for good (lair monsters break nothing), so such a nest is passed over as one whose spawn cell is taken; it
+     * still works (its cap stands).
+     */
+    public static Set<BlockPos> shutNests(ServerLevel level, List<LairBuilding> working) {
+        Set<BlockPos> out = new HashSet<>();
+        int[] cell = LairPlans.spawnCell();
+        for (LairBuilding nest : working) {
+            if (!LairBuildings.wayOut(level, nest)) {
+                out.add(nest.origin.offset(cell[0], cell[1], cell[2]));
+            }
+        }
+        return out;
+    }
+
+    /** The first of {@code points} with a free cell and not in {@code shut} (a nest with no way out), or null. */
+    public static BlockPos freeSpawnPoint(ServerLevel level, List<BlockPos> points, Set<BlockPos> shut) {
         for (BlockPos p : points) {
-            if (level.isLoaded(p) && freeSpawnCell(level, p)) {
+            if (!shut.contains(p) && level.isLoaded(p) && freeSpawnCell(level, p)) {
                 return p;
             }
         }
         return null;
     }
 
-    /** The lair's first spawn point with a free cell (its working nests in turn, then the hall), or null. */
+    /**
+     * The lair's first spawn point with a free cell (its working nests in turn, those a monster can walk out of, then the
+     * hall), or null.
+     */
     public static BlockPos freeSpawnPoint(ServerLevel level, BaseState lair) {
-        return freeSpawnPoint(level, spawnPoints(lair, workingNests(level, lair)));
+        List<LairBuilding> working = workingNests(level, lair);
+        return freeSpawnPoint(level, spawnPoints(lair, working), shutNests(level, working));
     }
 
     /**
      * Buys a monster of {@code kind} (the choice has checked the cap and the spawn tick) at the first of {@code points}
-     * with a free cell: none in peaceful difficulty or with no free spawn cell; none that the lair cannot pay for (it
+     * with a free cell that is not in {@code shut} (a nest a monster could not walk out of, {@link #shutNests}): none in
+     * peaceful difficulty or with no free spawn cell; none that the lair cannot pay for (it
      * waits). Paid once the monster is in the level, with 8 soul particles at its feet. A monster that comes out of one of
      * the first {@code nests} points (a working nest's) passes the next turn to the other nest. Returns the monster, or
      * null.
      */
-    public static Mob buy(ServerLevel level, CampaignData data, BaseState lair, LairRules.Kind kind, List<BlockPos> points, int nests) {
+    public static Mob buy(ServerLevel level, CampaignData data, BaseState lair, LairRules.Kind kind, List<BlockPos> points, int nests,
+                          Set<BlockPos> shut) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return null;
         }
-        BlockPos at = freeSpawnPoint(level, points);
+        BlockPos at = freeSpawnPoint(level, points, shut);
         if (at == null) {
             return null;
         }

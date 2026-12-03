@@ -1698,6 +1698,20 @@ python3 tools/rcon.py "stop"
   run in the task that built what it breaks and rerun against the full choice in T6, with each task's own (9.1).
   Checked by GameTest and a one-day headless run only: the campaign (T9) is still to come. **1252 unit tests, 523
   GameTests.**
+  Review fixes (2026-12-03, `lair_energy.md` 12): two read-only reviews raised ten findings, all real (one in
+  BALANCE.md's wording only, one a test gap). A nest site and each purchase need a way out of the nest's mouth
+  (`LairBuildings.wayOut`, `LairRules.MOUTH_DROP` 3; `LairSites.evaluate`, `LairRuntime.shutNests`): no site whose mouth
+  opens onto a step up, and a monster bought while a nest is walled or faces one comes out in the hall. The spire grows
+  on past a block someone left in its cells (a held cell of the same building counts as support, `LairGrowth.supported`)
+  and only where its block can stand (no lantern on a torch); every survey takes an open roof cell under the plinth as a
+  root (`LairBuildings.rootSpire`), so a roof broken under it grows back; cells above the build limit are no part of
+  the plan's count. A repair that cannot pay gives way to a muster that can (`LairPolicy` rule 3), so a player
+  breaking a spire block each period cannot hold a lair from ever buying. A new campaign releases the old bases'
+  chunks (`ChunkLoading.releaseAll` in `CampaignStarter`), and the load check drops block tickets no standing base's
+  heart holds (`staleBlockOwner`). GT15 now probes the real tickets. BALANCE's garrison wording fixed ("in all").
+  `LairReviewGameTests` (7), `LairPolicyTest` (20), GT15 extended, `aBlockNeverGrowsFloating`'s hole now a cobweb
+  (an air hole is a root since finding 5). Ten sabotages run (`lair_energy.md` 12). No config key. **1253 unit
+  tests, 530 GameTests.** Commit: "Lair energy review: ten findings fixed".
 
 ## 6. Known open items and ideas (none blocking)
 
@@ -1768,6 +1782,20 @@ python3 tools/rcon.py "stop"
   kill is carried home for that death (on the lair's ground it counts anyway); (2) an old save's lair starts with no
   energy, no buildings and the 96 range, with its monsters kept above the new cap (`lair_energy.md` 6.7): no older
   save was loaded in this round.
+- Left by the lair energy review (2026-12-03, `lair_energy.md` 12). **For the live check (T9):** (14) every nest sited
+  in the campaign has a way out (the dump's nests, and a look at each), and no monster stands for a day in a nest's
+  spawn cell; (15) a player's torch or water in the spire's column and a broken roof under its plinth (viewer): the
+  spire grows on and the roof grows back; (16) a new `fc start` on a world that had a campaign leaves no old base's
+  chunks forced (`/forceload query` and the server's chunk count before and after). **Open, for the owner or lead:**
+  (1) water as a held cell: a water source in the spire's cells counts as support like a torch, so the spire grows on
+  above it, which bends "never floating" for a block resting on water; the default keeps a bucket of water from
+  blinding a lair for good, and the strict reading is one line (only held cells with a collision shape count);
+  (2) the raid party still may take a monster that stands in a nest walled up after it came out (no new monster is
+  bought into such a nest); leaving such monsters out of the party is a small change in `LairRuntime.party` if wanted;
+  (3) a roof broken in a ring wider than the plinth's 3 x 3 leaves the spire's roots nothing beside them, and the lair
+  does not repair its hall, so that spire waits until something solid stands there; (4) a crown over a torch never
+  grows, so a spire not yet complete stays one short (its sense is whole); (5) the way out is conservative: a slab or
+  a carpet beyond the mouth counts as a step up, a drop over 3 as no way.
 - Left by the owner's answers round (2026-12-02, recon.md 16.1). **What the next live check (the lair energy round's
   combined check) must look at:** (a) a woodcutter hit on its scaffold: it lands, takes the blocks left standing down
   (no stray block left for good, no woodcutter stuck in its errand loop) and finishes the tree; count the scaffold

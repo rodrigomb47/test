@@ -26,11 +26,14 @@ import java.util.List;
  *
  * <p>{@link #step} grows at most one block of a building: the first cell in plan order that is <b>missing</b> (air or a
  * replaceable plant, with no fluid) and can grow now: loaded, held by nobody (the builders' {@link BlockWork#obstructed},
- * or the whole cell for a block with no collision, the cobweb, so no one is caught in one) and supported (a block with a
- * collision shape below it or beside it, its own or anyone's: nothing grows floating). A cell held by someone else's
- * block (a player's dirt, fallen gravel, water) is left alone and is not missing: the lair has no hands to clear it, and
- * growth goes on with the next cell. A broken block is missing again and grows back in its own place. Each block costs
- * {@link LairRules#BLOCK_COST}, paid as it grows. Once nothing is missing the building is {@link LairBuilding#complete}.
+ * or the whole cell for a block with no collision, the cobweb, so no one is caught in one), supported (a block with a
+ * collision shape below it or beside it, its own or anyone's, or a cell of the same building held by someone else's block:
+ * nothing grows floating) and able to stand there (the crown's lantern needs a block's top under it). A cell held by
+ * someone else's block (a player's dirt or torch, fallen gravel, water) is left alone and is not missing: the lair has no
+ * hands to clear it, and growth goes on with the next cell, round it (design 3.2: the column goes on above it; review
+ * finding 2). A cell above the world's build limit is no part of the building (review finding 10). A broken block is
+ * missing again and grows back in its own place. Each block costs {@link LairRules#BLOCK_COST}, paid as it grows. Once
+ * nothing is missing the building is {@link LairBuilding#complete}.
  * </p>
  *
  * <p>Nothing grows with {@code war.lairEnergy} false, at a fallen lair (its buildings stay as ruins) or once the Hollow
@@ -157,18 +160,37 @@ public final class LairGrowth {
 
     /** Whether a block at {@code pos} would rest on or beside a block with a collision shape (its own or anyone's). */
     public static boolean supported(ServerLevel level, BlockPos pos) {
+        return supported(level, pos, java.util.Set.of());
+    }
+
+    /**
+     * Whether a block at {@code pos} would rest on or beside a block with a collision shape (its own or anyone's), or on or
+     * beside one of {@code held}: the cells of its own building that someone else's block holds (a torch, a sign, water).
+     * Such a cell stands in for the planned block, so the building grows round it (design 3.2, review finding 2): the
+     * spire's column goes on above a torch on its plinth as it does above a player's dirt.
+     */
+    public static boolean supported(ServerLevel level, BlockPos pos, java.util.Set<BlockPos> held) {
         for (Direction d : new Direction[]{Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
             BlockPos n = pos.relative(d);
-            if (level.isLoaded(n) && !level.getBlockState(n).getCollisionShape(level, n).isEmpty()) {
+            if (held.contains(n) || level.isLoaded(n) && !level.getBlockState(n).getCollisionShape(level, n).isEmpty()) {
                 return true;
             }
         }
         return false;
     }
 
-    /** Whether a missing cell can grow now: held by nobody and supported. */
+    /** Whether a missing cell can grow now: held by nobody, supported, and its block can stand there. */
     public static boolean growable(ServerLevel level, Placed c) {
-        return !held(level, c.pos(), c.state()) && supported(level, c.pos());
+        return growable(level, c, java.util.Set.of());
+    }
+
+    /**
+     * Whether a missing cell can grow now, {@code held} being the cells of its building held by someone else's block
+     * ({@link #supported(ServerLevel, BlockPos, java.util.Set)}): held by nobody, supported, and its block able to stand
+     * there (a soul lantern needs a block's top under it: on a torch it would drop at once, its energy spent for nothing).
+     */
+    public static boolean growable(ServerLevel level, Placed c, java.util.Set<BlockPos> held) {
+        return !held(level, c.pos(), c.state()) && supported(level, c.pos(), held) && c.state().canSurvive(level, c.pos());
     }
 
     /**
@@ -176,6 +198,15 @@ public final class LairGrowth {
      * (for good: a complete building that loses blocks is repaired first, design 3.2.5).
      */
     public static Survey survey(ServerLevel level, CampaignData data, BaseState lair, LairBuilding b) {
+        if (b.kind == LairBuilding.Kind.SPIRE && LairBuildings.rootSpire(level, b) && lair != null) {
+            // the roof under the plinth broken since the spire began: its holes are roots now (review finding 5)
+            lair.structures.removeIf(r -> b.name().equals(r.name));
+            lair.structures.add(LairBuildings.record(b));
+            lair.invalidatePlanIndex();
+            if (data != null) {
+                data.setDirty();
+            }
+        }
         Survey s = peek(level, b);
         if (s.missing() == 0 && !b.complete) {
             b.complete = true;
@@ -191,14 +222,28 @@ public final class LairGrowth {
      * with nothing missing is not marked complete; {@link Survey#complete} is the record's own flag.
      */
     public static Survey peek(ServerLevel level, LairBuilding b) {
-        List<Placed> cells = LairBuildings.cells(b);
+        List<Placed> cells = new java.util.ArrayList<>();
+        for (Placed c : LairBuildings.cells(b)) {
+            if (!level.isOutsideBuildHeight(c.pos())) { // a cell that cannot exist is no part of it (review finding 10)
+                cells.add(c);
+            }
+        }
+        CellState[] states = new CellState[cells.size()];
+        java.util.Set<BlockPos> held = new java.util.HashSet<>();
+        for (int i = 0; i < cells.size(); i++) {
+            states[i] = state(level, cells.get(i));
+            if (states[i] == CellState.FOREIGN) {
+                held.add(cells.get(i).pos());
+            }
+        }
         int planned = 0, standing = 0, missing = 0, foreign = 0, column = 0;
         BlockPos next = null;
-        for (Placed c : cells) {
+        for (int i = 0; i < cells.size(); i++) {
+            Placed c = cells.get(i);
             if (c.counts()) {
                 planned++;
             }
-            CellState st = state(level, c);
+            CellState st = states[i];
             switch (st) {
                 case STANDING -> {
                     if (c.counts()) {
@@ -211,7 +256,7 @@ public final class LairGrowth {
                 case FOREIGN -> foreign++;
                 case MISSING, UNLOADED -> {
                     missing++;
-                    if (next == null && st == CellState.MISSING && growable(level, c)) {
+                    if (next == null && st == CellState.MISSING && growable(level, c, held)) {
                         next = c.pos();
                     }
                 }

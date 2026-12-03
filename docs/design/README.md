@@ -35,8 +35,8 @@
   spawns), T3, the growth engine, T4, nests in the campaign (sites, the cap by nests, the forced ground, an interim
   choice), T5, the watch spire and the sense it grows, T6, the full choice (the threat, the garrison, the reserve, the
   log line, the raid party by kind), T7, presentation and tools (the buildings a look tells, the dump's lair fields,
-  the `FC_LAIR` log lines, the tools' lair lines), and T8, the docs; their as-built notes in 9.1; the live check, T9,
-  comes with the combined round, beside `arrows.md`'s T13): lairs that gather energy and spend it on nests, more
+  the `FC_LAIR` log lines, the tools' lair lines), and T8, the docs; their as-built notes in 9.1; reviewed 2026-12-03,
+  its findings and fixes in section 12; the live check, T9, comes with the combined round, beside `arrows.md`'s T13): lairs that gather energy and spend it on nests, more
   monsters and a wider sense of settlements.
 
 - `strategic_buildings.md`: a design not built yet (2026-12-02, for the owner's request of 2026-11-26): strategic

@@ -60,6 +60,8 @@ public final class CampaignStarter {
         }
         CampaignData data = CampaignData.get(server);
         com.factionclash.hero.HeroManager.releaseAll(server, "a new campaign starts");
+        // the old bases' forced chunks, before the campaign forgets them (review finding 8)
+        com.factionclash.util.ChunkLoading.releaseAll(server.overworld(), data.bases.values());
         data.reset();
         data.center = mapCenter;
         data.radius = radius;

@@ -494,12 +494,17 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   A lair also grows up to two nests of mossy stone and bone in its diagonal corners, by itself, one vanilla block every
   5 seconds with the particles and sound of spreading sculk (2 energy a block; anyone can break them and the lair grows
   them back): a working nest lets the lair keep 4 more monsters (5, 9, then 12), and new monsters come out of it.
+  A nest is only grown where a monster can walk out of its mouth, and while someone has walled its mouth new monsters
+  come out in the hall instead.
   A lair grows a watch spire of bone on its roof, topped by a soul lantern, first while it senses no settlement and
   then, once it holds all the monsters it can keep, to see farther: it senses settlements 96 blocks off, and 5 more for
   each block of the spire's column (up to 256), so a lair raids only what its spire lets it sense; break the column and
-  its range falls back toward 96, which reaches no starting settlement, until it grows it back. A lair chooses what to
+  its range falls back toward 96, which reaches no starting settlement, until it grows it back (a torch or water left
+  in the column does not stop it: the spire grows on past it, and a roof broken under it is grown back too). A lair
+  chooses what to
   pay for in order: defenders while its monsters fight someone on its ground or one of them has died there (for 30
-  seconds after), a garrison of 4, repairs, the spire while it senses no settlement, monsters up to what it can keep,
+  seconds after), a garrison of 4 (counting its raiders away), repairs (one it cannot pay for yet gives way to a new
+  monster it can), the spire while it senses no settlement, monsters up to what it can keep,
   nests, the spire on; once it senses a settlement, every block it grows leaves 16 energy for a new monster. A raid
   takes half its monsters in the lair's own mix of zombies and skeletons. The server log tells each change of a lair's
   choice, never the chat. A scout who looks at a lair tells the buildings it saw ("The Hollow lair seen, a spire about
@@ -609,7 +614,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1252 JUnit tests for the pure rules (the Hollow's energy, its buildings' plans, its choice of
+* `./gradlew test` — 1253 JUnit tests for the pure rules (the Hollow's energy, its buildings' plans, its choice of
   what to buy and the log line that tells it, what a look tells of its buildings; a faction's fall: who has fallen,
   the stamp, a hero's fate (a hero presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
@@ -689,7 +694,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 523 GameTests on a real headless server, including **the Hollow's energy** (a lair
+* `./gradlew runGameTestServer` — 530 GameTests on a real headless server, including **the Hollow's energy** (a lair
   gathers 1 a pulse by day and 3 at night up to 300; a person's death on its ground gives 10 once, a generic kill
   nothing; its monster carries a kill made away home and gives it only there, a skeleton's arrow is its shooter's kill
   and a dying shooter carries nothing; a monster is bought at its kind's cost within the cap, a skeleton then a zombie
@@ -704,9 +709,13 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   turns and the hall is used when both are blocked; no site in a settlement's clearance, a corner with none left alone
   for a day; someone standing in a finished nest's only missing cell does not stop the spawns; the lair's whole ground
   force-loaded, so a monster out of a far nest walks with no player near, only the hall's box with
-  `war.lairEnergy` false and nothing after its fall), **the lair's watch spire** (with nothing to sense, a lair grows
+  `war.lairEnergy` false and nothing after its fall, as the real tickets show, and an old campaign's bases give their
+  chunks back; no site whose mouth opens onto a step up, and a monster bought while a nest's mouth is walled or faces
+  a step up comes out in the hall), **the lair's watch spire** (with nothing to sense, a lair grows
   its spire on its roof a block a period, the plinth first, and senses 96 plus 5 for each column block, 151 at 11; a
-  roof hole gets a root first and someone's dirt in the column is grown round; three column blocks broken by a player
+  roof hole gets a root first and someone's dirt in the column is grown round; a torch or water in its cells is grown
+  past, but no lantern grows on a torch; a roof broken under it after it began is grown back with it; on a heart near
+  the build limit it is complete without the cells above it; a crown broken every period cannot stop a muster; three column blocks broken by a player
   drop as items and cut the sense from 256 to 241, and the lair grows them back before it buys a monster; a settlement
   150 blocks off is raided only once the column reaches 11, a fallen one never, by a zombie and a skeleton from a lair
   of three zombies and two skeletons; at its cap and sensing a settlement, the spire grows on only with 16 energy kept;

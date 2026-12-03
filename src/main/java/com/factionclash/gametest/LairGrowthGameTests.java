@@ -324,9 +324,11 @@ public final class LairGrowthGameTests {
 
     /**
      * The support rule (design 3.2): a block grows only on or beside a block with a collision shape. The spire is begun
-     * on a whole roof (no roots), then the roof cell under its plinth's middle is broken: the middle, first in plan
-     * order, is passed over while nothing holds it up, the next plinth cells grow on the roof, and the middle grows as
-     * soon as one of them stands beside it. The hole is nobody's plan and stays open.
+     * on a whole roof (no roots), then the roof cell under its plinth's middle is broken and a cobweb hung in it (no
+     * collision shape, and not open, so the spire does not take it as a root: an open hole would be, review finding 5,
+     * {@code LairReviewGameTests.theSpireRegrowsOverARoofBrokenUnderIt}): the middle, first in plan order, is passed over
+     * while nothing holds it up, the next plinth cells grow on the roof, and the middle grows as soon as one of them
+     * stands beside it. The cobweb is nobody's plan and stays.
      */
     @GameTest(template = "platform", timeoutTicks = 20, batch = "lair_support")
     public static void aBlockNeverGrowsFloating(GameTestHelper h) {
@@ -337,7 +339,7 @@ public final class LairGrowthGameTests {
             LairBuilding spire = LairBuildings.spire(level, lair);
             t.assertTrue(sum(spire.roots) == 0 && LairGrowth.begin(t.data, lair, spire), "the spire on a whole roof: roots " + sum(spire.roots));
             BlockPos hole = lair.center.offset(0, LairPlans.ROOF_Y, 0), middle = lair.center.offset(0, LairPlans.PLINTH_Y, 0);
-            level.setBlock(hole, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(hole, Blocks.COBWEB.defaultBlockState(), Block.UPDATE_ALL);
             lair.lairEnergy = 100;
             List<Placed> cells = LairBuildings.cells(spire);
             t.assertTrue(cells.get(0).pos().equals(middle) && cells.get(1).pos().equals(middle.offset(-1, 0, -1))
@@ -348,7 +350,8 @@ public final class LairGrowthGameTests {
             boolean second = level.getBlockState(middle).isAir() && stands(level, cells.get(2));
             LairGrowth.Result r3 = LairGrowth.step(level, t.data, lair, spire);
             t.assertTrue(r1 == LairGrowth.Result.GREW && first && r2 == LairGrowth.Result.GREW && second
-                            && r3 == LairGrowth.Result.GREW && stands(level, cells.get(0)) && level.getBlockState(hole).isAir()
+                            && r3 == LairGrowth.Result.GREW && stands(level, cells.get(0)) && level.getBlockState(hole).is(Blocks.COBWEB)
+                            && sum(spire.roots) == 0
                             && lair.lairEnergy == 100 - 3 * LairRules.BLOCK_COST,
                     "over a hole: " + r1 + " (middle passed over " + first + "), " + r2 + " (" + second + "), " + r3 + ", the middle holds "
                             + level.getBlockState(middle) + ", the hole " + level.getBlockState(hole) + ", energy " + lair.lairEnergy);

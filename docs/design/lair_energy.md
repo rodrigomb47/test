@@ -263,6 +263,8 @@ its footprint and plan:
    sit in a base's plan, land or work area;
 5. lies more than 8 from every workplace record's origin (a mine's mouth, a fishing stand); and is on the map
    (`MapBounds`, margin 8).
+6. (added by the review, section 12, finding 1) has a way out: a monster at the spawn cell can walk through the inside
+   and a mouth column to the cell beyond it on the nest's floor, with ground at most `MOUTH_DROP` (3) below it.
 
 **Choice:** the valid origin with the least height spread, then the one nearest the centre; quadrants are tried in a
 fixed order (north-east, south-east, south-west, north-west). The search reads heightmaps for one quadrant per
@@ -447,7 +449,9 @@ free spawn cell (3.1) or in peaceful difficulty, a growth with no cell it can gr
 foreign block, an entity or an unloaded chunk, 3.2). A rule that could act but cannot pay **waits**: the lair saves for
 it and nothing below it runs that period. So a player standing in a broken nest cell, or a block on the hall's spawn
 point, never stops the rest of the lair, and a lair never spends on a nest the energy a needed monster is waiting for.
-A spawn on a period that is not a spawn tick (one in four) also waits.
+A spawn on a period that is not a spawn tick (one in four) also waits. As built since the review (section 12, finding
+7), one exception: a repair that cannot pay gives way to a muster (rule 5) that can act and pay this period, so a
+player breaking a spire block every period cannot hold the lair from ever buying a monster.
 
 **A threat never blinds a lair.** At the cap, a threat changes nothing and the other rules run. Under the cap, the
 spire still grows while nothing is sensed. A scout lingering near a lair only makes it fill its cap, which rule 5 does
@@ -1158,7 +1162,9 @@ What differs from the text above, or settles a point it leaves open:
 - **Support** is a loaded block with a collision shape below the cell or on one of its four sides (not above): "on or
   beside". A wall's or a lantern's shape counts; a cobweb has none and holds nothing up (it grows last). So a roof hole
   made after the spire was begun is no root: the plinth's middle over it waits until a plinth cell stands beside it
-  (`aBlockNeverGrowsFloating`).
+  (`aBlockNeverGrowsFloating`). Changed by the review (section 12, findings 2, 4 and 5): a cell of the same building
+  held by someone else's block counts as support, and an open roof cell under the plinth becomes a root on the next
+  survey; the test now hangs a cobweb in the hole, which is not open and is still no root.
 - **Can't act comes before can't pay**: with nothing that can grow this period a step is `CANT_ACT` whatever the energy;
   with a cell that could grow and too little energy it is `CANT_PAY`, and nothing grows or is paid.
 - **`begin`** refuses a building on a settlement, a second building of a name (one spire, one nest a quadrant), a
@@ -1738,3 +1744,52 @@ Checked and found right: the lair code (`FactionDirector.lair` and `lairRaid`, `
 and Stoneguard 143.1, lair 6 to Ember 172.3, horizontal and 3D alike) and the column heights that reach them, the
 110-a-day gathering, the plan block counts (54 and 53), `CampaignData.FORMAT` 4, the config section, `/fc join` taking
 human factions only, peaceful's discard (`Mob.checkDespawn`), and the designer's model output.
+
+## 12. Review (as built, 2026-12-03)
+
+Two read-only reviews of the built round (T1 to T8) raised ten findings. Each was checked against the code, and all
+ten hold: one is only BALANCE.md's wording, one a test that read the lair's own record instead of the world. Every
+finding that touches behaviour got a test that failed on the old code first, then the fix. The new tests are in
+`gametest/LairReviewGameTests.java` (7 GameTests); GT15 (`theLairsGroundIsForceLoaded`) is extended and
+`LairPolicyTest` has one more case.
+
+| # | Finding (severity) | Verdict | Fix | Test |
+|---|---|---|---|---|
+| 1 | A nest site could trap every monster bought: nothing checked that a monster can walk out of the mouth (high) | real: a site needed only an open footprint, so ground one block higher beyond the whole mouth made a valid site, and the nest's roof over the mouth leaves no head room to jump | `LairBuildings.wayOut`: from the spawn cell through the 3 x 3 inside to a mouth column, each 2 high with nothing a monster collides with (a cobweb only slows it) and no lava, then the cell beyond it on the floor's level, 2 high, with ground or water at most `MOUTH_DROP` (**3**, PROPOSED) below. `LairSites.evaluate` takes no site without one (an unloaded corner is tried later) | `aNestSiteNeedsAWayOutOfItsMouth`: flat beyond the mouth, a site; a rise beyond the whole mouth, none; the rise's middle cleared, a site; stone at head height, none |
+| 2 | A torch or water on the spire's plinth stops the column from ever regrowing (medium) | real: the column's first cell had nothing solid under it or beside it | a cell of the same building held by someone else's block counts as support (`LairGrowth.supported` with the held cells of the plan), so the spire grows on past it | `theSpireGrowsOnPastABlockHeldInItsCells`: water in the plinth's middle, the column grows to 32 and senses 256 |
+| 3 | BALANCE.md said the garrison rule counts monsters "at home"; the code counts every monster, raiders and those away included (low) | real, in the doc only: `LairView.monsters` is every living monster of the lair | BALANCE.md and README say "in all (at home and away)"; the code is unchanged and matches 4.3's rule 2 ("fewer than 4 monsters"), so a raid out does not set off purchases at home | none (doc) |
+| 4 | One torch or water source in the spire's column stops all growth above it (high) | real, as 2, for any cell of the column; and a torch on the column's top let the crown's lantern be placed where it cannot stand: it fell off as an item, paid for | as 2; and a cell grows only where its block can stand (`canSurvive`), so no lantern grows on a torch | `theSpireGrowsOnPastABlockHeldInItsCells`: a torch in the column's first cell, 31 column blocks, 12 rib blocks and the crown, 251; a torch on the top, `CANT_ACT` and nothing paid |
+| 5 | The spire's roof roots were read once when it began, so breaking the hall's roof under the plinth blinds the lair for good (medium) | real: a roof cell broken later was in no plan, and with the roof under the plinth gone nothing held the plinth up | each survey of the spire takes every open roof cell under the plinth as a root (`LairBuildings.rootSpire`; the lair's record of the plan is rebuilt); once a root, always planned | `theSpireRegrowsOverARoofBrokenUnderIt`: all 54 spire blocks and the 9 roof cells broken, 69 steps regrow everything, the roof as mossy cobblestone, 256 |
+| 6 | A nest with its mouth sealed still spawned bought monsters into its walled spawn cell; they fill the cap and are picked for raids they cannot leave for (medium) | real: a spawn checked only that the spawn cell was free | each purchase reads which working nests have a way out (`LairRuntime.shutNests`, the same `wayOut`); a shut nest is passed over for the other nest or the hall's spawn point | `aBoughtMonsterNeverComesOutOfANestItCannotLeave`: a rise beyond the mouth, the monster comes out in the hall; the rise gone, in the nest; cobblestone across the mouth's lower row, in the hall again |
+| 7 | Repair first, with "can't pay" waiting, let a player farm the spire's soul lantern and bone blocks while the lair never musters (medium) | real: once a settlement is sensed a repair waits for 18 (2 and the reserve); a player breaking a block each period keeps a repair due, the lair grows each block back at 2 when it reaches 18, and rule 5 below it never runs | a repair that can act but not pay gives way to rule 5's muster when that can act and pay this period (its spawn tick, a free spawn cell, under the cap, energy for the kind); else it waits as before. The blocks still drop as items, as any block a player breaks | `LairPolicyTest.aRepairTheLairCannotPayGivesWayToAMusterItCanPay`; `aRepairTheLairCannotPayGivesWayToAMuster`: the crown broken every period at 17 energy, a monster bought within 12 periods while the crown still regrows |
+| 8 | Starting a new campaign leaks every old base's forced chunk tickets (16 to 25 chunks a lair) (low) | real: the starter forgot the bases without releasing them, and the tickets are saved with the world | `CampaignStarter` releases every old base's chunks before `data.reset()` (`ChunkLoading.releaseAll`); on load the mod drops each block ticket of its own whose owner is no standing base's heart (`staleBlockOwner`; a crash or an older save) | `anOldCampaignsBasesGiveBackTheirForcedChunks`: the real tickets all held, none after the release; a standing heart kept, any other point, a fallen base's heart and a forgotten base's heart dropped |
+| 9 | GT15 checks the lair's ground release only through its own bookkeeping, not the real forced state (low) | real, a test gap: `forcedChunks` is this server's record of what it asked for | GT15 probes the real tickets: `TicketController.forceChunk` with the heart as owner reports whether the ticket was already held (the probe is undone). All held with the key on, the box held and the ring free with it off, all again on, none after the fall | `theLairsGroundIsForceLoaded`; the release skipping the real unforce (the record kept) now fails it |
+| 10 | A lair whose heart sits high enough puts the spire's crown above the build limit, so the spire never completes and is never repaired (low) | real: the cells above the limit counted as missing and could never grow, so `complete` was never set | a cell outside the build height is no part of the plan's count (`LairGrowth.peek`): such a spire is complete without it and senses with the column it has | `aSpireUnderTheBuildLimitIsCompleteWithoutTheCellsAboveIt`: the heart 37 under the limit, 52 blocks grow, 52 planned, complete, then `NOTHING_MISSING` |
+
+**Notes on the fixes.**
+
+* Support, as built now (findings 2, 4): a block grows on or beside a loaded block with a collision shape, or beside a
+  cell of its own building that someone else's block holds; and only where its block can stand. A held cell holds up
+  only its own building's cells. A crown over a torch never grows: the sense is whole (the column is), and a spire not
+  yet complete stays one block short of it, so its broken blocks are grown back by the seek and watch rules, not rule 3.
+* Water (the reviewer's owner's call): a water source in the spire's cells counts as a held cell like a torch, so the
+  spire grows on above it. That bends 3.2's "never floating" for a block resting on water. The default keeps one
+  bucket of water from blinding a lair for good, and the other way round is one line (`held` only for cells with a
+  collision shape); it is raised in HANDOFF section 6.
+* The way out (findings 1, 6) is conservative: a slab or a carpet beyond the mouth on the floor's level counts as a
+  step it does not take, and so does a drop deeper than 3 (a mob's path keeps to falls of 3 unless it chases
+  something); a cobweb does not block. It is read at each purchase: at most the 12 cells of the inside and the mouth,
+  and up to 4 cells below each cell beyond the mouth.
+* The roof (finding 5): the lair does not repair its hall. A roof broken in a wider ring round the plinth leaves the
+  roots with nothing beside them, and the spire waits until something solid stands there.
+* The raid party (finding 6's second half) is unchanged: a monster already standing in a nest walled up after it came
+  out can still be picked for a raid. No new monster is bought into such a nest; listed in HANDOFF section 6.
+* `aBlockNeverGrowsFloating` changed: its hole under the plinth's middle was air, which is now a root that grows back
+  (finding 5). The hole holds a cobweb instead (not open, no collision shape), so the test still shows the middle
+  passed over while nothing holds it up, and asserts the spire took no root.
+
+**Sabotage checks** (each rule broken in the source, the named test failing as the finding says, the source restored
+and compared): no way-out check for a site (1); `shutNests` empty (6); held cells no support (2, 4); `canSurvive`
+dropped (4: the lantern popped and was paid for); `rootSpire` a no-op (5); the build-height filter dropped (10:
+planned 54, 2 missing); rule 3's exception dropped (7: the unit test and the GameTest); `releaseAll` a no-op and
+`staleBlockOwner` keeping every owner (8); the release skipping the real unforce (9: GT15).

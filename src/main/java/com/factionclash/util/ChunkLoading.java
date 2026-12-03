@@ -27,6 +27,13 @@ public final class ChunkLoading {
             ResourceLocation.fromNamespaceAndPath(FactionClash.MODID, "faction_areas"),
             (level, helper) -> {
                 CampaignData data = CampaignData.get(level.getServer());
+                // Drop block tickets no standing base holds (a base's are held by its heart point): those of bases a
+                // new campaign forgot, or left by a crash (review finding 8)
+                for (BlockPos owner : java.util.List.copyOf(helper.getBlockTickets().keySet())) {
+                    if (staleBlockOwner(data, owner)) {
+                        helper.removeAllTickets(owner);
+                    }
+                }
                 // Drop traveller tickets of NPCs that are truly gone (dead or lost; not merely presumed dead by their
                 // faction, who may be alive far away and walking home), and old non-ticking ones
                 // (they kept chunks loaded without updating the NPCs in them); living NPCs away from home get a
@@ -112,6 +119,30 @@ public final class ChunkLoading {
         } else {
             BASE_CHUNKS.put(base.id, want);
         }
+    }
+
+    /**
+     * Releases every chunk the {@code bases} force (review finding 8): a new campaign runs this on the old one's bases before
+     * it forgets them, else their tickets, saved with the world, would keep their chunks ticking for good.
+     */
+    public static void releaseAll(ServerLevel level, java.util.Collection<BaseState> bases) {
+        for (BaseState b : java.util.List.copyOf(bases)) {
+            forceBase(level, b, false);
+        }
+    }
+
+    /**
+     * Whether a block ticket of this controller held by {@code owner} belongs to no standing base: {@code owner} is the heart
+     * point of no base of the campaign that has not fallen ({@link #forceBase} holds a base's tickets by its heart). The
+     * world's load drops such a ticket (review finding 8): one left by a base a new campaign forgot, or by a crash.
+     */
+    public static boolean staleBlockOwner(CampaignData data, BlockPos owner) {
+        for (BaseState b : data.bases.values()) {
+            if (!b.destroyed && owner.equals(b.point(BaseState.HEART))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The chunks of a base's MIN/MAX box (a lair's hall), or none when it has no box. */

@@ -133,7 +133,10 @@ public final class LairSites {
         static final Eval UNLOADED = new Eval(null, true);
     }
 
-    /** Whether the origin {@code o} (from the lair's centre) in {@code q} makes a valid site now (lair_energy.md 3.2.3). */
+    /**
+     * Whether the origin {@code o} (from the lair's centre) in {@code q} makes a valid site now (lair_energy.md 3.2.3), a
+     * monster able to walk out of its mouth ({@link LairBuildings#wayOut}, review finding 1).
+     */
     static Eval evaluate(ServerLevel level, CampaignData data, BaseState lair, Quadrant q, Origin o) {
         int size = LairRules.NEST_SIZE;
         int x0 = lair.center.getX() + o.x(), z0 = lair.center.getZ() + o.z();
@@ -171,7 +174,17 @@ public final class LairSites {
                 }
             }
         }
-        return new Eval(new Found(q, new BlockPos(x0, floor, z0), LairRules.spread(grounds)), false);
+        // a way out of its mouth (design 3.2.2, review finding 1): ground that rises toward the hall would shut it
+        BlockPos origin = new BlockPos(x0, floor, z0);
+        for (int[] c : new int[][]{{-1, -1}, {-1, size}, {size, -1}, {size, size}}) {
+            if (!level.isLoaded(origin.offset(c[0], 0, c[1]))) {
+                return Eval.UNLOADED;
+            }
+        }
+        if (!LairBuildings.wayOut(level, origin, LairRules.mouth(q, o))) {
+            return Eval.NO;
+        }
+        return new Eval(new Found(q, origin, LairRules.spread(grounds)), false);
     }
 
     /**

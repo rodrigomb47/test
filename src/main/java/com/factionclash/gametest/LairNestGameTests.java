@@ -479,6 +479,12 @@ public final class LairNestGameTests {
             step(t, tick);
             t.assertTrue(ChunkLoading.forcedChunks(lair).equals(all) && Boolean.TRUE.equals(lair.forcedGround),
                     "the first step forced " + ChunkLoading.forcedChunks(lair).size() + " chunks (" + all.size() + " expected: the box and the ground)");
+            // the real saved tickets, held by the lair's heart point, not only this server's record of them (review finding 9)
+            BlockPos owner = lair.point(BaseState.HEART);
+            Set<Long> ring = new LinkedHashSet<>(all);
+            ring.removeAll(box);
+            t.assertTrue(LairReviewGameTests.heldCount(level, owner, all) == all.size(), "the real tickets hold "
+                    + LairReviewGameTests.heldCount(level, owner, all) + " of the " + all.size() + " chunks forced");
             t.assertTrue(lair.nestSite != null && lair.nestSite.quadrant() == Quadrant.NE, "no north-east site was found far off: " + lair.nestSite);
             LairSites.Found site = lair.nestSite;
             lair.nestSite = null;
@@ -535,14 +541,20 @@ public final class LairNestGameTests {
                 step(t, q);
                 t.assertTrue(ChunkLoading.forcedChunks(lair).equals(box) && Boolean.FALSE.equals(lair.forcedGround),
                         "with war.lairEnergy off the lair forces " + ChunkLoading.forcedChunks(lair).size() + " chunks (" + box.size() + ", its box)");
+                int ringHeld = LairReviewGameTests.heldCount(level, owner, ring), boxHeld = LairReviewGameTests.heldCount(level, owner, box);
+                t.assertTrue(ringHeld == 0 && boxHeld == box.size(), "with war.lairEnergy off the real tickets hold " + ringHeld
+                        + " of the ground's " + ring.size() + " chunks beyond the box (0) and " + boxHeld + " of the box's " + box.size());
                 FCConfig.LAIR_ENERGY.set(true);
                 step(t, quietAfter(q));
-                t.assertTrue(ChunkLoading.forcedChunks(lair).equals(all), "with war.lairEnergy on again the lair forces "
-                        + ChunkLoading.forcedChunks(lair).size() + " chunks (" + all.size() + ")");
+                t.assertTrue(ChunkLoading.forcedChunks(lair).equals(all) && LairReviewGameTests.heldCount(level, owner, all) == all.size(),
+                        "with war.lairEnergy on again the lair forces " + ChunkLoading.forcedChunks(lair).size() + " chunks (" + all.size()
+                                + "), the real tickets hold " + LairReviewGameTests.heldCount(level, owner, all));
                 // at the lair's fall nothing is forced
                 CampaignManager.destroyBase(level, lair, null, "test");
                 t.assertTrue(lair.destroyed && ChunkLoading.forcedChunks(lair).isEmpty(),
                         "after the fall the lair forces " + ChunkLoading.forcedChunks(lair).size() + " chunks");
+                int stillHeld = LairReviewGameTests.heldCount(level, owner, all);
+                t.assertTrue(stillHeld == 0, "after the fall the real tickets still hold " + stillHeld + " of its " + all.size() + " chunks");
                 t.succeed();
             }));
         } catch (RuntimeException | Error e) {
