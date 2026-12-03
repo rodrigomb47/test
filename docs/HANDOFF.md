@@ -279,7 +279,10 @@ commits, language and testing are in `/CLAUDE.md`.
     as the lead reads the answer and the separate message (R1 to R5): the home watchtower is a tower; a warning needs a
     person who saw the enemy, and only those it reaches react; the trapper and its trap register; TNT at home only as
     the trapper's bait; defenders' lava, piston gates and obsidian walls, each main-base one only together with its
-    counter; vanilla first, advanced versions later. Not decided by the owner:
+    counter; vanilla first, advanced versions later. Not decided by the owner (updated 2026-12-03: item 19 records the
+    owner's answer to `trapper.md` 11, which makes the bait's 16 blocks, field traps, faced gates, who pours and a
+    warning with nobody watching his decisions; TX1 to TX3, the bait's TNT and the trapped chest gap were shown to him
+    and stay lead defaults):
     - the lead defaults named above: the bait's 16 blocks; field traps beyond 16 blocks of the walls box, allowed now;
       the trap kinds left out (suffocation and deep drop traps, TX1 and TX2; TNT under a plate or a wire, TX3, out
       everywhere); faced gates; who pours; the relay rule, who rings the bell and its reach;
@@ -299,6 +302,51 @@ commits, language and testing are in `/CLAUDE.md`.
       4.3, TP6);
     - `trapper.md` 11's questions; archers from height (`strategic_buildings.md` 13, reading 4); every attack-side
       tactic (a raider's lava pour, ender pearls thrown over a wall, scaling, TNT cannons); dogs and cats as defence.
+19. **The answer to the trapper's five questions** (owner, 2026-12-03). After commit 77e00fc the lead sent the five
+    questions of `docs/design/trapper.md` 11, numbered as there, each with a default (11 quotes the sent text). The
+    owner answered, verbatim: "All the latest questions : default". Docs only; nothing is built yet. Each of the five
+    is now the owner's decision, exactly as its sent default; what the design adds around a default (gaps, checks,
+    numbers) stays PROPOSED. What each settles:
+    - Question 1, traps outside a main base's walls (default: "yes. Closer traps wait for theirs."): a trap more than
+      16 blocks outside a main base's walls is built now without waiting for its counter; closer traps wait for theirs
+      (`trapper.md` 3.1). The gaps from work sites and lanes stay PROPOSED.
+    - Question 2, the bait's distance (default: "more than 16 blocks from the walls, still inside the 64-block home
+      area, away from roads and paths"): `trapper.md` 4.2 and `breaching.md` 6.5. The gaps of 8 and 12 stay PROPOSED.
+    - Question 3, who pours lava from the walls (default: "the guards and lookouts, who already count as soldiers; the
+      trapper only fetches lava and builds lava traps"): the trapper never pours and is not counted as a soldier
+      (`trapper.md` 2.1 and 3.4, `strategic_buildings.md` 2.3, `breaching.md` 7, answer 5). The pour's checks and
+      numbers stay PROPOSED.
+    - Question 4, faced gates (default: "yes, both. At the main base, faced gates come once attackers can blow through
+      the wall beside them with TNT; a full obsidian ring waits until they can mine through it"): `trapper.md` 3.5 and
+      `strategic_buildings.md` 2.3. The pickaxe breach itself stays PROPOSED (`trapper.md` TP8).
+    - Question 5, a warning with nobody watching (default: "no device warns by itself. A tripwire only rings an
+      outpost's bell, and the staff there warn only if they then see enemies. The one exception: anyone who hears the
+      home bell ring is alerted, whoever rang it, as a player at home would be."): nothing is wired to the home bell,
+      and the trap sensor and the alarm line of `trapper.md` 7 stay out (the sent text names neither, so in the lead's
+      reading the tech update brings one in only with the owner's word). The bell's reach of 32, its naming no side
+      and a post's note block are design (PROPOSED), not the sent text. This closes `strategic_buildings.md` 13's item
+      "A warning with nobody watching".
+    Shown to the owner on 2026-12-03 as lead defaults, not as questions, and not overruled, so they stay lead defaults:
+    TNT only as bait, with no TNT under a plate or a wire and with suffocation traps and deep drop pits left out
+    (`trapper.md` TX1 to TX3); the TNT expert keeping one extra TNT per planned bait (`trapper.md` 4.3, TP6); NPCs never
+    recognising a trapped chest as a trap (`trapper.md` 5.6, 5.7). What the owner was not shown keeps its label: the
+    lead defaults of the relay by guards, who rings the bell, any member on a platform sweeping and the home tower's
+    horn naming no side (`strategic_buildings.md` 5.2), how a faction gets a trapper, the empty bait and lava walls
+    under the same rule (`trapper.md` 2.2, 4.3, 12.2); and the PROPOSED bait's safety and raiders who open a lone
+    chest (`trapper.md` 4.5, 4.6). The same sending also carried corrections of fact (read in the code, not yet run);
+    they are not decisions.
+    Recorded in `trapper.md` (header, 0.1, 0.3, 0.4, 2.1, 3.1, 3.3, 3.4, 3.5, 4.2, 4.3, 5.6, 5.7, 6.5, 7, 8, 10, 11,
+    12.2 and the new 12.3), `strategic_buildings.md` (header, 0.1, 2.2, 2.3, 5.2, 5.3, 6.12, 12, 13),
+    `vanilla_coverage.md` (header, section 0's rule 5, X9, S5, B16, R6, U11, the 3A defence row, 3.7, section 6 with a
+    dated paragraph, Q4, 6.1), `breaching.md` (header, decision 6, 3, 6.5, 7, 13 and its third note),
+    `docs/design/README.md` and `docs/ROADMAP.md` (a dated line; the TNT expert, strategic buildings and trapper rows).
+    The standing decisions this item adds: traps more than 16 blocks outside a main base's walls are built now; the bait
+    lies more than 16 blocks from the walls, inside the home area, away from roads and paths; guards and lookouts pour
+    lava and the trapper does not; "obsidian walls" covers faced gates, and a full ring at a main base waits until
+    attackers can mine through it; no device warns by itself, a tripwire only rings an outpost's bell and its staff
+    warn only if they then see enemies, and anyone who hears the home bell ring is alerted, whoever rang it. Not
+    decided by the owner: the lead defaults and PROPOSED rules above; archers from height (`strategic_buildings.md`
+    13, reading 4); every attack-side tactic; dogs and cats as defence.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 

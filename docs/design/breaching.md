@@ -8,7 +8,8 @@ Status: design, 2026-11-18, reviewed the same day (section 15). Nothing here is 
 phase 2's "TNT expert" row and the ordinary-NPC side of the owner's battle answers. Numbers marked PROPOSED go to
 BALANCE.md when they are built; the work breakdown is section 12, the proposed further tactics section 13. Updated
 2026-12-02 for the owner's second answer of that day (the trapper's TNT bait in 6.5, and its TNT in 3) and his
-separate message (a fifth answer, lava from the walls, in 7), with new statuses in 13 (its second note).
+separate message (a fifth answer, lava from the walls, in 7), with new statuses in 13 (its second note). Updated
+2026-12-03 for the owner's answer to `trapper.md` 11 (13's third note).
 
 ---
 
@@ -40,8 +41,8 @@ Decisions (PROPOSED; the owner may still correct them, section 14):
    and as close to its heart as the walls allow, never next to water or lava (section 6.2).
 6. **Never near its own base**, and never lit while its own side stands close. Collateral is real: whoever walks
    into a blast is hurt by it, friend or foe (section 6.5). The one exception, since 2026-12-02, is the trapper's
-   bait beyond 16 blocks of the walls (the distance a lead default, owner may overrule), which nobody of the faction
-   lights (6.5; `trapper.md` 4).
+   bait beyond 16 blocks of the walls (the distance the owner's decision since 2026-12-03, `trapper.md` 11, question 2),
+   which nobody of the faction lights (6.5; `trapper.md` 4).
 7. **The defenders answer like players**: they shoot the carrier first, pour water on a lit charge, and rebuild the
    hole afterwards (today's repair of explosion damage already does that, section 7).
 8. **Ordinary NPCs defend themselves against lethal terrain** as a careful player does: they keep away from lava and
@@ -121,7 +122,8 @@ All PROPOSED. Each part uses a job or item flow the mod already has where it can
   in the storehouse like any block; in a chest it is inert (vanilla), so a stock is no danger to its own base. The
   trapper's bait (6.5) takes TNT only from a stock above `war.tntStock` (`trapper.md` 4.3). So that a bait is not
   armed only from loot, while a bait is planned and unarmed the expert's target stock is `war.tntStock` plus one per
-  such bait (lead default, owner may overrule; PROPOSED, `trapper.md` 4.3 and TP6; 2026-12-03).
+  such bait (lead default, shown to the owner on 2026-12-03 and not overruled; PROPOSED, `trapper.md` 4.3 and TP6;
+  2026-12-03).
 
 ---
 
@@ -237,7 +239,8 @@ does not wait for a breach: a party that gets in by the gate goes on, and an unu
   distance at the base to bait enemies"): a trapped chest over TNT, placed beyond that margin and inside the home
   area, never on the faction's gate lanes, roads or work sites, written in the trap register, and fired only by
   whoever opens the chest. Nobody of the faction lights it. (Amended 2026-12-02 with `trapper.md` 4.7's text; the
-  16-block distance is a lead default, owner may overrule, `trapper.md` 11, question 2.)
+  16-block distance was a lead default, owner may overrule, `trapper.md` 11, question 2; since 2026-12-03 it is the
+  owner's decision, 13's third note.)
 - **Never beside its friends.** A charge is lit only with no member of its own side within 4 blocks but the breacher
   and its escorts, who stand clear with it (6.3). After that, collateral is real: a friend who walks into the blast is
   hurt by it, as a player's friend would be.
@@ -271,8 +274,9 @@ does not wait for a breach: a party that gets in by the gate goes on, and an unu
    with its own people within 6 of the foot, or with anything that burns within 6. At a main base a pour post stands
    only within 3 of a gate, so the breach keeps a dry wall cell farther along (6.2: at least 6 from a gate, no fluid
    within 2) and is its counter; raiders' water buckets are the other (PROPOSED). The trapper fills the buckets and
-   builds dispenser lava traps. Who pours is a lead default the owner may overrule (`trapper.md` 11, question 3); the
-   gate-only rule and the numbers are PROPOSED.
+   builds dispenser lava traps. Who pours is the owner's decision since 2026-12-03 (`trapper.md` 11, question 3:
+   "the guards and lookouts, who already count as soldiers; the trapper only fetches lava and builds lava traps");
+   the gate-only rule and the numbers are PROPOSED.
    The design is `trapper.md` 3.4 and `strategic_buildings.md` 2.3.
 
 A player defending a base may do all of this too, and a player raiding one meets all of it.
@@ -457,7 +461,7 @@ The owner's "they may use the resources they have to full advantage" opens more 
 proposal for the owner to pick from; none is planned work until the owner chooses it. The note at the end of this
 section (2026-12-02) says which defence-side lines the owner's answer of that day allows, and which of those rest on a
 lead default the owner may overrule; its second note (the same day) adds what the owner's second answer and his
-separate message allow. The
+separate message allow; its third note (2026-12-03) records the owner's answer to `trapper.md` 11. The
 lines they bear on end with their status in italics, and a line without one stays a proposal.
 
 - **Lava buckets**: raiders pour lava into a gateway or onto defenders on a wall; defenders pour it down on a breach.
@@ -480,12 +484,14 @@ lines they bear on end with their status in italics, and a line without one stay
 - **Tripwire traps**: dispensers with arrows, or buried TNT under a pressure plate, on the approach to the gate.
   *Dispensers on a wire: defence side allowed as a lead default reading of "traps", owner may overrule (2026-12-02
   note); the trapper's (`trapper.md` TK2, TK3; second note). Buried TNT: out everywhere (`trapper.md` TX3, lead
-  default); the trapper's bait (6.5) takes its place.*
+  default, shown to the owner on 2026-12-03 and not overruled; third note); the trapper's bait (6.5) takes its
+  place.*
 - **Water moats** dug round the walls so a charge at the wall's foot sits in water and breaks nothing. *Defence side
   allowed (2026-12-02 note).*
 - **Blast-resistant walls**: an obsidian-faced gate or wall for a faction that was breached (obsidian made with water
   on lava, or mined with a diamond pickaxe). *Allowed (the owner, 2026-12-02: "Lava piston gates and obsidian walls
-  is ok too"; second note): walls and faced gates (faced gates a lead default), at a main base with their counters.*
+  is ok too"; second note): walls and faced gates (faced gates the owner's decision since 2026-12-03, third note), at
+  a main base with their counters.*
 - **Piston gates**: a sticky-piston gate that defenders close from inside (vanilla, so never behind a tech level;
   `vanilla_coverage.md` R10, fixed 2026-12-02: this line said "with the tech tree of phase 6").
   *Allowed (the owner, 2026-12-02; second note), with the TNT breach as the main-base counter.*
@@ -564,6 +570,27 @@ else" bullet; the first note is left as written. The readings are the lead's (R1
 - each comes in a basic vanilla form first; the tech update may add advanced versions beside it (R4).
 Every attack-side tactic stays the owner's pick: a raider's lava pour, ender pearls thrown over a wall, scaling,
 sapping, TNT cannons, TNT minecarts and the rest of the list.
+
+**Third note of 2026-12-03: the owner's answer to `trapper.md` 11.** After the second note the lead sent the owner the
+five questions of `trapper.md` 11, each with a default. The owner answered, verbatim:
+"All the latest questions : default". Each of the five defaults is now his decision; what the design adds around them
+stays PROPOSED (`trapper.md` 11). For these lines:
+- traps outside a main base's walls (question 1: "May a trap more than 16 blocks outside a main base's walls be built
+  now, without waiting for its counter? Default: yes. Closer traps wait for theirs."): the second note's field-trap
+  line is now the owner's decision;
+- the bait's distance (question 2, default: "more than 16 blocks from the walls, still inside the 64-block home area,
+  away from roads and paths"): 6.5's exception and decision 6 rest on it;
+- who pours lava (question 3, default: "the guards and lookouts, who already count as soldiers; the trapper only
+  fetches lava and builds lava traps"): 7, answer 5; the gate-only rule and the numbers stay PROPOSED;
+- faced gates (question 4, default: "yes, both. At the main base, faced gates come once attackers can blow through
+  the wall beside them with TNT; a full obsidian ring waits until they can mine through it"): the blast-resistant
+  walls line; the pickaxe breach itself stays PROPOSED (`trapper.md` TP8);
+- a warning with nobody watching (question 5, default: "no device warns by itself"): no line here is a warning
+  device; `strategic_buildings.md` 13 records it.
+The lead also showed the owner three lead defaults that were not questions: TNT only as bait, with no TNT under a
+plate or a wire and with suffocation traps and deep drop pits left out (`trapper.md` TX1 to TX3); the TNT expert
+keeping one extra TNT per planned bait (3); and NPCs never recognising a trapped chest as a trap (`trapper.md` 5.6).
+He did not overrule them, and they stay lead defaults. The first and second notes are left as written.
 
 ---
 

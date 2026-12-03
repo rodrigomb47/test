@@ -3,6 +3,8 @@
 **Status: design only, not built (2026-12-02).** Nothing here is code yet. The docs step of 0.5 (TP0) was applied the
 same day; a critic pass then checked this file against the 1.21.1 sources and the other files of the round (section
 12). A choice between readings of the owner's words is labelled "lead default (owner may overrule)" where it is made.
+On 2026-12-03 the owner answered the five questions of section 11 with one line, "All the latest questions : default";
+a choice that answer settles is labelled "owner, 2026-12-03" instead (11).
 Everything else this document decides in sections 2 to 10 (rules, numbers, names, behaviours) is PROPOSED, whether or
 not a line repeats the word; a rule quoted from another document is that document's. The owner's words are quoted
 only verbatim; the lead's readings of them are labelled "the lead reading". Related designs: `breaching.md` (TNT,
@@ -23,11 +25,11 @@ traps and, at a distance from the walls, **TNT bait**: a trapped chest with TNT 
 station screen, and (PROPOSED) written in a book in the storehouse. The faction's own NPCs avoid the cells of traps
 they know through a path cost; they have no sense of traps nobody told them about, and neither has anyone else.
 Enemies learn of a trap only by seeing its parts, seeing it fire, or (PROPOSED) by looting the book. Traps at outposts
-and towers, and "field traps" farther than 16 blocks from the walls (lead default), are allowed now; a trap at the
-main base lands only together with an attack tool that counters it (the pairing rule). Lava is in (the lead reading
-R5): dispenser lava traps, and a hand pour from the walls by guards and lookouts (who pours: lead default). Piston
-gates and obsidian walls are allowed under the same rule; this document names their counters and points to where they
-are designed.
+and towers, and "field traps" farther than 16 blocks from the walls (owner, 2026-12-03), are allowed now; a trap at
+the main base lands only together with an attack tool that counters it (the pairing rule). Lava is in (the lead
+reading R5): dispenser lava traps, and a hand pour from the walls by guards and lookouts (who pours: owner,
+2026-12-03). Piston gates and obsidian walls are allowed under the same rule; this document names their counters and
+points to where they are designed.
 
 ### 0.2 What was asked (verbatim)
 
@@ -74,14 +76,15 @@ The owner wrote "anotations"; this document keeps that spelling wherever it quot
 | Answer | The lead reading | What it settles here |
 |---|---|---|
 | "1 default" | **R1.** The home watchtower counts as a tower. Defence on the tower itself is allowed now with no paired counter; defence on the main base's walls, gates and ground is main-base defence and needs its counter. This closes reading 1 of `strategic_buildings.md` 13 as the owner's decision | a trap counts as tower defence only when all its parts and every cell it hurts are on the tower (its stair, its platform); a trap at the tower's foot is in the yard, so it is main-base defence (3.1) |
-| "2 someone has to be there to spot and alert the others of enemies" | **R2.** A tower never warns by itself. A warning starts only when a member who is at the tower (its lookout on the platform; any member standing there counts) sees enemies along a line of sight, and that member alerts the others in a player-like way. The reaction of the default stands (workers outside come in, guards take that side's gate, nobody leaves the walls), but only members the alert reaches react; others learn later, as news. No one at the tower, no warning. The same holds at an outpost | no trap is a sensor. A trap that fires is a signal only to members who see or hear it, and what they learn is news like any other (6.5) |
-| "3 there can be a trapper specialist npc, that can make traps, as for tnt traps they can create and leave it at a distance at the base to bait enemies, but they write in the base anotations where traps are" | **R3.** A new role, the trapper, makes traps. Powder snow traps and the other kinds a trapper can make become allowed through it. TNT traps are allowed for the trapper as bait placed at a distance from the base; the lead default for "a distance" is outside the 16 blocks from the walls box of `breaching.md` 6.5 and inside the 64-block home area, so still "at the base" (owner may overrule). Every trap is written into "the base anotations": a trap register the faction keeps at its base, which its own people read | sections 2 to 5 |
+| "2 someone has to be there to spot and alert the others of enemies" | **R2.** A tower never warns by itself. A warning starts only when a member who is at the tower (its lookout on the platform; any member standing there counts) sees enemies along a line of sight, and that member alerts the others in a player-like way. The reaction of the default stands (workers outside come in, guards take that side's gate, nobody leaves the walls), but only members the alert reaches react; others learn later, as news. No one at the tower, no warning. The same holds at an outpost | no trap is a sensor. A trap that fires is a signal only to members who see or hear it, and what they learn is news like any other (6.5). Since 2026-12-03 the owner's answer to 11, question 5 adds that no device warns by itself |
+| "3 there can be a trapper specialist npc, that can make traps, as for tnt traps they can create and leave it at a distance at the base to bait enemies, but they write in the base anotations where traps are" | **R3.** A new role, the trapper, makes traps. Powder snow traps and the other kinds a trapper can make become allowed through it. TNT traps are allowed for the trapper as bait placed at a distance from the base; the lead default for "a distance" was outside the 16 blocks from the walls box of `breaching.md` 6.5 and inside the 64-block home area, so still "at the base" (owner may overrule); since 2026-12-03 it is the owner's decision (11, question 2). Every trap is written into "the base anotations": a trap register the faction keeps at its base, which its own people read | sections 2 to 5 |
 | "Also, everything is subject to more automatic and advanced stuff with in mind of the future tech update" | **R4.** A standing principle: every design is built now in a basic player-like vanilla form and leaves room for more automatic and advanced versions from the future tech tree. Nothing vanilla moves behind a tech level | section 7 |
-| "Lava piston gates and obsidian walls is ok too" | **R5.** Defenders' lava (a hand pour from a bucket, and lava in traps such as a dispenser that places lava), piston gates (vanilla sticky-piston gates closed from inside) and obsidian walls are allowed under the same defence rule: at outposts and towers now, at the main base only together with an attack tool that counters each one. "Obsidian walls" is read as covering obsidian-faced gates too (lead default, owner may overrule). All player-like: lava collected in buckets from real lava, it flows, burns wood and hurts anyone, the faction's own members included, and is kept off the faction's own wooden buildings and roads; obsidian cast with water on a lava source or mined with a diamond pickaxe; pistons, sticky pistons and redstone from vanilla recipes, the slime balls from slimes or a wandering trader (1.2, 3.5) | lava traps and who pours (3.3 TK6, 3.4); counters for piston gates and obsidian (3.5, 3.6); their designs stay with the apply step in `strategic_buildings.md` and `breaching.md` |
+| "Lava piston gates and obsidian walls is ok too" | **R5.** Defenders' lava (a hand pour from a bucket, and lava in traps such as a dispenser that places lava), piston gates (vanilla sticky-piston gates closed from inside) and obsidian walls are allowed under the same defence rule: at outposts and towers now, at the main base only together with an attack tool that counters each one. "Obsidian walls" is read as covering obsidian-faced gates too (a lead default until 2026-12-03; since then the owner's decision, 11, question 4). All player-like: lava collected in buckets from real lava, it flows, burns wood and hurts anyone, the faction's own members included, and is kept off the faction's own wooden buildings and roads; obsidian cast with water on a lava source or mined with a diamond pickaxe; pistons, sticky pistons and redstone from vanilla recipes, the slime balls from slimes or a wandering trader (1.2, 3.5) | lava traps and who pours (3.3 TK6, 3.4); counters for piston gates and obsidian (3.5, 3.6); their designs stay with the apply step in `strategic_buildings.md` and `breaching.md` |
 
 The pairing rule still holds for traps at a main base: a trap there lands together with an attack tool that counters
 it ("together with" is the plan reading of `strategic_buildings.md` 13, reading 2: the counter lands in the same wave
-or already exists). How this document treats traps outside a main base's walls is a lead default (3.1).
+or already exists). How this document treats traps outside a main base's walls was a lead default (3.1); since
+2026-12-03 it is the owner's decision (11, question 1).
 
 ### 0.4 What this document adds on its own (each can be refused)
 
@@ -94,6 +97,10 @@ or already exists). How this document treats traps outside a main base's walls i
 | PROPOSED: the register's **book** can be looted | "the base anotations" are a real thing a raider could carry off | 5.1, 5.6 |
 | The **trapped chest port**: an NPC taking from a chest counts as an opener while it takes | without it the bait catches players only | 4.5 |
 | NPCs **flee a primed TNT** they see or hear, as from a creeper | a player who hears the hiss runs | 4.5 |
+
+Since 2026-12-03 two parts of these rows are the owner's decisions (11): field traps beyond 16 blocks of the walls
+(question 1), and that the trapper does not pour lava, so it is not counted as a soldier (question 3). The rest can
+still be refused.
 
 ### 0.5 What the apply step changed in other files (TP0, done 2026-12-02)
 
@@ -251,7 +258,7 @@ the GameTests of 9.2 run each one that a rule rests on.
 | Point | Rule |
 |---|---|
 | Enum | `NpcRole.TRAPPER("trapper", "Trapper", false, false, ToolKind.SHOVEL, Affix.Job.OTHER)`, appended after whatever role lands before it (`LOOKOUT`, `TNT_EXPERT`), so saved ids and ordinals stay valid |
-| Kind | **a civilian** (lead default, owner may overrule; question 3): not a combatant, not in the garrison cap of 12 nor the ranged share, never drafted, never sent on a raid. When an alarm or an alert reaches it, it comes inside as other workers do (`strategic_buildings.md` 5.2); it flees a threat it sees (`CivilianFleeGoal`) and goes back to work when that ends. It does not fight from its traps and does not pour lava (3.4) |
+| Kind | **a civilian** (owner, 2026-12-03, 11, question 3: it does not pour lava, so it is not counted as a soldier; the rest of this row is PROPOSED): not a combatant, not in the garrison cap of 12 nor the ranged share, never drafted, never sent on a raid. When an alarm or an alert reaches it, it comes inside as other workers do (`strategic_buildings.md` 5.2); it flees a threat it sees (`CivilianFleeGoal`) and goes back to work when that ends. It does not fight from its traps and does not pour lava (3.4) |
 | Job | `TrapperJob` in `Jobs.create` (2.6) |
 | Counted | by the roll call as every member; a rival's recon counts it as a worker, as it counts a builder |
 
@@ -343,7 +350,7 @@ plates and wires, which any NPC who knows them does anyway), and it builds a tra
 
 ### 3.1 Where a trap may stand
 
-Four zones (lead default, owner may overrule; question 1):
+Four zones (the field line at 16 blocks: owner, 2026-12-03, 11, question 1; the gaps below stay PROPOSED):
 
 | Zone | Where | Rule |
 |---|---|---|
@@ -489,26 +496,29 @@ faction or none: players, NPCs, heroes, mobs.
 
 **TK7. TNT bait.** Section 4. Field zone only.
 
-**TX1. Suffocation trap: out** (lead default, owner may overrule). Sand or gravel dropped on a head, or a piston
-pushing a block into one, kills with no counter in a fight. `vanilla_coverage.md` X12 already says falling blocks are
-not planned.
+**TX1. Suffocation trap: out** (lead default; shown to the owner on 2026-12-03 and not overruled). Sand or gravel
+dropped on a head, or a piston pushing a block into one, kills with no counter in a fight. `vanilla_coverage.md` X12
+already says falling blocks are not planned.
 
-**TX2. Drop trap: out as its own kind** (lead default, owner may overrule). A lid over a shaft deep enough to kill is
-TK1 dug deeper: one constant. The pit stays a holding trap; lethal kinds stay the visible one (lava) and the bait the
-owner named. A deep shaft near a base would also kill its own workers who stray.
+**TX2. Drop trap: out as its own kind** (lead default; shown to the owner on 2026-12-03 and not overruled). A lid over a
+shaft deep enough to kill is TK1 dug deeper: one constant. The pit stays a holding trap; lethal kinds stay the visible
+one (lava) and the bait the owner named. A deep shaft near a base would also kill its own workers who stray.
 
-**TX3. TNT under a pressure plate or a wire: out everywhere** (lead default, owner may overrule). The owner allowed TNT
-as bait left at a distance ("leave it at a distance at the base to bait enemies"). A plate or wire over TNT is a mine,
-not a bait: it fires for whoever steps there, its own members and passing villagers included, and no raider has a
-counter for it in a fight. So the only TNT trigger that is in is the bait's: opening the trapped chest (TK7). The tech
-update's land mine (7) is a separate mod item with its own counter, and it waits for the owner's word.
+**TX3. TNT under a pressure plate or a wire: out everywhere** (lead default; shown to the owner on 2026-12-03 and not
+overruled). The owner allowed TNT as bait left at a distance ("leave it at a distance at the base to bait enemies"). A
+plate or wire over TNT is a mine, not a bait: it fires for whoever steps there, its own members and passing villagers
+included, and no raider has a counter for it in a fight. So the only TNT trigger that is in is the bait's: opening the
+trapped chest (TK7). The tech update's land mine (7) is a separate mod item with its own counter, and it waits for the
+owner's word.
 
 **Kept elsewhere.** The tripwire alarm (`strategic_buildings.md` 2.2, a wire to a post's bell or note block, "later,
 posts only") is a trap whose job is to be heard: when it lands, the trapper builds it. The post's staff within 32 hear
 the ring and look that way; a warning starts only if they then see enemies (R2, `strategic_buildings.md` 5.2), and home
-learns only from a signal lit on sight. No wire runs to the home bell (`strategic_buildings.md` 2.2 and 5.2, lead
-default). Fire-charge dispensers (`strategic_buildings.md` 2.2, "arrows or fire") wait for blaze powder (3E). A magma
-floor (`vanilla_coverage.md` U8) is not lava and stays the owner's pick.
+learns only from a signal lit on sight. No wire runs to the home bell (`strategic_buildings.md` 2.2 and 5.2). That a
+wire rings only a post's bell, and that the staff warn only on seeing enemies, is the owner's decision since 2026-12-03
+(11, question 5); the 32, the note block and the look that way are PROPOSED. Fire-charge dispensers
+(`strategic_buildings.md` 2.2, "arrows or fire") wait for blaze powder (3E). A magma floor (`vanilla_coverage.md` U8) is
+not lava and stays the owner's pick.
 
 **The catalogue at a glance**
 
@@ -522,9 +532,10 @@ floor (`vanilla_coverage.md` U8) is not lava and stays the owner's pick.
 | TK6 | dispenser lava | wire or plate | often | TNT breach bypass; water buckets | settled bypass (Phase 2); water PROPOSED | TP7 |
 | TK7 | TNT bait | trapped chest | yes | none needed: never at a main base | — | TP6 |
 
-### 3.4 Lava by hand: who pours (lead default, owner may overrule; question 3)
+### 3.4 Lava by hand: who pours (owner, 2026-12-03; 11, question 3)
 
-**The guards pour; the trapper fills.** A guard posted on a wall walk or in a gatehouse over the attacked side, and a
+**The guards pour; the trapper fills** (who pours is the owner's decision; the checks and numbers below stay
+PROPOSED). A guard posted on a wall walk or in a gatehouse over the attacked side, and a
 tower's or post's lookout on its platform, takes one lava bucket (`trapper.guardLavaBuckets`, 1 per pour post, at
 most 2 a base) from the storehouse when the alarm or the alert reaches it, as guards take water buckets
 (`breaching.md` 7, answer 2).
@@ -563,14 +574,16 @@ status).
   base far from every player has none and gets iron doors instead (`strategic_buildings.md` 2.3); pistons, redstone
   and slime blocks from vanilla recipes (1.2). Counter at a main base: the TNT breach, settled (a gate the
   path search cannot pass makes the council plan a breach, `breaching.md` 6.1).
-- **Obsidian-faced gates** (R5, the lead reading of "obsidian walls"): obsidian is cast by a miner with water on lava
+- **Obsidian-faced gates** (R5, the lead reading of "obsidian walls"; the owner's decision since 2026-12-03, 11,
+  question 4): obsidian is cast by a miner with water on lava
   or mined with a diamond pickaxe (`vanilla_coverage.md` L9, U11, wave 3E; task ST9). Counter at a main base: the TNT
   breach, settled: it goes through the wall beside the gate (at least 6 from it, `breaching.md` 6.2).
 - **Obsidian walls round the whole ring**: the TNT breach never picks obsidian, so its counter is a new one:
   PROPOSED, the **pickaxe breach**: a breacher with a diamond pickaxe mines one wall block at player speed (9.4 s an
   obsidian block, 1.2) under its party's cover. It needs an exception in `Reach.mayBreak` (planned blocks are never
   broken today, 1.3). Until it lands, the combination check refuses a full obsidian ring at a main base; at outposts
-  and towers it is allowed now.
+  and towers it is allowed now. That a full ring at a main base waits for a way to mine through it is the owner's
+  decision since 2026-12-03 (11, question 4); the pickaxe breach itself stays PROPOSED (TP8).
 - **A moat of lava** (lead reading of R5's "lava"): allowed at outposts and towers now; at a main base it leaves no dry
   breach cell, so the combination check refuses it until water buckets for raiders (TK6's counter) land.
 
@@ -599,7 +612,7 @@ status).
 anotations where traps are" (2026-12-02). The lead reading (R3): TNT traps are allowed for the trapper as bait placed
 at a distance from the base, and every one is written in the register.
 
-### 4.2 The distance rule (lead default, owner may overrule; question 2)
+### 4.2 The distance rule (owner, 2026-12-03; 11, question 2; the gaps of 8 and 12 stay PROPOSED)
 
 A bait stands:
 - **outside** the walls box plus `war.tntHomeMargin` (16): more than 40 blocks (Chebyshev) from the centre of a
@@ -623,7 +636,8 @@ The TNT comes from the TNT expert's stock (`breaching.md` 3), only while it hold
 bait never takes the breachers' TNT. With no TNT expert (Phase 2 not built, or none hired) there is no bait, and the
 trapper plans none (2.6).
 
-**The bait's TNT stock** (lead default, owner may overrule; PROPOSED, TP6; added 2026-12-03). An expert that keeps
+**The bait's TNT stock** (lead default; shown to the owner on 2026-12-03 and not overruled; PROPOSED, TP6; added
+2026-12-03). An expert that keeps
 exactly `war.tntStock` would leave nothing above it, so only loot could arm a bait. So while a bait is PLANNED and not
 yet armed, the expert's target stock is `war.tntStock` plus one per such bait (`trapper.baitTnt`, 1 TNT each). It
 crafts that TNT as it crafts its own, from gunpowder and sand no other order has claimed; the trapper takes it once
@@ -768,16 +782,16 @@ not rebuild them (the trapper does).
 
 ### 5.6 What an enemy can learn
 
-**Spotting** (PROPOSED). A member who looks round (the 40-tick looks of scouts, the sweeps of lookouts, and every
-member on a raid or at a post) checks for trap-part blocks near it: tripwire string within `trapper.spotString` (4),
-hooks and plates within 8, dispenser faces within 12, cobwebs within 16 and powder snow within 4, each with a clear
-ray from its eyes (`LoadedClip`), in loaded chunks only. Buried TNT and a closed trapdoor lid are never "seen". A
-trapped chest is never spotted as a trap (lead default, owner may overrule): the chest alone harms nobody, and the TNT
-that makes it a bait is buried. A player who knows the red marks on a trapped chest's lid (1.2) can tell one up close;
-5.7 records that gap. The block scan uses `LevelChunkSection.maybeHas` to skip sections with no such
-block. What it spots becomes a report of a new kind, **`TRAP`** (appended to `Report.Kind`, never stale by time,
-dropped when a member sees the cell empty): known at once in a home area, carried home from away, lost if the carrier
-dies. A raid party shares a spot among members within `trapper.partyShare` (16), as members call out to each other.
+**Spotting** (PROPOSED). A member who looks round (the 40-tick looks of scouts, the sweeps of lookouts, and every member
+on a raid or at a post) checks for trap-part blocks near it: tripwire string within `trapper.spotString` (4), hooks and
+plates within 8, dispenser faces within 12, cobwebs within 16 and powder snow within 4, each with a clear ray from its
+eyes (`LoadedClip`), in loaded chunks only. Buried TNT and a closed trapdoor lid are never "seen". A trapped chest is
+never spotted as a trap (lead default; shown to the owner on 2026-12-03 and not overruled): the chest alone harms
+nobody, and the TNT that makes it a bait is buried. A player who knows the red marks on a trapped chest's lid (1.2) can
+tell one up close; 5.7 records that gap. The block scan uses `LevelChunkSection.maybeHas` to skip sections with no such
+block. What it spots becomes a report of a new kind, **`TRAP`** (appended to `Report.Kind`, never stale by time, dropped
+when a member sees the cell empty): known at once in a home area, carried home from away, lost if the carrier dies. A
+raid party shares a spot among members within `trapper.partyShare` (16), as members call out to each other.
 
 **Seeing one fire** tells where it is: the victim's fall, the lava, the blast.
 
@@ -798,9 +812,9 @@ traps' register.
 - A member player who builds its own trap does not register it in the first build: its faction's NPCs do not know it,
   as a teammate who was not told would not. PROPOSED later: a member player registers a trap at the map board.
 - The bait waits for the opener port and the raiders' chest rule (4.5), so it catches NPCs as it catches players.
-- One gap stays (lead default, owner may overrule): a player who knows a trapped chest's red marks can avoid a bait,
-  and an NPC never does (5.6). Spotting trapped chests at 4 would close it, but most baits would then be known before
-  they fire.
+- One gap stays (lead default; shown to the owner on 2026-12-03 and not overruled): a player who knows a trapped chest's
+  red marks can avoid a bait, and an NPC never does (5.6). Spotting trapped chests at 4 would close it, but most baits
+  would then be known before they fire.
 
 ---
 
@@ -842,7 +856,8 @@ or flies over a trap avoids it, as a player with the same movement would. The he
 
 ### 6.5 The tower warning (R2)
 
-No trap warns with nobody there (R2). A trap that fires is a signal only to members who see or hear it:
+No trap warns with nobody there (R2; and the owner's answer to 11, question 5, 2026-12-03: no device warns by itself).
+A trap that fires is a signal only to members who see or hear it:
 
 - **Seen**: a member with a ray to the trap within its look range sees the victim and the trap. If that member is a
   lookout at its tower, its own sweep starts the warning by R2 (it saw an enemy); the trap is only where it looked.
@@ -853,7 +868,8 @@ No trap warns with nobody there (R2). A trap that fires is a signal only to memb
 - **The tripwire alarm** (`strategic_buildings.md` 2.2, later, posts only) is a trap built to be heard. It rings a
   post's bell or note block, never the home bell (`strategic_buildings.md` 5.2): the post's staff within 32 hear it
   and look that way, and a warning starts only if they then see enemies. They are there, so it fits R2; home learns
-  only from a signal lit on sight.
+  only from a signal lit on sight. A wire ringing only a post's bell, and the staff warning only on seeing enemies,
+  are the owner's decision since 2026-12-03 (11, question 5).
 
 ### 6.6 Arrows
 
@@ -912,10 +928,10 @@ or recipe behind a tech level: every TK kind above stays buildable with vanilla 
 
 | Advanced version | What it adds | Builds on |
 |---|---|---|
-| **Trap sensor** | a mod block beside a trap that tells the register when it fires, with no member in sight (the first warning that needs no person). It waits for the owner's word (11, question 5): R2 asks for a person who saw the enemy ("someone has to be there to spot and alert the others of enemies") | the radio tower of Phase 3 |
+| **Trap sensor** | a mod block beside a trap that tells the register when it fires, with no member in sight (the first warning that needs no person). It stays out (owner, 2026-12-03, 11, question 5: "no device warns by itself"; the sent text names neither, so the tech update (R4) brings one in only with the owner's word); R2 asks for a person who saw the enemy ("someone has to be there to spot and alert the others of enemies") | the radio tower of Phase 3 |
 | **Self re-arming magazine** | a mod dispenser that refills from a linked chest and resets lava by itself | TK2, TK6 |
 | **Camouflage netting** | a mod block that looks like the ground round it and hides a lid or a dispenser face from spotting | TK1, TK2, TK3 |
-| **Alarm line** | a mod wire that rings the base's bell over any distance. It waits for the owner's word (11, question 5): R2 asks for a person who saw the enemy, and the lead default wires nothing to the home bell | the tripwire alarm |
+| **Alarm line** | a mod wire that rings the base's bell over any distance. It stays out (owner, 2026-12-03, 11, question 5: "no device warns by itself", and "A tripwire only rings an outpost's bell"; as for the trap sensor, the tech update brings one in only with the owner's word); R2 asks for a person who saw the enemy | the tripwire alarm |
 | **Barbed wire** | a mod fence that slows and hurts, cut with shears | TK5 |
 | **Land mines** | a mod explosive set off by stepping on it, with a counter (a mine detector) in the same tier | TK7 |
 | **Trap planner** | the trapper picks sites from the raid routes enemies used, not only the sides they came from | `TrapRules` |
@@ -958,6 +974,11 @@ Config section `[war]` for the switch, `[trapper]` for the rest.
 | `trapper.partyShare` | 16 | a raid party shares a spot within this |
 | `trapper.hearBlast` | 64 | a bait's blast is heard this far (vanilla sends an explosion to players within 64, 1.2) |
 | `trapper.fuseFlee` | 16 | NPCs run from a primed TNT seen or heard this close |
+
+Since 2026-12-03 these rest on the owner's answers (11): the 16 of `trapper.mainBaseMargin` (question 1: field traps
+lie beyond it) and of `war.tntHomeMargin`, which it equals (question 2: the bait lies beyond it, 4.2); and who takes
+`trapper.guardLavaBuckets` (question 3: guards and lookouts). They stay config keys. `trapper.baitTnt`'s extra stock
+for the TNT expert is a lead default, shown to the owner on 2026-12-03 and not overruled.
 
 ---
 
@@ -1045,7 +1066,7 @@ With `tools/setup_server.sh`, `tools/days.sh` and `tools/sim.py`, at least 6 in-
 | **TP3** | Spotting: the scan, `Report.Kind.TRAP`, map marker kinds (with their colours in `MapScreen`), party sharing; the counters that need knowledge: breaking a spotted plate, and raiders who take shears for a known wire and disarm it | M | wave 3A, after T8 (wave 2B) |
 | **TP4** | The role: `NpcRole.TRAPPER`, `TrapperJob` (plan, craft, gather, build, round, report), craft rows, the director's need, gear, the station and map lines, `/fc traps`, dump lines; TK1 to TK3 | L | wave 3A, after T8 (wave 2B) for the wire's counter |
 | **TP5** | Powder snow, webs and their counters: TK4, TK5, leather boots for raiders who know, fighters cutting webs, a burning NPC melting powder snow as a player does (1.3, item 8) | M | wave 3A, after TP2 |
-| **TP6** | TNT bait: the opener port (B16), raiders opening lone chests, running from a fuse, TK7, the 6.5 amendment in code; the expert's bait stock (`war.tntStock` plus one per planned, unarmed bait, 4.3; lead default) | M | after the Phase 2 TNT expert (wave 2B) and TP4 |
+| **TP6** | TNT bait: the opener port (B16), raiders opening lone chests, running from a fuse, TK7, the 6.5 amendment in code; the expert's bait stock (`war.tntStock` plus one per planned, unarmed bait, 4.3; lead default, shown to the owner on 2026-12-03 and not overruled) | M | after the Phase 2 TNT expert (wave 2B) and TP4 |
 | **TP7** | Lava: gathering lava, TK6, the guards' hand pour, raiders' water buckets, the breach planner reading lava traps | M | wave 3A, after the gatehouse or wall walk of `strategic_buildings.md` for the pour |
 | **TP8** | The pickaxe breach for obsidian rings (`Reach.mayBreak` exception, breacher behaviour) | M | wave 3E, with obsidian casting (L9) |
 | **TP9** | Live acceptance (9.4), fixes, docs (README roles, BALANCE "Traps", the regenerated config file, the jar) | M | after TP4 to TP7 |
@@ -1057,18 +1078,47 @@ gives them their counters (3.5, 3.6).
 
 ## 11. Questions for the owner
 
+**Answered on 2026-12-03.** After commit 77e00fc the lead sent the owner these five questions, numbered as here, in a
+shorter text with a default each (quoted under each question as "Sent"). The owner answered, verbatim:
+"All the latest questions : default". So each default as sent is the owner's decision. Where a question's own text
+below says more than the sent default, the rest is this document's design (PROPOSED) or a lead reading, as the notes
+under each say. The same message showed the owner three lead defaults, not as questions: TNT only as bait, with no
+TNT under a plate or a wire and with suffocation traps and deep drop pits left out (TX1 to TX3); the TNT expert
+keeping one extra TNT per planned bait (4.3); and NPCs never recognising a trapped chest as a trap (5.6, 5.7). They
+were shown to the owner on 2026-12-03 and not overruled; they stay lead defaults, not his decisions.
+
 1. **Traps beyond 16 blocks of the walls.** Should a trap more than 16 blocks from a main base's walls count as a
    "field trap", allowed now without waiting for its counter? Recommended default: **yes**, using the same 16-block
    line as the TNT rule. Traps closer than that, or inside the walls, wait for their counters.
+   Sent: "May a trap more than 16 blocks outside a main base's walls be built now, without waiting for its counter?
+   Default: yes. Closer traps wait for theirs."
+   **Answered (owner, 2026-12-03): "All the latest questions : default".** Field traps beyond 16 blocks of the walls
+   box are allowed now; closer traps wait for their counters (3.1). The gaps from work sites and lanes stay PROPOSED.
 2. **How far is "a distance" for TNT bait?** Recommended default: **more than 16 blocks from the walls and inside the
    64-block home area**, kept off gate lanes, roads and work sites. The alternative is farther out, for example 32
    blocks or more.
+   Sent: "How far is "a distance" for TNT bait? Default: more than 16 blocks from the walls, still inside the 64-block
+   home area, away from roads and paths. The alternative is farther out, 32 blocks or more."
+   **Answered (owner, 2026-12-03): "All the latest questions : default".** A bait stands more than 16 blocks from the
+   walls box and inside the home area, away from roads and paths (4.2); the alternative of 32 or more is not taken.
+   The gaps of 8 (lanes, roads, work sites, daily paths, buildings) and 12 (between baits) stay PROPOSED.
 3. **Who pours lava from the walls?** Recommended default: **the guards and the lookouts**, who already count toward
    the garrison limit, while the trapper only fetches lava and builds lava traps. The alternative is that the trapper
    also pours; it would then become a soldier counted in the garrison.
+   Sent: "Who pours lava from the walls? Default: the guards and lookouts, who already count as soldiers; the trapper
+   only fetches lava and builds lava traps. The alternative: the trapper pours too, and then counts as a soldier."
+   **Answered (owner, 2026-12-03): "All the latest questions : default".** Guards and lookouts pour; the trapper fills
+   the buckets and builds lava traps, and is not counted as a soldier (2.1, 3.4). When a pour happens (its checks and
+   numbers) stays PROPOSED.
 4. **Obsidian.** Should "obsidian walls" also cover obsidian-faced gates? Recommended default: **yes, both**. At the
    main base, faced gates can come in once the TNT breach exists (it goes through the wall beside the gate). A full
    obsidian ring waits for the pickaxe breach.
+   Sent: "Does "obsidian walls" also cover gates faced with obsidian? Default: yes, both. At the main base, faced gates
+   come once attackers can blow through the wall beside them with TNT; a full obsidian ring waits until they can mine
+   through it."
+   **Answered (owner, 2026-12-03): "All the latest questions : default".** Obsidian walls and obsidian-faced gates are
+   both allowed under the defence rule; at a main base a faced gate comes with the TNT breach, a full ring only once
+   attackers can mine through it (3.5, 3.6). How they mine through, the pickaxe breach, stays PROPOSED (TP8).
 5. **A warning with nobody watching** (added 2026-12-03; the same question as `strategic_buildings.md` 13). May anything
    warn the base when no member has seen the enemy? Three cases: a tripwire wired to the home bell; 7's trap sensor and
    alarm line; the home bell rung by an enemy's arrow or wind charge. R2 asks for a person who saw the enemy.
@@ -1078,6 +1128,15 @@ gives them their counters (3.5, 3.6).
    from the world, as a player at home hears one, so a ring by any hand, arrow or wind charge alerts every member within
    32, with no side (`strategic_buildings.md` 5.2). A TNT or creeper blast does not ring a bell (1.2). The alternative
    is to let a device warn with nobody there.
+   Sent: "Can anything warn the base when nobody has seen the enemy? Default: no device warns by itself. A tripwire only
+   rings an outpost's bell, and the staff there warn only if they then see enemies. The one exception: anyone who hears
+   the home bell ring is alerted, whoever rang it, as a player at home would be."
+   **Answered (owner, 2026-12-03): "All the latest questions : default".** No device warns by itself: nothing is wired
+   to the home bell, and 7's trap sensor and alarm line stay out under it (the sent text names neither; bringing one
+   in with the tech update, R4, would need the owner's word). A wire rings only a post's bell, and the staff there
+   warn only on seeing enemies (3.3, 6.5). A ring of the home bell alerts whoever hears it, whoever rang it. The bell's
+   reach of 32, that a ring names no side, and the note block are this document's and `strategic_buildings.md` 5.2's
+   design, not in the sent text.
 
 ---
 
@@ -1138,4 +1197,17 @@ Still not settled:
   own counter (lead default).
 - Read, not run: the flush trench (1.3; `trapPowderSnowUnknownNpcSinks`), the lava spread (`trapLavaHandPour`) and the
   rest of 1.4.
-- The owner's word on 11's questions, question 5 included.
+- The owner's word on 11's questions, question 5 included. (Answered 2026-12-03: 11 and 12.3.)
+
+### 12.3 The owner's answer (2026-12-03)
+
+The owner answered 11's five questions on 2026-12-03, verbatim: "All the latest questions : default". 11 records the
+sent text of each default beside its question. This pass changed, here: the header; 0.1 (field traps, who pours);
+0.3's R2, R3 and R5 cells and the line after the table; a dated line after 0.4's table; 2.1's Kind row; 3.1's zones;
+TX1 to TX3 and "Kept elsewhere" in 3.3; 3.4; 3.5's faced gates and full ring; 4.2; 4.3's bait stock; 5.6; 5.7; 6.5;
+7's trap sensor and alarm line, which now stay out; a dated line after 8's table; TP6 in 10; and 11. The lines of
+12.1 and 12.2 that say a warning with nobody there waits for the owner's word are left as written; this answer
+supersedes them. The lead defaults shown to the owner in the same message and not overruled (TX1 to TX3, the bait's
+TNT stock, the trapped chest never spotted) stay lead defaults. What he was never shown keeps its label: lead
+defaults (how a faction gets a trapper, 2.2; the empty bait, 4.3; lava walls under the same rule, 12.2) and PROPOSED
+rules (the bait's safety in 4.5 and 4.6; raiders opening lone chests, 4.5).

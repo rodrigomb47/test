@@ -12,7 +12,7 @@
   any NPC or hero that carries TNT, the defenders' answers, and how ordinary NPCs live with lethal terrain (the
   owner's "no need for anyone to be civil in battle"), with a list of further tactics proposed to the owner. Updated
   2026-12-02 for the owner's answers of that day: the trapper's TNT bait in 6.5, lava from the walls in 7, and what
-  section 13's two dated notes allow.
+  section 13's two dated notes allow; and on 2026-12-03 for his answer to `trapper.md` 11 (13's third note).
 
 - `missing_npcs.md`: deaths far from home are not known at once (the owner's request of 2026-11-13; built
   2026-11-19): what a faction knows of its members (here, away, missing, presumed dead, known dead), trips' expected
@@ -50,8 +50,9 @@
   trapper, a civilian specialist who builds vanilla traps at player speed (covered pits, wire and plate traps that fire
   dispensers, powder snow trenches, cobweb screens, dispenser lava, and TNT bait left at a distance from the walls), the
   trap register (the owner's "base anotations") its own people read and avoid, what enemies can learn of a trap, each
-  main-base trap's counter, and the guards' lava pour from the walls (who pours a lead default); tasks TP0 to TP9, the
-  owner's questions section 11, its critique section 12.
+  main-base trap's counter, and the guards' lava pour from the walls (who pours: the owner's decision since
+  2026-12-03); tasks TP0 to TP9, the owner's questions section 11 (answered on 2026-12-03,
+  "All the latest questions : default": each takes its default), its critique section 12.
 
 These are historical working notes. Log files and world copies they mention lived in a temporary folder and are
 gone. Where the notes disagree with the code, README.md or BALANCE.md, those win.
