@@ -1299,7 +1299,7 @@ Where the code has moved since the design (checked 2026-12-03): no other GameTes
 in a started campaign, and the two tests that set `CampaignData.started` set it back within one tick), so only the lair
 tests force a lair's ground. Nothing else in 3.2.3 to 3.3 differs from the code T1 to T3 left.
 
-**T5 (2026-12-03): the spire and the sense.** Commit T5_COMMIT ("Lair energy, task T5: the spire and the sense"). What
+**T5 (2026-12-03): the spire and the sense.** Commit d353571 ("Lair energy, task T5: the spire and the sense"). What
 it added:
 
 - **The sense** (`LairRuntime.senseRange` and `LairRuntime.sensed`). Under the energy rules the range is
