@@ -226,6 +226,34 @@ public final class ArrowRules {
     }
 
     /**
+     * What the base can do about an arrow shortage, for its line (6.10; arrows.md 13, finding 4): what its blacksmith and
+     * its trader can do with what the base has, not only that they are there. With a blacksmith ({@code smith}): it
+     * fletches with feathers and flint, or gravel to dig flint from (its arrow order and flint session); else the clause
+     * names what it lacks. With a trader: it buys when it knows a trading village within its range ({@code village}) and
+     * has something to pay with ({@code pay}); else the clause names which it lacks. Empty with neither.
+     */
+    public static java.util.List<String> shortageClauses(boolean smith, int feathers, int flint, int gravel, boolean trader,
+                                                         boolean village, boolean pay) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (smith) {
+            boolean flintOrGravel = flint > 0 || gravel > 0;
+            if (feathers > 0 && flintOrGravel) {
+                out.add("the blacksmith fletches");
+            } else if (feathers <= 0 && !flintOrGravel) {
+                out.add("the blacksmith has no feathers and no flint or gravel to fletch with");
+            } else if (feathers <= 0) {
+                out.add("the blacksmith has no feathers to fletch with");
+            } else {
+                out.add("the blacksmith has no flint or gravel to fletch with");
+            }
+        }
+        if (trader) {
+            out.add(!village ? "the trader knows no village to buy from" : pay ? "the trader buys" : "the trader has nothing to pay with");
+        }
+        return out;
+    }
+
+    /**
      * The base's arrows shortage line (6.10), with hysteresis: on below {@link #SHORTAGE_BELOW}, and once on, over only
      * from {@link #SHORTAGE_RECOVERED}.
      */

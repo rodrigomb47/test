@@ -821,8 +821,9 @@ public final class ArrowGameTests {
     /**
      * {@code aCrossbowLoadsOneArrow} (arrows.md 2.2, 9.2, task T4). A crossbowman with 5 arrows: each bolt takes one (2
      * left after three), and each can be picked up. A crossbow stored charged (here with a spectral arrow) fires its load
-     * first and takes nothing from the backpack, and is then empty; a load it would not shoot at its target (a Healing
-     * arrow) stays in the crossbow and the bolt comes from the backpack. And a crossbowman whose crossbow is loaded fires
+     * first and takes nothing from the backpack, and is then empty; with a load it would not shoot at its target (a
+     * Healing arrow) it has nothing to shoot and shoots nothing, its backpack arrow and the load both kept: a player's
+     * crossbow is not charged again over its load (arrows.md 13, finding 2). And a crossbowman whose crossbow is loaded fires
      * at once, as a player's crossbow does when used, not after a 25-tick charge (an addition, named in arrows.md 11.1).
      */
     @GameTest(template = "platform", timeoutTicks = 60, batch = "arrows_crossbow")
@@ -850,10 +851,12 @@ public final class ArrowGameTests {
             t.assertTrue(Quiver.count(xbow) == 2 && !net.minecraft.world.item.CrossbowItem.isCharged(xbow.getMainHandItem()),
                     "firing the load took " + (2 - Quiver.count(xbow)) + " from the backpack or left the crossbow charged");
             xbow.getMainHandItem().set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(tipped(Potions.HEALING, 1)));
-            AbstractArrow plain = shoot(h, xbow, target);
-            t.assertTrue(plain != null && plain.getPickupItemStackOrigin().is(Items.ARROW) && Quiver.count(xbow) == 1
-                            && net.minecraft.world.item.CrossbowItem.isCharged(xbow.getMainHandItem()),
-                    "with a Healing load the bolt is not from the backpack, or the load was fired or lost");
+            t.assertTrue(!Quiver.has(xbow, target) && Quiver.count(xbow) == 2,
+                    "a crossbow loaded with a Healing arrow has something to shoot (it cannot be charged over that load)");
+            AbstractArrow over = shoot(h, xbow, target);
+            t.assertTrue(over == null && Quiver.count(xbow) == 2 && isPotion(loadOf(xbow.getMainHandItem()), Potions.HEALING),
+                    "with a Healing load a bolt was shot over it (" + (over == null ? null : over.getPickupItemStackOrigin())
+                            + "), or the load was fired or lost: " + Quiver.count(xbow) + " arrows left");
 
             // a loaded crossbow fires as soon as its goal shoots (a charge would take 25 ticks)
             FactionNpc quick = h.spawn(com.factionclash.registry.ModEntities.FACTION_NPC.get(), new BlockPos(3, 2, 6));
@@ -2084,7 +2087,9 @@ public final class ArrowGameTests {
      * iron sword: 1.5), and with none its fists (1.0); with 16 it counts its bow (1.25). What anyone sees of it,
      * {@code power()} (an enemy's scout, the sightings, the garrison's {@code soldierPower}), is unchanged: its bow. The
      * stock is handed out in pick order, so the second archer does not count the arrows the first takes, and the reserve
-     * is never handed out. Archers short of 16 go after the others (the order within each kept). The war council's party
+     * is never handed out. Archers short of 16 go after the others (the order within each kept), and one that would march
+     * with no arrow and no sidearm is no pick at all: it would leave the raid on its first march tick (arrows.md 13,
+     * finding 5; {@code aDryArcherWithNoSidearmStaysHome}). The war council's party
      * and an operator's raid both pick that way and count that power: against an empty yard the council sends its two
      * swordsmen and its best dry archer, not its three best archers, and its plan's power is theirs by this count.
      */
@@ -2136,15 +2141,15 @@ public final class ArrowGameTests {
             FactionStorage.insert(level, b, new ItemStack(Items.ARROW, reserve + 20 - 64));
             t.assertTrue(Logistics.storedArrows(level, b) == reserve + 20, "precondition: the storehouse holds " + Logistics.storedArrows(level, b));
             var p = com.factionclash.campaign.FactionDirector.party(level, b, java.util.List.of(bare, s1, iron));
-            t.assertTrue(p.picks().equals(java.util.List.of(iron, s1, bare)) && java.util.Arrays.equals(p.shares(), new int[]{20, 0, 0}),
-                    "the first archer takes the 20 above the reserve and counts its bow, the second gets none and goes last: "
-                            + names(p.picks(), name) + " " + java.util.Arrays.toString(p.shares()));
-            t.assertTrue(near(p.power(3), 1.25 + KnowledgeGameTests.power(s1) + 1.0), "the party's power: " + p.power(3));
+            t.assertTrue(p.picks().equals(java.util.List.of(iron, s1)) && java.util.Arrays.equals(p.shares(), new int[]{20, 0}),
+                    "the first archer takes the 20 above the reserve and counts its bow, the second gets none and, with no sidearm, "
+                            + "stays home: " + names(p.picks(), name) + " " + java.util.Arrays.toString(p.shares()));
+            t.assertTrue(near(p.power(2), 1.25 + KnowledgeGameTests.power(s1)), "the party's power: " + p.power(2));
 
             // with no stock: every archer short of 16 after the others, each group in its order (level, then armour)
             clearChests(level, b);
             p = com.factionclash.campaign.FactionDirector.party(level, b, java.util.List.of(iron, bare, fifteen, sixteen, s1, s2));
-            t.assertTrue(p.picks().equals(java.util.List.of(sixteen, s1, s2, iron, bare, fifteen)),
+            t.assertTrue(p.picks().equals(java.util.List.of(sixteen, s1, s2, iron, fifteen)),
                     "the pick order: " + names(p.picks(), name));
 
             // the war council and an operator's raid: sixteen's arrows gone, four dry archers above two swordsmen
@@ -2505,19 +2510,24 @@ public final class ArrowGameTests {
             int target = Logistics.arrowTarget();
             String arrowsFor = com.factionclash.work.BlacksmithJob.ARROW_ORDER, sidearmsFor = com.factionclash.work.BlacksmithJob.SIDEARM_ORDER;
 
-            // the shortage line: "the blacksmith fletches" with a blacksmith at the base only
-            String alone = Logistics.arrowShortage(t.data, b);
-            t.assertTrue(!alone.contains("the blacksmith fletches"), "the shortage line of a base with no blacksmith: " + alone);
+            // the shortage line: "the blacksmith fletches" with a blacksmith at the base and flint and feathers stored only
+            // (what it lacks otherwise: theShortageLineSaysWhatTheBaseCanDo)
+            String alone = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(!alone.contains("the blacksmith"), "the shortage line of a base with no blacksmith: " + alone);
             FactionNpc smith = t.npc(6, 6, NpcRole.BLACKSMITH);
             smith.setNoAi(true);
-            String withSmith = Logistics.arrowShortage(t.data, b);
-            t.assertTrue(withSmith.endsWith(" - the blacksmith fletches"), "the shortage line of a base with a blacksmith: " + withSmith);
+            String withSmith = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(withSmith.endsWith(" - the blacksmith has no feathers and no flint or gravel to fletch with"),
+                    "the shortage line of a base with a blacksmith and nothing to fletch with: " + withSmith);
 
             // 10 arrows, 4 flint, 4 feathers and sticks: 4 crafts; with 2 flint, 2
             FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 10));
             FactionStorage.insert(level, b, new ItemStack(Items.FLINT, 4));
             FactionStorage.insert(level, b, new ItemStack(Items.FEATHER, 4));
             FactionStorage.insert(level, b, new ItemStack(Items.STICK, 8));
+            withSmith = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(withSmith.endsWith(" - the blacksmith fletches"), "the shortage line of a base with a blacksmith, flint and feathers: "
+                    + withSmith);
             t.assertTrue(ordered(smith, arrowsFor) == 4, "10 arrows stored, 4 flint, 4 feathers: " + ordered(smith, arrowsFor)
                     + " crafts, not 4 (" + reasons(smith) + ")");
             FactionStorage.extract(level, b, s -> s.is(Items.FLINT), 2);
@@ -2842,17 +2852,18 @@ public final class ArrowGameTests {
             t.assertTrue(target > com.factionclash.logic.combat.ArrowRules.TRADE_BUY_MAX && target - quiver - 32 > 0,
                     "precondition: the target " + target + " is above a trip's cap and a quiver plus 32");
 
-            // the shortage line: "the trader buys" with a trader at the base, after "the blacksmith fletches" with both
-            String neither = Logistics.arrowShortage(t.data, b);
-            t.assertTrue(!neither.contains("fletches") && !neither.contains("trader"), "the shortage line of a base with neither: " + neither);
+            // the shortage line: a clause for the trader with a trader at the base, after the blacksmith's with both (what
+            // each says: theShortageLineSaysWhatTheBaseCanDo)
+            String neither = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(!neither.contains("blacksmith") && !neither.contains("trader"), "the shortage line of a base with neither: " + neither);
             FactionNpc trader = t.npc(4, 6, NpcRole.TRADER);
             trader.setNoAi(true);
-            String withTrader = Logistics.arrowShortage(t.data, b);
-            t.assertTrue(withTrader.endsWith(") - the trader buys"), "the shortage line of a base with a trader: " + withTrader);
+            String withTrader = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(withTrader.matches(".*\\) - the trader [^,]*"), "the shortage line of a base with a trader: " + withTrader);
             FactionNpc smith = t.npc(8, 6, NpcRole.BLACKSMITH);
             smith.setNoAi(true);
-            String both = Logistics.arrowShortage(t.data, b);
-            t.assertTrue(both.endsWith(") - the blacksmith fletches, the trader buys"), "the shortage line with a blacksmith and a trader: " + both);
+            String both = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(both.matches(".*\\) - the blacksmith [^,]*, the trader [^,]*"), "the shortage line with a blacksmith and a trader: " + both);
             com.factionclash.work.TraderJob job = (com.factionclash.work.TraderJob) trader.job();
 
             // a fletcher: spectral and tipped arrows for one price, the master's tipped arrows for two, the novice's 16 for 1
@@ -2954,6 +2965,549 @@ public final class ArrowGameTests {
             got = countIn(trader.inventory(), s -> s.is(Items.ARROW));
             t.assertTrue(got == 32 && job.arrowBudget() == 0 && trades.size() == 2, "with a budget of 20 the trader got " + got
                     + " arrows (budget left " + job.arrowBudget() + "): " + trades);
+            t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    // ---------------------------------------------------------------- the review of 2026-12-03 (arrows.md 13)
+
+    private static ItemStack infinityBow(ServerLevel level) {
+        return enchanted(level, Items.BOW, Enchantments.INFINITY, 1);
+    }
+
+    /**
+     * {@code infinityKeepsARealArrowNotATippedOne} (arrows.md 3.1, 13, finding 1). An archer with an Infinity bow, a
+     * Water arrow (tipped with no effect: plain by its kind) in its first backpack slot and 16 arrows: vanilla's Infinity
+     * spares only {@code minecraft:arrow}, so its quiver counts the 16, its unload would keep 1 arrow and the Water arrow
+     * (a paid arrow, kept beside the free one as a special one is), and at a storehouse visit it keeps those and leaves
+     * 15. Its arrows gone, with 32 Water arrows first in the storehouse's chests and 10 arrows after them, its next visit
+     * takes 1 arrow and no Water arrow.
+     */
+    @GameTest(template = "platform", timeoutTicks = 800, batch = "arrows_infinitykeep")
+    public static void infinityKeepsARealArrowNotATippedOne(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 8, 800);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            FactionNpc a = t.npc(12, 12, NpcRole.ARCHER);
+            a.equip(infinityBow(level));
+            GameTestBases.quiver(a, tipped(Potions.WATER, 1));
+            GameTestBases.quiver(a, 16);
+            java.util.function.Predicate<ItemStack> water = x -> isPotion(x, Potions.WATER);
+            t.assertTrue(Quiver.freePlain(a) && com.factionclash.work.GuardJob.quiverTarget(a, false) == 1
+                            && Quiver.isArrow(a.inventory().getItem(0)) && water.test(a.inventory().getItem(0)),
+                    "precondition: an Infinity bow keeps 1 arrow, and the Water arrow is in the first slot");
+            t.assertTrue(Quiver.cost(a, a.getMainHandItem(), tipped(Potions.WATER, 1)) == 1
+                    && Quiver.cost(a, a.getMainHandItem(), new ItemStack(Items.ARROW)) == 0, "vanilla's Infinity rule changed");
+            int counted = com.factionclash.work.GuardJob.carriedArrows(a);
+            t.assertTrue(counted == 16, "its quiver counts " + counted + ", not its 16 arrows (a Water arrow's shot costs one)");
+            // the keep itself, read before the visit: the visit's top-up would take back an arrow a wrong keep left behind
+            int[] kept = keptOf(a);
+            int keptArrows = 0, keptWaters = 0;
+            for (int i = 0; i < kept.length; i++) {
+                ItemStack s = a.inventory().getItem(i);
+                if (s.is(Items.ARROW)) {
+                    keptArrows += kept[i];
+                } else if (water.test(s)) {
+                    keptWaters += kept[i];
+                }
+            }
+            t.assertTrue(keptArrows == 1 && keptWaters == 1, "its unload would keep " + keptArrows + " arrows and " + keptWaters
+                    + " Water arrows, not 1 and 1");
+            guardState(a, "STORAGE");
+            String[] last = {"STORAGE"};
+            int[] phase = {0};
+            t.onEachTick(() -> {
+                String st = guardState(a);
+                boolean backOnPatrol = st.equals("PATROL") && !last[0].equals("PATROL");
+                last[0] = st;
+                if (!backOnPatrol) {
+                    return;
+                }
+                int arrows = countIn(a.inventory(), x -> x.is(Items.ARROW)), waters = countIn(a.inventory(), water);
+                if (phase[0] == 0) {
+                    t.assertTrue(arrows == 1 && waters == 1, "at its visit it kept " + arrows + " arrows and " + waters
+                            + " Water arrows, not 1 and 1");
+                    t.assertTrue(stored(level, b, x -> x.is(Items.ARROW)) == 15, "the storehouse holds "
+                            + stored(level, b, x -> x.is(Items.ARROW)) + " arrows, not the 15 it left");
+                    // its arrows gone; the storehouse's Water arrows first in its chests
+                    clearChests(level, b);
+                    stripArrows(level, b, a);
+                    FactionStorage.insert(level, b, tipped(Potions.WATER, 32));
+                    FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 10));
+                    guardState(a, "STORAGE");
+                    last[0] = "STORAGE";
+                    phase[0] = 1;
+                } else {
+                    t.assertTrue(arrows == 1 && waters == 0, "with no arrow it took " + arrows + " arrows and " + waters
+                            + " Water arrows, not 1 arrow");
+                    t.assertTrue(stored(level, b, water) == 32 && stored(level, b, x -> x.is(Items.ARROW)) == 9,
+                            "the storehouse holds " + stored(level, b, water) + " Water arrows and " + stored(level, b, x -> x.is(Items.ARROW))
+                                    + " arrows, not 32 and 9");
+                    t.succeed();
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /** {@code Job.keptPerSlot} (private): how many of each backpack slot its next unload keeps. */
+    private static int[] keptOf(FactionNpc n) {
+        try {
+            java.lang.reflect.Method m = com.factionclash.work.Job.class.getDeclaredMethod("keptPerSlot");
+            m.setAccessible(true);
+            return (int[]) m.invoke(n.job());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The arrow a crossbow is loaded with, or empty. */
+    private static ItemStack loadOf(ItemStack crossbow) {
+        ChargedProjectiles c = crossbow.get(DataComponents.CHARGED_PROJECTILES);
+        return c == null || c.isEmpty() ? ItemStack.EMPTY : c.getItems().get(0);
+    }
+
+    /**
+     * {@code aCrossbowmanWithALoadItWillNotShootDrawsItsSidearm} (arrows.md 2.2, 3.3, 13, finding 2). A crossbowman whose
+     * crossbow is loaded with a Healing arrow, with 10 arrows and a stone sword in its backpack, fights a husk 8 blocks off
+     * (no AI, held there, kept alive) with a wall behind it: a player's crossbow is not charged again over its load, so
+     * it shoots no bolt (its 10 arrows stay), it holds its sword within 20 ticks, and the Healing load is still in the
+     * crossbow, now in its backpack, after 60.
+     */
+    @GameTest(template = "platform", timeoutTicks = 120, batch = "arrows_jammed")
+    public static void aCrossbowmanWithALoadItWillNotShootDrawsItsSidearm(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 3, 120);
+        try {
+            backstop(h, 15, 12);
+            FactionNpc x = t.npc(3, 12, NpcRole.CROSSBOWMAN);
+            ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+            crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(tipped(Potions.HEALING, 1)));
+            x.equip(crossbow);
+            GameTestBases.quiver(x, 10);
+            com.factionclash.work.Crafting.addAll(x.inventory(), new ItemStack(Items.STONE_SWORD));
+            x.inventory().setChanged();
+            Husk z = t.track(husk(h, 11, 12));
+            net.minecraft.world.phys.Vec3 at = h.absoluteVec(new net.minecraft.world.phys.Vec3(11.5, 2, 12.5));
+            x.setTarget(z);
+            long start = h.getTick();
+            t.onEachTick(() -> {
+                long now = h.getTick() - start;
+                hold(z, at, true);
+                t.assertTrue(x.getTarget() == z, "precondition: it lost its target");
+                t.assertTrue(shotsOf(h, x).isEmpty() && Quiver.count(x) == 10,
+                        "it shot over its Healing load: " + Quiver.count(x) + " of its 10 arrows left, " + shotsOf(h, x).size() + " shots");
+                if (now >= 20) {
+                    t.assertTrue(x.getMainHandItem().is(Items.STONE_SWORD), now + " ticks into the fight it holds " + x.getMainHandItem()
+                            + ", not its sword");
+                }
+                if (now >= 60) {
+                    int loaded = countIn(x.inventory(), s -> s.is(Items.CROSSBOW) && isPotion(loadOf(s), Potions.HEALING));
+                    t.assertTrue(loaded == 1, "the Healing load is not in the crossbow in its backpack");
+                    t.succeed();
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code aBowThatBreaksMidFightGivesWayToTheSidearm} (arrows.md 3.3, 13, finding 3). An archer whose bow has 1
+     * durability left, with 20 arrows and a stone sword in its backpack, fights a husk (no AI, held, kept alive) with tool
+     * wear on: its first shot breaks the bow, and within 20 ticks it holds its sword, as a player picks the sword in its
+     * hotbar, though it still has arrows.
+     */
+    @GameTest(template = "platform", timeoutTicks = 200, batch = "arrows_bowbreak")
+    public static void aBowThatBreaksMidFightGivesWayToTheSidearm(GameTestHelper h) {
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 3, 200);
+        try {
+            t.assertTrue(FCConfig.TOOL_WEAR.get(), "precondition: tool wear is off");
+            backstop(h, 15, 12);
+            FactionNpc a = t.npc(3, 12, NpcRole.ARCHER);
+            ItemStack bow = new ItemStack(Items.BOW);
+            bow.setDamageValue(bow.getMaxDamage() - 1);
+            a.equip(bow);
+            GameTestBases.quiver(a, 20);
+            com.factionclash.work.Crafting.addAll(a.inventory(), new ItemStack(Items.STONE_SWORD));
+            a.inventory().setChanged();
+            Husk z = t.track(husk(h, 11, 12));
+            net.minecraft.world.phys.Vec3 at = h.absoluteVec(new net.minecraft.world.phys.Vec3(11.5, 2, 12.5));
+            a.setTarget(z);
+            long start = h.getTick();
+            long[] brokeAt = {-1};
+            t.onEachTick(() -> {
+                long now = h.getTick();
+                hold(z, at, true);
+                boolean bowLeft = a.getMainHandItem().is(Items.BOW) || countIn(a.inventory(), s -> s.is(Items.BOW)) > 0;
+                if (brokeAt[0] < 0) {
+                    if (!bowLeft) {
+                        brokeAt[0] = now;
+                    } else {
+                        t.assertTrue(now - start < 120, "its bow did not break in 120 ticks: " + a.getMainHandItem() + ", " + a.status());
+                    }
+                    return;
+                }
+                t.assertTrue(!bowLeft && Quiver.count(a) >= 18 && a.getTarget() == z, "precondition: a bow came back, its arrows went or it lost its target");
+                if (now - brokeAt[0] >= 20) {
+                    t.assertTrue(a.getMainHandItem().is(Items.STONE_SWORD), "20 ticks after its bow broke it holds " + a.getMainHandItem()
+                            + " with " + Quiver.count(a) + " arrows and a sword in its backpack");
+                    t.succeed();
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code aBrokenSidearmGivesTheBowBack} (arrows.md 3.3, 13, finding 6). An archer with no arrows and a stone sword
+     * fights a husk (no AI, held, kept alive): it draws the sword, its bow going to its backpack. The sword breaks (the test
+     * empties its hand): it has no other sidearm, so its bow is back in its hand within 20 ticks while the husk lives.
+     * Given 16 arrows, with the husk moved 8 blocks off, it shoots it (an arrow of its own, by UUID, into a wall).
+     */
+    @GameTest(template = "platform", timeoutTicks = 400, batch = "arrows_swordbreak")
+    public static void aBrokenSidearmGivesTheBowBack(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 2, 3, 400);
+        try {
+            clearChests(level, t.base);
+            backstop(h, 17, 12);
+            FactionNpc a = t.npc(6, 12, NpcRole.ARCHER);
+            a.equip(new ItemStack(Items.BOW));
+            com.factionclash.work.Crafting.addAll(a.inventory(), new ItemStack(Items.STONE_SWORD));
+            a.inventory().setChanged();
+            guardSet(a, "arrowsSeen", 0);
+            Husk z = t.track(husk(h, 8, 12));
+            net.minecraft.world.phys.Vec3 near = h.absoluteVec(new net.minecraft.world.phys.Vec3(8.5, 2, 12.5));
+            net.minecraft.world.phys.Vec3 far = h.absoluteVec(new net.minecraft.world.phys.Vec3(14.5, 2, 12.5));
+            net.minecraft.world.phys.Vec3[] pin = {near};
+            a.setTarget(z);
+            int[] phase = {0};
+            long[] at = {h.getTick()};
+            java.util.Set<java.util.UUID> shots = new java.util.HashSet<>();
+            t.onEachTick(() -> {
+                long now = h.getTick();
+                hold(z, pin[0], true);
+                ItemStack hand = a.getMainHandItem();
+                t.assertTrue(a.getTarget() == z, "precondition: it lost its target");
+                switch (phase[0]) {
+                    case 0 -> {
+                        if (hand.is(Items.STONE_SWORD)) {
+                            t.assertTrue(countIn(a.inventory(), s -> s.is(Items.BOW)) == 1, "precondition: its bow is not in its backpack");
+                            a.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY); // the sword breaks
+                            phase[0] = 1;
+                            at[0] = now;
+                        } else {
+                            t.assertTrue(now - at[0] < 40, "with no arrows it did not draw its sword in 40 ticks: " + hand);
+                        }
+                    }
+                    case 1 -> {
+                        if (hand.getItem() instanceof net.minecraft.world.item.BowItem) {
+                            GameTestBases.quiver(a, 16);
+                            pin[0] = far;
+                            shots.addAll(shotsOf(h, a).keySet());
+                            phase[0] = 2;
+                            at[0] = now;
+                        } else {
+                            t.assertTrue(now - at[0] < 20, "20 ticks after its sword broke it holds " + hand + ", its bow in its backpack");
+                        }
+                    }
+                    case 2 -> {
+                        if (shotsOf(h, a).keySet().stream().anyMatch(u -> !shots.contains(u))) {
+                            t.succeed();
+                        } else {
+                            t.assertTrue(now - at[0] < 200, "with 16 arrows and its bow it did not shoot the husk in 200 ticks: "
+                                    + hand + ", " + a.status());
+                        }
+                    }
+                    default -> {
+                    }
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code theArchersOwnBowComesBackNotALootedOne} (arrows.md 3.3, 13, finding 8). An archer holding its sword, a plain
+     * bow (one it picked up) in its first backpack slot and its own Power III bow in slot 9, and 16 arrows: when its fight
+     * is over the Power bow comes back to its hand, and the plain one stays in the backpack. With nothing in its hand
+     * (its sword broke) and the same two bows, the Power bow too; the council's tier and the bow kept at an unload read
+     * the same one.
+     */
+    @GameTest(template = "platform", timeoutTicks = 20, batch = "arrows_ownbow")
+    public static void theArchersOwnBowComesBackNotALootedOne(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        FactionNpc a = archer(h, 3, 12);
+        a.setNoAi(true);
+        try {
+            java.util.function.Predicate<ItemStack> power = s -> s.is(Items.BOW) && s.isEnchanted();
+            for (boolean emptyHand : new boolean[]{false, true}) {
+                a.inventory().clearContent();
+                a.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, emptyHand ? ItemStack.EMPTY : new ItemStack(Items.STONE_SWORD));
+                a.inventory().setItem(0, new ItemStack(Items.BOW));
+                a.inventory().setItem(9, enchanted(level, Items.BOW, Enchantments.POWER, 3));
+                a.inventory().setItem(10, new ItemStack(Items.ARROW, 16));
+                a.inventory().setChanged();
+                a.setTarget(null);
+                String with = emptyHand ? "nothing" : "its sword";
+                h.assertTrue(Quiver.stowedWeaponSlot(a) == 9, "with " + with + " in hand its bow is read from slot " + Quiver.stowedWeaponSlot(a)
+                        + ", not its Power bow's 9");
+                Quiver.armForFight(a);
+                h.assertTrue(power.test(a.getMainHandItem()), "with " + with + " in hand and its fight over it took " + a.getMainHandItem()
+                        + ", not its Power bow");
+                h.assertTrue(a.inventory().getItem(0).is(Items.BOW) && !power.test(a.inventory().getItem(0)),
+                        "the plain bow left its slot: " + a.inventory().getItem(0));
+            }
+            h.succeed();
+        } finally {
+            a.discard();
+        }
+    }
+
+    /**
+     * {@code aDryArcherWithNoSidearmStaysHome} (arrows.md 3.3, 6.2, 13, finding 5). The storehouse holds exactly the
+     * reserve (no share for any archer) and no sword or axe. Two swordsmen, two archers with no arrow and no sidearm (the
+     * best by level), one with no arrow and an iron sword, one with 15 arrows. Each of the first two would leave the raid
+     * on its first march tick (spent), so its council does not send them: against an empty yard it sends the swordsmen and
+     * the archer with a sword, its plan's power theirs, and each of them still marches after a tick of its job on the
+     * march. An operator's raid picks the same. With one stone sword spare in the storehouse, the best of the two takes it
+     * at its stock stop and stays a pick, and the other does not.
+     */
+    @GameTest(template = "platform", timeoutTicks = 60, batch = "arrows_party2")
+    public static void aDryArcherWithNoSidearmStaysHome(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = KnowledgeGameTests.base(h, 60);
+        FactionState f = t.data.faction(KnowledgeGameTests.SIDE);
+        KnowledgeGameTests.keepRaidState(t, f);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            int reserve = FCConfig.ARROW_RESERVE.get();
+            for (int left = reserve; left > 0; left -= 64) {
+                FactionStorage.insert(level, b, new ItemStack(Items.ARROW, Math.min(64, left)));
+            }
+            int[][] at = KnowledgeGameTests.GARRISON;
+            FactionNpc s1 = soldier(t, at[0][0], at[0][1], NpcRole.SWORDSMAN, 1, Items.STONE_SWORD);
+            FactionNpc s2 = soldier(t, at[1][0], at[1][1], NpcRole.SWORDSMAN, 1, Items.STONE_SWORD);
+            FactionNpc bare = soldier(t, at[2][0], at[2][1], NpcRole.ARCHER, 9, Items.BOW);
+            FactionNpc bare2 = soldier(t, at[3][0], at[3][1], NpcRole.ARCHER, 8, Items.BOW);
+            FactionNpc iron = soldier(t, at[4][0], at[4][1], NpcRole.ARCHER, 6, Items.BOW);
+            FactionNpc fifteen = soldier(t, at[5][0], at[5][1], NpcRole.ARCHER, 2, Items.BOW);
+            com.factionclash.work.Crafting.addAll(iron.inventory(), new ItemStack(Items.IRON_SWORD));
+            iron.inventory().setChanged();
+            GameTestBases.quiver(fifteen, 15);
+            java.util.Map<FactionNpc, String> name = java.util.Map.of(s1, "s1", s2, "s2", bare, "bare", bare2, "bare2", iron, "iron",
+                    fifteen, "fifteen");
+            t.assertTrue(Logistics.storedArrows(level, b) == reserve && com.factionclash.work.GuardJob.sidearms(level, t.data, b).spare() == 0,
+                    "precondition: the storehouse holds " + Logistics.storedArrows(level, b) + " arrows and spares a sidearm");
+
+            // the war council against an empty yard
+            long now = level.getGameTime();
+            int interval = FCConfig.RAID_INTERVAL_TICKS.get();
+            t.data.startedAt = now - interval - 1;
+            f.lastRaidAt = now - interval - 1;
+            BaseState enemy = KnowledgeGameTests.enemyBase(t, KnowledgeGameTests.ENEMY, b.center.offset(0, 0, 200));
+            KnowledgeGameTests.deliverRecon(t, f, enemy, KnowledgeGameTests.counted(0, 0, now, java.util.Map.of()), now);
+            double expected = KnowledgeGameTests.power(s1) + KnowledgeGameTests.power(s2) + 1.5;
+            java.util.Set<java.util.UUID> party = java.util.Set.of(s1.getUUID(), s2.getUUID(), iron.getUUID());
+            java.util.function.Function<java.util.Collection<java.util.UUID>, String> who = us -> us.stream()
+                    .map(u -> name.entrySet().stream().filter(e -> e.getKey().getUUID().equals(u)).map(java.util.Map.Entry::getValue)
+                            .findFirst().orElse("?")).toList().toString();
+            KnowledgeGameTests.raids(t, f, now + 1);
+            var plan = com.factionclash.campaign.FactionDirector.LAST_PLAN.get(f.type);
+            t.assertTrue(f.raidTarget == enemy.id && new java.util.HashSet<>(f.raiders).equals(party),
+                    "the council should send the swordsmen and the archer with a sword (target " + f.raidTarget + ", raiders "
+                            + who.apply(f.raiders) + "): " + com.factionclash.campaign.FactionDirector.LAST_COUNCIL.get(f.type));
+            t.assertTrue(plan != null && plan.party() == 3 && near(plan.partyPower(), expected),
+                    "the council's party: " + (plan == null ? null : plan.party() + " at " + plan.partyPower()) + ", not 3 at " + expected);
+            // the first tick of each raider's march: none of them turns home
+            for (FactionNpc r : new FactionNpc[]{s1, s2, iron}) {
+                guardState(r, "RAID_TRAVEL");
+                guardSet(r, "arrowsSeen", 0);
+                jobWait(r, 0);
+                r.job().tick();
+                t.assertTrue(!guardState(r).equals("RAID_RETURN"), name.get(r) + " turned home on its first march tick");
+            }
+            t.assertTrue(new java.util.HashSet<>(f.raiders).equals(party), "the party shrank on its first march tick: " + who.apply(f.raiders));
+
+            // an operator's raid picks the same
+            f.raidTarget = -1;
+            f.raiders.clear();
+            f.lastParty.clear();
+            java.util.Map<Integer, BaseState> others = new java.util.LinkedHashMap<>();
+            t.data.bases.values().stream().filter(o -> o != b && o.faction == f.type && !o.destroyed && o.isSettlement())
+                    .forEach(o -> others.put(o.id, o));
+            String done;
+            try {
+                others.keySet().forEach(t.data.bases::remove);
+                done = com.factionclash.campaign.FactionDirector.forceRaid(level, t.data, f, enemy);
+            } finally {
+                t.data.bases.putAll(others);
+            }
+            t.assertTrue(f.raidTarget == enemy.id && new java.util.HashSet<>(f.raiders).equals(party),
+                    "the operator's raid should pick as the council does: " + done + " " + who.apply(f.raiders));
+            f.raidTarget = -1;
+            f.raiders.clear();
+            f.lastParty.clear();
+
+            // one stone sword to spare: the best dry archer with none takes it at its stock stop; the other stays home
+            FactionStorage.insert(level, b, new ItemStack(Items.STONE_SWORD));
+            var p = com.factionclash.campaign.FactionDirector.party(level, b, java.util.List.of(s1, s2, bare, bare2, iron, fifteen));
+            t.assertTrue(p.picks().equals(java.util.List.of(s1, s2, bare, iron, fifteen)),
+                    "with one sword to spare the picks are " + names(p.picks(), name));
+            t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code aDryRunIsForgottenOnceItHasArrows} (arrows.md 3.3, 13, finding 7). An archer with no arrows that saw 10 in
+     * its storehouse (since taken) fights a husk (no AI, held 10 blocks off, kept alive) 22.6 blocks from the stand: it
+     * runs there, finds none, and notes 0. The storehouse then gets 100 arrows and it sees them (as its next regular visit
+     * would), and it is given 5 arrows: it has arrows for that husk again, so the dry run is forgotten. Its arrows gone
+     * again (taken from it) with the same husk alive, it runs to the storehouse again.
+     */
+    @GameTest(template = "platform", timeoutTicks = 800, batch = "arrows_resupply2")
+    public static void aDryRunIsForgottenOnceItHasArrows(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 16, 800);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            backstop(h, 11, 12);
+            FactionNpc a = t.npc(20, 20, NpcRole.ARCHER);
+            a.equip(new ItemStack(Items.BOW));
+            guardState(a, "PATROL");
+            guardSet(a, "lastStorage", level.getGameTime());
+            guardSet(a, "arrowsSeen", 10);
+            Husk z = t.track(husk(h, 14, 12));
+            a.setTarget(z);
+            net.minecraft.world.phys.Vec3 home = h.absoluteVec(new net.minecraft.world.phys.Vec3(20.5, 2, 20.5));
+            net.minecraft.world.phys.Vec3 far = h.absoluteVec(new net.minecraft.world.phys.Vec3(14.5, 2, 12.5));
+            int[] phase = {0};
+            long[] at = {h.getTick()};
+            t.onEachTick(() -> {
+                long now = h.getTick();
+                hold(z, far, true);
+                int runs = resupply(a).runs();
+                t.assertTrue(a.getTarget() == z, "precondition: it lost its target");
+                switch (phase[0]) {
+                    case 0 -> {
+                        if (runs == 1 && !resupplying(a)) {
+                            t.assertTrue(arrowsSeen(a) == 0 && Quiver.count(a) == 0, "precondition: its run found " + arrowsSeen(a)
+                                    + " arrows, it carries " + Quiver.count(a));
+                            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 64));
+                            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 36));
+                            guardSet(a, "arrowsSeen", 100);
+                            place(a, home);
+                            GameTestBases.quiver(a, 5);
+                            phase[0] = 1;
+                            at[0] = now;
+                        } else {
+                            t.assertTrue(now - at[0] < 300 && runs <= 1, "its first run: " + runs + " runs in " + (now - at[0]) + " ticks, " + a.status());
+                        }
+                    }
+                    case 1 -> {
+                        if (now - at[0] >= 6) {
+                            // its arrows gone again, the same husk alive
+                            for (int i = 0; i < a.inventory().getContainerSize(); i++) {
+                                if (Quiver.isArrow(a.inventory().getItem(i))) {
+                                    a.inventory().setItem(i, ItemStack.EMPTY);
+                                }
+                            }
+                            a.inventory().setChanged();
+                            place(a, home);
+                            phase[0] = 2;
+                            at[0] = now;
+                        }
+                    }
+                    case 2 -> {
+                        if (runs == 2) {
+                            t.succeed();
+                        } else {
+                            t.assertTrue(runs == 1, "it ran " + runs + " times");
+                            t.assertTrue(now - at[0] < 60, "dry again with 100 arrows seen in its storehouse, it did not run there for the husk"
+                                    + " its last run came back dry from (" + a.status() + ", saw " + arrowsSeen(a) + ")");
+                        }
+                    }
+                    default -> {
+                    }
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code theShortageLineSaysWhatTheBaseCanDo} (arrows.md 6.10, 13, finding 4). The shortage line names what the
+     * blacksmith and the trader can do, not only that they are there. A blacksmith with no feathers, flint or gravel
+     * stored: it has none to fletch with; with feathers only, no flint or gravel; with gravel too, it fletches (it digs
+     * flint); with flint and no feathers, no feathers. A trader with no trading village reported within its range: it knows
+     * none (a village 400 blocks off is not one); with one 100 blocks off and nothing stored to sell or pay with, it has
+     * nothing to pay with; with emeralds, it buys.
+     */
+    @GameTest(template = "platform", timeoutTicks = 40, batch = "arrows_shortage")
+    public static void theShortageLineSaysWhatTheBaseCanDo(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 8, 40);
+        FactionState f = t.data.faction(SIDE);
+        java.util.List<com.factionclash.campaign.Report> knew = new java.util.ArrayList<>(f.knowledge);
+        t.onCleanup(() -> {
+            f.knowledge.clear();
+            f.knowledge.addAll(knew);
+        });
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            f.knowledge.removeIf(r -> r.kind == com.factionclash.campaign.Report.Kind.VILLAGE);
+            FactionNpc smith = t.npc(6, 6, NpcRole.BLACKSMITH);
+            smith.setNoAi(true);
+            String line = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(line.endsWith(") - the blacksmith has no feathers and no flint or gravel to fletch with"), "with nothing stored: " + line);
+            FactionStorage.insert(level, b, new ItemStack(Items.FEATHER, 4));
+            line = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(line.endsWith(") - the blacksmith has no flint or gravel to fletch with"), "with feathers only: " + line);
+            FactionStorage.insert(level, b, new ItemStack(Items.GRAVEL, 4));
+            line = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(line.endsWith(") - the blacksmith fletches"), "with feathers and gravel: " + line);
+            clearChests(level, b);
+            FactionStorage.insert(level, b, new ItemStack(Items.FLINT, 4));
+            line = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(line.endsWith(") - the blacksmith has no feathers to fletch with"), "with flint only: " + line);
+            FactionStorage.insert(level, b, new ItemStack(Items.FEATHER, 4));
+
+            FactionNpc trader = t.npc(4, 6, NpcRole.TRADER);
+            trader.setNoAi(true);
+            line = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(line.endsWith(") - the blacksmith fletches, the trader knows no village to buy from"), "with no village known: " + line);
+            long now = level.getGameTime();
+            f.addReport(new com.factionclash.campaign.Report(com.factionclash.campaign.Report.Kind.VILLAGE, b.center.offset(400, 0, 0),
+                    now, null, 5, "test village far"));
+            line = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(line.endsWith(", the trader knows no village to buy from"), "with a village 400 blocks off: " + line);
+            f.addReport(new com.factionclash.campaign.Report(com.factionclash.campaign.Report.Kind.VILLAGE, b.center.offset(100, 0, 0),
+                    now, null, 5, "test village near"));
+            line = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(line.endsWith(", the trader has nothing to pay with"), "with a village and nothing to pay with: " + line);
+            FactionStorage.insert(level, b, new ItemStack(Items.EMERALD, 5));
+            line = Logistics.arrowShortage(level, t.data, b);
+            t.assertTrue(line.endsWith(") - the blacksmith fletches, the trader buys"), "with a village and emeralds: " + line);
             t.succeed();
         } catch (RuntimeException | Error e) {
             t.cleanup();

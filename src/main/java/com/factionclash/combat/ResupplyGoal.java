@@ -38,7 +38,11 @@ public class ResupplyGoal extends Goal {
     private final FactionNpc npc;
     private long started, nextTry;
     private boolean done;
-    /** The target its last run came back from still unable to shoot: it does not run again for it. */
+    /**
+     * The target its last run came back from still unable to shoot: it does not run again for it while it has nothing to
+     * shoot at it. Forgotten once it has an arrow for that target again (arrows.md 13, finding 7), so a later fight with
+     * the same player, after the storehouse is refilled, gets its runs.
+     */
     private UUID dryAt;
     /** The runs it has started since it was loaded (the GameTests count them). */
     private int runs;
@@ -58,7 +62,13 @@ public class ResupplyGoal extends Goal {
             return false;
         }
         LivingEntity t = npc.getTarget();
-        if (t == null || !t.isAlive() || t.getUUID().equals(dryAt)) {
+        if (t == null || !t.isAlive()) {
+            return false;
+        }
+        if (dryAt != null && Quiver.has(npc, t)) {
+            dryAt = null; // arrows for it again: a later run may find the storehouse refilled
+        }
+        if (t.getUUID().equals(dryAt)) {
             return false;
         }
         return g.wantsResupply(t);

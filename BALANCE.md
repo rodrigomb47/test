@@ -513,7 +513,12 @@ woodcutters fell the natural trees around the base, replant them, and keep a gro
   would take at its stock stop: the storehouse's arrows above `war.arrowReserve` handed out in pick order, up to its
   raid quiver each. The pick: level, then armour, then the ranged soldiers short of 16 after the others (each group in
   its order). The operator's raid picks and counts the same way. What anyone else reads (an enemy's scout, the
-  sightings, the garrison's own `soldierPower`) is still the held weapon.
+  sightings, the garrison's own `soldierPower`) is still the held weapon. Since the review of 2026-12-03
+  (`docs/design/arrows.md` 13): a pick with no arrow it can shoot (none, no bow, or a crossbow load it would not shoot)
+  and no sidearm is left out, since it would leave the raid on its first march; the storehouse's spare sidearms go
+  first, in pick order, to the ranged picks with none, which take them at their stock stop. The council plans its party
+  from the soldiers fit to march by the same size rule, and with none it does not raid; the operator's raid sends
+  those fit.
   Since the review of the knowledge review (2026-11-19, PROPOSED `Intel.twoThirds` and `Intel.threeToTwo`): two thirds
   of the defence counted in **whole soldiers** of its mean power (floor; the party is what a garrison of that size sends,
   the council's own rounding), the counter-attack's 3/2 to the **nearest** whole soldier, strengths within **0.01** of a
@@ -788,8 +793,10 @@ the lair energy round. All values PROPOSED except the owner's 512.
   neutral effects only; `Quiver.shootable`), not a tipped arrow with a beneficial effect. Sampled each minute as the logistics ledger's "Arrows"; its shortage line comes on below **128** and goes
   off only from **192**.
 * The quiver (T3): `war.quiverArrows` **48** (8-64) at home; `war.raidQuiverArrows` **64** (16-128) while drafted;
-  a weapon that spares plain arrows (vanilla's `processAmmoUse`: Infinity) keeps **1** plain arrow and any special
-  ones it holds. A ranged soldier keeps its quiver when it unloads, across every arrow item together, special stacks
+  a weapon that spares plain arrows (vanilla's `processAmmoUse`: Infinity) keeps **1** arrow it shoots for nothing
+  (`minecraft:arrow`: vanilla's Infinity spares no tipped arrow, not even one with no effect; since the review of
+  2026-12-03) and every arrow it pays for (special ones, tipped ones with no effect). A ranged soldier keeps its
+  quiver when it unloads, across every arrow item together, special stacks
   first; arrows above it and any tipped arrow with a beneficial effect go to the storehouse. A hero's bound kit arrow
   is its quiver: it keeps no other.
 * Restock (T3): at every storehouse visit (every 6000 ticks on patrol) and at the stop of the march home from a raid,
@@ -815,7 +822,9 @@ the lair energy round. All values PROPOSED except the owner's 512.
   enemy stands within **4** blocks (any it would fight, seen or not: it would be cut down turning its back). At the
   stand it tops up as at a visit (the raid quiver above the reserve while drafted) and takes a sidearm if it has none,
   then goes back to its target; its target stays its own while it runs. A run that brought back nothing it would
-  shoot at that target (the storehouse empty, or only arrows that would heal it) is not made again for that target.
+  shoot at that target (the storehouse empty, or only arrows that would heal it) is not made again for that target
+  until it has an arrow for it again (since the review of 2026-12-03). A crossbow loaded with what it would not shoot
+  makes no run: arrows from the storehouse cannot be shot over that load.
   PROPOSED: a run that has not reached the stand in **600** ticks, or finds no way there, is not tried again for
   **200** ticks.
 * A sidearm (T7): an archer or crossbowman (not a hero with a kit arrow) with no sword or axe takes one at its
@@ -827,14 +836,23 @@ the lair energy round. All values PROPOSED except the owner's 512.
   and the bow in its backpack, from its own tick (not its job, which the fight pauses), and takes the bow back when the
   fight is over or when it has an arrow it would shoot at its target and no enemy stands within its kite distance
   (**6**). With no sidearm it fights with its bow in hand. The blacksmith counts a bow in its backpack as its own.
+  Since the review of 2026-12-03: with nothing in its hand in a fight (its bow or its sidearm broke) it takes up its bow
+  when it has an arrow for its target and no enemy within its kite distance, or no sidearm, else its sidearm; the bow
+  it takes back is the best one in its backpack (tier, then enchantments, less when worn); and a crossbow loaded with
+  what it would not shoot at its target counts as having no arrow.
 * A spent raider (T7): a drafted archer or crossbowman on the march with no arrow it would shoot and no sidearm leaves
-  the raid and goes home. One with a sidearm marches on.
+  the raid and goes home. One with a sidearm marches on. Since the review of 2026-12-03, an arrow counts only with a bow
+  or crossbow to shoot it (and not over a crossbow load it would not shoot), and the council does not draft such a
+  soldier.
 * The blacksmith fletches (T9): while the base's arrows (storehouse + quivers at home) are below the target, its plan
   holds "arrows for the archers": crafts of 4 arrows (1 flint, 1 stick, 1 feather each, vanilla's recipe) for what is
   missing, rounded up, at most **16** crafts (64 arrows) a plan and no more than the flint, feathers and sticks stored
   (planks and logs count as sticks). The order comes after the bows; while the base's arrows shortage is on (below
   128, until 192) it comes ahead of the soldiers' swords and armour. Each arrow crafted counts in the faction's
-  `arrowStats.crafted`, and the shortage line adds "- the blacksmith fletches" while the base has a living blacksmith.
+  `arrowStats.crafted`, and the shortage line adds "- the blacksmith fletches" while the base has a living blacksmith
+  with feathers and flint, or gravel to dig flint from, stored; otherwise it names what is missing ("the blacksmith has
+  no feathers to fletch with", "... no flint or gravel ...", "... no feathers and no flint or gravel ..."; since the
+  review of 2026-12-03).
   Two orders of one plan that use the same input (sticks for arrows and for a sword) each get their share of it.
 * Flint (T9): with nothing to craft, no anvil repair and the arrows below the target, a blacksmith with more feathers
   than flint stored and gravel stored takes min(**16**, feathers - flint, gravel) gravel and a spare shovel to the
@@ -859,7 +877,11 @@ the lair energy round. All values PROPOSED except the owner's 512.
   It spends the budget whatever the storehouse holds by then: from the village it cannot see home. While the budget
   is above 0 it packs no flint or feathers (they stay for the blacksmith); at or above the target it sells those
   above 32 each, as before. Each arrow bought counts in `arrowStats.bought`, and the shortage line adds "the trader
-  buys" while the base has a living trader ("- the blacksmith fletches, the trader buys" with both).
+  buys" while the base has a living trader ("- the blacksmith fletches, the trader buys" with both) that knows a
+  trading village within its range (**320**) and has something to pay with: emeralds stored, **8** or more of a good
+  it sells above what the base keeps (never flint or feathers, no food while rationing), or a trip already under way.
+  Otherwise it says "the trader knows no village to buy from" or "the trader has nothing to pay with" (since the review
+  of 2026-12-03).
 * Feathers (T10): the starting pen gets **2** chickens (a breeding pair) beside its 2 cows and 2 pigs; a standing
   settlement of an older save whose pen holds no chicken gets the pair once, on the director's pass
   (`BaseBuilder.starterChickens`, `BaseState.chickensGranted`, saved; a pen that keeps one already only gets the flag).
@@ -877,9 +899,12 @@ the lair energy round. All values PROPOSED except the owner's 512.
   fights in melee with its bow in hand.
 * One arrow a shot (T4): a bow's shot takes its arrow at the release, a crossbow's when its charge completes (it fires
   on that tick). What a shot costs is vanilla's rule for any shooter (`ProjectileWeaponItem.useAmmo`:
-  `EnchantmentHelper.processAmmoUse`, NeoForge's `ArrowItem.isInfinite`), so Infinity spares plain arrows only. A
-  crossbow already loaded (stored charged) fires its load first, at once, taking nothing from the backpack; a load it
-  would not shoot at its target stays in the crossbow. A shot that used an arrow is `ALLOWED` (anyone may pick it up,
+  `EnchantmentHelper.processAmmoUse`, NeoForge's `ArrowItem.isInfinite`), so Infinity spares plain arrows only
+  (`minecraft:arrow`; a tipped arrow, even one with no effect, costs one). A crossbow already loaded (stored charged)
+  fires its load first, at once, taking nothing from the backpack; a load it would not shoot at its target stays in the
+  crossbow and, since the review of 2026-12-03, blocks it, as a player's crossbow cannot be charged over its load: no
+  shot goes over it, and the crossbowman draws its sidearm. A shot that used an arrow is `ALLOWED` (anyone may pick
+  it up,
   as a player's shot); a free shot (Infinity, a hero's kit arrow) is `CREATIVE_ONLY`, as vanilla marks it. The faction
   counts the arrows taken (`arrowStats` fired) and each time an archer's shot takes its last arrow (ran dry).
 * Pickup by touch (T5): every faction NPC (workers, soldiers, heroes), every **10** ticks from its own tick (not its

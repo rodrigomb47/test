@@ -27,8 +27,8 @@
   plan with its reserve, the sightings, the spyglass, the operators' tools; its as-built notes are 3.8 and 5.7 to 5.10.
 
 - `arrows.md`: archers use arrows up and starting bases hold plenty (designed 2026-11-25, the owner's answers of
-  2026-11-26 in section 10; built 2026-12-02 and 2026-12-03 in tasks T1 to T12, its as-built notes in 11.1; the live
-  check, T13, comes with the lair energy round).
+  2026-11-26 in section 10; built 2026-12-02 and 2026-12-03 in tasks T1 to T12, its as-built notes in 11.1; reviewed
+  2026-12-03, its findings and fixes in section 13; the live check, T13, comes with the lair energy round).
 
 - `lair_energy.md`: the Hollow's energy (designed 2026-11-25, not built yet): lairs that gather energy and spend it on
   nests, more monsters and a wider sense of settlements; tasks T1 to T9.

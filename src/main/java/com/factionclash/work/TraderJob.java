@@ -231,9 +231,17 @@ public class TraderJob extends Job {
 
     /** The nearest village within reach where the scouts saw villagers with trades (an abandoned one is no use). */
     private Report nearestVillage(BaseState b) {
+        return nearestVillage(data().faction(npc.getFaction()), b);
+    }
+
+    /**
+     * The nearest village within {@link #TRADE_RANGE} of {@code b} where {@code f}'s scouts saw villagers with trades, by
+     * its own reports only; null with none. One definition for the trader and the arrows shortage line (arrows.md 6.10).
+     */
+    public static Report nearestVillage(com.factionclash.campaign.FactionState f, BaseState b) {
         Report best = null;
         double bestD = (double) TRADE_RANGE * TRADE_RANGE;
-        for (Report r : data().faction(npc.getFaction()).knowledge) {
+        for (Report r : f.knowledge) {
             if (r.tradingVillage()) {
                 double d = r.pos.distSqr(b.center);
                 if (d < bestD) {
@@ -243,6 +251,30 @@ public class TraderJob extends Job {
             }
         }
         return best;
+    }
+
+    /**
+     * Whether a trip from {@code b} would have something to pay a fletcher with (the arrows shortage line, arrows.md 6.10
+     * and 13, finding 4): emeralds stored, or goods it sells for them ({@link #SELL}: 8 or more above what the base keeps,
+     * as {@link #packForTrip} packs them; no flint or feathers, which stay for the blacksmith while the base is short of
+     * arrows; no food while rationing). What a village buys is only known on the trip, so any good it sells counts.
+     */
+    public static boolean canPay(net.minecraft.server.level.ServerLevel level, BaseState b) {
+        if (FactionStorage.count(level, b, s -> s.is(Items.EMERALD)) > 0) {
+            return true;
+        }
+        boolean rationing = Logistics.rationing(b);
+        for (Map.Entry<Item, Integer> e : SELL.entrySet()) {
+            Item item = e.getKey();
+            if (item == Items.FLINT || item == Items.FEATHER
+                    || rationing && item.components().has(net.minecraft.core.component.DataComponents.FOOD)) {
+                continue;
+            }
+            if (FactionStorage.count(level, b, s -> s.is(item)) - e.getValue() >= 8) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void travel() {

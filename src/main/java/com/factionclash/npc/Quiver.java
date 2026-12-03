@@ -143,21 +143,80 @@ public final class Quiver {
     }
 
     /**
-     * Whether it has an arrow it would shoot at this target (arrows.md 2.2): its kit arrow, an arrow its crossbow is
-     * already loaded with ({@link #loaded}), or a backpack arrow that would not help the target ({@code null}: any
-     * target, so any arrow that is not {@link ArrowRules.Kind#NEVER}).
+     * An arrow its ranged weapon ({@link #rangedWeapon}) shoots for nothing: a shot of it costs 0 by vanilla's rule
+     * ({@link #cost}). Vanilla's Infinity spares only the item {@code minecraft:arrow} ({@code infinity.json} matches that
+     * item), so a tipped arrow with no effect (Water, Mundane: {@link ArrowRules.Kind#PLAIN}) is paid for like any other,
+     * and a player with the same bow keeps a real arrow, not that one (the review of 2026-12-03, finding 1).
+     */
+    public static boolean free(FactionNpc npc, ItemStack s) {
+        if (!shootable(s) || !(npc.level() instanceof ServerLevel)) {
+            return false;
+        }
+        ItemStack weapon = rangedWeapon(npc);
+        return !weapon.isEmpty() && cost(npc, weapon, s) == 0;
+    }
+
+    /** The backpack's arrows its ranged weapon shoots for nothing ({@link #free}): what an Infinity bow's quiver counts. */
+    public static int freeCount(FactionNpc npc) {
+        int n = 0;
+        for (int i = 0; i < npc.inventory().getContainerSize(); i++) {
+            ItemStack s = npc.inventory().getItem(i);
+            if (free(npc, s)) {
+                n += s.getCount();
+            }
+        }
+        return n;
+    }
+
+    /**
+     * Whether it has an arrow it would shoot at this target (arrows.md 2.2): its kit arrow, or a backpack arrow that
+     * would not help the target ({@code null}: any target, so any arrow that is not {@link ArrowRules.Kind#NEVER}). A
+     * crossbow already loaded ({@code CHARGED_PROJECTILES}) shoots its load and nothing else, as a player's does (it
+     * cannot be charged again over a load): it has an arrow when it would shoot that load at this target, and none with a
+     * load it would not ({@link #loadBlocks}: a Healing arrow, a firework), whatever its backpack holds (the review of
+     * 2026-12-03, finding 2). The crossbow read is its ranged weapon in its hand or waiting in its backpack
+     * ({@link #rangedWeapon}). Whether it has a bow or crossbow to shoot with is {@link #canShoot}.
      */
     public static boolean has(FactionNpc npc, LivingEntity target) {
-        if (hasKitArrow(npc) || loaded(npc, target)) {
-            return true;
+        ItemStack weapon = rangedWeapon(npc);
+        if (charged(weapon)) {
+            return !load(weapon, target).isEmpty();
         }
-        return best(npc, target) >= 0;
+        return hasKitArrow(npc) || best(npc, target) >= 0;
+    }
+
+    /**
+     * Whether it can shoot this target now or once its bow is back in its hand: a hero's kit arrow, or a bow or crossbow
+     * of its role in its hand or its backpack ({@link #rangedWeapon}) and an arrow for it ({@link #has}). A ranged soldier
+     * whose bow broke has arrows and nothing to shoot them with (the review of 2026-12-03, findings 3 and 6).
+     */
+    public static boolean canShoot(FactionNpc npc, LivingEntity target) {
+        return hasKitArrow(npc) || !rangedWeapon(npc).isEmpty() && has(npc, target);
+    }
+
+    /** Whether this is a crossbow already loaded ({@code CHARGED_PROJECTILES} not empty). */
+    private static boolean charged(ItemStack weapon) {
+        if (!(weapon.getItem() instanceof CrossbowItem)) {
+            return false;
+        }
+        ChargedProjectiles charged = weapon.get(DataComponents.CHARGED_PROJECTILES);
+        return charged != null && !charged.isEmpty();
+    }
+
+    /**
+     * Whether this crossbow holds a load it would not shoot at this target (a firework, a tipped arrow that would help
+     * it): a player's crossbow fires what it holds when used and cannot be charged over it, so until that load goes the
+     * crossbow shoots nothing at this target (the review of 2026-12-03, finding 2).
+     */
+    public static boolean loadBlocks(ItemStack weapon, LivingEntity target) {
+        return charged(weapon) && load(weapon, target).isEmpty();
     }
 
     /**
      * The arrow a crossbow is already loaded with ({@code CHARGED_PROJECTILES}: a crossbow stored charged, say), as one
      * shot, when it would shoot it at this target; empty otherwise. A load it would not shoot at this target (a
-     * firework, a tipped arrow that would help it) stays in the crossbow, and the shot comes from the backpack.
+     * firework, a tipped arrow that would help it) stays in the crossbow, and nothing is shot over it
+     * ({@link #loadBlocks}).
      */
     private static ItemStack load(ItemStack weapon, LivingEntity target) {
         if (!(weapon.getItem() instanceof CrossbowItem)) {
@@ -193,7 +252,8 @@ public final class Quiver {
      * The arrow for one shot at this target, or empty with none to shoot (arrows.md 2.2), used up as a player's would be:
      * <ol>
      *   <li>a crossbow already loaded fires its load first and takes nothing from the backpack, as vanilla does; the
-     *       crossbow is then empty;</li>
+     *       crossbow is then empty. With a load it would not shoot at this target it shoots nothing: a player's crossbow
+     *       is not charged over its load ({@link #loadBlocks});</li>
      *   <li>a hero's bound kit arrow is never used up: the shot is a copy without the kit mark, marked intangible (its
      *       arrow cannot be picked up, so a kit is no source of arrows);</li>
      *   <li>else the first backpack arrow by draw order (special before plain; never one that would help the target),
@@ -206,6 +266,9 @@ public final class Quiver {
         if (!loaded.isEmpty()) {
             weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
             return loaded;
+        }
+        if (charged(weapon)) {
+            return ItemStack.EMPTY;
         }
         if (hasKitArrow(npc)) {
             return intangible(HeroKit.unmark(npc.ammo().copyWithCount(1)));
@@ -251,16 +314,13 @@ public final class Quiver {
     }
 
     /**
-     * Whether its weapon spares plain arrows: a plain arrow's shot costs nothing ({@link #cost}, vanilla's rule for a
-     * player's shot: Infinity). Such an archer keeps 1 plain arrow, not a quiver (arrows.md 3.1). Its weapon is the one
-     * in its hand, or its bow waiting in its backpack while it fights with its sidearm (task T7).
+     * Whether its weapon spares plain arrows: a shot of a plain {@code minecraft:arrow} costs nothing ({@link #cost},
+     * vanilla's rule for a player's shot: Infinity). Such an archer keeps 1 arrow its weapon shoots for nothing
+     * ({@link #free}), not a quiver (arrows.md 3.1). Its weapon is its ranged weapon ({@link #rangedWeapon}): the one in
+     * its hand, or its bow waiting in its backpack while it fights with its sidearm (task T7).
      */
     public static boolean freePlain(FactionNpc npc) {
-        ItemStack weapon = npc.getMainHandItem();
-        if (isSidearm(weapon)) {
-            int slot = stowedWeaponSlot(npc);
-            weapon = slot < 0 ? weapon : npc.inventory().getItem(slot);
-        }
+        ItemStack weapon = rangedWeapon(npc);
         if (weapon.isEmpty() || !(npc.level() instanceof ServerLevel)) {
             return false;
         }
@@ -298,18 +358,44 @@ public final class Quiver {
         return isSidearm(npc.getMainHandItem()) || sidearmSlot(npc) >= 0;
     }
 
-    /** The backpack slot of its role's weapon (an archer's bow, a crossbowman's crossbow) waiting there, or -1. */
+    /**
+     * The backpack slot of its role's weapon (an archer's bow, a crossbowman's crossbow) waiting there, or -1: the best
+     * one ({@code Job.gearScore}: material, then enchantments; a worn one counts less), the first of equals. Its own bow
+     * comes back to its hand, not a worse one it picked up on a raid (the review of 2026-12-03, finding 8).
+     */
     public static int stowedWeaponSlot(FactionNpc npc) {
         ToolKind kind = npc.getRole().tool;
         if (kind != ToolKind.BOW && kind != ToolKind.CROSSBOW) {
             return -1;
         }
+        int best = -1, bestScore = Integer.MIN_VALUE;
         for (int i = 0; i < npc.inventory().getContainerSize(); i++) {
-            if (kind.matches(npc.inventory().getItem(i))) {
-                return i;
+            ItemStack s = npc.inventory().getItem(i);
+            if (kind.matches(s)) {
+                int score = com.factionclash.work.Job.gearScore(s, ToolKind.tierOf(s));
+                if (score > bestScore) {
+                    best = i;
+                    bestScore = score;
+                }
             }
         }
-        return -1;
+        return best;
+    }
+
+    /**
+     * Its role's bow or crossbow: the one in its hand, else the best one waiting in its backpack
+     * ({@link #stowedWeaponSlot}); empty with none (its bow broke, or it is not a ranged role). The stack itself.
+     */
+    public static ItemStack rangedWeapon(FactionNpc npc) {
+        ToolKind kind = npc.getRole().tool;
+        if (kind != ToolKind.BOW && kind != ToolKind.CROSSBOW) {
+            return ItemStack.EMPTY;
+        }
+        if (kind.matches(npc.getMainHandItem())) {
+            return npc.getMainHandItem();
+        }
+        int slot = stowedWeaponSlot(npc);
+        return slot < 0 ? ItemStack.EMPTY : npc.inventory().getItem(slot);
     }
 
     /**
@@ -344,11 +430,14 @@ public final class Quiver {
      * Its sidearm and its bow change hands as its arrows run out and come back (arrows.md 3.3, task T7), as a player
      * switches hotbar slots. Run from {@code FactionNpc}'s tick, since its job is paused while it fights. A ranged
      * soldier (not a hero with its bound kit arrow, which never runs out) with a live target, its bow or crossbow in hand
-     * (or nothing: its bow broke) and no arrow it can shoot at that target ({@link #has}) takes its best sidearm from its
-     * backpack into its hand, the bow going into that slot; the melee goal then fights. It takes the bow back when the
-     * fight is over (no live target), or when it has an arrow it can shoot at its target again and no enemy stands
-     * within its kite distance. With no sidearm it keeps its bow in hand and fights with its fists, as before. Returns
-     * whether it swapped.
+     * and no arrow it can shoot at that target ({@link #has}) takes its best sidearm from its backpack into its hand, the
+     * bow going into that slot; the melee goal then fights. It takes its best bow back ({@link #stowedWeaponSlot}) when
+     * the fight is over (no live target), or when it has an arrow it can shoot at its target again and no enemy stands
+     * within its kite distance. With no sidearm it keeps its bow in hand and fights with its fists, as before. With
+     * nothing in its hand (its bow or its sidearm broke: tool wear) it takes up what it would fight with, as a player
+     * picks another hotbar slot: its bow when it has an arrow for it and no enemy within its kite distance (or no sidearm),
+     * else its sidearm, else its bow; with no fight, its bow (the review of 2026-12-03, findings 3 and 6). Returns whether
+     * it swapped.
      */
     public static boolean armForFight(FactionNpc npc) {
         if (!npc.rangedFighter() || hasKitArrow(npc)) {
@@ -357,7 +446,24 @@ public final class Quiver {
         LivingEntity t = npc.getTarget();
         boolean fighting = t != null && t.isAlive();
         ItemStack hand = npc.getMainHandItem();
-        if (fighting && (hand.isEmpty() || npc.getRole().tool.matches(hand)) && !has(npc, t)) {
+        int bow = stowedWeaponSlot(npc);
+        if (hand.isEmpty()) {
+            int side = sidearmSlot(npc);
+            int slot;
+            if (!fighting) {
+                slot = bow;
+            } else if (bow >= 0 && has(npc, t) && (side < 0 || !enemyWithin(npc, npc.kiteDistance()))) {
+                slot = bow;
+            } else {
+                slot = side >= 0 ? side : bow;
+            }
+            if (slot < 0) {
+                return false;
+            }
+            swapHand(npc, slot);
+            return true;
+        }
+        if (fighting && npc.getRole().tool.matches(hand) && !has(npc, t)) {
             int slot = sidearmSlot(npc);
             if (slot < 0) {
                 return false;
@@ -365,12 +471,9 @@ public final class Quiver {
             swapHand(npc, slot);
             return true;
         }
-        if (isSidearm(hand)) {
-            int slot = stowedWeaponSlot(npc);
-            if (slot >= 0 && (!fighting || has(npc, t) && !enemyWithin(npc, npc.kiteDistance()))) {
-                swapHand(npc, slot);
-                return true;
-            }
+        if (isSidearm(hand) && bow >= 0 && (!fighting || has(npc, t) && !enemyWithin(npc, npc.kiteDistance()))) {
+            swapHand(npc, bow);
+            return true;
         }
         return false;
     }

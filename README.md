@@ -190,7 +190,9 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   stone sword): so a party goes against as many soldiers counted as it sends, in the same gear. Its own archers count
   by the weapon they would fight with: one that would march with fewer than 16 arrows (what it carries plus its share
   of the storehouse above the 64 kept at home, handed out in pick order so no two count the same arrows) counts its
-  sidearm, or its fists, and is picked after the others; an enemy's scout still sees the bow in its hand. Enemy soldiers seen
+  sidearm, or its fists, and is picked after the others; one with no arrow it can shoot and no sidearm is not sent at
+  all (it would turn home on its first march) unless the storehouse has a spare sword or axe for it to take at its
+  stop; an enemy's scout still sees the bow in its hand. Enemy soldiers seen
   falling at our walls lower nothing; they send a scout to the striker's base once the fight is over, and a **counter-
   attack** may go sooner, at 3 to 2 on what that scout counted (only after the faction's first raid: before it the first
   war's gate ends the interval too, and the scout is sent half a day before it like any other). Lairs are watched from
@@ -245,8 +247,10 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   at once when fewer than 16 are left and the storehouse had some when last seen. With no arrow they would shoot at
   their target they cannot shoot, and they never shoot an arrow that would help it (a tipped arrow with a beneficial
   effect, or Harming at the undead); special arrows go first. Each shot uses one arrow up, as a player's does: a
-  crossbow takes its arrow when the charge completes, a crossbow that is already loaded fires its load first, and
-  Infinity spares plain arrows only. Anyone can pick up a shot that used an arrow up; a free shot (Infinity's) cannot
+  crossbow takes its arrow when the charge completes, a crossbow that is already loaded fires its load first (a load it
+  would not shoot at its target, such as a Healing arrow, blocks it, as a player cannot charge a crossbow over its
+  load), and Infinity spares plain arrows only (a tipped arrow, even one with no effect, costs one). Anyone can pick
+  up a shot that used an arrow up; a free shot (Infinity's) cannot
   be picked up. Bow and crossbow heroes keep their bound kit arrow, never used up, and their shots cannot be picked
   up. Every faction member (workers, soldiers, heroes) picks up the arrows it walks over, as a player does: an arrow
   in the ground, done shaking, that anyone may pick up (its own shots, other NPCs', players'), never a skeleton's
@@ -256,10 +260,13 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   can see within 12 blocks, nearest first, never one behind a wall, for at most 600 ticks, once a fight. Out of
   arrows in a fight, an archer within 32 blocks of its storehouse with no enemy within 4 blocks runs there for more
   and back to its target (not when the storehouse was empty when it last looked, and not twice for a target its run
-  found nothing for). Otherwise it fights with a sidearm: a sword or an axe it takes from the storehouse when one is
+  found nothing for until it has arrows for it again). Otherwise it fights with a sidearm: a sword or an axe it takes
+  from the storehouse when one is
   spare (never one a swordsman, scout, woodcutter or other sword or axe user at home is without), drawn while it has
-  nothing to shoot and put away for its bow after the fight, or once it has arrows and no enemy within 6 blocks. A
-  raider with neither arrows nor a sidearm leaves the raid and goes home. The blacksmith fletches (a flint, a feather
+  nothing to shoot and put away for its bow after the fight, or once it has arrows and no enemy within 6 blocks. A bow
+  or sidearm that breaks in a fight leaves its hand empty, and it takes up the other, as a player picks another hotbar
+  slot; the bow it takes back is its best one. A raider with neither arrows nor a sidearm leaves the raid and goes
+  home. The blacksmith fletches (a flint, a feather
   and a stick make 4 arrows, at most 16 crafts an order) while the base's arrows are under its target
   (`war.arrowTarget`, 256, never under a full ranged garrison's quivers plus one), ahead of swords while arrows run
   short; it digs the flint the feathers need out of the storehouse's gravel beside its workshop stand, with a stored
@@ -582,7 +589,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1198 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
+* `./gradlew test` — 1199 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
   presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
   minute's watch) and fresh (half a day), the faces counted with no extrapolation, the plan of half again the count
@@ -661,7 +668,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 496 GameTests on a real headless server, including **carrying arrows** (an archer
+* `./gradlew runGameTestServer` — 504 GameTests on a real headless server, including **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
   archer restocks at the storehouse, special arrows first and never a Healing one, keeps 48 across every kind when it
@@ -670,8 +677,9 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   even when its tag is loaded twice, and with a full backpack lies at its feet after its first tick, never lost),
   **using arrows up** (each bow shot takes one arrow, the shot can be picked up and the faction counts it, and the
   last one is counted as running dry; a crossbow takes one arrow per bolt, fires a stored charge first and at once,
-  and keeps a load it would not shoot at this target; Infinity makes plain arrows free and unpickable but a tipped
-  arrow still costs one; an archer never shoots a Healing arrow, nor Harming at the undead; a bow hero's kit arrow
+  and keeps a load it would not shoot at this target and shoots nothing over it; Infinity makes plain arrows free and
+  unpickable but a tipped arrow still costs one, and its archer keeps a real arrow, not a Water arrow, as its free
+  one; an archer never shoots a Healing arrow, nor Harming at the undead; a bow hero's kit arrow
   stays and its shots, and a crossbow hero's, cannot be picked up), **picking arrows up** (a player touching an
   archer's shot in a wall gets the arrow it was; a worker walking over arrows takes a player's and its faction counts
   it, but leaves a skeleton's, an Infinity shot, one still in the air, one beside its path, a thrown trident, and any
@@ -681,22 +689,28 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   in sight; one sweep a fight, so an arrow laid after it is left), **running out of arrows** (an archer out of arrows
   in a fight runs for its storehouse nearby and comes back to shoot, but not with an enemy within 4 blocks,
   not from 58 blocks off, not to a storehouse it saw empty, and not again for a target its run brought back nothing
-  for; it takes a spare sword, never the one a swordsman at home is without, draws it with no arrow and lands a
+  for until it has arrows for it again; it takes a spare sword, never the one a swordsman at home is without, draws
+  it with no arrow and lands a
   sword's blow, takes its bow back after the fight, keeps the sword with arrows and an enemy within 6 blocks and
   takes the bow once the enemy is 8 blocks off, keeps its sword at an unload while its cargo goes to the
-  storehouse, and a tick of its job in the fight leaves the sword in its hand; a raider with neither arrows nor a
+  storehouse, and a tick of its job in the fight leaves the sword in its hand; a bow that breaks mid-fight gives way to
+  the sword, a broken sword gives the bow back, its own Power bow comes back rather than a plain one it picked up, and a
+  crossbowman whose crossbow holds a Healing arrow draws its sword and shoots nothing; a raider with neither arrows
+  nor a
   sidearm leaves the raid after its fight and goes home, one with a sword marches on), **the council's own
   party** (an archer with no arrows and an iron sword in its backpack counts its sword, one with 15 counts its bow
   only once a share of the stock above the reserve brings it to 16, while what a scout sees of either is still its
   bow; with the stock short the archers left dry are picked last, and the council and an operator's raid send two
-  swordsmen and the dry archer with a sword rather than their three best dry archers; the ranged hire wants 49
+  swordsmen and the dry archer with a sword rather than their three best dry archers, never an archer with no arrow
+  and no sidearm, though with a spare sword in store the best such archer goes and takes it; the ranged hire wants 49
   arrows an archer would shoot in the storehouse, not counting those carried at home nor Healing arrows), **the
   pen's chickens** (the starting pen's animals are 2
   cows, 2 pigs and 2 chickens; an older save's settlement with an empty pen gets the pair once, kept across a save, a
   pen that keeps a chicken gets none and a destroyed settlement nothing; the carer lures an escaped hen back and
   breeds chickens up to 16, cows still to 8; in a pen of 13 hens the butcher culls 9 and keeps 4, with their raw
   chicken and feathers),
-  **the blacksmith's arrows** (the shortage line says the blacksmith fletches only in a base with one; its arrow order
+  **the blacksmith's arrows** (the shortage line says the blacksmith fletches only in a base with one that has
+  feathers and flint or gravel stored, and otherwise which it has none of; its arrow order
   counts the storehouse's arrows and the quivers at home against the target, is limited by flint and stops at the
   target, comes after swords and before them while the shortage is on; its sidearm order makes a stone sword per
   archer at home without one less the spare ones, a stored sword or an axe in the archer's backpack ending it; a live
@@ -704,7 +718,8 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   stored Fortune shovel, never a Silk Touch one nor one a builder at home is without, only the flint the feathers need,
   and puts the shovel and the left gravel back; its spot is a free floor cell beside the stand, the most enclosed and
   never one it stands in, and with none free it waits 2400 ticks before it tries again), **the trader's arrows** (the
-  shortage line says the trader buys only in a base with one; setting out 32 short of the target, counting an archer's
+  shortage line says the trader buys only in a base with one that knows a trading village within its range and has
+  something to pay with, and otherwise which it lacks; setting out 32 short of the target, counting an archer's
   quiver at home, the trader's budget is 32 and it packs no flint or feathers, the budget kept across a save; with the
   storehouse filled above the target after that it still buys its 32 from a fletcher, two offers of 16, and stops,
   never taking a spectral or tipped arrow, and its faction counts 32 bought; above the target it sets out with no

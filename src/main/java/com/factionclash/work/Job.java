@@ -516,7 +516,9 @@ public abstract class Job {
             }
         }
         // its quiver (arrows.md 3.1): the arrows it would shoot, special before plain, up to the quiver's size across
-        // every arrow item together (one count, not one per item); a tipped arrow that would help its target is cargo
+        // every arrow item together (one count, not one per item); a tipped arrow that would help its target is cargo.
+        // With Infinity the quiver's 1 is an arrow it shoots for nothing (Quiver.free: minecraft:arrow), and every arrow
+        // it pays for (a special one, a tipped arrow with no effect) is kept besides (arrows.md 13, finding 1)
         Map<Integer, Integer> arrowKeep = new HashMap<>();
         int quiver = quiverKeep();
         if (quiver > 0) {
@@ -532,8 +534,8 @@ public abstract class Job {
             for (int i : slots) {
                 ItemStack s = npc.inventory().getItem(i);
                 int k;
-                if (freePlain && com.factionclash.npc.Quiver.special(s)) {
-                    k = s.getCount(); // an Infinity bow's special arrows, beside its one plain arrow
+                if (freePlain && !com.factionclash.npc.Quiver.free(npc, s)) {
+                    k = s.getCount(); // an Infinity bow's paid arrows, beside its one free arrow
                 } else {
                     k = Math.min(left, s.getCount());
                     left -= k;

@@ -133,26 +133,42 @@ public final class Logistics {
         // the base's arrows (arrows.md 6.10): short below 128, recovered only from 192, as the wood line's hysteresis
         Ledger arrows = ledger(b, Resource.ARROWS);
         check(level, b, Resource.ARROWS.name(), ArrowRules.shortage(b.shortages.contains(Resource.ARROWS.name()), arrows.latest()),
-                () -> arrowShortage(data, b), "arrow stock recovered");
+                () -> arrowShortage(level, data, b), "arrow stock recovered");
     }
 
     /**
-     * The base's arrows shortage line (arrows.md 6.10): the count and its trend, and what the base does about it: "the
-     * blacksmith fletches" (task T9; ahead of swords and armour while the shortage is on) while the base has a living
-     * blacksmith, and "the trader buys" (task T11; from the fletchers it meets, and it keeps the flint and feathers)
-     * while it has a living trader, both members of the base whether at home or away.
+     * The base's arrows shortage line (arrows.md 6.10): the count and its trend, and what the base can do about it with
+     * what it has ({@link ArrowRules#shortageClauses}; arrows.md 13, finding 4). With a living blacksmith (task T9; ahead
+     * of swords and armour while the shortage is on): "the blacksmith fletches" when feathers and flint, or gravel to dig
+     * flint from, are stored, else what it lacks. With a living trader (task T11; from the fletchers it meets, and it
+     * keeps the flint and feathers): "the trader buys" when its faction knows a trading village within its range
+     * ({@code TraderJob.nearestVillage}) and it has something to pay with (emeralds or goods to sell stored,
+     * {@code TraderJob.canPay}, or it is away on a trip with its pack), else which of the two it lacks. Both are members
+     * of the base whether at home or away.
      */
-    public static String arrowShortage(CampaignData data, BaseState b) {
+    public static String arrowShortage(ServerLevel level, CampaignData data, BaseState b) {
         Ledger arrows = ledger(b, Resource.ARROWS);
         String line = String.format("arrows are running low (%d in the storehouse and quivers at home, %s)", arrows.latest(), forecast(arrows));
-        java.util.List<String> doing = new java.util.ArrayList<>();
-        if (hasLiving(data, b, NpcRole.BLACKSMITH)) {
-            doing.add("the blacksmith fletches");
+        boolean smith = hasLiving(data, b, NpcRole.BLACKSMITH), trader = hasLiving(data, b, NpcRole.TRADER);
+        int feathers = 0, flint = 0, gravel = 0;
+        if (smith) {
+            feathers = FactionStorage.count(level, b, s -> s.is(Items.FEATHER));
+            flint = FactionStorage.count(level, b, s -> s.is(Items.FLINT));
+            gravel = FactionStorage.count(level, b, s -> s.is(Items.GRAVEL));
         }
-        if (hasLiving(data, b, NpcRole.TRADER)) {
-            doing.add("the trader buys");
+        boolean village = false, pay = false;
+        if (trader) {
+            village = com.factionclash.work.TraderJob.nearestVillage(data.faction(b.faction), b) != null;
+            pay = village && (traderAway(data, b) || com.factionclash.work.TraderJob.canPay(level, b));
         }
+        List<String> doing = ArrowRules.shortageClauses(smith, feathers, flint, gravel, trader, village, pay);
         return doing.isEmpty() ? line : line + " - " + String.join(", ", doing);
+    }
+
+    /** A living trader of the base away from home with its pack, by its faction's roster (its trip under way). */
+    private static boolean traderAway(CampaignData data, BaseState b) {
+        return data.faction(b.faction).roster.values().stream().anyMatch(r -> r.alive && r.baseId == b.id && r.role == NpcRole.TRADER
+                && r.where != com.factionclash.logic.campaign.Whereabouts.State.HERE);
     }
 
     /** A living member of the base in this role, by its faction's roster (at home or away). */

@@ -297,6 +297,27 @@ class ArrowRulesTest {
     }
 
     @Test
+    void theShortageLineSaysWhatTheBaseCanDo() {
+        assertEquals(List.of(), ArrowRules.shortageClauses(false, 9, 9, 9, false, true, true), "neither member: no clause");
+        assertEquals(List.of("the blacksmith fletches"), ArrowRules.shortageClauses(true, 4, 4, 0, false, false, false),
+                "feathers and flint");
+        assertEquals(List.of("the blacksmith fletches"), ArrowRules.shortageClauses(true, 4, 0, 4, false, false, false),
+                "feathers and gravel to dig flint from");
+        assertEquals(List.of("the blacksmith has no feathers and no flint or gravel to fletch with"),
+                ArrowRules.shortageClauses(true, 0, 0, 0, false, false, false), "a blacksmith with nothing to fletch with");
+        assertEquals(List.of("the blacksmith has no feathers to fletch with"), ArrowRules.shortageClauses(true, 0, 4, 4, false, false, false),
+                "flint and gravel, no feathers");
+        assertEquals(List.of("the blacksmith has no flint or gravel to fletch with"),
+                ArrowRules.shortageClauses(true, 4, 0, 0, false, false, false), "feathers only");
+        assertEquals(List.of("the trader knows no village to buy from"), ArrowRules.shortageClauses(false, 0, 0, 0, true, false, true),
+                "no trading village known: what it has to pay with does not matter");
+        assertEquals(List.of("the trader has nothing to pay with"), ArrowRules.shortageClauses(false, 0, 0, 0, true, true, false),
+                "a village and nothing to pay with");
+        assertEquals(List.of("the blacksmith fletches", "the trader buys"), ArrowRules.shortageClauses(true, 1, 1, 0, true, true, true),
+                "both, the blacksmith first");
+    }
+
+    @Test
     void aSpentRaider() {
         assertTrue(ArrowRules.spent(true, true, false, false), "a ranged raider with no arrow and no sidearm");
         assertFalse(ArrowRules.spent(true, true, true, false), "an arrow left");

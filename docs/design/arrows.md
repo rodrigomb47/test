@@ -4,7 +4,8 @@ Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (s
 the starting stock and the base's arrows, T3, carry and restock, T4, consumption (each shot uses its arrow up), and
 T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, T7, out of arrows, T8, the council's own party
 and the ranged hire, T9, the blacksmith fletches, T10, the pen's chickens, T11, the trader buys arrows, and T12, the
-docs, built 2026-12-03 (section 11.1); T13, the live check, comes with the lair energy round's combined check.**
+docs, built 2026-12-03 (section 11.1); T13, the live check, comes with the lair energy round's combined check.
+Reviewed 2026-12-03: eight findings, each fixed with a test that failed first (section 13).**
 
 The owner's request (2026-11-25, verbatim): "archers should consune arrows normally, stsrting faction bases stsrt with a
 large amount of arrow in their storage".
@@ -127,7 +128,9 @@ arrows has nothing to shoot at a zombie: for that target it is out of arrows (3.
 
 1. **A crossbow that is already loaded** (`CHARGED_PROJECTILES` not empty, such as a player's crossbow stored
    charged) fires its loaded arrow first and takes nothing from the backpack, as vanilla does. The component is then
-   cleared.
+   cleared. As built (section 13, finding 2): a load it would not shoot at this target (a Healing arrow, Harming at the
+   undead, a firework) blocks the crossbow, as a player's crossbow cannot be charged over its load. It shoots nothing,
+   not even a backpack arrow, and counts as out of arrows (3.3), so it draws its sidearm.
 2. Otherwise it picks the first usable arrow by class (2.1): `SPECIAL` before `PLAIN`, never `NEVER`.
 3. `cost = EnchantmentHelper.processAmmoUse(level, weapon, arrow, 1)`, the same call vanilla's `useAmmo` makes. It also
    honours NeoForge's `ArrowItem.isInfinite`:
@@ -144,7 +147,7 @@ arrows has nothing to shoot at a zombie: for that target it is out of arrows (3.
 | Bow | one per shot, taken at the release | as a player: it needs an arrow to draw at all |
 | Bow with Infinity | none for a plain arrow (it needs at least one in the backpack); one per shot for a special arrow | vanilla's data-driven rule, not ours |
 | Crossbow | one per shot, taken when its charge completes (that is when it loads; the NPC fires on the same tick, as today) | a charge broken off before it completes takes nothing |
-| Crossbow with Multishot | one per shot, one bolt as today | the NPC fires a single bolt today. Firing vanilla's three (two intangible) would be a war-balance change and is left out (section 6.13). |
+| Crossbow with Multishot | one per shot, one bolt as today | the NPC fires a single bolt today. Firing vanilla's three (two intangible) would be a war-balance change and is left out (section 6.13). **Note of 2026-12-03:** the owner said yes to ranged parity on 2026-12-02 ("yes to all", `vanilla_coverage.md` section 6, Q2): an NPC's arrows fly at a player's speed and range, and Multishot fires 3 bolts. That lands with the TNT expert (wave 2B); until then this row's one bolt stands. |
 
 ### 2.3 The arrow it fires
 
@@ -205,7 +208,7 @@ and the target's yard are never safe in this sense.
 |---|---|---|
 | At home (guard duty) | **48** (`war.quiverArrows`) | At 29 shots a minute, a bow empties 48 in about 100 s of continuous fire. That is more than one archer fires in a typical defended raid (section 4.2), and three quarters of a stack, so one slot. |
 | On a raid | **64** (`war.raidQuiverArrows`) | A full stack: a raider cannot restock away from home. |
-| Bow with Infinity | 1 plain arrow, plus any special arrows it holds | It needs one plain arrow, and the stock is not tied up in its backpack. |
+| Bow with Infinity | 1 plain arrow, plus any special arrows it holds. As built (section 13, finding 1): 1 `minecraft:arrow`, the only item vanilla's Infinity spares, plus every arrow it pays for (special ones, and tipped ones with no effect, which are `PLAIN` by kind but cost one a shot) | It needs one plain arrow, and the stock is not tied up in its backpack. |
 
 `GuardJob.keep` keeps arrows up to that target across **all arrow kinds together**. Today's `keptPerSlot` map is keyed
 by item, so arrows (`ARROW`, `TIPPED_ARROW`, `SPECTRAL_ARROW`) need one shared key. Arrows above the target, and any
@@ -237,21 +240,29 @@ As a player archer would, it fetches more when they are close, and otherwise dra
 
    It breaks off, walks to the stand, takes its quiver and goes back to its target. A visit that finds no arrows sets
    the stock it saw to 0, so it does not go again. A new rule of its own (the `WithdrawGoal` has no such check): it is
-   not taken while an enemy stands within 4 blocks, since it would be cut down turning its back.
+   not taken while an enemy stands within 4 blocks, since it would be cut down turning its back. As built (T7 and
+   section 13, finding 7): a run that brought back nothing it would shoot at its target is not made again for that
+   target until it has an arrow for it again.
 2. **A sidearm.** Archers and crossbowmen carry one spare melee weapon: the best sword or axe the storehouse can spare.
    One definition of a spare serves the archer and the blacksmith (`ArrowRules.spareSidearms`): the swords and axes
    stored, less the swordsmen and axe fighters at home with no sword or axe of their own. An archer takes one when
    that is at least 1. With arrows gone, `Quiver.armForFight` (run from `FactionNpc`'s tick while it has a target,
    since the job is paused then) swaps the sidearm into its hand, as a player switches hotbar slots; the bow waits in
    the backpack and it fights with the melee goal. It takes the bow back when it has a usable arrow and no enemy is
-   within its kite distance, or when the fight ends. `GuardJob.usesOtherTool` says yes while it is dry and holds its
-   sidearm, so `Job.survival` does not put the bow back meanwhile. `GuardJob.keep` keeps one sword or axe for a ranged
-   soldier (today it keeps none, so the sidearm would go into the storehouse at the next unload). A raider uses it the
-   same way.
-3. **Bare hands.** With neither, it fights with the bow in hand (fist damage), as today.
+   within its kite distance, or when the fight ends. As built (section 13, findings 2, 3, 6 and 8): a crossbow loaded
+   with what it would not shoot counts as out of arrows; with nothing in its hand (its bow or its sidearm broke) it
+   takes up what it would fight with, as a player picks another hotbar slot (its bow when it has an arrow and no enemy
+   within its kite distance, or has no sidearm; else its sidearm); and the bow that comes back is its best one, not the
+   first in its backpack. `GuardJob.usesOtherTool` says yes while it is dry and holds its sidearm, so `Job.survival`
+   does not put the bow back meanwhile. `GuardJob.keep` keeps one sword or axe for a ranged soldier (today it keeps
+   none, so the sidearm would go into the storehouse at the next unload). A raider uses it the same way.
+3. **Bare hands.** With neither, it fights with the bow in hand (fist damage), as today. A bow that breaks mid-fight
+   leaves its hand empty: it takes up its sidearm, else fights with its fists (section 13, finding 3).
 4. **A spent raider.** A raider with no arrow and no sidearm leaves the raid when its fight ends, that is the next time
    its job runs (`f.leaveRaid`, `RAID_RETURN`, "out of arrows"), as a raider under 35% health does. It counts in the
-   party's roll as any raider walking home.
+   party's roll as any raider walking home. As built (section 13, findings 3 and 5): "no arrow" means none it can shoot,
+   so a raider whose bow broke is spent too; and the council does not draft a soldier that would be spent on its first
+   march tick (6.2).
 
 An archer that runs dry adds 1 to its faction's `ranDry` count (section 6.11).
 
@@ -286,6 +297,10 @@ Two rules are about what is physically in the chests, and read the storehouse al
 | Damage per hit before armour | bow 4 (3 about a quarter of the time: speed 1.6, about 1.48 at impact, × base 2.0 + 0.22 on Normal, rounded up); crossbow 5 (4 or 6 a sixth of the time each); Marksman +10% a stack | `getMobArrow` → `setBaseDamageFromMob`, vanilla `ceil(speed × base)` |
 | Ranged soldiers at a full garrison | 5 (`round(0.4 × 12)`) | `FactionDirector` |
 | One full refill of every quiver | 5 × 48 = 240 arrows | section 3.1 |
+
+Note of 2026-12-03: these are this round's numbers. Ranged parity (the owner's yes of 2026-12-02, `vanilla_coverage.md`
+section 6, Q2; wave 2B) gives an NPC's arrow a player's speed and range, so more damage a hit, and Multishot's 3 bolts;
+the fight costs below are measured again then.
 
 ### 4.2 What a fight costs (an estimate; the live check measures it)
 
@@ -481,6 +496,14 @@ for one with no sidearm, up for one with an iron sword, which then fights as a s
 pick: archers that get less than 16 arrows sort last. No new rule weighs arrows against the enemy: the council never
 knows the enemy's stock. All of this reads its own soldiers at home and its own storehouse.
 
+As built (T8 and section 13, finding 5): a pick that would march with no arrow it can shoot and no sidearm (a spent
+raider, 3.3) is no pick, since it would leave on its first march tick: it stays home. The storehouse's spare sidearms
+go,
+in pick order, to the ranged picks that stop there with none, as each takes one at its stock stop. With fewer soldiers
+fit to march than the party it planned, the council plans the party from those fit by the same size rule; with none it
+does not raid ("no raid: N of the M soldiers it could send have no arrow and no sidearm to march with"). An operator's
+raid sends those fit.
+
 ### 6.3 Recruitment
 
 - The director adds a "ranged support" need only when the storehouse holds a quiver after the recruit's bill
@@ -551,7 +574,12 @@ another player's. No rule here is for NPCs only or players only.
   campaign data it needs to find the members at home.
 - Its shortage line: "arrows are running low (N, about D days at this rate)", with "- the blacksmith fletches, the
   trader buys" added by the tasks that make those true (T9, T11). It fires below 128 (about half the quivers of a full
-  ranged garrison) and recovers from 192, with hysteresis like the wood line's.
+  ranged garrison) and recovers from 192, with hysteresis like the wood line's. As built (section 13, finding 4): each
+  clause says what that member can do with what the base has. "the blacksmith fletches" only with feathers and flint
+  (or gravel to dig flint from) stored, else which of them it has none of; "the trader buys" only with a trading
+  village known within its 320-block range and something to pay with (emeralds, goods to sell above what the base
+  keeps, or a trip already under way), else "the trader knows no village to buy from" or "the trader has nothing to pay
+  with".
 - The station's logistics report shows it.
 - The dump gives each NPC `arrows` (backpack count) and `kitArrow`, in place of `ammo`, and each faction its
   `arrowStats`.
@@ -582,8 +610,12 @@ another player's. No rule here is for NPCs only or players only.
 
 ### 6.13 Left out
 
-- Multishot's three bolts (6.2 would weigh it; a balance change).
-- Fireworks in crossbows.
+- Multishot's three bolts (6.2 would weigh it; a balance change). **Note of 2026-12-03:** the owner said yes to ranged
+  parity on 2026-12-02 ("yes to all", `vanilla_coverage.md` section 6, Q2): an NPC's arrows fly at a player's speed and
+  range, and Multishot fires 3 bolts. It lands with the TNT expert (wave 2B), so this round's rules (one bolt; shots
+  within 16 blocks for a bow and 20 for a crossbow; speeds 1.6 and 2.2) stand until then. Section 13 says what it must
+  settle about the 48-block target search.
+- Fireworks in crossbows (a crossbow that holds one is blocked until its load goes: section 13, finding 2).
 - Shooting special arrows only at hard targets.
 - A fletcher role (5.5).
 - Endermen dodging arrows: the arrows still land and can be swept.
@@ -1000,7 +1032,9 @@ differences (the code is the truth):
   arrow.
 - Difference: a stored charge the NPC would not shoot at this target (a Healing arrow, Harming at the undead, or a
   firework rocket, which 6.13 leaves out) stays in the crossbow, and the shot comes from the backpack. Vanilla fires any
-  load; firing one that would heal the target would break 2.1's rule.
+  load; firing one that would heal the target would break 2.1's rule. Changed by the review (section 13, finding 2):
+  nothing is shot over such a load, since a player's crossbow cannot be charged over it; the crossbowman draws its
+  sidearm.
 - Addition: `NpcRangedAttackGoal` fires a crossbow that is already loaded at once, with no charge, as a player fires a
   charged crossbow (before, the goal always charged first, and 2.2's "fires its loaded arrow first" would have waited a
   charge). `Quiver.has` counts a usable load, so a crossbowman whose only arrow is its load still shoots.
@@ -1015,7 +1049,9 @@ differences (the code is the truth):
 - Counters (6.10): `FactionNpc.countShot` adds to `arrowStats` `fired` the arrows the shot took from the backpack (none
   for a free shot or a crossbow's load), and one to `ranDry` when that shot took the last shootable arrow. A faction
   the campaign does not know is not counted, and no `FactionState` is made for it.
-- Multishot: one bolt a shot, as before (2.2's table, 6.13).
+- Multishot: one bolt a shot, as before (2.2's table, 6.13). Note of 2026-12-03: the owner's yes to ranged parity
+  (2026-12-02, "yes to all", `vanilla_coverage.md` section 6, Q2) brings Multishot's 3 bolts and a player's arrow speed
+  and range with the TNT expert (wave 2B); until then one bolt stands.
 - Tests: `oneArrowIsNeverConsumed` is gone (superseded by `aBowShotUsesOneArrow`); `crossbowmanChargesAndFires` counts
   the bolts its crossbowman fired (by owner, every tick) and asserts the backpack holds 5 less that many. The archers
   of `woundedSoldiersFallBackAndArchersKite`, `CombatReachGameTests.soldier` and `archersShootAirborneHeroFirst` that
@@ -1182,7 +1218,8 @@ differences (the code is the truth):
 - Addition: a run that brought back nothing it would shoot at its target (the storehouse empty, or holding only
   arrows that would help this target) is not made again for that target (`dryAt`). An empty storehouse also sets the
   stock seen to 0, as 3.3 says, but a storehouse holding only Harming arrows keeps its stock seen above 0 when the
-  target is a husk, and the archer ran to it again and again (found by the test).
+  target is a husk, and the archer ran to it again and again (found by the test). Changed by the review (section 13,
+  finding 7): `dryAt` is forgotten once it has an arrow for that target again.
 - Addition: the run counts as engaging its target (`Pursuit.engagedAt`), so the stale-target check (200 ticks with no
   blow) does not drop the target on the way. A run that has not reached the stand in 600 ticks, or whose path fails,
   is not tried again for 200 ticks (section 7, PROPOSED).
@@ -1208,14 +1245,17 @@ differences (the code is the truth):
   draws too). The sidearm and the bow change places (the bow goes into the sidearm's backpack slot); a draw under way
   is let go. It takes the bow back when the fight is over, or when it has an arrow it would shoot at its target and no
   enemy within its kite distance (6). `GuardJob.usesOtherTool` as 3.3. `Quiver.freePlain` (Infinity) reads the bow in
-  the backpack while the sidearm is in hand, so its keep does not change mid-fight.
+  the backpack while the sidearm is in hand, so its keep does not change mid-fight. Changed by the review (section 13,
+  findings 3, 6 and 8): an empty hand takes up what it would fight with (the sidearm when the bow broke, the bow when
+  the sidearm broke), and the bow that comes back is the best one in its backpack.
 - The blacksmith (addition): an archer counts as bowless only with no bow in hand or backpack, so one fighting with its
   sidearm does not get a bow made for it.
 - A spent raider: in `raidTravel`, beside the wounded check, with `ArrowRules.spent(ranged, raiding, hasArrow,
   hasSidearm)` (any arrow it would shoot, and a sidearm in hand or backpack): `f.leaveRaid`, `RAID_RETURN`, "Out of
   arrows - leaving the raid". The assault at the heart needs no arrows; a raider pulled away from the heart by a fight
   goes back to `RAID_TRAVEL`, where the check runs. A drafted archer that the reserve left with no arrow and no
-  sidearm leaves before it marches.
+  sidearm leaves before it marches. Changed by the review (section 13, findings 3 and 5): an arrow counts only with a
+  bow or crossbow to shoot it (`Quiver.canShoot`), and the council no longer drafts such an archer.
 - Changed test: in `aRaiderTakesAFullQuiverButLeavesTheReserve` each raider carries a stone sword, since a raider the
   reserve leaves without arrows would otherwise go home.
 - Tests (in `ArrowGameTests`): `anArcherOutOfArrowsRunsToTheStorehouse` (batch `arrows_resupply`): an archer with no
@@ -1277,7 +1317,8 @@ a quiver in store. Built as 6.2 and 6.3 say, with these details and differences 
   (1 + armour/20), but T7's spent rule sends a drafted ranged soldier with no arrow and no sidearm home from its march
   (`raidTravel`; it leaves before it marches when its stock stop gave it none). Such a soldier is counted in the party's
   power yet never reaches the fight. It is picked last, so it is drafted only when the party is larger than the soldiers
-  armed or with a sidearm; at most one soldier's power (about 1) is counted that never arrives.
+  armed or with a sidearm; at most one soldier's power (about 1) is counted that never arrives. Closed by the review
+  (section 13, finding 5): such a soldier is no longer drafted.
 - Test infrastructure (an addition): `GameTestBases.purgeLeftovers` now also removes the roster entries that earlier
   runs left with test-base ids (1449 in the GameTest world at the first run). Ids restart at 990100 every run, so those
   entries were counted as members of the new base with the same id: the director's census for
@@ -1332,7 +1373,9 @@ sidearm. Built as 5.1, 6.1 and 6.10 say, with these details and differences (the
   backpack, took none, and waited for the next plan. `gather` now counts what the earlier orders of the plan take of
   each input. This changes every plan with two orders sharing an input, not only the arrows.
 - The shortage line: `Logistics.arrowShortage(data, base)` adds " - the blacksmith fletches" when the roster has a
-  living blacksmith of the base (at home or not: it is the base's own member). T11 adds the trader's clause.
+  living blacksmith of the base (at home or not: it is the base's own member). T11 adds the trader's clause. Changed
+  by the review (section 13, finding 4): the clause says what the blacksmith can do with the feathers, flint and gravel
+  stored.
 - Flint from gravel, a new `FLINT` state. At the storehouse, a plan with no order, no repair and no anvil to forge
   tries a session before smelting (which a blacksmith does only with no smelter alive). It needs gravel stored, more
   feathers than flint stored, no session given up within `FLINT_RETRY_TICKS`, and `ArrowRules.flintSession(base's
@@ -1467,7 +1510,8 @@ sidearm. Built as 5.1, 6.1 and 6.10 say, with these details and differences (the
   packs no flint or feathers; at or above the target it packs those above 32 each, as before. A trader carries only what
   it packed, so nothing else is needed at the village.
 - The shortage line: `Logistics.arrowShortage` adds "the trader buys" while the base has a living trader (at home or
-  away), after "the blacksmith fletches" when it has both: "... - the blacksmith fletches, the trader buys".
+  away), after "the blacksmith fletches" when it has both: "... - the blacksmith fletches, the trader buys". Changed by
+  the review (section 13, finding 4): only with a trading village known within its range and something to pay with.
 - Test (`ArrowGameTests`, batch `arrows_trade`): `theTraderBuysArrowsFromAFletcher`, at `tradeOnce` level through the
   trader's `packForTrip` and `tradeWith` with no AI. The shortage line with neither, with a trader (" - the trader
   buys") and with both. A fletcher with a spectral and a tipped arrow for one emerald, the master's two-price tipped
@@ -1548,3 +1592,75 @@ the scratch model `designs/arrows/arrow_model.py` (session scratchpad, not in th
 | An older save's pen gets the breeding pair once; chickens always lured | Its pen has no chicken and the carer lures only species kept (and cows and pigs), so an older save had no feather source and would never fletch. |
 | Numbers: damage 4 (bow, 3 a quarter of the time) and 5 (crossbow); full leather is 7 points; weekly use 330-440 (so 512 is 1.2-1.5 weeks); hero health about 120 at level 1; flint by hand about 3 minutes; tick-time baseline 5.8-8.8 ms | Rerun from the code and the logs (`knowledge.md` 12). The 512 conclusion stands. |
 | "Like the withdrawal ... within 4 blocks" corrected to a new rule; scope table 0.1; the fletcher question made a decision with a live trigger (9.4 item 8); T3 sized L | `WithdrawGoal` has no such check; the owner asked for two things and the additions should be named; the question slots went to decisions the owner must make. |
+
+## 13. Review (as built)
+
+The review of 2026-12-03 read the arrows commits (T1 to T12) against this design, vanilla 1.21.1 and the owner's
+rules, and sent eight findings. Each was checked against the code. Each real one got a test that failed on the code as
+reviewed, then the fix, then the test passing; the fixes were then broken one at a time to see their tests fail
+(sabotage). The owner's answers of 2026-11-26 (section 10) are unchanged.
+
+| # | Finding | Verdict | Fix (the code is the truth) | Test (failed first, then passes) |
+|---|---|---|---|---|
+| 1 | Infinity treats a tipped arrow with no effect as plain | **Real.** Vanilla's `infinity.json` sets the ammo use to 0 only when the ammo is the item `minecraft:arrow`, and NeoForge's `ArrowItem.isInfinite` spares nothing more, so a Water or Mundane arrow costs one a shot from an Infinity bow. `ArrowRules.kind` classes such an arrow `PLAIN`, and the keep, the top-up and the quiver count took it as the free arrow: the archer could keep a Water arrow as its one and pay an arrow every shot | `Quiver.free(npc, arrow)` (a shot of it costs 0 with its ranged weapon, by `Quiver.cost`, vanilla's rule) and `Quiver.freeCount`. An Infinity archer's quiver counts its free arrows (`GuardJob.carriedArrows`), its top-up takes a free arrow for its one, and its keep holds one free arrow and every arrow it pays for besides (`Job.keptPerSlot`) | `infinityKeepsARealArrowNotATippedOne` (red: "its quiver counts 17, not its 16 arrows") |
+| 2 | A crossbow fires backpack arrows over a load it will not shoot | **Real.** A crossbow loaded (`CHARGED_PROJECTILES`) with a Healing arrow, Harming at the undead or a firework: `Quiver.has` counted the backpack, so the ranged goal charged and fired backpack bolts over the load. A player's crossbow fires what it holds and cannot be charged over it | Option (a) of the review: such a load blocks the crossbow. `Quiver.has` reads only the load of a loaded crossbow, `Quiver.draw` returns nothing over it, and `Quiver.loadBlocks(weapon, target)` names the case: the crossbowman is out of arrows for that target and draws its sidearm (3.3). A mid-fight run is not made for it (`GuardJob.wantsResupply`: arrows from the storehouse cannot be shot over the load), and a raider with such a load and no sidearm is spent | `aCrossbowmanWithALoadItWillNotShootDrawsItsSidearm` (red: "20 ticks into the fight it holds 1 minecraft:crossbow, not its sword"); `aCrossbowLoadsOneArrow` changed (red: "a crossbow loaded with a Healing arrow has something to shoot") |
+| 3 | A bow breaks mid-fight and the archer stays bare-handed | **Real.** With tool wear on, each shot wears the bow (`wearWeapon`); when it breaks the hand is empty, and `Quiver.armForFight` drew the sidearm only with no arrow left, so an archer with arrows and a sword fought with its fists. The review's other half, that the ranged goal should need a bow or crossbow in hand to shoot, already held (`NpcRangedAttackGoal.armed`) | An empty hand in a fight takes up what it would fight with, as a player picks another hotbar slot: its bow when it has an arrow and no enemy within its kite distance (or no sidearm), else its sidearm, else its bow. `Quiver.canShoot` (a bow or crossbow and an arrow for it) is what the spent rule reads, so a raider whose bow broke and that has no sidearm is spent | `aBowThatBreaksMidFightGivesWayToTheSidearm` (red: "20 ticks after its bow broke it holds 0 minecraft:air with 19 arrows and a sword in its backpack") |
+| 4 | The shortage line names roles, not what they can do | **Partly real.** The blacksmith half is real: "the blacksmith fletches" was added with a living blacksmith whatever was stored. The trader half is partly wrong: the review said the trader buys only with emeralds, but its budget (`tradeBudget`) does not read emeralds and it sells its packed goods at the village first. The trader's real gaps are no trading village known within its 320-block range (it never sets out) and nothing to pay with | `ArrowRules.shortageClauses` (unit-tested): "the blacksmith fletches" with feathers and flint, or gravel to dig flint from, stored; else "the blacksmith has no feathers to fletch with", "... no flint or gravel to fletch with" or "... no feathers and no flint or gravel to fletch with". "the trader buys" with a trading village known within range (`TraderJob.nearestVillage`, one definition with the trader's own) and something to pay with (`TraderJob.canPay`: emeralds, or 8 of a good it sells above what the base keeps, never flint or feathers, no food while rationing; or a trip already under way); else "the trader knows no village to buy from" or "the trader has nothing to pay with". Sticks are not checked (planks and logs count), nor what a village buys, which is known only on the trip | `theShortageLineSaysWhatTheBaseCanDo` GameTest (red: "with nothing stored: ... - the blacksmith fletches") and unit test; `theBlacksmithFletches` and `theTraderBuysArrowsFromAFletcher` changed |
+| 5 | The council drafts a dry archer with no sidearm, who leaves on the first march tick | **Real** (T8 recorded it as a gap). 6.2 counted it at its fists; T7's spent rule sent it home on its first `RAID_TRAVEL` tick, so the party marched one short of its plan | `FactionDirector.party` leaves out a pick that would be spent (`GuardJob.spentRaider`, with its share of the stock), after handing the storehouse's spare sidearms (`GuardJob.sidearms`) in pick order to the ranged picks that stop there with none. The council plans its party from the soldiers fit to march by the same size rule (`Intel.partySize`); with none fit it does not raid and says why ("no raid: N of the M soldiers it could send have no arrow and no sidearm to march with"). An operator's raid sends those fit, or says none is | `aDryArcherWithNoSidearmStaysHome` (red: the council sent "[s1, s2, bare]"); `aDryArcherCountsItsSidearm` changed (red: "[iron, s1, bare]") |
+| 6 | `armForFight` does not handle an empty main hand: (a) a broken bow, (b) a broken sidearm | **Real**, both. (a) is finding 3. (b): a sidearm that breaks while the bow waits in the backpack leaves the hand empty, and only a sidearm in hand gave the bow back, so it fought with its fists with a bow and arrows in its backpack | The same empty-hand rule as finding 3 | `aBrokenSidearmGivesTheBowBack` (red: "20 ticks after its sword broke it holds 0 minecraft:air, its bow in its backpack") |
+| 7 | `ResupplyGoal.dryAt` is never cleared | **Real.** A later fight with the same target (a player, a long-lived NPC) after the storehouse was refilled got no run | `dryAt` is forgotten once it has an arrow for that target again (`Quiver.has`, read in `canUse`). No timer: the stock seen of 0 already stops runs to a storehouse it found empty | `aDryRunIsForgottenOnceItHasArrows` (red: "dry again with 100 arrows seen in its storehouse, it did not run there") |
+| 8 | `stowedWeaponSlot` takes the first bow, not the best | **Real.** An archer that picked up a plain bow (touch pickup, a raid) took back the first bow in its backpack, not its own enchanted one; the council's bow tier and the keep read the same slot | The best by `Job.gearScore` (tier, enchantments, less for a worn one), the first of equals. `Quiver.rangedWeapon` (the role's bow or crossbow in hand, else the best stowed) is the one weapon `has`, `free`, `freePlain` and the spent rule read | `theArchersOwnBowComesBackNotALootedOne` (red: "with its sword in hand its bow is read from slot 0, not its Power bow's 9") |
+
+**Equal treatment.** Every fix applies vanilla's own rule to the NPC as it applies to a player: Infinity's ammo use
+(finding 1), a loaded crossbow that fires only its load (2), a broken item that leaves the hand empty and the next one
+taken up (3, 6), the shot's cost and pickup untouched. No rule was added for NPCs only.
+
+**Sabotaged, each failing its test** (the file backed up, the rule broken, the test run, the file restored and compared
+with `cmp`): the spent picks kept (the council sent the dry archer); an empty hand in a fight not taking up the sidearm
+(it held nothing 20 ticks after its bow broke); the empty hand ignored (it held nothing after its sword broke); the
+quiver counting every arrow, not the free ones (17, not 16); the keep reading `special` again (it kept the Water arrow
+as its one; this first run was not caught, since the visit's top-up took the missing arrow back, so the test now reads
+the keep before the visit as well, and the rerun failed); `has` ignoring the load; `draw` shooting over the load (a
+bolt went over the Healing load); `dryAt` never forgotten (no second run); the first bow, not the best (slot 0); the
+trader's means ignored ("the trader buys" with nothing to pay with); and, in the unit test, the blacksmith's clause for
+nothing stored given for flint alone.
+
+**Ranged parity (note of 2026-12-03).** The owner said yes to ranged parity on 2026-12-02 ("yes to all",
+`vanilla_coverage.md` section 6, Q2): an NPC's arrows fly at a player's speed and range, a bolt at a player's 3.15,
+and Multishot fires 3 bolts. It lands with the TNT expert (wave 2B), where it is judged with the launch table, so that
+raids gain as walls do. Until then this round's rules stand: one bolt a Multishot shot (2.2, 6.13, T4), shots within
+16 blocks for a bow and 20 for a crossbow, at 1.6 and 2.2.
+
+**The 48-block target search (`strategic_buildings.md` 4.8).** Today, and unchanged by this round, an archer or
+crossbowman shoots only its current target, and only within 16 blocks (bow) or 20 (crossbow) with a line of sight
+(`NpcRangedAttackGoal`); a target farther off is walked toward, not shot. That target is not always the pick of the
+48-block search (`FOLLOW_RANGE` 48, the `NearestAttackableTargetGoal`s): being hurt (`FactionHurtByTargetGoal`), the
+defence alarm (inside the alarm box) and the airborne-hero goal set it too, and focus fire (`NpcRangedAttackGoal.focus`)
+switches to a weaker enemy it sees within its shot range. So "an archer shoots only what its 48-block search picks" is
+not today's rule. What keeps 4.8's standoff is the shot range: 16 or 20 blocks, far inside the 48.5 between the band
+and anyone on the home tower, and the scout neither attacks nor enters the alarm box. Ranged parity takes that gate
+away (an arrow flies as far as a player's), and focus fire's range is the shot range, so ranged parity must settle it:
+keep every shot, focus fire included, on targets within 48 blocks (the follow range), or settle 4.8's standoff anew.
+
+**Tests.** New GameTests (`ArrowGameTests`): `infinityKeepsARealArrowNotATippedOne` (batch `arrows_infinitykeep`),
+`aCrossbowmanWithALoadItWillNotShootDrawsItsSidearm` (`arrows_jammed`), `aBowThatBreaksMidFightGivesWayToTheSidearm`
+(`arrows_bowbreak`), `aBrokenSidearmGivesTheBowBack` (`arrows_swordbreak`), `theArchersOwnBowComesBackNotALootedOne`
+(`arrows_ownbow`), `aDryArcherWithNoSidearmStaysHome` (`arrows_party2`), `aDryRunIsForgottenOnceItHasArrows`
+(`arrows_resupply2`) and `theShortageLineSaysWhatTheBaseCanDo` (`arrows_shortage`). New unit test
+`ArrowRulesTest.theShortageLineSaysWhatTheBaseCanDo`. Changed: `aCrossbowLoadsOneArrow` (a Healing load is nothing to
+shoot and no bolt goes over it), `aDryArcherCountsItsSidearm` (the bare archer is no pick), `theBlacksmithFletches`
+(with nothing stored the clause says so) and `theTraderBuysArrowsFromAFletcher` (the clauses read by pattern).
+**Suites.** 1199 unit tests (1198 + the new one) and 504 GameTests (496 + the eight above), all green in the first
+full run after the fixes: no test failed, so none was rerun and no flake was seen.
+
+**Open (for the owner and the live check, T13).**
+
+- A crossbow holding a load it would not shoot stays blocked until that load goes. A player can clear such a load by
+  firing it at the ground or a friend; firing it off at no target is left to the owner. Fireworks in crossbows stay
+  out (6.13), so a crossbow given one is blocked the same way.
+- A dry pick that is handed a spare sidearm is counted at its fists in the party's power until it takes the sidearm at
+  its stock stop (a cautious count: the sidearm's tier/4 is left out, 0.25 for a stone sword).
+- The shortage line does not check sticks or what a village buys.
+- Ranged parity and the 48-block gate, above (wave 2B).
+- None of these fixes has run in a multi-day campaign yet; the live check (T13) watches them with the rest.
+- No config key (no toml change), and no reflection outside the tests.

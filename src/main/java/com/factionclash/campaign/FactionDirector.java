@@ -915,6 +915,17 @@ public final class FactionDirector {
         // plan below, each soldier counted with the weapon it would fight with (arrows.md 6.2, task T8)
         Party drafted = party(level, home, draftable);
         List<FactionNpc> picks = drafted.picks();
+        if (picks.size() < party) {
+            // archers that would march with no arrow and no sidearm stay home (arrows.md 13, finding 5): the party is drawn
+            // from the soldiers fit to march, by the same size rule (those left at home still count as its defenders)
+            int fit = Intel.partySize(soldiers.size(), picks.size(), FCConfig.HOME_DEFENDERS.get(), FCConfig.RAID_PARTY_SIZE.get());
+            if (fit <= 0) {
+                councilLine(f.type, String.format(java.util.Locale.ROOT, "day %.2f: no raid: %d of the %d soldiers it could send have no arrow"
+                        + " and no sidearm to march with", t / 24000.0, draftable.size() - picks.size(), draftable.size()), orders, t);
+                return;
+            }
+            party = fit;
+        }
         double partySoldiers = drafted.power(party);
         double partyHeroes = 0; // heroes go only by their own rules (leaders, behaviour.raids), which come with L4
         double partyPower = com.factionclash.logic.hero.HeroRules.countedPower(partySoldiers, partyHeroes);
@@ -1169,6 +1180,10 @@ public final class FactionDirector {
         }
         Party drafted = party(level, home, picks); // picked as the council picks (arrows.md 6.2, task T8)
         picks = drafted.picks();
+        party = Math.min(party, picks.size()); // the archers with no arrow and no sidearm stay home (arrows.md 13, finding 5)
+        if (party <= 0) {
+            return f.type.displayName + " has no soldier at home fit to march (an archer with no arrow and no sidearm stays home)";
+        }
         // the faction's own view of the target: its usable recon if it has one (planned as at the interval, recon.md 5.5),
         // else "no scout's report" (recon.md 7, task R5); never the target's records
         Report known = null;
@@ -1287,7 +1302,11 @@ public final class FactionDirector {
      * The council's pick of {@code draftable} (its own soldiers at {@code home}): the best first by level, then armour;
      * then every ranged soldier that would march short of 16 arrows, its carried arrows plus its share, moves to the end
      * in the same order (a stable move: the others keep their order and only gain arrows by it, so none of them falls
-     * short), and the shares are handed out again in the new order.
+     * short), and the shares are handed out again in the new order. Last, a pick that would march with no arrow it can
+     * shoot and no sidearm ({@code GuardJob.spentRaider}: it would leave the raid on its first march tick) is no pick: it
+     * stays home. The storehouse's spare sidearms ({@code GuardJob.sidearms}) go, in pick order, to the ranged picks that
+     * stop there with none, as each takes one at its stock stop (arrows.md 13, finding 5). When any pick is left out, the
+     * shares are handed out again over those that stay (a pick with no bow may have had one).
      */
     public static Party party(ServerLevel level, BaseState home, List<FactionNpc> draftable) {
         List<FactionNpc> best = new ArrayList<>(draftable);
@@ -1305,7 +1324,20 @@ public final class FactionDirector {
             (shortOfArrows ? dry : picks).add(n);
         }
         picks.addAll(dry);
-        return new Party(picks, shares(picks, stored, reserve));
+        shares = shares(picks, stored, reserve);
+        int spare = com.factionclash.work.GuardJob.sidearms(level, CampaignData.get(level.getServer()), home).spare();
+        List<FactionNpc> fit = new ArrayList<>(picks.size());
+        for (int i = 0; i < picks.size(); i++) {
+            FactionNpc n = picks.get(i);
+            boolean handed = spare > 0 && com.factionclash.work.GuardJob.stopsForRaidStock(n) && !com.factionclash.npc.Quiver.hasSidearm(n);
+            if (handed) {
+                spare--;
+            }
+            if (!com.factionclash.work.GuardJob.spentRaider(n, shares[i], handed)) {
+                fit.add(n);
+            }
+        }
+        return new Party(fit, fit.size() == picks.size() ? shares : shares(fit, stored, reserve));
     }
 
     /** Each pick's share of the stock above the reserve, in this order ({@code ArrowRules.partyShares}; none for a soldier with no quiver). */

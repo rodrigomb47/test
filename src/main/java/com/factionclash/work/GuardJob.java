@@ -182,14 +182,17 @@ public class GuardJob extends Job {
         return quiverTarget(false);
     }
 
-    /** The arrows its quiver counts: plain ones only with Infinity (its specials are kept besides), else every kind. */
+    /**
+     * The arrows its quiver counts: with Infinity only those it shoots for nothing ({@code Quiver.free}: plain
+     * {@code minecraft:arrow}; its paid arrows are kept besides), else every kind.
+     */
     private int carriedArrows() {
         return carriedArrows(npc);
     }
 
     /** The arrows {@code n}'s quiver counts, as its own job reads them (the council's party too, task T8). */
     public static int carriedArrows(FactionNpc n) {
-        return com.factionclash.npc.Quiver.freePlain(n) ? com.factionclash.npc.Quiver.plainCount(n)
+        return com.factionclash.npc.Quiver.freePlain(n) ? com.factionclash.npc.Quiver.freeCount(n)
                 : com.factionclash.npc.Quiver.count(n);
     }
 
@@ -200,8 +203,9 @@ public class GuardJob extends Job {
 
     /**
      * At the storehouse stand: tops its quiver up to {@code target} (special arrows first, then plain; never a tipped
-     * arrow that would help its target), never taking the stock below {@code reserve}, by {@code ArrowRules.take}, and
-     * notes what is left for the next decision to fetch more. Returns the arrows taken.
+     * arrow that would help its target; with Infinity only an arrow it shoots for nothing, {@code Quiver.free}: a tipped
+     * arrow with no effect is paid for, so it is not that arrow), never taking the stock below {@code reserve}, by
+     * {@code ArrowRules.take}, and notes what is left for the next decision to fetch more. Returns the arrows taken.
      */
     private int topUpQuiver(int target, int reserve) {
         if (target <= 0) {
@@ -209,7 +213,8 @@ public class GuardJob extends Job {
         }
         boolean freePlain = com.factionclash.npc.Quiver.freePlain(npc);
         int carried = carriedArrows();
-        java.util.function.Predicate<ItemStack> takes = freePlain ? com.factionclash.npc.Quiver::plain : com.factionclash.npc.Quiver::shootable;
+        java.util.function.Predicate<ItemStack> takes = freePlain ? s -> com.factionclash.npc.Quiver.free(npc, s)
+                : com.factionclash.npc.Quiver::shootable;
         int stored = FactionStorage.count(level(), base(), takes);
         int want = com.factionclash.logic.combat.ArrowRules.take(carried, target, stored, reserve);
         int taken = 0;
@@ -217,7 +222,7 @@ public class GuardJob extends Job {
             taken += takeFromStorage(com.factionclash.npc.Quiver::special, want);
         }
         if (want - taken > 0) {
-            taken += takeFromStorage(com.factionclash.npc.Quiver::plain, want - taken);
+            taken += takeFromStorage(freePlain ? takes : com.factionclash.npc.Quiver::plain, want - taken);
         }
         boolean stillLow = carried + taken < Math.min(com.factionclash.logic.combat.ArrowRules.RESTOCK_AT, target);
         arrowsSeen = taken == 0 && stillLow ? 0 : Math.max(0, stored - taken);
@@ -236,8 +241,33 @@ public class GuardJob extends Job {
 
     /** Whether a drafted soldier stops at the storehouse for a raid quiver: a ranged one carrying less than it. */
     private boolean needsRaidStock() {
-        int target = quiverTarget(true);
-        return target > 0 && carriedArrows() < target;
+        return stopsForRaidStock(npc);
+    }
+
+    /**
+     * Whether {@code n}, drafted, stops at the storehouse for a raid quiver before it marches ({@link State#RAID_STOCK}):
+     * a ranged soldier carrying less than one. There it takes its share of the arrows and a sidearm if it has none. One
+     * definition for its job and its council's party (arrows.md 6.2).
+     */
+    public static boolean stopsForRaidStock(FactionNpc n) {
+        int target = quiverTarget(n, true);
+        return target > 0 && carriedArrows(n) < target;
+    }
+
+    /**
+     * Whether {@code n} would march on a raid with nothing to fight with but its fists, a spent raider (arrows.md 3.3):
+     * a ranged soldier with a quiver, no arrow it can shoot ({@code Quiver.canShoot}; or {@code share}, the arrows it
+     * would take at its stock stop, for the bow or crossbow it carries) and no sidearm, in hand, in its backpack or
+     * {@code handedSidearm} at its stock stop. One rule for the raider on its march ({@link #raidTravel}: it leaves the
+     * raid) and for its council's pick ({@code FactionDirector.party}: it stays home), so the council never counts a
+     * soldier that would turn home on its first march tick (arrows.md 13, finding 5).
+     */
+    public static boolean spentRaider(FactionNpc n, int share, boolean handedSidearm) {
+        ItemStack weapon = com.factionclash.npc.Quiver.rangedWeapon(n);
+        boolean shoots = com.factionclash.npc.Quiver.canShoot(n, null)
+                || share > 0 && !weapon.isEmpty() && !com.factionclash.npc.Quiver.loadBlocks(weapon, null);
+        return com.factionclash.logic.combat.ArrowRules.spent(keepsQuiver(n), true, shoots,
+                com.factionclash.npc.Quiver.hasSidearm(n) || handedSidearm);
     }
 
     /**
@@ -438,6 +468,9 @@ public class GuardJob extends Job {
         int qt = quiverTarget(raidingNow());
         if (canShoot || carriedArrows() >= qt || arrowsSeen == 0) {
             return false; // (the cheap checks first: this runs every other tick of a fight)
+        }
+        if (com.factionclash.npc.Quiver.loadBlocks(com.factionclash.npc.Quiver.rangedWeapon(npc), target)) {
+            return false; // a crossbow loaded with what it will not shoot at this target: arrows would not help (finding 2)
         }
         double toStand = Math.sqrt(npc.distanceToSqr(Vec3.atBottomCenterOf(stand)));
         boolean atHome = com.factionclash.campaign.RollCall.inHomeArea(data(), npc.getFaction(), level(), npc.blockPosition());
@@ -740,10 +773,9 @@ public class GuardJob extends Job {
             state = State.RAID_RETURN;
             return;
         }
-        if (com.factionclash.logic.combat.ArrowRules.spent(keepsQuiver(), true, com.factionclash.npc.Quiver.has(npc, null),
-                com.factionclash.npc.Quiver.hasSidearm(npc))) {
-            // spent: no arrow left and no sidearm, so its fists are all it has (arrows.md 3.3); it walks home like a
-            // wounded raider, its fight over (its job runs only between fights)
+        if (spentRaider(npc, 0, false)) {
+            // spent: no arrow left it can shoot (or no bow to shoot it with) and no sidearm, so its fists are all it has
+            // (arrows.md 3.3); it walks home like a wounded raider, its fight over (its job runs only between fights)
             status("Out of arrows - leaving the raid", "Returning");
             f.leaveRaid(npc.getUUID());
             data().setDirty();
