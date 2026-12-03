@@ -12,9 +12,9 @@ import java.util.List;
  * nearby, more monsters or increasing detection range". Pure rules, no Minecraft classes. The choice that spends the
  * energy is {@link LairPolicy}; the buildings' plans are {@link LairPlans}.
  *
- * <p>Not yet read by the game: tasks T2 to T6 wire these rules in. Every constant is PROPOSED (BALANCE.md, "The Hollow's
- * energy"), and the two range defaults become the config keys {@code war.lairDetectBase} and {@code war.lairDetectMax}
- * in task T2.</p>
+ * <p>Read by the game since tasks T2 to T6 ({@code LairRuntime}, {@code LairEnergy}). Every constant is PROPOSED
+ * (BALANCE.md, "The Hollow's energy"), and the two range defaults are the config keys {@code war.lairDetectBase} and
+ * {@code war.lairDetectMax} (task T2).</p>
  */
 public final class LairRules {
     private LairRules() {

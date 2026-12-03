@@ -3,7 +3,8 @@
 Design, 2026-11-25, with a critique the same day (section 11); the owner accepted the three defaults of section 10 on
 2026-11-26. Being built: T1 (the pure rules, no game change), T2 (the energy in the game: gathering, kill energy, paid
 spawns), T3 (the growth engine), T4 (nests in the campaign: sites, the cap by nests, the forced ground, an interim
-choice) and T5 (the watch spire and the sense it grows) on 2026-12-03, their notes in 9.1; tasks T1 to T9 (section 9;
+choice), T5 (the watch spire and the sense it grows) and T6 (the full choice: the threat, the garrison, the reserve,
+the log line, the raid party by kind) on 2026-12-03, their notes in 9.1; tasks T1 to T9 (section 9;
 cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own) build it. It answers the
 open question about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of
 2026-11-25 already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now
@@ -1381,6 +1382,142 @@ What differs from the text above, or settles a point it leaves open:
   back, the lowest first (rule 3, the spire first since it senses nothing), and none buys; the fourth buys a monster.
 - **Test 14** grows a spire's column to 11 with the key turned on for a moment (151 under the energy rules) and, with
   the key off again, checks that the sense still reads 300 and that the settlement at 290 is raided.
+
+**T6 (2026-12-03): the full choice.** Commit T6_COMMIT ("Lair energy, task T6: the full choice"). What it added:
+
+- **The full choice**: under the energy rules `LairRuntime.spend` reads `LairPolicy.decide` every period, the eight
+  rules of 4.3 with "can't act, can't pay", `MIN_HOME` (4) and the reserve (16 once a settlement is sensed). The
+  interim choice of T4 and T5 (`LairPolicy.interim`) is gone. The view now carries `threatened`
+  (`LairRules.threatened(t, lastThreatAt)`, 600 ticks with the 600th included). The decision is kept in the transient
+  `BaseState.lairDecision`, as before.
+- **The threat seen** (`LairRuntime.threat`, each step under the energy rules, after the pulse and before the choice):
+  a living monster of the lair, on its ground (`FactionDirector.atLair`, 28) and not on a raid (its
+  `factionclash_raid` tag), whose target or last attacker (`getLastHurtByMob`) is a person also on the ground, sets
+  `lastThreatAt` to the period's `t` (`LairRules.threatens`, `threatStamp`). A person is a faction NPC or hero that is
+  not a display copy, or a player in survival or adventure mode (`LairRuntime.threatPerson`: `LairEnergy.person`, as
+  the kill energy reads it, without a creative player), and must be alive.
+- **The threat of a death**: the branch of `FCEvents.onDeath` for a lair monster calls `LairRuntime.monsterDied`. Under
+  the energy rules, a monster of a standing lair that dies on its ground in the overworld sets `lastThreatAt` to the
+  game time, unless the death is a generic kill or the event was cancelled. `lastThreatAt` is saved as T2 left it.
+- **The operators' log line** (4.5): `LairPolicy.describe` and `logDue` (pure). The server log gets "Hollow lair 5:
+  brood (nest NE 14/53, energy 42)" when the decision's reason changes, at most one line a lair every
+  `LairPolicy.LOG_EVERY` (1200) ticks. A change that comes sooner is written once the time is up, if the reason still
+  differs then. A wait says what it waits for ("defend (waits for a skeleton, energy 4)"). The energy shown is what the
+  choice read, before this period's spending. The reason last written and its time are transient
+  (`BaseState.lairLoggedReason`, `lairLoggedAt`), so each lair writes a line on its first step after a start. Nothing
+  is said in chat.
+- **The raid party by kind** (`LairRuntime.party`): under the energy rules the raiders are taken in the order of
+  `LairRules.party(zombies, skeletons)`, each time the kind furthest above its share of the mix at the launch (ties to
+  the zombie). Within a kind, the first in the roll call's order is taken. The size is unchanged (max(2, half)). With
+  `war.lairEnergy` false the party is the first max(2, half) in the roll call's order, as before.
+- **Config**: no key added; `docs/factionclash-common.toml` unchanged.
+- **Tests**:
+  - `LairThreatGameTests` (new, 1): 7.2's test 12 (`aThreatenedLairBuysDefendersAndGrowsNothing`, batch
+    `lair_threat`, skyAccess).
+  - Test 4 extended. With zombies at roll call places 0 to 2 and skeletons at 3 and 4 (UUIDs chosen so the hash set
+    keeps that order; the order is checked first), the party is the first zombie and the first skeleton, where the old
+    rule took two zombies. At the cap with a settlement sensed, 17 energy makes the spire wait (rule 7, one short of a
+    block plus the reserve) and 18 grows it.
+  - Test 14 extended, with the key off: a soldier's blow on the ground and a monster killed there set no threat and
+    leave no decision, and the party is the first two in the roll call's order (two zombies, where the party by kind
+    would take a zombie and a skeleton).
+  - `LairPolicyTest`: the five tests of the interim choice are removed (`decide`'s own tests cover the same rules); the
+    test of monsters away now reads `decide`, with a garrison case
+    (`monstersAwayCountTowardTheCapAndTheGarrisonButNotTheMix`); two new tests cover the log line's text and its
+    timing. 19 tests (22 before).
+  - Suites: 1250 unit tests (1253 before) and 521 GameTests (520 before). Both full runs passed at the first try,
+    the GameTests 521 of 521 with no flake.
+
+Sabotages: every row of 7.3 rerun against the full choice, and T6's own. Each was run on its own tests by one script,
+seen to fail and restored, and the files were compared with their backups after each case.
+
+- **7.3's rows against the full choice** (each fails the test 7.3 names, some more besides):
+  - The reserve ignored (`growthNeed` without it) fails test 4 (at 17 energy the spire grew: "the spire 25 blocks,
+    decision ... GROW, rule=7"), test 7 (the spire grew while the spawn cell was blocked: "15 energy (17 expected) and 1
+    buildings") and `LairPolicyTest`'s reserve test and log line test.
+  - `QUADRANT_MIN` 11, and the ground as a square, fail `LairRulesTest` (the 34 origins, the sight lines, the smaller
+    ground).
+  - Night gain as day's fails test 1 ("a pulse at night gave 1, not 3").
+  - Spawns without paying fail test 7 ("5 monsters and 102 energy (74 expected)").
+  - A spawn onto a blocked cell fails test 7 (the garrison bought with a block on the spawn point, rule 2).
+  - The kill energy given before the carrier is home fails test 11 ("the kill was given while the carrier was away").
+  - Growth replacing a foreign block fails test 9 ("dirt in the first cell"); the buildings left out of the plan fail
+    test 10 ("the lair's buildings are not planned").
+  - `NEST_WORKS` 47 fails test 6 ("with 47 standing the cap is 9, not 5"); the ground not forced (the box only) fails
+    test 15 ("the first step forced 4 chunks (24 expected)").
+  - A repair that waits on an occupied cell fails test 9's last case (4 monsters, the decision a repair of the nest)
+    and `LairPolicyTest.aBuildingWithNoCellItCanGrowGivesWay`. As T4 wrote it (one monster), that case would no longer
+    catch this: rule 2, above the repair, buys the garrison whatever the repair does. With 4 monsters the purchase is
+    rule 5's, below the repair, so the case checks the repair again.
+  - The range from every spire block fails tests 2 ("a column of 11 senses 216, not 151") and 3 ("sense 256 (241
+    expected)"); the sense left at 300 fails test 4 at its precondition, and the old 3D 300 for the target fails test
+    4 on the behaviour ("with the sense at 96: raid target").
+- **T6's own**:
+  - The threat never read (`threatened(false)`) fails test 12 ("threatened between spawn ticks": the lair repaired).
+  - A raider's fight counted, a foe off the ground counted, a monster off the ground counted, and a creative player
+    counted each fail test 12 on its own case ("a raider's fight on the ground threatened the lair", "a foe off the
+    ground ...", "a fight of a monster off the ground ...", "a creative player's blow ...").
+  - A generic kill stamping the threat, a death far off stamping it, and a death on the ground not stamping it each
+    fail test 12 ("a generic kill on the ground: last threat 43 (2500)", "a monster killed with the centre 60 blocks
+    away threatened the lair", "a monster killed on the ground: last threat 0 (59)").
+  - The threat ending before its 600th tick fails test 12 ("600 ticks after the fight": the lair repaired) and
+    `LairRulesTest.aThreatLasts600Ticks`; a threat that never ends fails test 12 ("700 ticks after the fight": still
+    defending).
+  - The party taken as the first two under the energy rules fails test 4 ("the raid party is [ZOMBIE 0, ZOMBIE 1]");
+    the party by kind with the key off fails test 14 ("[ZOMBIE 0, SKELETON 2]"); the threat scan, or the death hook,
+    run with the key off each fail test 14 ("with war.lairEnergy false a fight or a death on the ground threatened the
+    lair").
+  - Rule 2 removed (`MIN_HOME` ignored) fails `LairPolicyTest`'s garrison test and the monsters-away test; the log line
+    written on every change of reason, with no 1200-tick gap, fails the log line's timing test.
+
+What differs from the text above, or settles a point it leaves open:
+
+- **A generic kill is no threat.** 4.2 says "a lair monster died on the ground". An operator's `/kill` and the deaths
+  of the Hollow's fall (`CampaignManager.killOutright`) are generic kills. They give no kill energy (T2), and they do
+  not threaten the lair either.
+- **A foe must be alive.** A monster's target or last attacker that has died is no threat. Vanilla clears a dead last
+  attacker on the monster's next tick anyway. So a person who strikes and dies within one period, with no monster dead,
+  leaves no threat. The design reads the fight once a period (4.2), which accepts that.
+- **Two clocks, one time**: the scan stamps the period's `t`, which the director passes from the server's game time.
+  The death stamps the game time it happens. In a campaign they are the same clock; the tests pass their own `t` to
+  the step and the death's stamp is checked against the level's game time.
+- **The log line is T6's, the dump T7's.** Section 9 gives T6 "the decision and its reason kept for the dump and the
+  log line" and T7 "the dump's lair fields". So the decision is kept (`lairDecision`) and the line is written here; the
+  dump reads nothing new yet. A wait and a growth for the same reason ("brood" waiting, then growing) are one reason, so
+  one line.
+- **The party is gated by the key.** With `war.lairEnergy` false the party is the old one (test 14 checks it), so the
+  lair of before stays as it was. The design says only "taken in turn by kind"; within a kind the roll call's order
+  (`lairMobs`, a hash set of UUIDs: fixed for a lair, otherwise arbitrary) picks which.
+- **T5's two interim notes end here**: rules 1 and 2 stand above seek, so a blind lair under 4 monsters, or
+  threatened, buys monsters again; and rule 7 grows the spire on at the cap once a settlement is sensed, with the
+  reserve.
+- **Tests adapted to the full choice, and why.** The interim choice had no rules 1, 2 and 7, which the old tests relied
+  on:
+  - Tests 2 and 3 (the spire): a lair under 4 monsters buys first (rule 2 stands above seek). Each now gives its lair a
+    garrison of 4 (`LairSpireGameTests.garrison`) and checks that no monster is bought while the spire grows or is
+    repaired. In test 3 the fourth spawn tick buys one (rule 5, "muster").
+  - Test 4: at the cap with a settlement sensed, rule 7 grows the spire. The test now checks the reserve there, and the
+    party by kind (above).
+  - Test 6: at its cap the lair begins its spire (rule 7), so the test counts nests, not buildings.
+  - Test 7: when the spawn cannot act (a block on the spawn point, water, a stander) or the lair is at its cap, rule 7
+    grows the spire. Its blocked cases start each step at 16 energy (17 after the pulse: a skeleton's price, one short
+    of a block plus the reserve), so nothing grows and nothing is paid; in peaceful the decision is that wait (rule
+    7). Its sums over the real cadence take off 2 for each spire block standing (`LairGameTests.spireBlocks`), and the
+    step at the full cap checks rule 7.
+  - Test 9's last case: with one monster, rule 2 bought it, which hid whether the repair gives way. The lair now has 4
+    more, and the fifth comes out of the nest's spawn cell by rule 5 while a mock player stands in the nest's missing
+    cell.
+- **Test 12, beyond the row.** The test holds its monsters still (no AI) and strikes the blows itself, each step within
+  one game tick, so a blow lasts until the test clears it. The nest growth held back is the repair of the lair's one
+  nest, which has a wall cell broken (rule 3); the other quadrants are barren, so no second nest has a site. It also
+  checks that a blind lair,
+  threatened under its cap, grows its seeking spire while it waits (rule 4); that a player in survival threatens it as
+  the soldier does and a creative player does not (equal treatment); that a monster which targets a person on the
+  ground threatens it; that a raider fighting on the ground, a foe off the ground and a monster off it do not; and the
+  three deaths (killed on the ground; a generic kill; the centre 60 blocks away). The fought monster is a skeleton, so
+  no zombie reinforcement joins on a hard test world.
+- **T1's note on the spawn tick** ("T6's live run should check that lairs still reach their cap of 5 and begin their
+  nests") goes to T9: T6's row has no campaign, and T9 (7.4) runs one on the full choice.
 
 ## 10. Questions for the owner
 

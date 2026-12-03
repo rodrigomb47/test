@@ -31,8 +31,9 @@ import java.util.List;
  * {@link LairRules#growthNeed}: the block's price plus {@link LairRules#RESERVE} once a settlement is sensed; rule 4 and
  * spawning spend everything. Nothing here is said in chat; the decision and its reason are for the operators.</p>
  *
- * <p>Pure rules, no Minecraft classes (task T1); the game reads {@link #decide} from task T6, and until then
- * {@link #interim}, a shorter choice (tasks T4 and T5).</p>
+ * <p>Pure rules, no Minecraft classes (task T1). The game reads {@link #decide} every director period since task T6
+ * ({@code LairRuntime.spend}; tasks T4 and T5 read a shorter interim choice, replaced by this one). An operator's log
+ * line tells each change of reason ({@link #describe}, {@link #logDue}).</p>
  */
 public final class LairPolicy {
     private LairPolicy() {
@@ -129,55 +130,54 @@ public final class LairPolicy {
         return new Decision(Action.SAVE, 8, null, null, SAVING);
     }
 
+    // ------------------------------------------------------------------ the operators' log line (design 4.5)
+
+    /** PROPOSED: the least time between two log lines of one lair (a log line is written when the reason changes). */
+    public static final int LOG_EVERY = 1200;
+
     /**
-     * The interim choice of tasks T4 and T5, before the full choice is wired in (T6): <b>repair</b> a complete building
-     * that misses growable cells (the spire first while no settlement is sensed, else the nests first; rule 3, "repair"),
-     * else <b>grow the spire</b> while no settlement is sensed and it is unfinished (rule 4, "seek", spending everything;
-     * task T5), else <b>spawn</b> while under the cap (rule 5, "muster"), else <b>grow a nest</b>, the begun one first (rule
-     * 6, "brood"), else <b>save</b> (rule 8). "Can't act, can't pay" as in {@link #decide}: a rule that cannot act this
-     * period gives way to the next, one that could act but cannot pay (or a spawn off a spawn tick) waits and nothing below
-     * it runs. It keeps no reserve, reads no threat and no {@link LairRules#MIN_HOME}, and does not grow the spire past
-     * what it needs to sense a settlement (rule 7, "watch farther"; task T6 brings them all); since a spawn that can act
-     * waits off its spawn tick, a lair under its cap never broods.
+     * Whether a lair whose decision now has {@code reason} writes its log line at {@code now}: the reason differs from the
+     * one last written ({@code lastReason}, null when none has been written since the server started), and at least
+     * {@link #LOG_EVERY} ticks have passed since that line ({@code lastAt}). A change that comes sooner is written once
+     * the time is up, if the reason still differs then.
      */
-    public static Decision interim(LairView v) {
-        boolean underCap = v.monsters() < v.cap();
-        Kind kind = LairRules.nextKind(v.zombies(), v.skeletons());
-        boolean spawnCanAct = underCap && !v.peaceful() && v.freeSpawnCell();
-        boolean spawnCanPay = v.spawnTick() && LairRules.affords(v.energy(), LairRules.cost(kind));
-        // repair: the spire first while nothing is sensed (task T5), else the nests first
-        List<Building> broken = new ArrayList<>();
-        if (!v.sensed()) {
-            broken.add(v.spire());
+    public static boolean logDue(String reason, String lastReason, long now, long lastAt) {
+        return reason != null && !reason.equals(lastReason) && (lastReason == null || now - lastAt >= LOG_EVERY);
+    }
+
+    /**
+     * The decision as the log line tells it, after "Hollow lair N: ": its reason, then what it is about and the energy the
+     * choice read, for example "brood (nest NE 14/53, energy 42)", "muster (a zombie, energy 30)", "defend (waits for a
+     * skeleton, energy 4)", "repair (waits for spire 51/54, energy 17)" or "save (energy 120)". A building is told by its
+     * standing and planned blocks as the choice read them, before this period's block grows.
+     */
+    public static String describe(Decision d, int energy) {
+        String what;
+        if (d.building() != null) {
+            what = label(d.building().name()) + " " + d.building().standing() + "/" + d.building().planned();
+        } else if (d.kind() != null) {
+            what = d.kind() == Kind.SKELETON ? "a skeleton" : "a zombie";
+        } else {
+            what = null;
         }
-        broken.addAll(v.nests());
-        if (v.sensed()) {
-            broken.add(v.spire());
+        StringBuilder out = new StringBuilder(d.reason()).append(" (");
+        if (what != null) {
+            out.append(d.action() == Action.WAIT ? "waits for " : "").append(what).append(", ");
         }
-        for (Building b : broken) {
-            if (b.complete() && b.growable()) {
-                return grow(v, 3, b, REPAIR, LairRules.BLOCK_COST);
+        return out.append("energy ").append(energy).append(")").toString();
+    }
+
+    /** A building's record name as the log line tells it: "spire", or "nest" and its quadrant ("nest NE"). */
+    static String label(String name) {
+        if (LairView.SPIRE.equals(name)) {
+            return "spire";
+        }
+        for (LairRules.Quadrant q : LairRules.Quadrant.values()) {
+            if (LairView.nestName(q).equals(name)) {
+                return "nest " + q.name();
             }
         }
-        // seek: the spire while nothing is sensed (task T5)
-        Decision seek = seek(v);
-        if (seek != null) {
-            return seek;
-        }
-        // spawn to the cap
-        if (spawnCanAct) {
-            return new Decision(spawnCanPay ? Action.SPAWN : Action.WAIT, 5, null, kind, MUSTER);
-        }
-        // brood: the begun nest first, then a new one at the quadrant's site
-        for (Building n : v.nests()) {
-            if (!n.complete() && n.growable()) {
-                return grow(v, 6, n, BROOD, LairRules.BLOCK_COST);
-            }
-        }
-        if (v.nests().size() < LairRules.NEST_MAX && v.nestSite() != null && v.nestSite().growable()) {
-            return grow(v, 6, v.nestSite(), BROOD, LairRules.BLOCK_COST);
-        }
-        return new Decision(Action.SAVE, 8, null, null, SAVING);
+        return name;
     }
 
     /** Rule 4: the spire, while nothing is sensed and it is unfinished; null when the rule does not apply or cannot act. */

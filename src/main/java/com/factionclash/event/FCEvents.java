@@ -150,6 +150,10 @@ public final class FCEvents {
                     && lair.lairMobs.remove(event.getEntity().getUUID())) {
                 data.setDirty();
             }
+            if (lair != null && !event.isCanceled()) {
+                // a monster's death on its lair's ground threatens the lair (docs/design/lair_energy.md 4.2)
+                com.factionclash.campaign.LairRuntime.monsterDied(level, data, lair, event.getEntity(), event.getSource());
+            }
         }
         if (event.getEntity().level() instanceof ServerLevel level && !event.isCanceled()) {
             // the Hollow's kill energy (docs/design/lair_energy.md 2.2): a person's death on a lair's ground feeds it at

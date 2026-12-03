@@ -3,6 +3,7 @@ package com.factionclash.gametest;
 import com.factionclash.FactionClash;
 import com.factionclash.campaign.BaseBuilder;
 import com.factionclash.campaign.BaseState;
+import com.factionclash.campaign.FactionDirector;
 import com.factionclash.campaign.LairBuilding;
 import com.factionclash.campaign.LairEnergy;
 import com.factionclash.campaign.LairGrowth;
@@ -153,6 +154,31 @@ public final class LairGameTests {
         return m;
     }
 
+    /**
+     * A monster as {@link #monster}, whose UUID puts it at {@code place} (1 to 15) in the order the lair's roll call reads
+     * its monsters ({@code BaseState.lairMobs} is a hash set of UUIDs: a UUID whose halves differ only by {@code place}
+     * in their low bits hashes to {@code place}, its bucket in a set of up to 16), so that a test knows that order;
+     * {@code seed}, the halves' common bits, is the test's own random number.
+     */
+    static Mob monsterAt(GameTestBases.Handle t, EntityType<? extends Mob> type, int x, int z, long seed, int place) {
+        ServerLevel level = t.helper.getLevel();
+        Mob m = type.create(level);
+        if (m == null) {
+            throw new net.minecraft.gametest.framework.GameTestAssertException("could not create a " + type);
+        }
+        m.setUUID(new UUID(seed, seed ^ place));
+        BlockPos at = t.helper.absolutePos(new BlockPos(x, 2, z));
+        m.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0F, 0F);
+        m.setPersistenceRequired();
+        level.addFreshEntity(m);
+        m.getPersistentData().putInt(BaseBuilder.LAIR_TAG, t.base.id);
+        m.setNoAi(true);
+        m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        m.setDropChance(EquipmentSlot.HEAD, 0.0F);
+        t.base.lairMobs.add(m.getUUID());
+        return m;
+    }
+
     /** A soldier of {@code faction} at relative (x, 2, z), on no base (the test discards it). */
     static FactionNpc person(GameTestBases.Handle t, FactionType faction, int x, int z) {
         FactionNpc n = t.track(t.helper.spawn(ModEntities.FACTION_NPC.get(), new BlockPos(x, 2, z)));
@@ -256,10 +282,12 @@ public final class LairGameTests {
 
     /**
      * lair_energy.md 7.2 test 7: monsters are bought within the cap. A lair with 2 zombies and a skeleton (cap 5) and 5
-     * energy buys nothing. With 100 it buys nothing, and pays nothing, while its spawn cell holds a block (or one above it),
-     * water, or someone standing there, nor in peaceful difficulty. Then over 800 ticks of the real cadence (the step every
-     * 100 ticks on the lair's phase, a purchase on one period in four) it buys a skeleton and then a zombie (the 7 : 5
-     * mix), each paid at its cost, and stops at 5. The cap by nests (task T4): a day on, the cap is still 5 (it no longer
+     * energy buys nothing. With 17, enough for the skeleton it wants (16), it buys nothing, and pays nothing, while its
+     * spawn cell holds a block (or one above it), water, or someone standing there, nor in peaceful difficulty; and it grows
+     * nothing either (task T6: sensing a settlement, its spire grows only with the reserve kept, 18). Then over 800 ticks of
+     * the real cadence (the step every 100 ticks on the lair's phase, a purchase on one period in four) it buys a skeleton
+     * (rule 2, its garrison) and then a zombie (rule 5; the 7 : 5 mix), each paid at its cost, and stops at 5; at its cap
+     * it grows its spire on the roof (rule 7), 2 a block. The cap by nests (task T4): a day on, the cap is still 5 (it no longer
      * grows by days). A nest begun on the platform's north-west quadrant grows instead of a purchase while a block stands
      * on the hall's spawn point (the spawn cannot act, so the lair broods); grown to 48 blocks it raises the cap to 9, and
      * the next spawn tick buys a monster out of the nest's spawn cell.
@@ -285,31 +313,32 @@ public final class LairGameTests {
             step(t, p, DAY);
             t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == 6, "a lair with 5 energy: " + lair.lairMobs.size()
                     + " monsters and " + lair.lairEnergy + " energy");
-            // a blocked spawn cell: nothing is bought, nothing is paid
-            lair.lairEnergy = 100;
+            // a blocked spawn cell: nothing is bought, nothing is paid, and with 17 (a skeleton's 16 and the pulse's 1) the
+            // spire waits for the reserve
+            int poor = LairRules.SKELETON_COST, expected = poor + LairRules.GAIN_DAY;
             BlockPos[] cells = {SPAWN, SPAWN.above()};
-            int expected = 100;
             for (BlockPos cell : cells) {
                 h.setBlock(cell, Blocks.COBBLESTONE);
                 p += LairRules.PULSE;
+                lair.lairEnergy = poor;
                 step(t, p, DAY);
-                expected++;
                 h.setBlock(cell, Blocks.AIR);
-                t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == expected, "with a block at " + cell.toShortString()
-                        + " the lair has " + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy (" + expected + " expected)");
+                t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == expected && lair.lairBuildings.isEmpty(), "with a block at "
+                        + cell.toShortString() + " the lair has " + lair.lairMobs.size() + " monsters, " + lair.lairEnergy + " energy ("
+                        + expected + " expected) and " + lair.lairBuildings.size() + " buildings, decision " + lair.lairDecision);
             }
             h.setBlock(SPAWN, Blocks.WATER);
             p += LairRules.PULSE;
+            lair.lairEnergy = poor;
             step(t, p, DAY);
-            expected++;
             h.setBlock(SPAWN, Blocks.AIR);
             t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == expected, "with water on the spawn point the lair has "
                     + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy");
             Zombie stander = t.track(h.spawn(EntityType.ZOMBIE, SPAWN));
             stander.setNoAi(true);
             p += LairRules.PULSE;
+            lair.lairEnergy = poor;
             step(t, p, DAY);
-            expected++;
             stander.discard();
             t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == expected, "with a zombie standing on the spawn point the lair has "
                     + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy");
@@ -319,13 +348,15 @@ public final class LairGameTests {
             server.setDifficulty(Difficulty.PEACEFUL, true);
             try {
                 p += LairRules.PULSE;
+                lair.lairEnergy = poor;
                 step(t, p, DAY);
-                expected++;
             } finally {
                 server.setDifficulty(was, true);
             }
-            t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == expected, "in peaceful difficulty the lair has "
-                    + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy");
+            t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == expected && lair.lairBuildings.isEmpty()
+                            && lair.lairDecision.action() == com.factionclash.logic.campaign.LairPolicy.Action.WAIT,
+                    "in peaceful difficulty the lair has " + lair.lairMobs.size() + " monsters and " + lair.lairEnergy
+                            + " energy, decision " + lair.lairDecision);
             // the real cadence over 800 ticks: 8 steps, 2 of them pulses and spawn ticks
             lair.lairEnergy = 100;
             long start = h.getTick() + 1;
@@ -355,14 +386,17 @@ public final class LairGameTests {
                 t.assertTrue(bought.equals(List.of(LairRules.Kind.SKELETON, LairRules.Kind.ZOMBIE)),
                         "with 2 zombies and a skeleton the lair bought " + bought + ", not a skeleton and then a zombie");
                 int paid = LairRules.SKELETON_COST + LairRules.ZOMBIE_COST;
-                t.assertTrue(lair.lairMobs.size() == 5 && lair.lairEnergy == 100 + pulses[0] * LairRules.GAIN_DAY - paid,
+                int grown = LairRules.BLOCK_COST * spireBlocks(t);
+                t.assertTrue(lair.lairMobs.size() == 5 && lair.lairEnergy == 100 + pulses[0] * LairRules.GAIN_DAY - paid - grown,
                         "after 800 ticks: " + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy ("
-                                + (100 + pulses[0] - paid) + " expected)");
-                // full: the next spawn tick buys nothing
+                                + (100 + pulses[0] - paid - grown) + " expected, " + grown + " of it for the spire)");
+                // full: the next spawn tick buys nothing, and the spire grows a block (rule 7)
                 long q = pulseTick(level.getGameTime());
                 step(t, q, DAY);
-                t.assertTrue(lair.lairMobs.size() == 5 && lair.lairEnergy == 100 + 3 - paid,
-                        "a full lair: " + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy");
+                grown = LairRules.BLOCK_COST * spireBlocks(t);
+                t.assertTrue(lair.lairMobs.size() == 5 && lair.lairEnergy == 100 + 3 - paid - grown && lair.lairDecision.rule() == 7,
+                        "a full lair: " + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy ("
+                                + (100 + 3 - paid - grown) + " expected), decision " + lair.lairDecision);
                 // no cap by days (task T4): a day after its last growth the cap is still 5
                 long quiet = q + LairRules.PERIOD;
                 lair.lastLairGrowth = quiet - 24000;
@@ -414,6 +448,15 @@ public final class LairGameTests {
             t.cleanup();
             throw e;
         }
+    }
+
+    /**
+     * The blocks of the lair's spire standing now, 0 with no spire: what its growth has cost, {@link LairRules#BLOCK_COST}
+     * each (a test hall's roof is whole, so the spire has no roots).
+     */
+    static int spireBlocks(GameTestBases.Handle t) {
+        LairBuilding spire = LairGrowth.building(t.base, LairView.SPIRE);
+        return spire == null ? 0 : LairGrowth.survey(t.helper.getLevel(), t.data, t.base, spire).standing();
     }
 
     // ------------------------------------------------------------------ GameTest 11
@@ -613,7 +656,11 @@ public final class LairGameTests {
      * its step forces only its hall's box (the ground's ring released). Task T5: the sense stays the 300 of before,
      * measured in 3D (a settlement 290 blocks off but 80 above, 300.8 away, is not sensed), and no spire changes it: with
      * a spire's column of 11 grown while the key was on for a moment (151 under the energy rules) the lair still raids the
-     * settlement at 290 ({@code skyAccess}: the column stands above the template).
+     * settlement at 290 ({@code skyAccess}: the column stands above the template). Task T6: nothing threatens it (an enemy
+     * soldier hurting one of its monsters on its ground, and killing another there, leave {@code lastThreatAt} at 0), it
+     * makes no choice, and its raid party is the first max(2, half) of its monsters in the roll call's order: of 2 zombies
+     * and 2 skeletons, the roll call reading the zombies first, both zombies go (the energy rules would send a zombie and a
+     * skeleton).
      */
     @GameTest(template = "platform", timeoutTicks = 40, batch = "lair_off", skyAccess = true)
     public static void lairEnergyOffIsTodaysLair(GameTestHelper h) {
@@ -735,6 +782,58 @@ public final class LairGameTests {
                     "with war.lairEnergy false and a spire's column of " + column + " (" + onRange + " with the key on): sense "
                             + LairRuntime.senseRange(level, lair) + ", raid target " + lair.lairRaidTarget + " with " + again.size() + " raiders");
             LairRuntime.endRaid(t.data, lair, again);
+            // task T6: no threat, from a fight on the ground or a monster's death there
+            FactionNpc foe = person(t, ENEMY, 20, 12);
+            z.invulnerableTime = 0;
+            z.hurt(level.damageSources().mobAttack(foe), 1.0F);
+            t.assertTrue(z.getLastHurtByMob() == foe, "precondition: the soldier's blow is not the monster's last hurt");
+            long tq = r4 + LairRules.PERIOD;
+            stepAlone(t, town, tq);
+            Mob victim = null;
+            for (UUID u : lair.lairMobs) {
+                if (level.getEntity(u) instanceof Mob m && m != z) {
+                    victim = m;
+                }
+            }
+            t.assertTrue(victim != null && FactionDirector.atLair(lair, victim.blockPosition()), "precondition: no other monster on the ground");
+            killBy(victim, level.damageSources().mobAttack(foe));
+            t.assertTrue(lair.lastThreatAt == 0 && !victim.isAlive() && lair.lairDecision == null,
+                    "with war.lairEnergy false a fight or a death on the ground threatened the lair (" + lair.lastThreatAt
+                            + ") or it chose: " + lair.lairDecision);
+            // the raid party of before: the first two in the roll call's order, two zombies
+            for (UUID u : List.copyOf(lair.lairMobs)) {
+                if (level.getEntity(u) instanceof Mob m) {
+                    m.discard();
+                }
+            }
+            lair.lairMobs.clear();
+            long seed = java.util.concurrent.ThreadLocalRandom.current().nextLong();
+            int[][] at = {{10, 10}, {14, 10}, {10, 14}, {14, 14}};
+            for (int i = 0; i < at.length; i++) {
+                monsterAt(t, i < 2 ? EntityType.ZOMBIE : EntityType.SKELETON, at[i][0], at[i][1], seed, i + 1);
+            }
+            List<UUID> rollCall = List.copyOf(lair.lairMobs);
+            List<LairRules.Kind> order = new ArrayList<>();
+            for (UUID u : rollCall) {
+                order.add(level.getEntity(u) instanceof Mob m ? LairRuntime.kindOf(m) : null);
+            }
+            t.assertTrue(order.equals(List.of(LairRules.Kind.ZOMBIE, LairRules.Kind.ZOMBIE, LairRules.Kind.SKELETON, LairRules.Kind.SKELETON)),
+                    "precondition: the roll call reads the monsters as " + order);
+            long r5 = tq + LairRules.PERIOD;
+            lair.lastLairRaid = r5 - FCConfig.LAIR_RAID_INTERVAL_TICKS.get();
+            stepAlone(t, town, r5);
+            Set<UUID> party = new HashSet<>();
+            List<Mob> raidersOff = new ArrayList<>();
+            for (UUID u : lair.lairMobs) {
+                if (level.getEntity(u) instanceof Mob m && m.getPersistentData().getInt("factionclash_raid") == town.id + 1) {
+                    party.add(u);
+                    raidersOff.add(m);
+                }
+            }
+            t.assertTrue(lair.lairRaidTarget == town.id && party.equals(Set.of(rollCall.get(0), rollCall.get(1))),
+                    "with war.lairEnergy false the raid party is " + raidersOff.stream().map(m -> LairRuntime.kindOf(m) + " "
+                            + rollCall.indexOf(m.getUUID())).toList() + " (the first two in the roll call, two zombies, expected)");
+            LairRuntime.endRaid(t.data, lair, raidersOff);
             t.succeed();
         } catch (RuntimeException | Error e) {
             t.cleanup();

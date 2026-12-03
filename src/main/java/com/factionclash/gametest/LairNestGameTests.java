@@ -197,13 +197,19 @@ public final class LairNestGameTests {
 
     // ------------------------------------------------------------------ GameTest 6
 
+    /** How many nests the lair has begun. */
+    static long nests(BaseState lair) {
+        return lair.lairBuildings.stream().filter(b -> b.kind == LairBuilding.Kind.NEST).count();
+    }
+
     /**
      * lair_energy.md 7.2 test 6: a finished nest (53 blocks) raises the cap to 9 and the lair keeps 9 monsters. A mock
      * player breaks 6 of its blocks and someone's dirt takes their cells (a cell held by another block is not missing, so
      * nothing is repaired): with 47 standing the nest no longer works and the cap is 5 again. The 9 monsters live on; no
      * spawn comes at 9 or at 5, and one comes (at the hall, the nest not working) once 4 are left. One dirt block taken
      * away, the lair regrows the cell first (a repair): 48 stand and the cap is 9 again. The other quadrants are barren,
-     * so no second nest is begun. Then a second nest, begun and grown by the test in the north-west, makes the cap 12, and
+     * so no second nest is begun (task T6: at its cap the lair grows its spire instead, rule 7, "watch farther"). Then a
+     * second nest, begun and grown by the test in the north-west, makes the cap 12, and
      * new monsters come out of the two nests in turn (south-east, north-west, south-east); with the north-west's spawn cell
      * taken on its turn the monster comes out of the south-east, and with both taken out of the hall's spawn point.
      */
@@ -236,8 +242,10 @@ public final class LairNestGameTests {
             lair.lairEnergy = 200;
             long tick = LairGameTests.quietTick(level.getGameTime());
             step(t, tick);
-            t.assertTrue(lair.lairCap == 9 && lair.lairMobs.size() == 9 && lair.lairBuildings.size() == 1,
-                    "a finished nest: cap " + lair.lairCap + ", " + lair.lairMobs.size() + " monsters");
+            t.assertTrue(lair.lairCap == 9 && lair.lairMobs.size() == 9 && nests(lair) == 1 && lair.lairDecision.rule() == 7
+                            && LairGrowth.building(lair, com.factionclash.logic.campaign.LairView.SPIRE) != null,
+                    "a finished nest: cap " + lair.lairCap + ", " + lair.lairMobs.size() + " monsters, " + nests(lair)
+                            + " nests, decision " + lair.lairDecision);
             // a mock player breaks 6 of its blocks, and someone's dirt takes their cells: 47 stand
             ServerPlayer player = HeroAbilityGameTests.player(t, 22, 27, null, 20);
             List<Placed> cells = LairBuildings.cells(nest);
@@ -285,8 +293,8 @@ public final class LairNestGameTests {
                     "the repair: " + standing(t, nest) + " standing, decision " + lair.lairDecision + ", cap " + lair.lairCap);
             tick = quietAfter(tick);
             step(t, tick);
-            t.assertTrue(lair.lairCap == 9 && lair.lairBuildings.size() == 1, "regrown to 48 the cap is " + lair.lairCap + " ("
-                    + lair.lairBuildings.size() + " buildings)");
+            t.assertTrue(lair.lairCap == 9 && nests(lair) == 1, "regrown to 48 the cap is " + lair.lairCap + " ("
+                    + nests(lair) + " nests)");
             // two working nests: the cap is 12 and new monsters come out of them in turn; a nest whose spawn cell is taken
             // passes its turn to the other, and with both taken the hall's spawn point is used (the monster bought there
             // above moved off it first)

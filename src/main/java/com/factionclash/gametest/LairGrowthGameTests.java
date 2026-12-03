@@ -211,7 +211,8 @@ public final class LairGrowthGameTests {
      * pay) and pays nothing. Once both have moved away the three cells grow in their own places and the nest is complete,
      * the dirt still there. The last case (task T4): while the mock player stands in the only missing cell of the
      * finished nest (a broken cobweb's, its head there), the lair's step still spawns (the repair cannot act, so it gives
-     * way), out of the working nest.
+     * way), out of the working nest. The lair has a garrison of 4 there (task T6), so the spawn is the muster's (rule 5),
+     * below the repair, and not the garrison's (rule 2), which stands above it.
      */
     @GameTest(template = FIELD, timeoutTicks = 40, batch = "lair_foreign")
     public static void growthSkipsAForeignBlockAndNeverWallsSomeoneIn(GameTestHelper h) {
@@ -287,14 +288,25 @@ public final class LairGrowthGameTests {
                 lair.barrenQuadrants.put(q, Long.MAX_VALUE); // no second nest's site in this case
             }
             lair.lastLairRaid = Long.MAX_VALUE / 4;
+            int[][] home = {{11, 11}, {13, 11}, {15, 11}, {11, 13}};
+            for (int i = 0; i < home.length; i++) {
+                LairGameTests.monster(t, i % 2 == 0 ? net.minecraft.world.entity.EntityType.ZOMBIE
+                        : net.minecraft.world.entity.EntityType.SKELETON, home[i][0], home[i][1]);
+            }
+            java.util.Set<java.util.UUID> known = new java.util.HashSet<>(lair.lairMobs);
             int before = lair.lairEnergy;
             long p = LairGameTests.pulseTick(level.getGameTime());
             LairGameTests.step(t, p, LairGameTests.DAY); // with a sensed town: the lair does not seek with its spire (task T5)
             int[] cell = LairPlans.spawnCell();
             BlockPos inside = origin.offset(cell[0], cell[1], cell[2]);
-            net.minecraft.world.entity.Mob spawned = lair.lairMobs.isEmpty() ? null
-                    : level.getEntity(lair.lairMobs.iterator().next()) instanceof net.minecraft.world.entity.Mob m ? m : null;
-            t.assertTrue(lair.lairCap == 9 && lair.lairMobs.size() == 1 && spawned != null && spawned.blockPosition().equals(inside)
+            net.minecraft.world.entity.Mob spawned = null;
+            for (java.util.UUID u : lair.lairMobs) {
+                if (!known.contains(u) && level.getEntity(u) instanceof net.minecraft.world.entity.Mob m) {
+                    spawned = m;
+                }
+            }
+            t.assertTrue(lair.lairCap == 9 && lair.lairMobs.size() == 5 && spawned != null && spawned.blockPosition().equals(inside)
+                            && lair.lairDecision.rule() == 5
                             && level.getBlockState(cobweb).isAir()
                             && lair.lairEnergy == before + LairRules.GAIN_DAY - LairRules.cost(com.factionclash.campaign.LairRuntime.kindOf(spawned)),
                     "with the player in the nest's only missing cell: cap " + lair.lairCap + ", " + lair.lairMobs.size() + " monsters at "

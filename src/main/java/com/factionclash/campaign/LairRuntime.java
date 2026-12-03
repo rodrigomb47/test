@@ -12,13 +12,17 @@ import com.factionclash.util.ChunkLoading;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -33,9 +37,10 @@ import java.util.UUID;
  * {@code FactionDirector.lair}). In order: on its first step on this server its chunks are forced (under the energy rules
  * its whole ground, the square of 28 round its centre, so a monster out of a nest ticks with no player near; task T4); the
  * roll call of its monsters (a death on its ground is known at once, one far off after {@link #MISSED_AFTER} ticks
- * away); under the energy rules the pulse of gathering and the kills its monsters carry home ({@link LairEnergy}), then
- * the choice of what to spend on ({@link #spend}: the interim choice of tasks T4 and T5, {@link LairPolicy#interim}); the
- * monsters' chunk areas; its raid ({@link #raid}) on the nearest settlement it senses.
+ * away); under the energy rules the pulse of gathering, the threat its monsters see at home ({@link #threat}) and the
+ * kills its monsters carry home ({@link LairEnergy}), then the choice of what to spend on ({@link #spend}: the full
+ * choice, {@link LairPolicy#decide}, since task T6); the monsters' chunk areas; its raid ({@link #raid}) on the nearest
+ * settlement it senses.
  *
  * <p><b>The sense</b> (task T5, lair_energy.md 3.4). Under the energy rules a lair senses every standing settlement whose
  * centre lies within its {@link #senseRange range}, horizontally from its centre: {@code war.lairDetectBase} plus 5 for
@@ -51,7 +56,13 @@ import java.util.UUID;
  * in peaceful difficulty (vanilla would discard the monster on its next tick) or when no spawn point has a
  * {@link #freeSpawnCell free cell} (a block or someone on it would suffocate the new monster or wall it in). With
  * {@code war.lairEnergy} false the lair is the one of before: its cap grows by one a day, a missing monster is replaced
- * for free, of a random kind (60% zombies), at the hall's spawn point, and nothing grows.</p>
+ * for free, of a random kind (60% zombies), at the hall's spawn point, nothing grows, nothing threatens it, and its raid
+ * party is the first of its monsters in the roll call's order.</p>
+ *
+ * <p><b>The threat</b> (task T6, lair_energy.md 4.2). Under the energy rules a lair is threatened for
+ * {@link LairRules#THREAT_TICKS} after one of its monsters, on its ground and not on a raid, targets a person on the
+ * ground or was hurt by one ({@link #threat}, read each step), or after one of its monsters dies on its ground
+ * ({@link #monsterDied}). A threatened lair under its cap buys defenders first (rule 1 of the choice).</p>
  *
  * <p>The director runs the step only in a started campaign, so GameTests call it themselves, with the period's {@code t}
  * (and, where it matters, the day's time).</p>
@@ -97,6 +108,7 @@ public final class LairRuntime {
         // the sense, read once this step before anything grows: the choice and the raid read the same range
         int range = senseRange(level, lair);
         if (energy) {
+            threat(data, lair, mobs, t);
             LairEnergy.carryHome(data, lair, mobs);
             spend(level, data, lair, mobs, t, range);
         } else {
@@ -168,17 +180,67 @@ public final class LairRuntime {
         return p == null ? null : data.base(p.id());
     }
 
-    // ------------------------------------------------------------------ the choice (the interim one of tasks T4 and T5)
+    // ------------------------------------------------------------------ the threat (lair_energy.md 4.2, task T6)
 
     /**
-     * What the lair spends its energy on this period, under the energy rules (lair_energy.md 4, the interim choice of tasks
-     * T4 and T5, {@link LairPolicy#interim}): its buildings are surveyed, its cap is {@code war.lairBaseCap} plus 4 for each
-     * working nest ({@link LairRules#cap}; the cap's daily growth is gone), whether it senses a settlement within
-     * {@code range} is read ({@link #sensed}), the next nest's site is searched for one quadrant at a time
-     * ({@link LairSites}), and then it repairs a finished building (the spire first while it senses nothing), grows its
-     * spire while it senses nothing, buys a monster up to its cap, or grows a nest, with "can't act, can't pay". The spire
-     * is begun on the roof, and a new nest at its site (checked again first), when the choice first grows it. Returns the
-     * decision, also kept in {@link BaseState#lairDecision}.
+     * Whether {@code e} is a person whose fight threatens a lair: a faction NPC or hero (not a display copy), or a player
+     * in survival or adventure mode ({@link LairEnergy#person}, a creative player left out).
+     */
+    public static boolean threatPerson(Entity e) {
+        return e != null && e.isAlive() && LairEnergy.person(e) && !(e instanceof ServerPlayer p && p.isCreative());
+    }
+
+    /**
+     * Reads the threat its monsters see at home, under the energy rules, at the period {@code t}: when one of its living
+     * {@code mobs} on its ground and not on a raid targets a person on the ground, or was last hurt by one (vanilla keeps
+     * that 100 ticks, one period), the lair's {@link BaseState#lastThreatAt} becomes {@code t}
+     * ({@link LairRules#threatens}). Raiders fighting at their target are no threat to the lair. Returns whether it was
+     * threatened this step.
+     */
+    public static boolean threat(CampaignData data, BaseState lair, List<Mob> mobs, long t) {
+        for (Mob m : mobs) {
+            boolean onGround = FactionDirector.atLair(lair, m.blockPosition());
+            boolean onRaid = m.getPersistentData().getInt("factionclash_raid") > 0;
+            for (LivingEntity foe : new LivingEntity[]{m.getTarget(), m.getLastHurtByMob()}) {
+                if (foe != null && LairRules.threatens(onGround, onRaid, threatPerson(foe),
+                        FactionDirector.atLair(lair, foe.blockPosition()))) {
+                    lair.lastThreatAt = LairRules.threatStamp(t);
+                    data.setDirty();
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * A monster of {@code lair} died ({@code FCEvents.onDeath}): under the energy rules, a death on the lair's own
+     * ground threatens the lair from that moment ({@code gameTime}), whatever killed it, but a generic kill (an
+     * operator's {@code /kill}, the Hollow's fall) is no death in the world, as it gives no kill energy either. Returns
+     * whether the lair was threatened.
+     */
+    public static boolean monsterDied(ServerLevel level, CampaignData data, BaseState lair, LivingEntity dead, DamageSource source) {
+        if (!LairEnergy.enabled() || lair == null || lair.destroyed || level.dimension() != Level.OVERWORLD
+                || source.is(DamageTypes.GENERIC_KILL) || !FactionDirector.atLair(lair, dead.blockPosition())) {
+            return false;
+        }
+        lair.lastThreatAt = LairRules.threatStamp(level.getGameTime());
+        data.setDirty();
+        return true;
+    }
+
+    // ------------------------------------------------------------------ the choice (lair_energy.md 4.3, task T6)
+
+    /**
+     * What the lair spends its energy on this period, under the energy rules (lair_energy.md 4, {@link LairPolicy#decide}):
+     * its buildings are surveyed, its cap is {@code war.lairBaseCap} plus 4 for each working nest ({@link LairRules#cap};
+     * the cap's daily growth is gone), whether it senses a settlement within {@code range} is read ({@link #sensed}) and
+     * whether it is threatened ({@link BaseState#lastThreatAt}, within {@link LairRules#THREAT_TICKS} of {@code t}), the
+     * next nest's site is searched for one quadrant at a time ({@link LairSites}), and then the eight rules of 4.3 choose,
+     * with "can't act, can't pay" and the reserve. The spire is begun on the roof, and a new nest at its site (checked
+     * again first), when the choice first grows it. Returns the decision, also kept in {@link BaseState#lairDecision}; a
+     * line in the server log tells it when its reason changes ({@link LairPolicy#logDue}), at most one a lair every
+     * {@link LairPolicy#LOG_EVERY} ticks.
      */
     static LairPolicy.Decision spend(ServerLevel level, CampaignData data, BaseState lair, List<Mob> mobs, long t, int range) {
         LairView.Building spire = LairView.Building.unbegun(LairView.SPIRE, LairPlans.SPIRE_BLOCKS);
@@ -222,13 +284,21 @@ public final class LairRuntime {
                 .freeSpawnCell(freeSpawnPoint(level, points) != null)
                 .range(range)
                 .sensed(sensed(data, lair, range) != null)
+                .threatened(LairRules.threatened(t, lair.lastThreatAt))
                 .spire(spire);
         nests.forEach(v::nest);
         if (lair.nestSite != null && nests.size() < LairRules.NEST_MAX) {
             v.nestSite(LairView.Building.unbegun(lair.nestSite.name(), LairPlans.NEST_BLOCKS));
         }
-        LairPolicy.Decision d = LairPolicy.interim(v.build());
+        int read = lair.lairEnergy;
+        LairPolicy.Decision d = LairPolicy.decide(v.build());
         lair.lairDecision = d;
+        if (LairPolicy.logDue(d.reason(), lair.lairLoggedReason, t, lair.lairLoggedAt)) {
+            // the operators' line (lair_energy.md 4.5): never said in chat
+            FactionClash.LOGGER.info("Hollow lair {}: {}", lair.id, LairPolicy.describe(d, read));
+            lair.lairLoggedReason = d.reason();
+            lair.lairLoggedAt = t;
+        }
         switch (d.action()) {
             case SPAWN -> {
                 Mob m = buy(level, data, lair, d.kind(), points, working.size());
@@ -428,8 +498,9 @@ public final class LairRuntime {
     /**
      * The lair's raid: once every {@code war.lairRaidIntervalTicks}, with at least 4 monsters, on the nearest standing
      * settlement it senses within {@code range} ({@link #sensed}; task T5: the spire's range under the energy rules, 300
-     * in 3D with them off), sending max(2, half) of its monsters to break its heart; the raid ends at the target's fall,
-     * when no raider is left, or after 24000 ticks. A raid under way keeps its target whatever the range does.
+     * in 3D with them off), sending max(2, half) of its monsters ({@link #party}) to break its heart; the raid ends at the
+     * target's fall, when no raider is left, or after 24000 ticks. A raid under way keeps its target whatever the range
+     * does.
      */
     static void raid(ServerLevel level, CampaignData data, BaseState lair, List<Mob> mobs, long t, int range) {
         if (lair.lairRaidTarget >= 0) {
@@ -471,9 +542,9 @@ public final class LairRuntime {
         if (target == null) {
             return;
         }
-        int n = Math.max(2, mobs.size() / 2);
-        for (int i = 0; i < n && i < mobs.size(); i++) {
-            Mob m = mobs.get(i);
+        List<Mob> party = party(mobs, LairEnergy.enabled());
+        int n = party.size();
+        for (Mob m : party) {
             m.getPersistentData().putInt("factionclash_raid", target.id + 1);
             if (m instanceof PathfinderMob pm) {
                 pm.restrictTo(target.point(BaseState.HEART), 4);
@@ -484,6 +555,38 @@ public final class LairRuntime {
         lair.lairRaidProgress = 0;
         data.setDirty();
         FactionClash.LOGGER.info("Hollow lair {} raids {} with {} monsters", lair.id, target.faction.displayName, n);
+    }
+
+    /**
+     * The raid party from the lair's living {@code mobs} (in the roll call's order): under the energy rules
+     * ({@code byKind}) taken in turn by kind, each time the kind furthest above its share of the lair's mix at the launch
+     * ({@link LairRules#party}; task T6), the first of that kind in the roll call's order, so those left at home keep the
+     * mix; with {@code war.lairEnergy} false the first max(2, half) in the roll call's order, as before.
+     */
+    public static List<Mob> party(List<Mob> mobs, boolean byKind) {
+        int n = LairRules.partySize(mobs.size());
+        if (!byKind) {
+            return new ArrayList<>(mobs.subList(0, n));
+        }
+        int zombies = 0, skeletons = 0;
+        for (Mob m : mobs) {
+            if (kindOf(m) == LairRules.Kind.SKELETON) {
+                skeletons++;
+            } else {
+                zombies++;
+            }
+        }
+        List<Mob> left = new ArrayList<>(mobs);
+        List<Mob> out = new ArrayList<>();
+        for (LairRules.Kind k : LairRules.party(zombies, skeletons)) {
+            for (int i = 0; i < left.size(); i++) {
+                if (kindOf(left.get(i)) == k) {
+                    out.add(left.remove(i));
+                    break;
+                }
+            }
+        }
+        return out;
     }
 
     /** Ends the lair's raid: its raiders are leashed to the lair again. */

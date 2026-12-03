@@ -1073,7 +1073,8 @@ the lair energy round. All values PROPOSED except the owner's 512.
   missed at once; one that falls further off after **6000** ticks away (knowledge review of 2026-11-19).
 * The Hollow's energy (`docs/design/lair_energy.md`; the pure rules in task T1, in the game since task T2, 2026-12-03:
   the pulse, the kill energy and the paid spawns; the growth engine since task T3; nests in a campaign since task T4,
-  the same day; the watch spire and its sense since task T5, the same day).
+  the same day; the watch spire and its sense since task T5, the same day; the full choice, the threat and the raid
+  party by kind since task T6, the same day).
   All PROPOSED, in `LairRules` unless named:
   energy **0** to **300**; a pulse every **400** ticks gives **1** by day and **3** at night (13000 to 23000), **110** a
   day; **+10** for a person's death (a faction NPC, a hero or a player) on the lair's ground, whoever killed them, or
@@ -1086,8 +1087,13 @@ the lair energy round. All values PROPOSED except the owner's 512.
   horizontal distance, edge included (`war.lairDetectBase`, `war.lairDetectMax`, read since T5; the range is read once
   a step, before anything grows, and both the choice and the raid use it). The spire grows on the hall's roof over the
   heart, begun the first time the lair grows it, with a root in each roof hole under its plinth. New
-  monsters keep the mix at **7** zombies to **5** skeletons; a raid takes max(2, half) of them. A threat holds growth
-  back for **600** ticks. The spire has **54** blocks (`LairPlans`: plinth 9, column 32, ribs 12, crown 1); a nest
+  monsters keep the mix at **7** zombies to **5** skeletons; a raid takes max(2, half) of them, by kind (each next
+  raider of the kind furthest above its share of the lair's mix at the launch, ties to the zombie, so those left at home
+  keep it; with `war.lairEnergy` false the first in the roll call's order, as before). A threat holds growth back for
+  **600** ticks, the 600th included (`THREAT_TICKS`): the lair is threatened when one of its monsters, on its ground and
+  not on a raid, targets a person on the ground (a faction NPC or hero, or a player in survival or adventure mode) or
+  was last hurt by one, read once a director period; or when one of its monsters dies on its ground (not by a generic
+  kill). The spire has **54** blocks (`LairPlans`: plinth 9, column 32, ribs 12, crown 1); a nest
   **53** (walls 26, roof 25, cobwebs 2). Nests stand in the four quadrants of the **28**-block ground, every cell at
   least **12** from both axes (`QUADRANT_MIN`, 34 possible places a quadrant), on ground with a spread of at most **2**
   and within **6** of the hall's floor, farther along x or z than the largest workplace radius plus **8** from any
@@ -1096,14 +1102,16 @@ the lair energy round. All values PROPOSED except the owner's 512.
   map (margin **8**), with every cell from the ground to the nest's roof open and no fluid on the ground; the site with
   the least spread, then the nearest the centre. The search reads one quadrant per director period (north-east,
   south-east, south-west, north-west, skipping one with a nest); a quadrant with no site waits **24000** ticks.
-  Until task T6 the lair chooses by the interim rule of tasks T4 and T5: repair a finished building that lost blocks
-  (the spire first while it senses no settlement, else the nests first), else grow its spire while it senses no
-  settlement and the spire is unfinished ("seek", spending everything), else buy a monster while under its cap, else
-  grow a nest (the begun one first, else a new one at the site found), else save; a rule that cannot act this period
-  gives way, one that cannot pay (or a purchase off its spawn tick) waits and nothing below it runs, so a lair under its
-  cap grows no nest; no reserve, threat or garrison rule yet, and the spire grows no further than the first settlement
-  it senses (rule 7, "watch farther", comes with T6). So until T6 a lair that senses nothing buys no monster until its
-  spire senses a settlement or is finished (on the live map 34 and 58 energy of spire, under a day's gathering). A lair
+  The lair's choice each director period (`LairPolicy.decide`, since task T6), the first rule that applies: threatened
+  and under its cap, buy a monster ("defend"; while it waits for one, only the seeking spire may grow); under **4**
+  monsters (`MIN_HOME`), buy one ("rebuild the garrison"); repair a finished building that lost blocks (the spire first
+  while it senses no settlement, else the nests first; "repair"); while it senses no settlement, grow the spire ("seek",
+  spending everything); under its cap, buy a monster ("muster"); grow a nest, the begun one first, else a new one at the
+  site found ("brood"); grow the spire on ("watch farther"); else save. A rule that cannot act this period gives way,
+  one that cannot pay (or a purchase off its spawn tick) waits and nothing below it runs, so a lair under its cap grows
+  no nest and no spire beyond seeking. Growth by the repair, brood and watch rules keeps the reserve once a settlement
+  is sensed. The server log tells each change of the reason, at most one line a lair every **1200** ticks
+  (`LairPolicy.LOG_EVERY`): "Hollow lair 5: brood (nest NE 14/53, energy 42)"; nothing is said in chat. A lair
   under the
   energy rules force-loads its whole ground, the chunks of the square **±28** round its centre (16 to 25 chunks,
   ticking), so a monster out of a nest walks with no player near; with `war.lairEnergy` false only its hall's box.

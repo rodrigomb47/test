@@ -131,8 +131,9 @@ public final class BaseState {
      */
     public int lairEnergy;
     /**
-     * When this lair was last threatened ({@code lair_energy.md} 4.2; read from task T6): a game time, 0 for never.
-     * Missing in old saves, which means never.
+     * When this lair was last threatened ({@code lair_energy.md} 4.2; set and read since task T6,
+     * {@code LairRuntime.threat} and {@code LairRuntime.monsterDied}): a game time, 0 for never. Missing in old saves,
+     * which means never.
      */
     public long lastThreatAt;
     /**
@@ -162,10 +163,16 @@ public final class BaseState {
     /** Which working nest a new monster comes out of next, when the lair has two (they take turns; task T4, never saved). */
     public transient int nestTurn;
     /**
-     * The lair's last choice ({@code LairPolicy}; task T4, never saved): for GameTests, and from task T6 the dump and the
-     * log line.
+     * The lair's last choice ({@code LairPolicy}; task T4, never saved): for GameTests and the operators' log line (task
+     * T6), and the dump (task T7).
      */
     public transient com.factionclash.logic.campaign.LairPolicy.Decision lairDecision;
+    /**
+     * The reason the lair's last log line told, and when it was written ({@code LairPolicy.logDue}; task T6, never saved:
+     * after a restart the first choice is told again).
+     */
+    public transient String lairLoggedReason;
+    public transient long lairLoggedAt;
 
     /** Transient index of planned blocks (rebuilt on demand, never saved). */
     private transient Map<Long, net.minecraft.world.level.block.state.BlockState> planIndex;

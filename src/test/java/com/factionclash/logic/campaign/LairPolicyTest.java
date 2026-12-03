@@ -274,116 +274,57 @@ class LairPolicyTest {
         is(Action.GROW, 4, "seek", LairPolicy.decide(LairView.builder().monsters(5, 3).spawnTick(true).energy(2).build()));
     }
 
-    // ------------------------------------------------------------------ the interim choice of tasks T4 and T5
-
-    /**
-     * A lair that senses a settlement (task T4's tests: with something sensed the interim choice of task T5 is task T4's),
-     * else as {@link #lair()}.
-     */
-    private static LairView.Builder sensing() {
-        return lair().sensed(true);
-    }
+    // ------------------------------------------------------------------ monsters away (design 3.3; task T4)
 
     @Test
-    void theInterimChoiceRepairsFirstThenSpawnsToTheCapThenBroods() {
-        // repair first, even under the cap with a monster to pay for; a broken nest before a broken spire
-        Decision repair = LairPolicy.interim(sensing().monsters(2, 1).energy(50).nest(nestBroken(NE)).spire(spireBroken()).build());
-        is(Action.GROW, 3, "repair", repair);
-        assertEquals(NE, repair.building().name());
-        assertEquals(LairView.SPIRE, LairPolicy.interim(sensing().energy(50).nest(nestDone(NE)).spire(spireBroken()).build()).building().name());
-        // then a spawn while under the cap, before any nest
-        Decision spawn = LairPolicy.interim(sensing().monsters(2, 1).energy(50).nest(nestHalf(NE)).nestSite(site(Quadrant.SE)).build());
-        is(Action.SPAWN, 5, "muster", spawn);
-        assertEquals(Kind.SKELETON, spawn.kind(), "2 : 1 buys a skeleton");
-        // at the cap: the begun nest first, then a new one at the quadrant's site, then nothing
-        Decision begun = LairPolicy.interim(sensing().energy(50).nest(nestHalf(NE)).nestSite(site(Quadrant.SE)).build());
-        is(Action.GROW, 6, "brood", begun);
-        assertEquals(NE, begun.building().name());
-        Decision fresh = LairPolicy.interim(sensing().energy(50).nest(nestDone(NE)).nestSite(site(Quadrant.SE)).build());
-        is(Action.GROW, 6, "brood", fresh);
-        assertEquals(SE, fresh.building().name());
-        is(Action.SAVE, 8, "save", LairPolicy.interim(sensing().energy(50).nest(nestDone(NE)).nest(nestDone(SE)).nestSite(site(Quadrant.SW)).build()));
-        // once a settlement is sensed it grows the spire no higher (rule 7, task T6), and it reads no threat, no garrison's
-        // four and no reserve (task T6)
-        is(Action.SAVE, 8, "save", LairPolicy.interim(sensing().energy(50).spire(spireUnfinished()).threatened(true).build()));
-        is(Action.GROW, 6, "brood", LairPolicy.interim(sensing().energy(2).nestSite(site(Quadrant.NE)).build()));
-    }
-
-    @Test
-    void theInterimChoiceGivesWayWhenItCannotActAndWaitsWhenItCannotPay() {
-        // a repair with no growable cell (someone stands in it) gives way: the spawn goes on
-        Building held = new Building(NE, 53, 52, 1, true, false);
-        is(Action.SPAWN, 5, "muster", LairPolicy.interim(sensing().monsters(2, 2).energy(50).nest(held).build()));
-        // a repair it cannot pay waits, and nothing below it runs
-        is(Action.WAIT, 3, "repair", LairPolicy.interim(sensing().monsters(2, 2).energy(1).nest(nestBroken(NE)).build()));
-        // a spawn with no free spawn cell, or in peaceful, gives way to the nest
-        is(Action.GROW, 6, "brood", LairPolicy.interim(sensing().monsters(2, 2).energy(50).freeSpawnCell(false).nestSite(site(Quadrant.NE)).build()));
-        is(Action.GROW, 6, "brood", LairPolicy.interim(sensing().monsters(2, 2).energy(50).peaceful(true).nestSite(site(Quadrant.NE)).build()));
-        // a spawn it cannot pay, or off its spawn tick, waits: under the cap the lair never broods
-        Decision poor = LairPolicy.interim(sensing().monsters(2, 2).energy(11).nestSite(site(Quadrant.NE)).build());
-        is(Action.WAIT, 5, "muster", poor);
-        assertEquals(Kind.ZOMBIE, poor.kind());
-        is(Action.WAIT, 5, "muster", LairPolicy.interim(sensing().monsters(2, 2).energy(50).spawnTick(false).nestSite(site(Quadrant.NE)).build()));
-        // a nest it cannot pay waits; one with no growable cell gives way to the next nest's site
-        is(Action.WAIT, 6, "brood", LairPolicy.interim(sensing().energy(1).nestSite(site(Quadrant.NE)).build()));
-        Building stuck = new Building(NE, 53, 30, 23, false, false);
-        Decision next = LairPolicy.interim(sensing().energy(50).nest(stuck).nestSite(site(Quadrant.SE)).build());
-        is(Action.GROW, 6, "brood", next);
-        assertEquals(SE, next.building().name());
-    }
-
-    @Test
-    void monstersAwayCountTowardTheCapButNotTheMix() {
+    void monstersAwayCountTowardTheCapAndTheGarrisonButNotTheMix() {
         // 2 zombies and a skeleton in the level and 2 away (unloaded on a raid, not missed yet): the lair is full
-        LairView full = sensing().monsters(2, 1).away(2).energy(50).nestSite(site(Quadrant.NE)).build();
+        LairView full = lair().monsters(2, 1).away(2).sensed(true).energy(50).spire(spireDone()).nestSite(site(Quadrant.NE)).build();
         assertEquals(5, full.monsters());
-        is(Action.GROW, 6, "brood", LairPolicy.interim(full));
-        // with one away it buys, and the kind comes from those it sees (2 : 1 asks for a skeleton)
-        Decision one = LairPolicy.interim(sensing().monsters(2, 1).away(1).energy(50).build());
+        is(Action.GROW, 6, "brood", LairPolicy.decide(full));
+        // with one away it musters (four is a garrison), and the kind comes from those it sees (2 : 1 asks for a skeleton)
+        Decision one = LairPolicy.decide(lair().monsters(2, 1).away(1).sensed(true).energy(50).spire(spireDone()).build());
         is(Action.SPAWN, 5, "muster", one);
         assertEquals(Kind.SKELETON, one.kind());
+        // a zombie in the level and two away are three: it rebuilds its garrison, with a skeleton (1 : 0)
+        Decision three = LairPolicy.decide(lair().monsters(1, 0).away(2).energy(50).spire(spireUnfinished()).build());
+        is(Action.SPAWN, 2, "rebuild the garrison", three);
+        assertEquals(Kind.SKELETON, three.kind());
     }
 
-    // ------------------------------------------------------------------ task T5: the spire in the interim choice
+    // ------------------------------------------------------------------ the operators' log line (design 4.5; task T6)
 
     @Test
-    void theInterimChoiceGrowsTheSpireFirstWhileNothingIsSensed() {
-        // nothing sensed: the spire before a purchase and before a nest, even under the cap with a monster to pay for;
-        // a spire not begun yet is begun (rule 4, "seek")
-        Decision first = LairPolicy.interim(lair().monsters(2, 1).energy(50).nestSite(site(Quadrant.NE)).build());
-        is(Action.GROW, 4, "seek", first);
-        assertEquals(LairView.SPIRE, first.building().name());
-        is(Action.GROW, 4, "seek", LairPolicy.interim(lair().monsters(2, 1).energy(50).spire(spireUnfinished()).nest(nestHalf(NE)).build()));
-        // it spends everything: 2 energy grows a block, with no reserve
-        is(Action.GROW, 4, "seek", LairPolicy.interim(lair().monsters(2, 1).energy(2).spire(spireUnfinished()).build()));
-        // a settlement sensed: the spire waits, and the lair musters and broods as in task T4
-        is(Action.SPAWN, 5, "muster", LairPolicy.interim(sensing().monsters(2, 1).energy(50).spire(spireUnfinished()).build()));
-        // a finished spire seeks no more: the lair musters even blind
-        is(Action.SPAWN, 5, "muster", LairPolicy.interim(lair().monsters(2, 1).energy(50).spire(spireDone()).build()));
-    }
-
-    @Test
-    void theInterimRepairTakesTheSpireFirstWhileNothingIsSensedElseTheNests() {
-        // blind: a broken spire before a broken nest
-        Decision blind = LairPolicy.interim(lair().monsters(2, 1).energy(50).nest(nestBroken(NE)).spire(spireBroken()).build());
-        is(Action.GROW, 3, "repair", blind);
-        assertEquals(LairView.SPIRE, blind.building().name());
-        // sensing a settlement: the nest first, then the spire
-        assertEquals(NE, LairPolicy.interim(sensing().monsters(2, 1).energy(50).nest(nestBroken(NE)).spire(spireBroken()).build())
-                .building().name());
-        Decision spire = LairPolicy.interim(sensing().monsters(2, 1).energy(50).nest(nestDone(NE)).spire(spireBroken()).build());
-        is(Action.GROW, 3, "repair", spire);
-        assertEquals(LairView.SPIRE, spire.building().name());
+    void theLogLineTellsTheReasonWhatItIsAboutAndTheEnergy() {
+        Building half = new Building(NE, 53, 14, 39, false, true);
+        Decision brood = LairPolicy.decide(lair().sensed(true).energy(42).spire(spireDone()).nest(half).build());
+        is(Action.GROW, 6, "brood", brood);
+        assertEquals("brood (nest NE 14/53, energy 42)", LairPolicy.describe(brood, 42));
+        assertEquals("muster (a zombie, energy 30)",
+                LairPolicy.describe(LairPolicy.decide(lair().cap(9).sensed(true).energy(30).spire(spireDone()).build()), 30));
+        assertEquals("defend (waits for a skeleton, energy 4)", LairPolicy.describe(LairPolicy.decide(lair().monsters(4, 2).cap(9)
+                .threatened(true).sensed(true).energy(4).spire(spireDone()).build()), 4));
+        assertEquals("repair (waits for spire 51/54, energy 17)",
+                LairPolicy.describe(LairPolicy.decide(lair().sensed(true).energy(17).spire(spireBroken()).build()), 17));
+        assertEquals("seek (spire 20/54, energy 2)",
+                LairPolicy.describe(LairPolicy.decide(lair().energy(2).spire(spireUnfinished()).build()), 2));
+        assertEquals("save (energy 120)", LairPolicy.describe(LairPolicy.decide(lair().sensed(true).energy(120).spire(spireDone())
+                .nest(nestDone(NE)).nest(nestDone(SE)).build()), 120));
+        // a new nest at its site, before its first block: nothing stands yet
+        assertEquals("brood (nest SE 0/53, energy 18)", LairPolicy.describe(LairPolicy.decide(lair().sensed(true).energy(18)
+                .spire(spireDone()).nestSite(site(Quadrant.SE)).build()), 18));
     }
 
     @Test
-    void theSeekingSpireGivesWayWhenItCannotGrowAndWaitsWhenItCannotPay() {
-        // no cell of the spire can grow this period (someone stands on the roof): the purchase goes on
-        Building held = new Building(LairView.SPIRE, 54, 20, 34, false, false);
-        is(Action.SPAWN, 5, "muster", LairPolicy.interim(lair().monsters(2, 1).energy(50).spire(held).build()));
-        // it cannot pay a block: it waits for one, and nothing below it runs (no purchase, no nest)
-        Decision poor = LairPolicy.interim(lair().monsters(2, 1).energy(1).spire(spireUnfinished()).nestSite(site(Quadrant.NE)).build());
-        is(Action.WAIT, 4, "seek", poor);
-        assertEquals(LairView.SPIRE, poor.building().name());
+    void theLogLineIsWrittenWhenTheReasonChangesAtMostOnceIn1200Ticks() {
+        // the first choice since the server started is told
+        assertTrue(LairPolicy.logDue("seek", null, 100, 0));
+        // the same reason again: nothing, however long it lasts
+        assertFalse(LairPolicy.logDue("seek", "seek", 50_000, 100));
+        // a new reason within 1200 ticks of the last line waits; at 1200 it is told
+        assertFalse(LairPolicy.logDue("muster", "seek", 1299, 100));
+        assertTrue(LairPolicy.logDue("muster", "seek", 1300, 100));
+        // a change that came and went inside the 1200 ticks is never told
+        assertFalse(LairPolicy.logDue("seek", "seek", 1300, 100));
     }
 }

@@ -35,8 +35,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -89,6 +91,19 @@ public final class LairSpireGameTests {
         return heart.offset(0, LairPlans.COLUMN_BOTTOM + height - 1, 0);
     }
 
+    /**
+     * A garrison of {@link LairRules#MIN_HOME} monsters for the lair (2 zombies and 2 skeletons, held still in the hall), so
+     * that its choice does not buy monsters first (rule 2, task T6) while it stays under its cap of 5. Returns them.
+     */
+    static List<Mob> garrison(GameTestBases.Handle t) {
+        List<Mob> out = new ArrayList<>();
+        int[][] at = {{10, 10}, {14, 10}, {10, 14}, {16, 10}};
+        for (int i = 0; i < at.length; i++) {
+            out.add(LairGameTests.monster(t, i % 2 == 0 ? EntityType.ZOMBIE : EntityType.SKELETON, at[i][0], at[i][1]));
+        }
+        return out;
+    }
+
     /** The lair's step at {@code tick} by day with no settlement in the campaign; 1 when the step was a pulse, else 0. */
     static int stepUnsensed(GameTestBases.Handle t, long tick) {
         LairGameTests.step(t, tick, LairGameTests.DAY, false);
@@ -113,8 +128,9 @@ public final class LairSpireGameTests {
     // ------------------------------------------------------------------ GameTest 2
 
     /**
-     * lair_energy.md 7.2 test 2: with 60 energy and no settlement in the campaign the lair grows its spire on its own (rule
-     * 4, "seek"), one block a period. After 5 steps exactly the first 5 plan cells stand, the plinth's middle first; after
+     * lair_energy.md 7.2 test 2: with 60 energy, a garrison of 4 under its cap of 5 (task T6: with fewer than 4 it would
+     * buy monsters first, rule 2) and no settlement in the campaign the lair grows its spire on its own (rule 4, "seek"),
+     * one block a period, and buys nothing. After 5 steps exactly the first 5 plan cells stand, the plinth's middle first; after
      * 24 the plinth (9), the column to 8, its four ribs and 3 more column blocks: the column holds 11 and the sense reads
      * 151 (96 + 5 x 11). The energy has gone down by 2 a block, net of the pulses. A focused recon's sample of the lair from
      * its north gap's axis sees the same grid points before and after (the spire stands on the roof's middle, over no
@@ -135,6 +151,7 @@ public final class LairSpireGameTests {
             });
             clearSky(level, heart);
             lair.lastLairRaid = Long.MAX_VALUE / 4;
+            garrison(t);
             int base = FCConfig.LAIR_DETECT_BASE.get();
             t.assertTrue(LairEnergy.enabled() && base == LairRules.DEFAULT_DETECT_BASE && LairRuntime.senseRange(level, lair) == base
                             && !level.getBlockState(hole).isAir(),
@@ -182,7 +199,9 @@ public final class LairSpireGameTests {
             int range = LairRuntime.senseRange(level, lair);
             t.assertTrue(range == base + LairRules.DETECT_PER_BLOCK * 11, "a column of 11 senses " + range + ", not " + (base + 55));
             int expected = 60 + pulses * LairRules.GAIN_DAY - 24 * LairRules.BLOCK_COST;
-            t.assertTrue(lair.lairEnergy == expected, "24 blocks and " + pulses + " pulses left " + lair.lairEnergy + " energy, not " + expected);
+            t.assertTrue(lair.lairEnergy == expected && lair.lairMobs.size() == LairRules.MIN_HOME,
+                    "24 blocks and " + pulses + " pulses left " + lair.lairEnergy + " energy, not " + expected + ", and "
+                            + lair.lairMobs.size() + " monsters");
             ReconWatch.Sample after = BaseWatch.reconSample(level, scout, lair, level.getGameTime());
             t.assertTrue(after != null && after.mask() == before.mask(), "the spire changed what the scout sees of the lair's grid: "
                     + Integer.toBinaryString(before.mask()) + " before, " + (after == null ? "none" : Integer.toBinaryString(after.mask())) + " after");
@@ -229,9 +248,9 @@ public final class LairSpireGameTests {
     /**
      * lair_energy.md 7.2 test 3: the lair grows its whole spire by itself (54 blocks, the crown last) and senses 256. A
      * mock player with a pickaxe breaks 3 bone blocks of the column (heights 4, 12 and 20): they drop as items, the spire
-     * stays complete and the sense drops by 15, to 241. Under its cap, with energy for a monster, on three spawn ticks the
-     * lair grows them back one a period, the lowest first (rule 3, "repair"), and buys nothing; the sense is 256 again,
-     * and the next spawn tick buys a monster.
+     * stays complete and the sense drops by 15, to 241. Under its cap (a garrison of 4, task T6), with energy for a
+     * monster, on three spawn ticks the lair grows them back one a period, the lowest first (rule 3, "repair"), and buys
+     * nothing; the sense is 256 again, and the next spawn tick buys a monster (rule 5, "muster").
      */
     @GameTest(template = "platform", timeoutTicks = 100, batch = "lair_spire_break", skyAccess = true)
     public static void breakingTheSpireLowersTheRangeAndItRegrows(GameTestHelper h) {
@@ -242,6 +261,8 @@ public final class LairSpireGameTests {
             BlockPos heart = lair.center;
             clearSky(level, heart);
             lair.lastLairRaid = Long.MAX_VALUE / 4;
+            garrison(t);
+            Set<UUID> known = new HashSet<>(lair.lairMobs);
             int base = FCConfig.LAIR_DETECT_BASE.get(), max = FCConfig.LAIR_DETECT_MAX.get();
             t.assertTrue(LairEnergy.enabled() && base == LairRules.DEFAULT_DETECT_BASE && max == LairRules.DEFAULT_DETECT_MAX,
                     "precondition: war.lairEnergy off or the sense's keys changed (" + base + ", " + max + ")");
@@ -283,7 +304,8 @@ public final class LairSpireGameTests {
                 BlockPos c = column(heart, heights[i]);
                 LairPolicy.Decision d = lair.lairDecision;
                 t.assertTrue(d != null && d.rule() == 3 && LairPolicy.REPAIR.equals(d.reason()) && d.building() != null
-                                && LairView.SPIRE.equals(d.building().name()) && level.getBlockState(c).is(Blocks.BONE_BLOCK) && lair.lairMobs.isEmpty(),
+                                && LairView.SPIRE.equals(d.building().name()) && level.getBlockState(c).is(Blocks.BONE_BLOCK)
+                                && lair.lairMobs.equals(known),
                         "spawn tick " + (i + 1) + " after the break: decision " + d + ", column height " + heights[i] + " holds "
                                 + level.getBlockState(c) + ", " + lair.lairMobs.size() + " monsters");
             }
@@ -291,8 +313,13 @@ public final class LairSpireGameTests {
             t.assertTrue(LairRuntime.senseRange(level, lair) == max && lair.lairEnergy == energy,
                     "regrown: sense " + LairRuntime.senseRange(level, lair) + ", energy " + lair.lairEnergy + " (" + energy + " expected)");
             stepUnsensed(t, p + heights.length * (long) LairRules.PULSE);
-            Mob bought = lair.lairMobs.isEmpty() ? null : level.getEntity(lair.lairMobs.iterator().next()) instanceof Mob m ? m : null;
-            t.assertTrue(lair.lairMobs.size() == 1 && bought != null
+            Mob bought = null;
+            for (UUID u : lair.lairMobs) {
+                if (!known.contains(u) && level.getEntity(u) instanceof Mob m) {
+                    bought = m;
+                }
+            }
+            t.assertTrue(lair.lairMobs.size() == known.size() + 1 && bought != null && lair.lairDecision.rule() == 5
                             && lair.lairEnergy == energy + LairRules.GAIN_DAY - LairRules.cost(LairRuntime.kindOf(bought)),
                     "with the spire whole the next spawn tick: " + lair.lairMobs.size() + " monsters, energy " + lair.lairEnergy
                             + ", decision " + lair.lairDecision);
@@ -308,8 +335,11 @@ public final class LairSpireGameTests {
     /**
      * lair_energy.md 7.2 test 4: a settlement 150 blocks east and a fallen one 140 blocks south (records only); 5 monsters,
      * the raid's interval passed. With no spire the sense is 96: no raid, and the lair seeks with its spire. Its column
-     * grown to 11 (151, the 24th block grown on a step that still read 146), the next step senses the settlement: the lair
-     * no longer grows its spire, and the raid goes to it (checked at the launch, then ended), never to the nearer fallen one.
+     * grown to 11 (151, the 24th block grown on a step that still read 146), the next step senses the settlement: the raid
+     * goes to it (checked at the launch, then ended), never to the nearer fallen one, and the lair, at its cap, would now
+     * grow its spire higher only with the reserve kept (task T6, rule 7, "watch farther": 17 energy waits, 18 grows a
+     * block). The party keeps the lair's mix (task T6): of 3 zombies and 2 skeletons, the roll call reading the 3 zombies
+     * first, it takes a zombie and a skeleton, where the first two in the roll call's order would be two zombies.
      */
     @GameTest(template = "platform", timeoutTicks = 100, batch = "lair_spire_sense", skyAccess = true)
     public static void detectionGatesTheRaidTarget(GameTestHelper h) {
@@ -319,9 +349,16 @@ public final class LairSpireGameTests {
             BaseState lair = t.base;
             clearSky(level, lair.center);
             int[][] at = {{10, 10}, {12, 10}, {14, 10}, {10, 14}, {12, 14}};
+            long seed = java.util.concurrent.ThreadLocalRandom.current().nextLong();
             for (int i = 0; i < at.length; i++) {
-                LairGameTests.monster(t, i % 2 == 0 ? EntityType.ZOMBIE : EntityType.SKELETON, at[i][0], at[i][1]);
+                LairGameTests.monsterAt(t, i < 3 ? EntityType.ZOMBIE : EntityType.SKELETON, at[i][0], at[i][1], seed, i + 1);
             }
+            List<LairRules.Kind> order = new ArrayList<>();
+            for (UUID u : List.copyOf(lair.lairMobs)) {
+                order.add(level.getEntity(u) instanceof Mob m ? LairRuntime.kindOf(m) : null);
+            }
+            t.assertTrue(order.equals(List.of(LairRules.Kind.ZOMBIE, LairRules.Kind.ZOMBIE, LairRules.Kind.ZOMBIE,
+                    LairRules.Kind.SKELETON, LairRules.Kind.SKELETON)), "precondition: the roll call reads the monsters as " + order);
             BaseState town = town(t, 150, 0, false), fallen = town(t, 0, 140, true);
             int interval = FCConfig.LAIR_RAID_INTERVAL_TICKS.get();
             t.assertTrue(lair.lairCap == 5 && LairRuntime.senseRange(level, lair) == LairRules.DEFAULT_DETECT_BASE,
@@ -343,9 +380,12 @@ public final class LairSpireGameTests {
             t.assertTrue(s != null && s.standing() == 24 && s.column() == 11 && LairRuntime.senseRange(level, lair) == 151
                             && lair.lairRaidTarget == -1,
                     "after 24 steps of seeking: " + s + ", sense " + LairRuntime.senseRange(level, lair));
-            // the next step senses the settlement at 150: no more seeking, and the raid goes to it
+            // the next step senses the settlement at 150: no more seeking, and the raid goes to it; with 17 energy the
+            // spire waits for the reserve (rule 7)
             long r = p + 24L * LairRules.PERIOD;
             lair.lastLairRaid = r - interval;
+            lair.lairEnergy = LairRules.BLOCK_COST + LairRules.RESERVE - 1;
+            List<UUID> rollCall = List.copyOf(lair.lairMobs);
             LairGameTests.step(t, r, LairGameTests.DAY, false, town, fallen);
             List<Mob> raiders = new ArrayList<>();
             for (UUID u : lair.lairMobs) {
@@ -354,12 +394,28 @@ public final class LairSpireGameTests {
                 }
             }
             LairGrowth.Survey still = LairGrowth.survey(level, t.data, lair, spire);
-            t.assertTrue(lair.lairRaidTarget == town.id && raiders.size() == 2 && still.standing() == 24 && lair.lairDecision.rule() == 8,
+            LairPolicy.Decision waits = lair.lairDecision;
+            t.assertTrue(lair.lairRaidTarget == town.id && raiders.size() == 2 && still.standing() == 24
+                            && waits.action() == LairPolicy.Action.WAIT && waits.rule() == 7 && LairPolicy.WATCH.equals(waits.reason()),
                     "with the sense at 151: raid target " + lair.lairRaidTarget + " (" + town.id + " expected; the fallen one is "
                             + fallen.id + ") with " + raiders.size() + " raiders, the spire " + still.standing() + " blocks, decision "
-                            + lair.lairDecision);
+                            + waits);
+            // the party by kind: the first zombie and the first skeleton of the roll call
+            Set<UUID> party = new HashSet<>();
+            raiders.forEach(m -> party.add(m.getUUID()));
+            t.assertTrue(party.equals(Set.of(rollCall.get(0), rollCall.get(3))),
+                    "the raid party is " + raiders.stream().map(m -> LairRuntime.kindOf(m) + " " + rollCall.indexOf(m.getUUID())).toList()
+                            + " (a zombie and a skeleton, the first of each in the roll call, expected)");
             LairRuntime.endRaid(t.data, lair, raiders);
             t.assertTrue(lair.lairRaidTarget == -1, "the raid did not end");
+            // with the reserve kept, the spire grows higher: rule 7 grows a block
+            lair.lairEnergy = LairRules.BLOCK_COST + LairRules.RESERVE;
+            LairGameTests.step(t, r + LairRules.PERIOD, LairGameTests.DAY, false, town, fallen);
+            LairGrowth.Survey higher = LairGrowth.survey(level, t.data, lair, spire);
+            t.assertTrue(higher.standing() == 25 && lair.lairDecision.action() == LairPolicy.Action.GROW && lair.lairDecision.rule() == 7
+                            && lair.lairEnergy == LairRules.RESERVE && lair.lairRaidTarget == -1,
+                    "with 18 energy, sensing the settlement: the spire " + higher.standing() + " blocks, decision " + lair.lairDecision
+                            + ", energy " + lair.lairEnergy);
             t.succeed();
         } catch (RuntimeException | Error e) {
             t.cleanup();
