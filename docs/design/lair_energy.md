@@ -1256,7 +1256,13 @@ ticks from nightfall (`time set 13000`), in alternating pairs. Over seven pairs:
 13.3 against 14.1). The first three ran while the new campaign was still settling (42 ms a tick in its first 1200 ticks,
 20 down to 9 in those pairs) on a shared machine (load near 16 on 4 cores), so the forced ground costs less than this
 run could tell apart, about 3 ms a tick either way. With the key off the lairs also skip the pulse, the search and the
-growth, a few hundred block reads each 100 ticks. The live check (7.4, item 10; T9) measures the tick time over days.
+growth, a few hundred block reads each 100 ticks. The switch itself was checked afterwards on the same world:
+`execute if loaded` (true only for a chunk that ticks entities) at the four far corners of each lair's ground, 26 blocks
+out on both axes, gave 0 of 8 220 ticks after the key was turned off and 8 of 8 220 ticks after it was turned on again;
+the server's log shows one reload for each write of the file, and no error from the mod. After a restart the saved
+tickets bring all 8 back about 50 ticks (15 s) after the server is up, before either lair's first step (a sprint started
+at once runs ahead of the chunk loading: 1 of 8 after 220 sprinted ticks). The live check (7.4, item 10; T9) measures
+the tick time over days.
 
 What differs from the text above, or settles a point it leaves open:
 
