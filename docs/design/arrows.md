@@ -3,7 +3,8 @@
 Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
 the starting stock and the base's arrows, T3, carry and restock, T4, consumption (each shot uses its arrow up), and
 T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, T7, out of arrows, T8, the council's own party
-and the ranged hire, and T10, the pen's chickens, built 2026-12-03 (section 11.1); T9 and T11-T13 not built.**
+and the ranged hire, T9, the blacksmith fletches, and T10, the pen's chickens, built 2026-12-03 (section 11.1); T11-T13
+not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -595,7 +596,7 @@ another player's. No rule here is for NPCs only or players only.
 | `war.quiverArrows` | 48 (8-64) | config | 100 s of continuous fire; one slot |
 | `war.raidQuiverArrows` | 64 (16-128) | config | a full stack; no restock away |
 | `war.arrowReserve` | 64 (0-512) | config | raiders leave this for the home archers |
-| `war.arrowTarget` | 256 (0-2048) | config | the blacksmith fletches and the trader buys while the base's arrows (store + quivers at home) are below it; half the starting stock. The rule uses max(`arrowTarget`, ranged cap × `quiverArrows` + 1), the ranged cap being `round(rangedShare × 12)` (5), so a config cannot stall the ranged hire (6.3) |
+| `war.arrowTarget` | 256 (0-2048) | config | the blacksmith fletches and the trader buys while the base's arrows (store + quivers at home) are below it; half the starting stock. The rule uses max(`arrowTarget`, ranged cap × `quiverArrows` + 1), the ranged cap being `round(rangedShare × 12)` (5), so a config cannot stall the ranged hire (6.3). Built in T9 (`Logistics.arrowTarget()`); the 12 is `FactionDirector.MAX_SOLDIERS` |
 | `ArrowRules.RESTOCK_AT` | 16 | constant | under a third of a quiver: fetch more now, not at the next visit (only if the storehouse had arrows when last seen) |
 | `ArrowRules.RESUPPLY_RANGE` | 32 blocks | constant | a mid-fight run to the storehouse only when it is close |
 | `ArrowRules.RESUPPLY_CLEAR` | 4 blocks | constant | no run while an enemy is this close |
@@ -613,6 +614,10 @@ another player's. No rule here is for NPCs only or players only.
 | `ArrowRules.ARROW_ORDER_MAX` | 16 crafts | constant | at most 64 arrows a blacksmith plan, so tools never wait long |
 | `ArrowRules.ARROWS_PER_CRAFT` | 4 | constant | vanilla's recipe (`Crafting.ARROWS`) |
 | `ArrowRules.FLINT_SESSION` | 16 gravel | constant | about 1.5 minutes with a stone shovel |
+| `BlacksmithJob.FLINT_PLACE_TICKS` | 4 | constant | added in T9: the wait before it places the next gravel block on the cleared spot, vanilla's delay between two uses of the right mouse button |
+| `BlacksmithJob.FLINT_STALL_TICKS` | 1200 | constant | added in T9: a flint session with no progress at the stand this long (a mob on the spot) ends |
+| `BlacksmithJob.FLINT_RETRY_TICKS` | 2400 | constant | added in T9: after a session that found no free floor beside the stand, or stalled, none for this long (it would walk between the storehouse and the workshop) |
+| `FactionDirector.MAX_SOLDIERS` | 12 | constant | added in T9: the director's soldier cap (a literal before), which the target's ranged cap reads |
 | `ArrowRules.TRADE_BUY_MAX` | 128 a trip | constant | 8 emeralds at the novice price |
 | `ArrowRules.rangedHireOk` | `quiverArrows` + `RECRUIT_BILL` (1) | rule | hire a ranged soldier only when the storehouse can fill its quiver after its bill |
 | `AnimalCarerJob.CHICKEN_CAP` | 16 | constant | chickens are the feather source (5.3); 12 gives the full 8 culls a day only with a prompt butcher, 16 keeps it through half a day of delay (the night) |
@@ -715,8 +720,8 @@ its shooter fired (by UUID or owner), never all arrows in a box.
 | `anArcherDrawsItsSidearm` | empty, a stone sword in the backpack, a zombie: the sword is in its hand within 20 ticks and it fights with it; given arrows and the zombie dead, the bow is back in hand; the sword survives an unload |
 | `aSpentRaiderLeavesTheRaid` | a raider with no arrow and no sidearm, its fight over, goes `RAID_RETURN` |
 | `soldiersSweepTheirArrowsAfterAFight` | arrows in the ground 8 blocks off inside the walls, in sight: a soldier that shot within the last 1200 ticks picks them up within 600; a soldier that never fought does not walk to them (400 ticks); an arrow behind a wall is left |
-| `theBlacksmithFletches` | storehouse 10 arrows, 4 flint, 4 feathers, sticks: the plan holds "arrows for the archers" for 4 (read as the existing blacksmith test reads `planOrders`), then 16 more arrows in storage |
-| `theBlacksmithDigsFlintFromGravel` | 4 gravel, a Fortune III shovel stored (100% flint, deterministic): 4 flint, no gravel left at the spot |
+| `theBlacksmithFletches` | storehouse 10 arrows, 4 flint, 4 feathers, sticks: the plan holds "arrows for the archers" for 4 (read as the existing blacksmith test reads `planOrders`), then 16 more arrows in storage (as built in T9, batch `arrows_fletch`, also: the shortage line's clause only with a blacksmith; 2 flint give 2 crafts; the base's arrows at the target with a quiver at home give none, one under gives 1; the order after swords, and ahead of them while the shortage is on; the sidearm order by the spare swords; one gather takes both orders' sticks; `arrowStats.crafted` 16; 11.1) |
+| `theBlacksmithDigsFlintFromGravel` | 4 gravel, a Fortune III shovel stored (100% flint, deterministic): 4 flint, no gravel left at the spot (as built in T9, batch `arrows_flint`: 6 gravel, 5 feathers and 1 flint stored and a gravel block left at the spot; it takes 4 gravel and the Fortune shovel, digs the left block first, and 6 flint, 2 gravel and the shovel end in the storehouse; first the shovel's choice: never Silk Touch, the most Fortune, a builder at home with none served first; 11.1) |
 | `theTraderBuysArrowsFromAFletcher` | at `tradeOnce` level, as the existing trader test: a fletcher villager with the arrow offer and the trader with emeralds and a saved budget of 32: it buys 32 and then stops; with the storehouse filled above target after the budget was set, it still buys up to its budget (it does not look home); above target its plan sets no budget and packs feathers; below target it packs none |
 | `theStartingPenHasChickensAndTheButcherCullsThem` | `BaseBuilder.spawnAnimals` (made public, as built: the GameTests are in another package) at a pen marker on the platform gives 2 chickens; a test base flagged as an older save (`starterGranted`, no `chickensGranted`) with an empty pen gets 2 at the director pass, and none at the next; a pen of 13 adult chickens (as built: 10 gave only 6 culls, P(no feather) 3^-6, about 1.4e-3): the butcher culls down to 4; feathers in its cargo (9 culls, P(no feather) 3^-9, about 5e-5) |
 | `aDryArcherCountsItsSidearm` | `partyPower()` of an archer with 0 arrows and an empty storehouse is its sidearm's, while `power()` (what a scout sees) is unchanged |
@@ -1301,6 +1306,96 @@ a quiver in store. Built as 6.2 and 6.3 say, with these details and differences 
   rule), a hero (never drafted; one with a kit arrow counts `power()`), and armour (every soldier in the tests wears
   none). The live check (T13) compares the councils' parties with what marches.
 - No config key (no toml change), and no reflection outside the tests.
+
+**T9 (2026-12-03): the blacksmith fletches.** The blacksmith crafts arrows while the base's arrows are under their
+target, digs the flint its feathers need out of the storehouse's gravel, and makes stone swords for archers with no
+sidearm. Built as 5.1, 6.1 and 6.10 say, with these details and differences (the code is the truth):
+
+- The target: the config key `war.arrowTarget` (256, 0-2048, after `arrowReserve`). `Logistics.arrowTarget()` gives
+  `ArrowRules.effectiveTarget(war.arrowTarget, rangedCap(recruitment.rangedShare, FactionDirector.MAX_SOLDIERS),
+  war.quiverArrows)`, 256 with the defaults. `FactionDirector.MAX_SOLDIERS` (12) is the director's soldier cap, which
+  was a literal; `LeaderBiasesTest`, which reads that line of the source, now looks for the constant.
+- The arrow order ("arrows for the archers", `BlacksmithJob.ARROW_ORDER`): `ArrowRules.arrowCrafts` of the base's
+  arrows (`Logistics.measure(ARROWS)`: the storehouse's and those in the backpacks of members at home), the target, the
+  flint and feathers stored and the sticks the plan has left (planks and logs count, as for every recipe). It comes
+  after the archers' bows (step 5c) or, while the base's `ARROWS` shortage is on (`BaseState.shortages`, the
+  quartermaster's line), right after the worker tool upgrades and ahead of the soldiers' swords (step 2b). With no
+  flint, feather or stick stored it does not count the base's arrows.
+- `arrowStats.crafted`: 4 for each arrow craft at the workshop (`FactionState.countArrows(CRAFTED, 4)`).
+- The sidearm order ("sidearms for the archers", `SIDEARM_ORDER`, step 8, the last): `ArrowRules.sidearmOrder` of the
+  soldiers at home that keep a quiver (`GuardJob.keepsQuiver`) with no sword or axe in hand or backpack
+  (`Quiver.hasSidearm`), less `GuardJob.sidearms(...).spare()`, the one count of spare sidearms the archers take by
+  (3.3, critique 15). Limited by cobblestone / 2 and the sticks left. "Ranged members" is read as the soldiers that keep
+  a quiver, so a hero with a kit arrow gets none.
+- Difference (a gap found on the way, fixed): the plan's gather took each order's inputs as if it were the only order,
+  so when two orders shared an input (sticks for arrows and for the sidearm) the second found the first's sticks in the
+  backpack, took none, and waited for the next plan. `gather` now counts what the earlier orders of the plan take of
+  each input. This changes every plan with two orders sharing an input, not only the arrows.
+- The shortage line: `Logistics.arrowShortage(data, base)` adds " - the blacksmith fletches" when the roster has a
+  living blacksmith of the base (at home or not: it is the base's own member). T11 adds the trader's clause.
+- Flint from gravel, a new `FLINT` state. At the storehouse, a plan with no order, no repair and no anvil to forge
+  tries a session before smelting (which a blacksmith does only with no smelter alive). It needs gravel stored, more
+  feathers than flint stored, no session given up within `FLINT_RETRY_TICKS`, and `ArrowRules.flintSession(base's
+  arrows, target, gravel, feathers, flint)` above 0. Difference: the T1 rule did not look at the target; it now gives 0
+  at or above it, else min(16, feathers - flint, gravel) (unit test `aFlintSessionDigsTheFlintTheFeathersNeed`). It
+  takes that much gravel and the shovel `BlacksmithJob.flintShovel` gives.
+- The shovel: of the stored shovels that dig gravel and have no Silk Touch (`DirtDig.digTool`), the builders at home
+  with no shovel in hand or backpack get theirs first (as many of the best by gear score as there are such builders;
+  with no more left, none for flint); of the rest, the most Fortune, then the best. With none it digs by hand, as 5.1
+  says.
+- The spot: one of the 8 cells round the workshop stand at its height that is gravel already, or air over a block that
+  holds gravel (`FallingBlock.isFree` false), never an empty cell in the blacksmith's own body. Gravel comes first (a
+  session cut short), then the cell with the most solid neighbours. It is kept in the job while it stays such a cell,
+  else chosen again; with none, the session ends with the status "No free floor beside the workshop stand to dig flint
+  at" and none starts for `FLINT_RETRY_TICKS`.
+- The loop: it walks to the stand, then within 4.5 blocks of the spot, holds the shovel from its backpack (the most
+  Fortune), looks at the spot, says "Digging flint out of gravel (N flint)". A gravel block there is dug with
+  `BlockWork.Breaker` at player speed, the drop (vanilla's loot table with its tool, so Fortune applies) going into its
+  backpack. On a clear spot it places the next gravel block `FLINT_PLACE_TICKS` later, with the place sound and a
+  swing, unless an entity stands in the cell (`BlockWork.obstructed`, itself included). It ends when the spot is clear
+  and it carries no gravel, or after `FLINT_STALL_TICKS` without progress (then it rests `FLINT_RETRY_TICKS`). The
+  shovel goes into its backpack, and the next plan at the storehouse unloads it with the flint and any gravel left.
+  That plan also stows a shovel still in its hand first, so one held when a session was cut short (a reload: `FLINT` is
+  saved as `PLAN`, like `FORGE` and `REPAIR`) goes back too.
+- Tests (in `ArrowGameTests`): `theBlacksmithFletches` (batch `arrows_fletch`, a test base with the workshop stand and
+  anvil set, `planOrders` read by reflection with the blacksmith's AI off): the shortage line has no clause with no
+  blacksmith and ends in " - the blacksmith fletches" with one; 10 arrows, 4 flint, 4 feathers and sticks give 4 crafts,
+  2 flint 2; an archer's 48 at home plus the target less 48 stored give none, one arrow fewer 1; with iron and a
+  swordsman holding a stone sword, "soldier swords" comes before the arrows and after them with the shortage on; the
+  sidearm order is 1 for the archer, 0 with a stone sword stored, 1 again once the swordsman at home has no sword, 0 for
+  the archer carrying a wooden axe. Then, with 10 arrows, 4 flint, 4 feathers, 5 sticks and 2 cobblestone stored, the
+  plan is exactly [arrows 4, sidearms 1]; the blacksmith takes all 5 sticks in one gather, and the storehouse ends with
+  26 arrows and a stone sword, no input left, `arrowStats.crafted` 16 more. `theBlacksmithDigsFlintFromGravel` (batch
+  `arrows_flint`, the stand on the platform, the 3 x 3 x 2 cells round it cleared before and after): `flintShovel` gives
+  nothing for a Silk Touch shovel alone, the Fortune I iron one of a stone, a diamond and a Fortune I iron, nothing with
+  only a Fortune III iron one and a builder at home with none, that one once the builder holds a stone shovel, and the
+  plain iron one of a Fortune III diamond and a plain iron with the builder empty-handed. At work, with a Fortune III
+  iron shovel and a plain diamond one (the best, kept for the builder, empty-handed again), 6 gravel, 5 feathers and 1
+  flint stored and a gravel block left at the spot: it digs the left block before its first own (its first flint comes
+  while it still carries 4 gravel), the stored flint never passes 6, and it ends with 6 flint, 2 gravel and the Fortune
+  shovel in the storehouse, the spot clear, the diamond shovel undamaged, its hand empty and no gravel, flint or shovel
+  in its backpack. As run: the 5 flint by tick 146, the 16 arrows and the sword by tick 241.
+- Sabotaged, each failing its test: the arrow order on the storehouse only (the quiver at home ignored); the target
+  ignored; the order never ahead of swords; always ahead of them; the sidearm order ignoring the spare swords; the spare
+  ignoring a swordsman's need; `arrowStats.crafted` not counted; the shortage line without the clause; with it always;
+  the gather per order (it left with 1 stick stored); the session ignoring the flint stored; a Silk Touch shovel taken;
+  no Fortune preference; a builder's need ignored; the left gravel block not first; the shovel kept in hand; no flint
+  session; and in the unit test, the session ignoring the flint and ignoring the target. 9.3 lists no row for T9.
+- Not covered by a GameTest: digging by hand (the same loop, about 18 ticks a dig), a real base's workshop spot (the
+  test stand is on the flat platform), a mob on the spot (the stall), a reload mid-session, a crossbowman (the same
+  `keepsQuiver` rule), the plank and log fallback for the sticks, and the order and the flint over days in a campaign
+  (T13's live check).
+- Left as it is: holding the shovel swaps it with the item in the blacksmith's hand, which then goes to the storehouse
+  with the next unload. The blacksmith's role has no tool, so its hand is normally empty.
+- Test infrastructure: with the two new tests in, the GameTest grid put `minerDigsItsOwnShaftAndSealsTheGroundRing`
+  26 blocks from the enemy base Grove of `ReconOperatorsGameTests.theOperatorsSeeTheReconTheOrdersAndThePlan`, and
+  the miner test failed in every full run (it passed alone). That test ended with the helper's `succeed`, which skips
+  the handle's cleanup, so Grove stayed in the campaign. A base with no MIN/MAX points (`KnowledgeGameTests.enemyBase`)
+  falls back to a 24-block radius, plus the 8-block foreign margin of `WorkSafety.mayDig`, so the miner's stone counted
+  as foreign. The test now ends with the handle's `succeed`. Nothing it asserts changed. In the first full run after
+  that, T3's `anArcherWithNoArrowsDoesNotShoot` failed once (an archer with no arrow it would shoot struck no husk in
+  240 ticks); it passed twice alone and in the next full run, so it is noted as a timing flake.
+- Config: `war.arrowTarget`, in the regenerated `docs/factionclash-common.toml`. No reflection outside the tests.
 
 **T10 (2026-12-03): feathers, the pen's chickens.** Built as 5.3 and 6.11 say, with these details and differences
 (the code is the truth):

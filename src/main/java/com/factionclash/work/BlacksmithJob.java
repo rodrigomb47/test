@@ -3,7 +3,9 @@ package com.factionclash.work;
 import com.factionclash.campaign.BaseState;
 import com.factionclash.campaign.CampaignData;
 import com.factionclash.campaign.FactionState;
+import com.factionclash.campaign.Logistics;
 import com.factionclash.campaign.WorkplaceState;
+import com.factionclash.logic.combat.ArrowRules;
 import com.factionclash.npc.FactionNpc;
 import com.factionclash.npc.NpcRole;
 import com.factionclash.npc.ToolKind;
@@ -22,19 +24,40 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 /**
  * Blacksmith (spec 10): plans useful batches from real needs (better pickaxes for the miners, worker tools, soldier
- * swords and armour, bows, spyglasses for scouts, torches), gathers real inputs, crafts at the workshop and delivers to
- * storage.
+ * swords and armour, bows, arrows and sidearms for the archers, spyglasses for scouts, torches), gathers real inputs,
+ * crafts at the workshop and delivers to storage. With nothing to craft and the base short of arrows it digs flint out
+ * of gravel beside the workshop stand (docs/design/arrows.md 5.1, task T9).
  * Without a smelter it also smelts raw ore.
  */
 public class BlacksmithJob extends Job {
-    enum State { PLAN, FORGE, SMELT, REPAIR }
+    enum State { PLAN, FORGE, SMELT, REPAIR, FLINT }
+
+    /** The arrow order's reason (arrows.md 5.1). */
+    public static final String ARROW_ORDER = "arrows for the archers";
+    /** The sidearm order's reason (arrows.md 5.1). */
+    public static final String SIDEARM_ORDER = "sidearms for the archers";
+    /**
+     * PROPOSED: ticks between placing a gravel block and the one before it is dug: vanilla's 4-tick delay between two
+     * uses of the right mouse button.
+     */
+    static final int FLINT_PLACE_TICKS = 4;
+    /** PROPOSED: a flint session that makes no progress at the stand this long (a mob on the spot) ends. */
+    static final int FLINT_STALL_TICKS = 1200;
+    /** PROPOSED: after a session that found no free floor beside the stand, or stalled, none for this long. */
+    static final int FLINT_RETRY_TICKS = 2400;
 
     public record Order(Crafting.Recipe recipe, int times, String reason) {
     }
@@ -44,6 +67,11 @@ public class BlacksmithJob extends Job {
     private int timer;
     private final SmelterJob smelting;
     private boolean smeltVisitedStation;
+    /** Flint from gravel (arrows.md 5.1): its breaker, the floor cell it works at (kept in the job), its stall count. */
+    private final BlockWork.Breaker breaker = new BlockWork.Breaker();
+    private BlockPos flintSpot;
+    private int flintStalled;
+    private long noFlintUntil;
 
     public BlacksmithJob(FactionNpc npc) {
         super(npc);
@@ -67,6 +95,7 @@ public class BlacksmithJob extends Job {
             case PLAN -> plan();
             case FORGE -> forge();
             case REPAIR -> repair();
+            case FLINT -> flint();
             case SMELT -> {
                 smelting.run();
                 if (smelting.state == CookingJob.State.STATION) {
@@ -83,6 +112,7 @@ public class BlacksmithJob extends Job {
         if (!atStorage()) {
             return;
         }
+        stowShovel(); // a flint session's shovel cut short (a reload) goes back with the rest
         if (unloadNow() == Unload.PARTIAL_FULL && Inv.freeSlots(npc.inventory()) < 4) {
             status("Storehouse full", "Waiting");
             waitFor(200);
@@ -91,8 +121,9 @@ public class BlacksmithJob extends Job {
         orders.clear();
         orders.addAll(planOrders());
         if (!orders.isEmpty()) {
+            Map<String, Integer> taken = new HashMap<>();
             for (Order o : orders) {
-                gather(o);
+                gather(o, taken);
             }
             state = State.FORGE;
             timer = 0;
@@ -106,6 +137,12 @@ public class BlacksmithJob extends Job {
         if (state == State.FORGE) {
             return; // the anvil broke: forging a new one
         }
+        if (startFlint()) {
+            state = State.FLINT;
+            timer = 0;
+            flintStalled = 0;
+            return;
+        }
         boolean smelterAlive = data().faction(npc.getFaction()).living(NpcRole.SMELTER) > 0;
         if (!smelterAlive && FactionStorage.count(level(), base(), SmelterJob::isOre) > 0) {
             smelting.state = CookingJob.State.STORAGE;
@@ -117,9 +154,16 @@ public class BlacksmithJob extends Job {
         waitFor(600);
     }
 
-    private void gather(Order o) {
+    /**
+     * Takes an order's inputs from the storehouse. {@code taken} holds what the orders before it in this plan take of
+     * each input (by label), so two orders sharing one (sticks for arrows and for a sword) each get theirs: the
+     * backpack holds the earlier orders' share too.
+     */
+    private void gather(Order o, Map<String, Integer> taken) {
         for (Crafting.Input in : o.recipe().inputs()) {
-            int need = in.count() * o.times() - Inv.count(npc.inventory(), in.filter());
+            int before = taken.getOrDefault(in.label(), 0);
+            taken.put(in.label(), before + in.count() * o.times());
+            int need = before + in.count() * o.times() - Inv.count(npc.inventory(), in.filter());
             if (need > 0) {
                 int got = takeFromStorage(in.filter(), need);
                 if (got < need && in.label().equals(Items.STICK.getDescription().getString())) {
@@ -152,6 +196,10 @@ public class BlacksmithJob extends Job {
         }
         timer = 0;
         if (Crafting.craftWithIntermediates(npc.inventory(), o.recipe(), 1) > 0) {
+            if (o.recipe() == Crafting.ARROWS) {
+                data().faction(npc.getFaction()).countArrows(FactionState.ArrowStat.CRAFTED, Crafting.ARROWS.outputCount());
+                data().setDirty();
+            }
             npc.swing(InteractionHand.MAIN_HAND);
             level().playSound(null, base().point(BaseState.ANVIL), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.4F, 1.0F);
             npc.awardXp(2);
@@ -246,6 +294,12 @@ public class BlacksmithJob extends Job {
             diamonds -= 3;
             sticksAvail -= 2;
         }
+        // 2b. Arrows for the archers while the base is short of them (arrows.md 5.1): ammunition first when it is
+        //     nearly gone, ahead of swords and armour. Otherwise the order comes after the bows (5c).
+        boolean arrowsFirst = base.shortages.contains(Logistics.Resource.ARROWS.name());
+        if (arrowsFirst) {
+            sticksAvail -= arrowOrder(out, level, base, data, sticksAvail);
+        }
         // 3. Soldiers' swords.
         long weakSwords = members.stream().filter(n -> (n.getRole() == NpcRole.SWORDSMAN || n.getRole() == NpcRole.SCOUT)
                 && ToolKind.tierOf(n.tool()) < 2).count()
@@ -291,6 +345,10 @@ public class BlacksmithJob extends Job {
         if (bowless > 0 && string >= 3 && sticksAvail >= 3) {
             out.add(new Order(Crafting.BOW, (int) Math.min(bowless, string / 3), "archer bows"));
         }
+        // 5c. Arrows for the archers (arrows.md 5.1), when the base is not short of them (else 2b).
+        if (!arrowsFirst) {
+            sticksAvail -= arrowOrder(out, level, base, data, sticksAvail);
+        }
         // 5b. A spyglass for each scout it sees at home with none (task R12, recon.md 5.6): a scout watching an enemy base
         //     through one sees it from up to 96 blocks. Copper is mined and smelted; the shard is a branch miner's, from
         //     the amethyst clusters its tunnels uncover in geodes.
@@ -331,7 +389,279 @@ public class BlacksmithJob extends Job {
         if (nonDiamond > 0 && diamonds >= 5) {
             out.add(new Order(Crafting.tool("diamond sword", Items.DIAMOND, 2, 1, Items.DIAMOND_SWORD), 1, "elite soldier"));
         }
+        // 8. Sidearms for the archers (arrows.md 5.1, low priority): a stone sword for each ranged member at home with no
+        //    sword or axe, less the ones the storehouse can spare already (GuardJob.sidearms: one count for the archer
+        //    that takes one and for the blacksmith), so every archer it makes one for can take it.
+        long armless = members.stream().filter(n -> GuardJob.keepsQuiver(n) && !com.factionclash.npc.Quiver.hasSidearm(n)).count();
+        int sidearms = Math.min(ArrowRules.sidearmOrder((int) armless, GuardJob.sidearms(level, data, base).spare()),
+                Math.min(cobble / 2, sticksAvail));
+        if (sidearms > 0) {
+            out.add(new Order(Crafting.tool("stone sword", Items.COBBLESTONE, 2, 1, Items.STONE_SWORD), sidearms, SIDEARM_ORDER));
+            cobble -= sidearms * 2;
+            sticksAvail -= sidearms;
+        }
         return out;
+    }
+
+    /**
+     * Adds the arrow order (arrows.md 5.1) when the base's arrows (its storehouse and the quivers of its members at home,
+     * 3.4) are below the target ({@link Logistics#arrowTarget}): crafts of 4 arrows, limited by the flint and feathers
+     * stored and the sticks {@code sticksAvail} leaves (planks and logs count, as for every recipe). Returns the crafts.
+     */
+    private static int arrowOrder(List<Order> out, ServerLevel level, BaseState base, CampaignData data, int sticksAvail) {
+        int flint = FactionStorage.count(level, base, s -> s.is(Items.FLINT));
+        int feathers = FactionStorage.count(level, base, s -> s.is(Items.FEATHER));
+        if (flint == 0 || feathers == 0 || sticksAvail <= 0) {
+            return 0; // (no need to count the base's arrows)
+        }
+        int n = ArrowRules.arrowCrafts(Logistics.measure(level, data, base, Logistics.Resource.ARROWS), Logistics.arrowTarget(),
+                flint, feathers, sticksAvail);
+        if (n > 0) {
+            out.add(new Order(Crafting.ARROWS, n, ARROW_ORDER));
+        }
+        return n;
+    }
+
+    // ------------------------------------------------------------------ flint from gravel (arrows.md 5.1)
+
+    /**
+     * At the storehouse with nothing to craft: while the base's arrows are below the target, with more feathers than
+     * flint stored and gravel to dig, it takes {@link ArrowRules#flintSession} gravel and a spare shovel
+     * ({@link #flintShovel}; none: it digs by hand) for the workshop.
+     */
+    private boolean startFlint() {
+        BaseState b = base();
+        if (now() < noFlintUntil || b.point(BaseState.WORKSHOP_STAND) == null) {
+            return false;
+        }
+        int gravel = FactionStorage.count(level(), b, s -> s.is(Items.GRAVEL));
+        int feathers = FactionStorage.count(level(), b, s -> s.is(Items.FEATHER));
+        int flint = FactionStorage.count(level(), b, s -> s.is(Items.FLINT));
+        if (gravel == 0 || feathers <= flint) {
+            return false; // (no need to count the base's arrows)
+        }
+        int n = ArrowRules.flintSession(Logistics.measure(level(), data(), b, Logistics.Resource.ARROWS), Logistics.arrowTarget(),
+                gravel, feathers, flint);
+        if (n <= 0 || takeFromStorage(s -> s.is(Items.GRAVEL), n) <= 0) {
+            return false;
+        }
+        ItemStack shovel = flintShovel(level(), data(), b);
+        if (!shovel.isEmpty()) {
+            ItemStack got = FactionStorage.extractExact(level(), b, shovel);
+            ItemStack rest = Crafting.addAll(npc.inventory(), got);
+            if (!rest.isEmpty()) {
+                FactionStorage.insert(level(), b, rest);
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The shovel the blacksmith takes to dig flint (arrows.md 5.1): a stored one without Silk Touch (gravel dug with it
+     * drops itself) that no builder at home is waiting for (each builder there with no shovel takes the best one by
+     * {@code gearScore}, as its own trip would), and of the rest the one with the most Fortune (III gives flint every
+     * time), then the best. Empty with none to spare: it digs by hand.
+     */
+    public static ItemStack flintShovel(ServerLevel level, CampaignData data, BaseState b) {
+        List<ItemStack> stock = new ArrayList<>();
+        for (net.minecraft.world.Container c : FactionStorage.all(level, b)) {
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                ItemStack s = c.getItem(i);
+                if (DirtDig.digTool(s)) {
+                    for (int k = 0; k < s.getCount(); k++) {
+                        stock.add(s);
+                    }
+                }
+            }
+        }
+        int needed = 0;
+        FactionState f = data.factions.get(b.faction);
+        if (f != null) {
+            for (com.factionclash.campaign.NpcRecord r : f.roster.values()) {
+                if (r.alive && r.baseId == b.id && com.factionclash.campaign.FactionDirector.seenAtHome(level, data, f, r)
+                        && level.getEntity(r.uuid) instanceof FactionNpc n && n.getRole().tool == ToolKind.SHOVEL
+                        && n.needsRoleTool() && !ToolKind.SHOVEL.matches(n.tool()) && Inv.first(n.inventory(), ToolKind.SHOVEL::matches).isEmpty()) {
+                    needed++;
+                }
+            }
+        }
+        if (needed >= stock.size()) {
+            return ItemStack.EMPTY;
+        }
+        stock.sort(java.util.Comparator.comparingInt((ItemStack s) -> -gearScore(s, ToolKind.tierOf(s))));
+        ItemStack best = ItemStack.EMPTY;
+        for (ItemStack s : stock.subList(needed, stock.size())) {
+            if (best.isEmpty() || fortune(s) > fortune(best)
+                    || fortune(s) == fortune(best) && gearScore(s, ToolKind.tierOf(s)) > gearScore(best, ToolKind.tierOf(best))) {
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    /** The Fortune level of a tool (0 without). */
+    public static int fortune(ItemStack s) {
+        for (var h : s.getTagEnchantments().keySet()) {
+            if (h.is(net.minecraft.world.item.enchantment.Enchantments.FORTUNE)) {
+                return s.getTagEnchantments().getLevel(h);
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * At the workshop stand: places a gravel block on its spot and digs it at player speed, the drop (flint, else the
+     * gravel back: vanilla's loot) going into its backpack, until it carries no gravel and the spot is clear. A gravel
+     * block left at the spot (a session cut short) is dug first. The session is not saved: what it carries goes back
+     * with the rest at the storehouse.
+     */
+    private void flint() {
+        BaseState b = base();
+        BlockPos stand = b.point(BaseState.WORKSHOP_STAND);
+        if (stand == null) {
+            endFlint(false);
+            return;
+        }
+        if (!goTo(stand, 2.0, "the workshop")) {
+            return;
+        }
+        ServerLevel level = level();
+        boolean carrying = Inv.count(npc.inventory(), s -> s.is(Items.GRAVEL)) > 0;
+        if (flintSpot == null || !flintFloor(level, flintSpot) || !level.getBlockState(flintSpot).is(Blocks.GRAVEL)
+                && npc.getBoundingBox().intersects(new AABB(flintSpot))) {
+            flintSpot = flintSpot(level, stand, npc.getBoundingBox());
+        }
+        if (flintSpot == null) {
+            status("No free floor beside the workshop stand to dig flint at", "Idle");
+            endFlint(true);
+            return;
+        }
+        boolean gravelThere = level.getBlockState(flintSpot).is(Blocks.GRAVEL);
+        if (!gravelThere && !carrying) {
+            endFlint(false); // every gravel block it took is flint now
+            return;
+        }
+        if (!BlockWork.inReach(npc, flintSpot, 4.5)) {
+            goTo(flintSpot, 1.5, "the flint spot");
+            return;
+        }
+        holdShovel();
+        lookAt(flintSpot);
+        status("Digging flint out of gravel (" + Inv.count(npc.inventory(), s -> s.is(Items.FLINT)) + " flint)", "Digging");
+        if (++flintStalled > FLINT_STALL_TICKS) {
+            endFlint(true);
+            return;
+        }
+        if (gravelThere) {
+            if (breaker.tick(npc, flintSpot)) {
+                timer = 0;
+                flintStalled = 0;
+            } else if (breaker.target() != null) {
+                flintStalled = 0;
+            }
+            return;
+        }
+        if (++timer < FLINT_PLACE_TICKS) {
+            return;
+        }
+        BlockState gravel = Blocks.GRAVEL.defaultBlockState();
+        if (BlockWork.obstructed(level, flintSpot, gravel, null)) {
+            return; // someone stands on it (the smith itself included): not inside a body
+        }
+        ItemStack carried = Inv.first(npc.inventory(), s -> s.is(Items.GRAVEL));
+        carried.shrink(1);
+        npc.inventory().setChanged();
+        level.setBlock(flintSpot, gravel, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        level.playSound(null, flintSpot, gravel.getSoundType(level, flintSpot, npc).getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        npc.swing(InteractionHand.MAIN_HAND);
+        timer = 0;
+        flintStalled = 0;
+    }
+
+    /** A floor cell for flint: gravel there already, or air over a block gravel rests on (it would fall otherwise). */
+    private static boolean flintFloor(ServerLevel level, BlockPos p) {
+        BlockState st = level.getBlockState(p);
+        return st.is(Blocks.GRAVEL) || st.isAir() && !FallingBlock.isFree(level.getBlockState(p.below()));
+    }
+
+    /**
+     * Where it digs flint: a cell beside the workshop stand at its level, one with gravel already first (a session cut
+     * short), else a free floor cell, out of the way (the most solid blocks round it: the corner by the furnaces in a
+     * starting workshop), never one it stands in.
+     */
+    static BlockPos flintSpot(ServerLevel level, BlockPos stand, AABB body) {
+        BlockPos best = null;
+        int bestScore = Integer.MIN_VALUE;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                BlockPos p = stand.offset(dx, 0, dz);
+                if (dx == 0 && dz == 0 || !flintFloor(level, p)) {
+                    continue;
+                }
+                boolean gravel = level.getBlockState(p).is(Blocks.GRAVEL);
+                if (!gravel && body.intersects(new AABB(p))) {
+                    continue;
+                }
+                int score = gravel ? 100 : 0;
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    BlockPos q = p.relative(d);
+                    if (!level.getBlockState(q).getCollisionShape(level, q).isEmpty()) {
+                        score++;
+                    }
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = p.immutable();
+                }
+            }
+        }
+        return best;
+    }
+
+    /** A shovel from its backpack into its hand for the gravel (the best one it carries), as a player picks a slot. */
+    private void holdShovel() {
+        if (DirtDig.digTool(npc.getMainHandItem())) {
+            return;
+        }
+        int best = -1;
+        for (int i = 0; i < npc.inventory().getContainerSize(); i++) {
+            ItemStack s = npc.inventory().getItem(i);
+            if (DirtDig.digTool(s) && (best < 0 || fortune(s) > fortune(npc.inventory().getItem(best)))) {
+                best = i;
+            }
+        }
+        if (best >= 0 && !com.factionclash.hero.HeroKit.isKit(npc.getMainHandItem())) {
+            ItemStack s = npc.inventory().getItem(best);
+            npc.inventory().setItem(best, npc.getMainHandItem()); // what it held goes into the shovel's slot
+            npc.setItemSlot(EquipmentSlot.MAINHAND, s);
+            npc.inventory().setChanged();
+        }
+    }
+
+    /** The shovel back into its backpack, to go back to the storehouse with the flint. */
+    private void stowShovel() {
+        ItemStack hand = npc.getMainHandItem();
+        if (hand.is(ItemTags.SHOVELS) && !com.factionclash.hero.HeroKit.isKit(hand)) {
+            ItemStack rest = Crafting.addAll(npc.inventory(), hand.copy());
+            npc.setItemSlot(EquipmentSlot.MAINHAND, rest);
+            npc.inventory().setChanged();
+        }
+    }
+
+    /** Ends a flint session: back to the storehouse with the flint, the shovel and any gravel left. */
+    private void endFlint(boolean rest) {
+        breaker.reset(npc);
+        stowShovel();
+        if (rest) {
+            noFlintUntil = now() + FLINT_RETRY_TICKS;
+        }
+        state = State.PLAN;
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        breaker.reset(npc);
     }
 
     // ------------------------------------------------------------------ anvil repairs (vanilla rules)
@@ -415,7 +745,7 @@ public class BlacksmithJob extends Job {
             if (level().getBlockState(anvil).isAir() && FactionStorage.count(level(), b, x -> x.is(Items.ANVIL)) == 0
                     && FactionStorage.count(level(), b, x -> x.is(Items.IRON_INGOT)) >= 31) {
                 orders.add(new Order(ANVIL, 1, "the anvil broke"));
-                gather(orders.get(0));
+                gather(orders.get(0), new HashMap<>());
                 state = State.FORGE;
                 timer = 0;
             }
@@ -597,7 +927,7 @@ public class BlacksmithJob extends Job {
 
     @Override
     public void save(CompoundTag tag, HolderLookup.Provider provider) {
-        tag.putString("state", state == State.FORGE || state == State.REPAIR ? State.PLAN.name() : state.name());
+        tag.putString("state", state == State.FORGE || state == State.REPAIR || state == State.FLINT ? State.PLAN.name() : state.name());
         CompoundTag sm = new CompoundTag();
         smelting.save(sm, provider);
         tag.put("smelting", sm);

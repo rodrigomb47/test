@@ -245,7 +245,7 @@ public final class FactionDirector {
         }
         int soldiers = sw + ar;
         int pop = livingAll(f, b);
-        if (soldiers < 12 && pop < b.beds.size() - 1
+        if (soldiers < MAX_SOLDIERS && pop < b.beds.size() - 1
                 && Recruitment.storedFoodValue(level, b) >= FCConfig.RECRUIT_FOOD_VALUE.get() * 3) {
             boolean bowAvailable = FactionStorage.count(level, b, s -> s.getItem() instanceof BowItem) > 0
                     || FactionStorage.count(level, b, s -> s.is(Items.STRING)) >= 3;
@@ -264,6 +264,12 @@ public final class FactionDirector {
         }
         return out;
     }
+
+    /**
+     * The garrison a base hires up to (soldiers of every kind); with {@code recruitment.rangedShare} it sets the ranged
+     * places, which the arrow target keeps quivers for ({@code Logistics.arrowTarget}, docs/design/arrows.md 7).
+     */
+    public static final int MAX_SOLDIERS = 12;
 
     /** PROPOSED: a base hires a trader once it has this many people (its surplus is worth a trip). */
     private static final int TRADER_POPULATION = 14;

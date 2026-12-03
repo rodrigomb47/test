@@ -203,6 +203,20 @@ public final class ArrowRules {
     }
 
     /**
+     * The gravel the blacksmith takes to dig flint out of (5.1, task T9): while the base's arrows are below the target,
+     * enough gravel to bring the flint up to the feathers (the input arrows run short of first), at most
+     * {@link #FLINT_SESSION} and what is stored; none at or above the target, or with as much flint as feathers. Each
+     * gravel block placed and dug again and again becomes exactly one flint (vanilla's gravel loot: flint, else the gravel
+     * back).
+     */
+    public static int flintSession(int baseArrows, int target, int gravel, int feathers, int flint) {
+        if (baseArrows >= target) {
+            return 0;
+        }
+        return Math.max(0, Math.min(FLINT_SESSION, Math.min(feathers - flint, gravel)));
+    }
+
+    /**
      * The trader's arrow budget for a trip (5.4), set at home from the base's arrows as it sees them there: what is
      * short of the target, at most {@code cap} ({@link #TRADE_BUY_MAX}), none at or above the target. At the village it
      * spends from this budget, never from a look at the storehouse from afar.

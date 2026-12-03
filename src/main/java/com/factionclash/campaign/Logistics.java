@@ -133,8 +133,29 @@ public final class Logistics {
         // the base's arrows (arrows.md 6.10): short below 128, recovered only from 192, as the wood line's hysteresis
         Ledger arrows = ledger(b, Resource.ARROWS);
         check(level, b, Resource.ARROWS.name(), ArrowRules.shortage(b.shortages.contains(Resource.ARROWS.name()), arrows.latest()),
-                () -> String.format("arrows are running low (%d in the storehouse and quivers at home, %s)", arrows.latest(), forecast(arrows)),
-                "arrow stock recovered");
+                () -> arrowShortage(data, b), "arrow stock recovered");
+    }
+
+    /**
+     * The base's arrows shortage line (arrows.md 6.10): the count and its trend, and what the base does about it. Since
+     * task T9 "the blacksmith fletches" (ahead of swords and armour while the shortage is on), said only while the base
+     * has a living blacksmith.
+     */
+    public static String arrowShortage(CampaignData data, BaseState b) {
+        Ledger arrows = ledger(b, Resource.ARROWS);
+        String line = String.format("arrows are running low (%d in the storehouse and quivers at home, %s)", arrows.latest(), forecast(arrows));
+        boolean smith = data.faction(b.faction).roster.values().stream()
+                .anyMatch(r -> r.alive && r.baseId == b.id && r.role == NpcRole.BLACKSMITH);
+        return smith ? line + " - the blacksmith fletches" : line;
+    }
+
+    /**
+     * The base's arrows the blacksmith keeps up (arrows.md 5.1, 7): {@code war.arrowTarget}, but never less than a full
+     * ranged garrison's quivers plus one ({@link ArrowRules#effectiveTarget}), so no config can stall the ranged hire.
+     */
+    public static int arrowTarget() {
+        return ArrowRules.effectiveTarget(FCConfig.ARROW_TARGET.get(),
+                ArrowRules.rangedCap(FCConfig.RANGED_SHARE.get(), FactionDirector.MAX_SOLDIERS), FCConfig.QUIVER_ARROWS.get());
     }
 
     /**

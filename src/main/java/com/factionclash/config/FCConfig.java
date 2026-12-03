@@ -62,6 +62,7 @@ public final class FCConfig {
     public static final ModConfigSpec.IntValue QUIVER_ARROWS;
     public static final ModConfigSpec.IntValue RAID_QUIVER_ARROWS;
     public static final ModConfigSpec.IntValue ARROW_RESERVE;
+    public static final ModConfigSpec.IntValue ARROW_TARGET;
     public static final ModConfigSpec.IntValue HERO_POWER_SCALE;
     public static final ModConfigSpec.IntValue HERO_MAX_HIT;
     public static final ModConfigSpec.IntValue HERO_MAX_DOT_PER_SECOND;
@@ -218,6 +219,11 @@ public final class FCConfig {
                         "this (arrows.md 3.2).")
                 .defineInRange("arrowReserve", com.factionclash.logic.combat.ArrowRules.DEFAULT_ARROW_RESERVE, 0,
                         com.factionclash.logic.combat.ArrowRules.MAX_ARROW_RESERVE);
+        ARROW_TARGET = b.comment("The base's arrows (its storehouse and the quivers of its members at home) the blacksmith keeps up by",
+                        "fletching (arrows.md 5.1). Used as max(this, ranged places x quiverArrows + 1), so it can never stall the",
+                        "ranged hire: 256 with quivers of 48, 321 with 64.")
+                .defineInRange("arrowTarget", com.factionclash.logic.combat.ArrowRules.DEFAULT_ARROW_TARGET, 0,
+                        com.factionclash.logic.combat.ArrowRules.MAX_ARROW_TARGET);
         b.pop();
 
         b.comment("Heroes (in development: only the test model ships yet; an operator gives one with /fc admin hero give)").push("heroes");

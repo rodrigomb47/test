@@ -56,8 +56,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * picks up an NPC's shot, and every faction NPC picks up the arrows it touches by a survival player's rule); T6, the
  * sweep (after a fight a soldier fetches the arrows it can see round it, never one behind a wall, and only within the
  * window after its last shot or blow and with no enemy in sight); T7, out of arrows (a run to the storehouse mid-fight,
- * the sidearm drawn and put away, a spent raider leaving its raid). Every shooting test has a wall behind its targets and
- * counts the arrows by their shooter.
+ * the sidearm drawn and put away, a spent raider leaving its raid); T9, the blacksmith's arrow and sidearm orders and the
+ * flint it digs out of gravel beside the workshop stand. Every shooting test has a wall behind its targets and counts the
+ * arrows by their shooter.
  */
 @GameTestHolder(FactionClash.MODID)
 @PrefixGameTestTemplate(false)
@@ -2436,6 +2437,275 @@ public final class ArrowGameTests {
                     t.assertTrue(meat == culls, "raw chicken from " + culls + " culls: " + meat);
                     t.assertTrue(feathers >= 1, "no feather from " + culls + " culls");
                     FactionClash.LOGGER.info("GAMETEST the butcher culled {} hens by tick {}: {} raw chicken, {} feathers", culls, doneAt[0], meat, feathers);
+                    t.succeed();
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    // ---- task T9: the blacksmith fletches and digs flint (arrows.md 5.1) ----
+
+    /** The blacksmith's plan as it stands now ({@code planOrders}, read as the existing blacksmith tests read it). */
+    @SuppressWarnings("unchecked")
+    private static java.util.List<com.factionclash.work.BlacksmithJob.Order> smithPlan(FactionNpc smith) {
+        try {
+            java.lang.reflect.Method plan = com.factionclash.work.BlacksmithJob.class.getDeclaredMethod("planOrders");
+            plan.setAccessible(true);
+            return (java.util.List<com.factionclash.work.BlacksmithJob.Order>) plan.invoke(smith.job());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The crafts the blacksmith's plan orders now for {@code reason}. */
+    private static int ordered(FactionNpc smith, String reason) {
+        return smithPlan(smith).stream().filter(o -> o.reason().equals(reason)).mapToInt(com.factionclash.work.BlacksmithJob.Order::times).sum();
+    }
+
+    /** The reasons of the plan's orders, in the plan's order. */
+    private static java.util.List<String> reasons(FactionNpc smith) {
+        return smithPlan(smith).stream().map(com.factionclash.work.BlacksmithJob.Order::reason).toList();
+    }
+
+    private static ItemStack enchanted(ServerLevel level, net.minecraft.world.item.Item item,
+                                       net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key, int lvl) {
+        ItemStack s = new ItemStack(item);
+        s.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key), lvl);
+        return s;
+    }
+
+    private static final int FLETCH_TIMEOUT = 1600;
+
+    /**
+     * {@code theBlacksmithFletches} (arrows.md 5.1, 6.1, 6.10, 9.2, task T9). The shortage line says "the blacksmith
+     * fletches" once the base has a blacksmith. With 10 arrows, 4 flint, 4 feathers and sticks stored the plan holds
+     * "arrows for the archers" for 4 crafts (2 with 2 flint). The base's arrows are the storehouse's and the quivers of
+     * its members at home: with an archer's 48 at home and the target less 48 stored there is no order, one arrow fewer
+     * stored and there is one craft. The order comes after the soldiers' swords, and ahead of them while the base's
+     * {@code ARROWS} shortage is on. "Sidearms for the archers" makes a stone sword for an archer at home with none, none
+     * while a sword is spare in the storehouse, one again when a swordsman at home with no sword waits for that one, none
+     * for an archer that carries an axe. Then the blacksmith works: it forges the 4 crafts and the stone sword from
+     * exactly the 5 sticks stored (each order gets its share of an input two orders share) and delivers 16 more arrows
+     * and the sword to the storehouse; its faction counts 16 arrows crafted.
+     */
+    @GameTest(template = "platform", timeoutTicks = FLETCH_TIMEOUT, batch = "arrows_fletch")
+    public static void theBlacksmithFletches(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 8, FLETCH_TIMEOUT);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            b.points.put(BaseState.WORKSHOP_STAND, h.absolutePos(new BlockPos(10, 2, 5)));
+            b.points.put(BaseState.ANVIL, h.absolutePos(new BlockPos(10, 2, 7)));
+            int target = Logistics.arrowTarget();
+            String arrowsFor = com.factionclash.work.BlacksmithJob.ARROW_ORDER, sidearmsFor = com.factionclash.work.BlacksmithJob.SIDEARM_ORDER;
+
+            // the shortage line: "the blacksmith fletches" with a blacksmith at the base only
+            String alone = Logistics.arrowShortage(t.data, b);
+            t.assertTrue(!alone.contains("the blacksmith fletches"), "the shortage line of a base with no blacksmith: " + alone);
+            FactionNpc smith = t.npc(6, 6, NpcRole.BLACKSMITH);
+            smith.setNoAi(true);
+            String withSmith = Logistics.arrowShortage(t.data, b);
+            t.assertTrue(withSmith.endsWith(" - the blacksmith fletches"), "the shortage line of a base with a blacksmith: " + withSmith);
+
+            // 10 arrows, 4 flint, 4 feathers and sticks: 4 crafts; with 2 flint, 2
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 10));
+            FactionStorage.insert(level, b, new ItemStack(Items.FLINT, 4));
+            FactionStorage.insert(level, b, new ItemStack(Items.FEATHER, 4));
+            FactionStorage.insert(level, b, new ItemStack(Items.STICK, 8));
+            t.assertTrue(ordered(smith, arrowsFor) == 4, "10 arrows stored, 4 flint, 4 feathers: " + ordered(smith, arrowsFor)
+                    + " crafts, not 4 (" + reasons(smith) + ")");
+            FactionStorage.extract(level, b, s -> s.is(Items.FLINT), 2);
+            t.assertTrue(ordered(smith, arrowsFor) == 2, "with 2 flint: " + ordered(smith, arrowsFor) + " crafts");
+            FactionStorage.insert(level, b, new ItemStack(Items.FLINT, 2));
+
+            // the base's arrows: the storehouse's and an archer's quiver at home
+            FactionNpc archer = t.npc(12, 12, NpcRole.ARCHER);
+            archer.setNoAi(true);
+            int quiver = FCConfig.QUIVER_ARROWS.get();
+            GameTestBases.quiver(archer, quiver);
+            for (int left = target - quiver - 10; left > 0; left -= 64) {
+                FactionStorage.insert(level, b, new ItemStack(Items.ARROW, Math.min(64, left)));
+            }
+            int baseArrows = Logistics.measure(level, t.data, b, Logistics.Resource.ARROWS);
+            t.assertTrue(baseArrows == target, "precondition: the base's arrows are " + baseArrows + " (stored " + Logistics.storedArrows(level, b)
+                    + ", carried at home " + Logistics.carriedArrowsAtHome(level, t.data, b) + "), not the target " + target);
+            t.assertTrue(ordered(smith, arrowsFor) == 0, (target - quiver) + " stored and " + quiver + " in a quiver at home (the target "
+                    + target + "): " + ordered(smith, arrowsFor) + " crafts");
+            FactionStorage.extract(level, b, Logistics::isArrow, 1);
+            t.assertTrue(ordered(smith, arrowsFor) == 1, "one arrow short of the target: " + ordered(smith, arrowsFor) + " crafts, not 1");
+
+            // its place: after the soldiers' swords, ahead of them while the ARROWS shortage is on
+            clearChests(level, b);
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 10));
+            FactionStorage.insert(level, b, new ItemStack(Items.FLINT, 4));
+            FactionStorage.insert(level, b, new ItemStack(Items.FEATHER, 4));
+            FactionStorage.insert(level, b, new ItemStack(Items.STICK, 8));
+            FactionStorage.insert(level, b, new ItemStack(Items.IRON_INGOT, 2));
+            FactionNpc swordsman = t.npc(14, 10, NpcRole.SWORDSMAN);
+            swordsman.setNoAi(true);
+            swordsman.equip(new ItemStack(Items.STONE_SWORD));
+            java.util.List<String> calm = reasons(smith);
+            t.assertTrue(calm.contains("soldier swords") && calm.contains(arrowsFor) && calm.indexOf("soldier swords") < calm.indexOf(arrowsFor),
+                    "the plan without a shortage: " + calm);
+            b.shortages.add(Logistics.Resource.ARROWS.name());
+            java.util.List<String> shortOf = reasons(smith);
+            t.assertTrue(shortOf.contains("soldier swords") && shortOf.contains(arrowsFor) && shortOf.indexOf(arrowsFor) < shortOf.indexOf("soldier swords"),
+                    "the plan while the base is short of arrows: " + shortOf);
+            b.shortages.remove(Logistics.Resource.ARROWS.name());
+
+            // sidearms: a stone sword for an archer at home with none, less the spare ones stored
+            FactionStorage.insert(level, b, new ItemStack(Items.COBBLESTONE, 4));
+            t.assertTrue(ordered(smith, sidearmsFor) == 1, "an archer at home with no sidearm: " + ordered(smith, sidearmsFor) + " stone swords");
+            FactionStorage.insert(level, b, new ItemStack(Items.STONE_SWORD));
+            t.assertTrue(ordered(smith, sidearmsFor) == 0, "a spare sword stored: " + ordered(smith, sidearmsFor) + " stone swords");
+            swordsman.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            t.assertTrue(ordered(smith, sidearmsFor) == 1, "the stored sword waited for by a swordsman at home with none: "
+                    + ordered(smith, sidearmsFor) + " stone swords");
+            com.factionclash.work.Crafting.addAll(archer.inventory(), new ItemStack(Items.WOODEN_AXE));
+            t.assertTrue(ordered(smith, sidearmsFor) == 0, "an archer with an axe: " + ordered(smith, sidearmsFor) + " stone swords");
+
+            // the blacksmith at work: 4 crafts of arrows and a stone sword from exactly the 5 sticks stored
+            swordsman.discard();
+            archer.inventory().clearContent();
+            archer.inventory().setChanged();
+            clearChests(level, b);
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 10));
+            FactionStorage.insert(level, b, new ItemStack(Items.FLINT, 4));
+            FactionStorage.insert(level, b, new ItemStack(Items.FEATHER, 4));
+            FactionStorage.insert(level, b, new ItemStack(Items.STICK, 5));
+            FactionStorage.insert(level, b, new ItemStack(Items.COBBLESTONE, 2));
+            java.util.List<String> plan = reasons(smith);
+            t.assertTrue(plan.equals(java.util.List.of(arrowsFor, sidearmsFor)) && ordered(smith, arrowsFor) == 4 && ordered(smith, sidearmsFor) == 1,
+                    "precondition: the plan is " + smithPlan(smith).stream().map(o -> o.times() + "x " + o.reason()).toList());
+            int craftedBefore = stat(t, FactionState.ArrowStat.CRAFTED);
+            smith.setNoAi(false);
+            h.runAtTickTime(FLETCH_TIMEOUT - 5, () -> t.fail("the blacksmith delivered " + stored(level, b, s -> s.is(Items.ARROW))
+                    + " arrows and " + stored(level, b, s -> s.is(Items.STONE_SWORD)) + " stone swords, not 26 and 1: " + smith.status()));
+            t.onEachTick(() -> {
+                int arrows = stored(level, b, s -> s.is(Items.ARROW));
+                t.assertTrue(arrows <= 26, arrows + " arrows in the storehouse, more than the 26 there should be");
+                // one gather takes both orders' sticks (4 for the arrows, 1 for the sword) before it leaves the storehouse
+                int sticksLeft = stored(level, b, s -> s.is(Items.STICK));
+                t.assertTrue(com.factionclash.work.Inv.count(smith.inventory(), s -> s.is(Items.FLINT)) == 0 || sticksLeft == 0,
+                        "the blacksmith left with the flint and " + sticksLeft + " sticks still stored");
+                if (arrows == 26 && stored(level, b, s -> s.is(Items.STONE_SWORD)) == 1) {
+                    int crafted = stat(t, FactionState.ArrowStat.CRAFTED) - craftedBefore;
+                    t.assertTrue(crafted == 16, "16 arrows crafted, counted " + crafted);
+                    t.assertTrue(stored(level, b, s -> s.is(Items.FLINT) || s.is(Items.FEATHER) || s.is(Items.STICK) || s.is(Items.COBBLESTONE)) == 0,
+                            "inputs left in the storehouse");
+                    FactionClash.LOGGER.info("GAMETEST the blacksmith fletched 16 arrows and forged a sidearm by tick {}", h.getTick());
+                    t.succeed();
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    private static final int FLINT_TIMEOUT = 1600;
+
+    /**
+     * {@code theBlacksmithDigsFlintFromGravel} (arrows.md 5.1, 9.2, task T9). The shovel it takes: never a Silk Touch one
+     * (gravel dug with it drops itself), the most Fortune first; a builder at home with no shovel takes the best one by
+     * its own rule first, so with only a Fortune III shovel stored there is none for flint until the builder has one, and
+     * with a Fortune III diamond shovel and a plain iron one the blacksmith gets the plain one. At work: with 6 gravel,
+     * 5 feathers and 1 flint stored (no sticks: nothing to craft), a Fortune III iron shovel and a plain diamond one for
+     * the builder, and a gravel block left at its spot by a session cut short, it takes 4 gravel (as much as brings the
+     * flint up to the feathers) and the Fortune shovel, digs the block left first, then places and digs its 4 at the spot
+     * beside the workshop stand: 5 flint (Fortune III: every dig gives one) back in the storehouse with the shovel, 2
+     * gravel left there, the spot clear, the diamond shovel untouched.
+     */
+    @GameTest(template = "platform", timeoutTicks = FLINT_TIMEOUT, batch = "arrows_flint")
+    public static void theBlacksmithDigsFlintFromGravel(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 8, FLINT_TIMEOUT);
+        BlockPos standRel = new BlockPos(14, 2, 14);
+        java.util.List<BlockPos> cells = new java.util.ArrayList<>();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                cells.add(standRel.offset(dx, 0, dz));
+                cells.add(standRel.offset(dx, 1, dz));
+            }
+        }
+        try {
+            cells.forEach(p -> h.setBlock(p, net.minecraft.world.level.block.Blocks.AIR));
+            t.onCleanup(() -> cells.forEach(p -> h.setBlock(p, net.minecraft.world.level.block.Blocks.AIR)));
+            BaseState b = t.base;
+            clearChests(level, b);
+            BlockPos stand = h.absolutePos(standRel);
+            b.points.put(BaseState.WORKSHOP_STAND, stand);
+            b.points.put(BaseState.ANVIL, h.absolutePos(new BlockPos(14, 2, 17)));
+            java.util.function.Supplier<ItemStack> pick = () -> com.factionclash.work.BlacksmithJob.flintShovel(level, t.data, b);
+            java.util.function.Function<ItemStack, String> name = s -> s.isEmpty() ? "none"
+                    : s.getHoverName().getString() + " (Fortune " + com.factionclash.work.BlacksmithJob.fortune(s) + ")";
+
+            // never a Silk Touch shovel
+            FactionStorage.insert(level, b, enchanted(level, Items.DIAMOND_SHOVEL, Enchantments.SILK_TOUCH, 1));
+            t.assertTrue(pick.get().isEmpty(), "a Silk Touch shovel taken for flint: " + name.apply(pick.get()));
+            // the most Fortune first, before a better material
+            clearChests(level, b);
+            FactionStorage.insert(level, b, new ItemStack(Items.STONE_SHOVEL));
+            FactionStorage.insert(level, b, new ItemStack(Items.DIAMOND_SHOVEL));
+            FactionStorage.insert(level, b, enchanted(level, Items.IRON_SHOVEL, Enchantments.FORTUNE, 1));
+            t.assertTrue(pick.get().is(Items.IRON_SHOVEL) && com.factionclash.work.BlacksmithJob.fortune(pick.get()) == 1,
+                    "of a stone, a diamond and a Fortune I iron shovel it takes " + name.apply(pick.get()));
+            // a builder at home with no shovel first
+            FactionNpc builder = t.npc(10, 10, NpcRole.BUILDER);
+            builder.setNoAi(true);
+            builder.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            builder.inventory().clearContent();
+            builder.inventory().setChanged();
+            clearChests(level, b);
+            FactionStorage.insert(level, b, enchanted(level, Items.IRON_SHOVEL, Enchantments.FORTUNE, 3));
+            t.assertTrue(pick.get().isEmpty(), "the shovel a builder at home with none waits for taken for flint: " + name.apply(pick.get()));
+            builder.equip(new ItemStack(Items.STONE_SHOVEL));
+            t.assertTrue(com.factionclash.work.BlacksmithJob.fortune(pick.get()) == 3, "with the builder's own shovel in its hand: " + name.apply(pick.get()));
+            builder.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            clearChests(level, b);
+            FactionStorage.insert(level, b, enchanted(level, Items.DIAMOND_SHOVEL, Enchantments.FORTUNE, 3));
+            FactionStorage.insert(level, b, new ItemStack(Items.IRON_SHOVEL));
+            t.assertTrue(pick.get().is(Items.IRON_SHOVEL) && com.factionclash.work.BlacksmithJob.fortune(pick.get()) == 0,
+                    "the builder takes the Fortune III diamond shovel (the best), the blacksmith gets " + name.apply(pick.get()));
+
+            // at work
+            clearChests(level, b);
+            FactionStorage.insert(level, b, enchanted(level, Items.IRON_SHOVEL, Enchantments.FORTUNE, 3));
+            FactionStorage.insert(level, b, new ItemStack(Items.DIAMOND_SHOVEL));
+            FactionStorage.insert(level, b, new ItemStack(Items.GRAVEL, 6));
+            FactionStorage.insert(level, b, new ItemStack(Items.FEATHER, 5));
+            FactionStorage.insert(level, b, new ItemStack(Items.FLINT, 1));
+            t.assertTrue(com.factionclash.work.BlacksmithJob.fortune(pick.get()) == 3, "precondition: the shovel for flint is " + name.apply(pick.get()));
+            BlockPos spotRel = standRel.east();
+            h.setBlock(spotRel, net.minecraft.world.level.block.Blocks.GRAVEL);
+            BlockPos spot = h.absolutePos(spotRel);
+            FactionNpc smith = t.npc(6, 6, NpcRole.BLACKSMITH);
+            java.util.function.Predicate<ItemStack> fortuneShovel = s -> s.is(Items.IRON_SHOVEL) && com.factionclash.work.BlacksmithJob.fortune(s) == 3;
+            boolean[] dugLeftFirst = {false};
+            h.runAtTickTime(FLINT_TIMEOUT - 5, () -> t.fail("flint stored " + stored(level, b, s -> s.is(Items.FLINT)) + " (not 6), gravel "
+                    + stored(level, b, s -> s.is(Items.GRAVEL)) + " (not 2), the spot holds " + level.getBlockState(spot).getBlock()
+                    + ": " + smith.status()));
+            t.onEachTick(() -> {
+                int flint = stored(level, b, s -> s.is(Items.FLINT));
+                t.assertTrue(flint <= 6, flint + " flint stored, more than 6");
+                int carriedGravel = countIn(smith.inventory(), s -> s.is(Items.GRAVEL));
+                if (!dugLeftFirst[0] && countIn(smith.inventory(), s -> s.is(Items.FLINT)) > 0) {
+                    // its first flint: the block left at the spot, dug before it placed any of its own
+                    t.assertTrue(carriedGravel == 4, "its first flint came with " + carriedGravel + " gravel still carried, not 4");
+                    dugLeftFirst[0] = true;
+                }
+                if (flint == 6 && stored(level, b, s -> s.is(Items.GRAVEL)) == 2 && stored(level, b, fortuneShovel) == 1) {
+                    t.assertTrue(dugLeftFirst[0], "the gravel block left at the spot was not dug first");
+                    t.assertTrue(level.getBlockState(spot).isAir(), "the spot holds " + level.getBlockState(spot).getBlock() + " after the session");
+                    t.assertTrue(stored(level, b, s -> s.is(Items.DIAMOND_SHOVEL) && s.getDamageValue() == 0) == 1, "the builder's diamond shovel was used");
+                    t.assertTrue(smith.getMainHandItem().isEmpty() && countIn(smith.inventory(), s -> s.is(Items.GRAVEL) || s.is(Items.FLINT)
+                            || s.is(net.minecraft.tags.ItemTags.SHOVELS)) == 0, "the blacksmith kept " + smith.getMainHandItem()
+                            + " in its hand, or gravel, flint or a shovel in its backpack");
+                    FactionClash.LOGGER.info("GAMETEST the blacksmith dug 5 flint from gravel by tick {}", h.getTick());
                     t.succeed();
                 }
             });

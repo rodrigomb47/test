@@ -255,7 +255,12 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   found nothing for). Otherwise it fights with a sidearm: a sword or an axe it takes from the storehouse when one is
   spare (never one a swordsman, scout, woodcutter or other sword or axe user at home is without), drawn while it has
   nothing to shoot and put away for its bow after the fight, or once it has arrows and no enemy within 6 blocks. A
-  raider with neither arrows nor a sidearm leaves the raid and goes home.
+  raider with neither arrows nor a sidearm leaves the raid and goes home. The blacksmith fletches (a flint, a feather
+  and a stick make 4 arrows, at most 16 crafts an order) while the base's arrows are under its target
+  (`war.arrowTarget`, 256, never under a full ranged garrison's quivers plus one), ahead of swords while arrows run
+  short; it digs the flint the feathers need out of the storehouse's gravel beside its workshop stand, with a stored
+  shovel no builder at home is without (Fortune first, never Silk Touch, the shovel back in the storehouse after),
+  and makes a stone sword for each archer at home without a sidearm when the storehouse has none spare.
 * **Workers work like players.** Nothing is produced by a timer or a loot roll: every item comes from a block a
   worker really broke, an animal it really bred or killed, or a vanilla loot table a player would also roll.
   * Breaking uses the player formula (tool speed, Efficiency, Haste, underwater and in-air penalties, ×30 with the
@@ -386,8 +391,9 @@ Players respawn at their faction's nearest surviving base when they have no bed.
 * **Farmer, chef, smelter, blacksmith** use the real farm, smoker, furnaces and crafting recipes. The blacksmith
   crafts batches from real needs of every worker of its base: replacements for worn-out tools, better pickaxes for
   the miners (stone at once, then iron, which opens the gold and diamond layers, and diamond, which only digs
-  faster), iron swords, armour and shields
-  for soldiers, bows, a vanilla spyglass for each scout at home without one (two copper ingots and an amethyst shard),
+  faster), iron swords, armour and shields for soldiers, bows, arrows (with flint it digs out of gravel) and
+  stone-sword sidearms for the archers, a vanilla spyglass for each scout at home without one (two copper ingots
+  and an amethyst shard),
   sticks, bone meal, torches, golden apples, diamond swords when diamonds exist. Furnace and
   smoker workers fetch fuel as soon as any station runs dry (coal, charcoal, a coal block, then logs and planks
   beyond a building reserve); with nothing to burn they wait at the storehouse and say so.
@@ -571,7 +577,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1197 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
+* `./gradlew test` — 1198 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
   presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
   minute's watch) and fresh (half a day), the faces counted with no extrapolation, the plan of half again the count
@@ -644,7 +650,8 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   arrows that are used up, which the game partly reads already (since tasks T2 and T3 the shortage line, the quiver's
   size, the take, the restock trip and the draw order, since T6 the sweep's safety, since T7 the run for arrows
   mid-fight, spare sidearms and the spent raider, since T8 a raid party's shares by each pick's own raid quiver and
-  the ranged hire's stock; `docs/design/arrows.md`: the take that keeps a raid
+  the ranged hire's stock, since T9 the blacksmith's crafts, its flint session's size and its sidearm order;
+  `docs/design/arrows.md`: the take that keeps a raid
   reserve, the restock trip, the draw order that never shoots an arrow that would help its target, the blacksmith's
   crafts, the trader's budget, the target that cannot stall the ranged hire, the sweep's safety, the run for arrows
   mid-fight, spare sidearms, a raid party's shares of the stock, the shortage line).
@@ -652,7 +659,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 493 GameTests on a real headless server, including **carrying arrows** (an archer
+* `./gradlew runGameTestServer` — 495 GameTests on a real headless server, including **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
   archer restocks at the storehouse, special arrows first and never a Healing one, keeps 48 across every kind when it
@@ -687,7 +694,13 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   pen that keeps a chicken gets none and a destroyed settlement nothing; the carer lures an escaped hen back and
   breeds chickens up to 16, cows still to 8; in a pen of 13 hens the butcher culls 9 and keeps 4, with their raw
   chicken and feathers),
-  **the starting arrows** (a new
+  **the blacksmith's arrows** (the shortage line says the blacksmith fletches only in a base with one; its arrow order
+  counts the storehouse's arrows and the quivers at home against the target, is limited by flint and stops at the
+  target, comes after swords and before them while the shortage is on; its sidearm order makes a stone sword per
+  archer at home without one less the spare ones, a stored sword or an axe in the archer's backpack ending it; a live
+  smith crafts 16 arrows and the sword, and the faction counts them; it digs flint out of gravel at its stand with the
+  stored Fortune shovel, never a Silk Touch one nor one a builder at home is without, only the flint the feathers need,
+  and puts the shovel and the left gravel back), **the starting arrows** (a new
   campaign's storehouse holds its 512 in stacks of 64 and no later pass adds more; an older save's settlement gets
   them once on the director's pass, what does not fit owed across a save and delivered once there is room; a lair and
   a ruin get none; the base's arrows are the storehouse's and those in the backpacks of its members at home, not one

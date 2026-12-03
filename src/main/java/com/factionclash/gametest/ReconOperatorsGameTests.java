@@ -152,7 +152,9 @@ public final class ReconOperatorsGameTests {
 
             BaseWatch.Truth truth = BaseWatch.truth(level, grove);
             t.assertTrue(truth.soldiers() == 3 && truth.heroes().isEmpty(), "the truth of Grove's box: " + truth);
-            h.succeed();
+            // the handle's succeed, which cleans up: the helper's skipped it, and Grove (no MIN/MAX, so a foreign area of 32
+            // blocks) was left behind to stop a later test's miner 26 blocks away from digging (found in the T9 build)
+            t.succeed();
         } catch (RuntimeException e) {
             t.cleanup();
             throw e;

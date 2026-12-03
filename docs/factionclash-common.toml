@@ -191,6 +191,12 @@
 	# Default: 64
 	# Range: 0 ~ 512
 	arrowReserve = 64
+	#The base's arrows (its storehouse and the quivers of its members at home) the blacksmith keeps up by
+	#fletching (arrows.md 5.1). Used as max(this, ranged places x quiverArrows + 1), so it can never stall the
+	#ranged hire: 256 with quivers of 48, 321 with 64.
+	# Default: 256
+	# Range: 0 ~ 2048
+	arrowTarget = 256
 
 #Heroes (in development: only the test model ships yet; an operator gives one with /fc admin hero give)
 [heroes]

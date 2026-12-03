@@ -129,6 +129,18 @@ class ArrowRulesTest {
     }
 
     @Test
+    void aFlintSessionDigsTheFlintTheFeathersNeed() {
+        assertEquals(4, ArrowRules.flintSession(0, 256, 6, 5, 1), "feathers 5 and flint 1: 4 flint wanted, 6 gravel");
+        assertEquals(2, ArrowRules.flintSession(0, 256, 2, 5, 1), "only 2 gravel stored");
+        assertEquals(16, ArrowRules.flintSession(0, 256, 64, 40, 0), "at most 16 gravel a session");
+        assertEquals(0, ArrowRules.flintSession(0, 256, 64, 4, 4), "as much flint as feathers: none");
+        assertEquals(0, ArrowRules.flintSession(0, 256, 64, 2, 9), "more flint than feathers: none");
+        assertEquals(0, ArrowRules.flintSession(0, 256, 0, 9, 0), "no gravel: none");
+        assertEquals(0, ArrowRules.flintSession(256, 256, 64, 9, 0), "none at the target");
+        assertEquals(3, ArrowRules.flintSession(255, 256, 64, 3, 0), "one arrow short: still up to the feathers");
+    }
+
+    @Test
     void theTargetNeverStallsTheRangedHire() {
         assertEquals(5, ArrowRules.rangedCap(0.4, 12), "40% of a 12-soldier garrison");
         assertEquals(12, ArrowRules.rangedCap(1.0, 12));

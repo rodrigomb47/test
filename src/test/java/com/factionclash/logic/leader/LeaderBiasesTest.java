@@ -109,7 +109,8 @@ class LeaderBiasesTest {
             }
         }
         // FactionDirector.needs and projects
-        contains(director, "if (soldiers < 12 &&", "FactionDirector");
+        contains(director, "if (soldiers < MAX_SOLDIERS &&", "FactionDirector");
+        contains(director, "public static final int MAX_SOLDIERS = 12;", "FactionDirector");
         assertEquals(12, n.soldierCap());
         contains(director, "if (living(f, b, NpcRole.SWORDSMAN) < 3)", "FactionDirector");
         assertEquals(3, n.homeSwordsmen());
