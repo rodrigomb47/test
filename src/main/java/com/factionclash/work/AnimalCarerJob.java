@@ -30,8 +30,19 @@ import java.util.UUID;
 public class AnimalCarerJob extends PenJob {
     enum State { STORAGE, ENTER, WORK, EXIT, RETRIEVE }
 
-    /** PROPOSED: at most this many animals (adults + babies) per species in one pen. */
+    /** PROPOSED: at most this many animals (adults + babies) per species in one pen; chickens have their own cap. */
     public static final int SPECIES_CAP = 8;
+    /**
+     * PROPOSED: chickens' cap (docs/design/arrows.md 5.3, task T10). They are the feather source for arrows, and a
+     * chicken is 0.4 blocks wide. Hens grown and waiting for the butcher count against the cap, so 16 keeps the breeding
+     * going through half a day of delay; 12 would give the same culls only with a prompt butcher.
+     */
+    public static final int CHICKEN_CAP = 16;
+
+    /** At most this many of {@code type} (adults + babies) in one pen. */
+    public static int cap(net.minecraft.world.entity.EntityType<?> type) {
+        return type == net.minecraft.world.entity.EntityType.CHICKEN ? CHICKEN_CAP : SPECIES_CAP;
+    }
 
     private State state = State.STORAGE;
     private Animal target;
@@ -109,13 +120,13 @@ public class AnimalCarerJob extends PenJob {
         AABB in = interior(pen).inflate(0.5);
         return level().getEntitiesOfClass(Animal.class, new AABB(pen.origin).inflate(32, 8, 32), a -> {
             Species sp = speciesOf(a);
-            // only species the pen keeps - the starting cows and pigs, or whatever else lives in it - so the carer
-            // does not chase every wild chicken around the base
+            // only species the pen keeps - the starting cows, pigs and chickens (always: chickens are the feather
+            // source, arrows.md 5.3), or whatever else lives in it - so the carer does not chase every sheep around the base
             int kept = sp == null ? 0 : animals(pen, sp.type()).size();
             boolean penSpecies = kept > 0 || a.getType() == net.minecraft.world.entity.EntityType.COW
-                    || a.getType() == net.minecraft.world.entity.EntityType.PIG;
+                    || a.getType() == net.minecraft.world.entity.EntityType.PIG || a.getType() == net.minecraft.world.entity.EntityType.CHICKEN;
             return sp != null && a.isAlive() && !a.isLeashed() && !in.contains(a.position()) && hasFoodFor(sp)
-                    && penSpecies && kept < SPECIES_CAP
+                    && penSpecies && kept < cap(a.getType())
                     && now() - gaveUpOn.getOrDefault(a.getUUID(), -100000L) > 6000;
         }).stream().min(java.util.Comparator.comparingDouble(a -> a.distanceToSqr(Vec3.atCenterOf(pen.origin)))).orElse(null);
     }
@@ -249,7 +260,7 @@ public class AnimalCarerJob extends PenJob {
     private Animal chooseTask(WorkplaceState pen) {
         for (Species sp : SPECIES) {
             List<? extends Animal> list = animals(pen, sp.type());
-            if (list.size() >= SPECIES_CAP) {
+            if (list.size() >= cap(sp.type())) {
                 continue;
             }
             List<? extends Animal> ready = list.stream().filter(a -> !a.isBaby() && a.getAge() == 0 && a.canFallInLove()).toList();

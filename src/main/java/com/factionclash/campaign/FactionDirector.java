@@ -102,6 +102,7 @@ public final class FactionDirector {
         com.factionclash.achieve.FactionAchievements.criterion(level.getServer(), b.faction, "story/root", "crafting_table", null);
         RollCall.upkeep(level, data, b, t); // who is away, missing, presumed dead (docs/design/missing_npcs.md)
         BaseBuilder.starterArrows(level, data, b); // an older save's starting arrows, and any owed (docs/design/arrows.md 4.3)
+        BaseBuilder.starterChickens(level, data, b); // and its pen's pair of chickens, the feather source (arrows.md 5.3)
         Logistics.tick(level, data, b, t);
         recruitment(level, data, f, b, t);
         projects(level, data, b, t);

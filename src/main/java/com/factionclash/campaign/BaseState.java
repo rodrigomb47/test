@@ -68,6 +68,11 @@ public final class BaseState {
     public boolean arrowsGranted;
     /** Starting arrows granted but not yet in the storehouse (it was full): the director's pass delivers them as room is made (absent: 0). */
     public int arrowsOwed;
+    /**
+     * The pen's breeding pair of chickens is granted (docs/design/arrows.md 5.3): set by a new base's pen, and once by
+     * the director's pass for a settlement of an older save whose pen holds no chicken (absent: false).
+     */
+    public boolean chickensGranted;
     public final List<StructureRecord> structures = new ArrayList<>();
     /** Positions players deliberately changed; repairs leave them alone (spec 11). */
     public final Set<Long> playerEdits = new HashSet<>();
@@ -242,6 +247,7 @@ public final class BaseState {
         t.putBoolean("starterGranted", starterGranted);
         t.putBoolean("arrowsGranted", arrowsGranted);
         t.putInt("arrowsOwed", arrowsOwed);
+        t.putBoolean("chickensGranted", chickensGranted);
         ListTag structs = new ListTag();
         for (StructureRecord r : structures) {
             structs.add(r.save());
@@ -321,6 +327,7 @@ public final class BaseState {
         b.starterGranted = t.getBoolean("starterGranted");
         b.arrowsGranted = t.getBoolean("arrowsGranted"); // absent before the arrows' task T2 (2026-12-02): granted once by the director
         b.arrowsOwed = Math.max(0, t.getInt("arrowsOwed"));
+        b.chickensGranted = t.getBoolean("chickensGranted"); // absent before the arrows' task T10 (2026-12-03): granted once by the director
         ListTag structs = t.getList("structures", Tag.TAG_COMPOUND);
         for (int i = 0; i < structs.size(); i++) {
             StructureRecord r = StructureRecord.load(structs.getCompound(i), provider);

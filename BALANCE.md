@@ -633,7 +633,9 @@ of reach; see `docs/design/notes/combat-unreachable.md`. All values PROPOSED.
 
 ## Animals and fishing (`AnimalCarerJob`, `ButcherJob`, `FishermanJob`)
 * Breeding: one food item per adult (vanilla `isFood`), only adults that are ready (age 0); vanilla handles the
-  baby and the 5-minute cooldown. At most 8 animals per species per pen.
+  baby and the 5-minute cooldown. At most 8 animals per species per pen, and 16 chickens
+  (`AnimalCarerJob.CHICKEN_CAP`, arrows T10: see Arrows below). Escaped animals are lured back: cows, pigs and
+  chickens always, any other species only while the pen keeps some.
 * Feed kept in storage for other uses: 24 wheat seeds, 4 wheat, 4 carrots/potatoes/beetroot.
 * Milking: a bucket per cow at most every 6000 ticks. Shearing: vanilla `readyForShearing`.
 * Butcher: keeps 4 breeding adults per species, never kills babies or animals in love; melee hit every 12 ticks.
@@ -762,11 +764,11 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6-T8 (2026-12-03)
+## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6-T8 and T10 (2026-12-03)
 The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
 T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), carry and restock (T3),
-consumption (T4), pickup by touch (T5), the sweep after a fight (T6), running out (T7) and the council's party with
-the ranged hire (T8): archers and crossbowmen
+consumption (T4), pickup by touch (T5), the sweep after a fight (T6), running out (T7), the council's party with
+the ranged hire (T8) and the pen's chickens for feathers (T10): archers and crossbowmen
 carry their arrows in the backpack, shoot only while they have one they would shoot at their target, and use one up
 with each shot; anyone may pick their shots up, every faction NPC picks up the arrows it touches as a player does,
 and soldiers fetch the arrows they can see round them after a fight. Out of arrows they run for the storehouse when
@@ -824,6 +826,12 @@ PROPOSED; each config key is added by the task that reads it.
   the raid and goes home. One with a sidearm marches on.
 * Blacksmith: at most **16** crafts (64 arrows) a plan, flint sessions of **16** gravel. Trader: at most **128** arrows
   a trip.
+* Feathers (T10): the starting pen gets **2** chickens (a breeding pair) beside its 2 cows and 2 pigs; a standing
+  settlement of an older save whose pen holds no chicken gets the pair once, on the director's pass
+  (`BaseBuilder.starterChickens`, `BaseState.chickensGranted`, saved; a pen that keeps one already only gets the flag).
+  Chickens' cap is **16** (`AnimalCarerJob.CHICKEN_CAP`; other species 8), and the carer always lures an escaped one
+  back. The butcher keeps 4 adults; a cull drops 0-2 feathers (vanilla loot) and 1 raw chicken. Expected: about 8
+  culls a day from day 3, so about 8 feathers (32 arrows' worth) a day once the blacksmith fletches (T9).
 * Ranged hire (T8, `ArrowRules.rangedHireOk`): the director's "ranged support" need also wants the storehouse to hold a
   quiver after the recruit's bill, `war.quiverArrows` + **1** (**49**) arrows an archer would shoot (`Quiver.shootable`;
   the arrows its members carry do not count); otherwise it hires a melee soldier ("garrison growth").

@@ -57,7 +57,8 @@ public abstract class PenJob extends Job {
         return null;
     }
 
-    protected static AABB interior(WorkplaceState pen) {
+    /** The pen's inside, 9 x 5 round its centre (public: the older save's chickens are counted in it, and the GameTests). */
+    public static AABB interior(WorkplaceState pen) {
         BlockPos c = pen.origin;
         return new AABB(c.getX() - 4, c.getY() - 1, c.getZ() - 2, c.getX() + 5, c.getY() + 3, c.getZ() + 3);
     }

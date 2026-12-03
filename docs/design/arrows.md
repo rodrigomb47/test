@@ -2,8 +2,8 @@
 
 Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
 the starting stock and the base's arrows, T3, carry and restock, T4, consumption (each shot uses its arrow up), and
-T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, T7, out of arrows, and T8, the council's own
-party and the ranged hire, built 2026-12-03 (section 11.1); T9-T13 not built.**
+T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, T7, out of arrows, T8, the council's own party
+and the ranged hire, and T10, the pen's chickens, built 2026-12-03 (section 11.1); T9 and T11-T13 not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -718,7 +718,7 @@ its shooter fired (by UUID or owner), never all arrows in a box.
 | `theBlacksmithFletches` | storehouse 10 arrows, 4 flint, 4 feathers, sticks: the plan holds "arrows for the archers" for 4 (read as the existing blacksmith test reads `planOrders`), then 16 more arrows in storage |
 | `theBlacksmithDigsFlintFromGravel` | 4 gravel, a Fortune III shovel stored (100% flint, deterministic): 4 flint, no gravel left at the spot |
 | `theTraderBuysArrowsFromAFletcher` | at `tradeOnce` level, as the existing trader test: a fletcher villager with the arrow offer and the trader with emeralds and a saved budget of 32: it buys 32 and then stops; with the storehouse filled above target after the budget was set, it still buys up to its budget (it does not look home); above target its plan sets no budget and packs feathers; below target it packs none |
-| `theStartingPenHasChickensAndTheButcherCullsThem` | `BaseBuilder.spawnAnimals` (made package-visible) at a pen marker on the platform gives 2 chickens; a test base flagged as an older save (`starterGranted`, no `chickensGranted`) with an empty pen gets 2 at the director pass, and none at the next; a pen of 10 adult chickens: the butcher culls down to 4; feathers in its cargo (10 culls, P(no feather) under 1e-4) |
+| `theStartingPenHasChickensAndTheButcherCullsThem` | `BaseBuilder.spawnAnimals` (made public, as built: the GameTests are in another package) at a pen marker on the platform gives 2 chickens; a test base flagged as an older save (`starterGranted`, no `chickensGranted`) with an empty pen gets 2 at the director pass, and none at the next; a pen of 13 adult chickens (as built: 10 gave only 6 culls, P(no feather) 3^-6, about 1.4e-3): the butcher culls down to 4; feathers in its cargo (9 culls, P(no feather) 3^-9, about 5e-5) |
 | `aDryArcherCountsItsSidearm` | `partyPower()` of an archer with 0 arrows and an empty storehouse is its sidearm's, while `power()` (what a scout sees) is unchanged |
 | `noRangedHireWithoutAQuiver` | storehouse 48 arrows and a bow: the need is melee "garrison growth"; with 49, "ranged support" |
 | `aBowHerosKitArrowStaysAndCannotBePickedUp` | a bow hero from `HeroRegistry.fixtureDefinition(id, name, "bow", "")`: shots leave the kit arrow, each shot `CREATIVE_ONLY` |
@@ -1301,6 +1301,45 @@ a quiver in store. Built as 6.2 and 6.3 say, with these details and differences 
   rule), a hero (never drafted; one with a kit arrow counts `power()`), and armour (every soldier in the tests wears
   none). The live check (T13) compares the councils' parties with what marches.
 - No config key (no toml change), and no reflection outside the tests.
+
+**T10 (2026-12-03): feathers, the pen's chickens.** Built as 5.3 and 6.11 say, with these details and differences
+(the code is the truth):
+
+- `BaseBuilder.spawnAnimals` (now public, for the GameTests; 9.2 said package-visible) spawns 2 cows, 2 pigs and 2
+  chickens round the pen marker, each persistent; `BaseBuilder.build` sets `BaseState.chickensGranted` on the new base.
+- `BaseBuilder.starterChickens(level, data, base)`, called by the director's settlement pass right after
+  `starterArrows`: a standing settlement (not a lair or a ruin) with its starter supplies granted and no
+  `chickensGranted` finds its `PEN` workplace; with none it does nothing (and keeps looking each pass). It waits while
+  the chunks of the pen's inside or their entities are not loaded (it cannot see the pen yet). It counts the chickens
+  in the pen's inside as the carer does (`PenJob.interior`, now public, inflated by 0.5); with none it spawns 2 round
+  the pen's centre, and with any it only sets the flag. The flag is saved (`chickensGranted`; absent means false).
+- `AnimalCarerJob.CHICKEN_CAP` 16 and `cap(type)` (16 for chickens, `SPECIES_CAP` 8 for the rest), used for breeding
+  (`chooseTask`) and for luring strays (`findStray`, a stray is lured only while its species is below the cap). The
+  species always lured are cows, pigs and now chickens; any other only while the pen keeps some.
+- The butcher is unchanged (it keeps `BREEDING_STOCK` 4 adults a species; the council hires one once a species has
+  more than 5 adults in the pen). Difference: 5.3 says the butcher does not work at night; no code stops it at night (`ButcherJob` has no
+  night gate, and its pen is inside the walls), so the cap of 16 has more slack than 5.3 counts. Not changed.
+- Test (`ArrowGameTests`, batch `arrows_pen`): `theStartingPenHasChickensAndTheButcherCullsThem`. `spawnAnimals` at a
+  marker on the platform adds exactly 2 cows, 2 pigs and 2 chickens, all persistent. A fence pen (9 x 5 inside, its
+  gate on the north side) as the test base's `PEN` workplace; the base saved with `starterGranted` and loaded with the
+  `chickensGranted` key removed: `starterChickens` (the call the director's pass makes, called by the test) puts 2
+  chickens in the empty pen and sets the flag, the next pass none, the flag survives a save, and a pen emptied since gets no second pair; a pen keeping one chicken gets the flag
+  only; a destroyed settlement gets nothing. The carer (no AI, seeds in its backpack; its private `findStray` and
+  `chooseTask` called by reflection) lures an escaped hen back to the pen with no chicken, breeds 8 adult hens, and
+  has no task with 16 (cows' cap still 8). The butcher (a stone sword) walks through the gate into a pen of 13 adult
+  hens (no AI, away from the gate) and culls 9, never into the 4 kept; 100 ticks after the ninth, 9 raw chicken are
+  in its backpack, the storehouse or on the ground, and at least one feather (9 culls: P(none) = 3^-9). 13 hens, not
+  9.2's 10: 10 gave 6 culls, so the 1e-4 bound did not hold (3^-6, about 1.4e-3). The jobs run on the test-sized base
+  (the reloaded copy is put back first) with every grant marked done. As run: the 9 culls by tick 347, 8 feathers.
+- Sabotaged, each failing the test: the starting pen without chickens; the older save's pair never spawned; the pair
+  spawned at every pass (the flag ignored); the flag not saved; a pair spawned beside a chicken already kept; a
+  destroyed settlement granted; `CHICKEN_CAP` 8; the breeding cap read as `SPECIES_CAP`; chickens not always lured;
+  and the butcher culling into the breeding stock (an existing rule, checked to show the cull count is watched).
+  9.3 lists no row for T10.
+- Not covered by a GameTest: the director's call site (one line in `settlement`), the wait while the pen's chunks or
+  entities are not loaded, a base with no pen, `BaseBuilder.build` setting the flag (a new base's pen has its pair, so
+  a pass would only set it), and the yield over days (T13's live check: chickens and feathers per day).
+- No config key (no toml change). No reflection outside the tests.
 
 ## 12. Critique (2026-11-25)
 

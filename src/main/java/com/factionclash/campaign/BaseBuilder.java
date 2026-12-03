@@ -117,6 +117,7 @@ public final class BaseBuilder {
         base.structures.add(StructureRecord.of("Settlement", plan));
 
         spawnAnimals(level, bp.markers.get("pen"));
+        base.chickensGranted = true; // its pen has its pair of chickens (a new base is never an older save)
         grantStarterSupplies(level, data, base);
         spawnStartingRoster(level, data, base);
         ChunkLoading.forceBase(level, base, true);
@@ -199,19 +200,67 @@ public final class BaseBuilder {
         return out;
     }
 
-    private static void spawnAnimals(ServerLevel level, BlockPos pen) {
+    /**
+     * The starting pen's animals round its centre {@code pen}: 2 cows, 2 pigs and a breeding pair of chickens, the
+     * feather source for the blacksmith's arrows (docs/design/arrows.md 5.3, task T10). Public for the GameTests.
+     */
+    public static void spawnAnimals(ServerLevel level, BlockPos pen) {
         if (pen == null) {
             return;
         }
-        for (EntityType<? extends Animal> type : List.of(EntityType.COW, EntityType.COW, EntityType.PIG, EntityType.PIG)) {
-            Animal a = type.create(level);
-            if (a != null) {
-                a.moveTo(pen.getX() + 0.5 + level.random.nextInt(5) - 2, pen.getY(), pen.getZ() + 0.5 + level.random.nextInt(3) - 1,
-                        level.random.nextFloat() * 360F, 0F);
-                a.setPersistenceRequired();
-                level.addFreshEntity(a);
+        for (EntityType<? extends Animal> type : List.of(EntityType.COW, EntityType.COW, EntityType.PIG, EntityType.PIG,
+                EntityType.CHICKEN, EntityType.CHICKEN)) {
+            spawnPenAnimal(level, type, pen);
+        }
+    }
+
+    private static void spawnPenAnimal(ServerLevel level, EntityType<? extends Animal> type, BlockPos pen) {
+        Animal a = type.create(level);
+        if (a != null) {
+            a.moveTo(pen.getX() + 0.5 + level.random.nextInt(5) - 2, pen.getY(), pen.getZ() + 0.5 + level.random.nextInt(3) - 1,
+                    level.random.nextFloat() * 360F, 0F);
+            a.setPersistenceRequired();
+            level.addFreshEntity(a);
+        }
+    }
+
+    /**
+     * The pen's breeding pair of chickens for a settlement of an older save (docs/design/arrows.md 5.3, task T10), on
+     * the director's pass: a standing settlement without {@link BaseState#chickensGranted} whose pen holds no chicken
+     * gets 2 once (the carer lures only species its pen keeps, so without them it would never get a feather); a pen
+     * that keeps one already only gets the flag. It waits while the pen's chunks or their entities are not loaded (it
+     * cannot see the pen yet), and does nothing for a base with no pen.
+     */
+    public static void starterChickens(ServerLevel level, CampaignData data, BaseState base) {
+        if (!base.isSettlement() || base.destroyed || !base.starterGranted || base.chickensGranted) {
+            return;
+        }
+        WorkplaceState pen = null;
+        for (int id : base.workplaces) {
+            WorkplaceState w = data.workplace(id);
+            if (w != null && w.type == WorkplaceState.Type.PEN) {
+                pen = w;
+                break;
             }
         }
+        if (pen == null) {
+            return;
+        }
+        net.minecraft.world.phys.AABB inside = com.factionclash.work.PenJob.interior(pen).inflate(0.5); // as the carer counts them
+        for (BlockPos corner : List.of(BlockPos.containing(inside.minX, inside.minY, inside.minZ), BlockPos.containing(inside.maxX, inside.minY, inside.maxZ))) {
+            if (!level.isLoaded(corner) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(corner))) {
+                return;
+            }
+        }
+        boolean keeps = !level.getEntities(EntityType.CHICKEN, inside, Animal::isAlive).isEmpty();
+        if (!keeps) {
+            spawnPenAnimal(level, EntityType.CHICKEN, pen.origin);
+            spawnPenAnimal(level, EntityType.CHICKEN, pen.origin);
+        }
+        base.chickensGranted = true;
+        FactionClash.LOGGER.info(keeps ? "{}: its pen already keeps chickens" : "{}: 2 chickens put in the pen of a settlement of an older save",
+                base.name);
+        data.setDirty();
     }
 
     /**

@@ -2261,4 +2261,187 @@ public final class ArrowGameTests {
             throw e;
         }
     }
+
+    // ---- task T10: feathers, the pen's chickens (arrows.md 5.3) ----
+
+    private static final int PEN_TIMEOUT = 3000;
+
+    /** Raw chicken or feathers anywhere: in the butcher's backpack, in the storehouse, or lying on the field. */
+    private static int penHaul(ServerLevel level, BaseState b, FactionNpc butcher, AABB field, net.minecraft.world.item.Item item) {
+        int n = countIn(butcher.inventory(), s -> s.is(item)) + stored(level, b, s -> s.is(item));
+        for (net.minecraft.world.entity.item.ItemEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, field,
+                e -> e.isAlive() && e.getItem().is(item))) {
+            n += e.getItem().getCount();
+        }
+        return n;
+    }
+
+    private static java.lang.reflect.Method carerMethod(String name) {
+        try {
+            var m = com.factionclash.work.AnimalCarerJob.class.getDeclaredMethod(name, com.factionclash.campaign.WorkplaceState.class);
+            m.setAccessible(true);
+            return m;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static Object call(java.lang.reflect.Method m, Object job, com.factionclash.campaign.WorkplaceState pen) {
+        try {
+            return m.invoke(job, pen);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * {@code theStartingPenHasChickensAndTheButcherCullsThem} (arrows.md 5.3, 9.2, task T10). The starting pen's
+     * animals ({@link BaseBuilder#spawnAnimals}) are 2 cows, 2 pigs and 2 chickens. A settlement of an older save (its
+     * starter supplies granted, the {@code chickensGranted} key absent from its saved tag) whose pen holds no chicken
+     * gets 2 on the director's pass and none at the next pass; the grant survives a save, so a pen emptied since gets no
+     * second pair; one whose pen keeps a chicken already gets the flag only, and a destroyed one nothing. The animal
+     * carer lures an escaped hen back to a pen with no chicken, and breeds chickens up to 16 (with 8 adult hens and
+     * seeds it breeds, with 16 it does not; cows still stop at 8). In a pen of 13 adult hens the butcher culls 9, down
+     * to the 4 it keeps: 9 raw chicken, and feathers (none from 9 culls is 3^-9).
+     */
+    @GameTest(template = "platform", timeoutTicks = PEN_TIMEOUT, batch = "arrows_pen")
+    public static void theStartingPenHasChickensAndTheButcherCullsThem(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 12, PEN_TIMEOUT);
+        AABB field = new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(h.absolutePos(new BlockPos(0, 1, 0))),
+                net.minecraft.world.phys.Vec3.atLowerCornerOf(h.absolutePos(new BlockPos(24, 8, 24))));
+        try {
+            // the starting pen: 2 cows, 2 pigs and 2 chickens
+            java.util.Set<java.util.UUID> before = new java.util.HashSet<>();
+            level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, field, a -> true).forEach(a -> before.add(a.getUUID()));
+            BaseBuilder.spawnAnimals(level, h.absolutePos(new BlockPos(14, 2, 15)));
+            java.util.List<net.minecraft.world.entity.animal.Animal> starting = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class,
+                    field, a -> !before.contains(a.getUUID()));
+            starting.forEach(t::track);
+            java.util.function.Function<EntityType<?>, Long> ofType = type -> starting.stream().filter(a -> a.getType() == type).count();
+            t.assertTrue(starting.size() == 6 && ofType.apply(EntityType.CHICKEN) == 2 && ofType.apply(EntityType.COW) == 2
+                            && ofType.apply(EntityType.PIG) == 2 && starting.stream().allMatch(net.minecraft.world.entity.Mob::isPersistenceRequired),
+                    "the starting pen's animals: " + starting.stream().map(a -> a.getType().toShortString()).toList());
+            starting.forEach(net.minecraft.world.entity.Entity::discard);
+
+            // a pen: fences round a 9 x 5 inside, its gate on the north side
+            java.util.List<BlockPos> fence = CombatReachGameTests.pen(h, 9, 12, 19, 18, 14);
+            t.onCleanup(() -> fence.forEach(p -> h.setBlock(p, net.minecraft.world.level.block.Blocks.AIR)));
+            com.factionclash.campaign.WorkplaceState pen = new com.factionclash.campaign.WorkplaceState();
+            pen.type = com.factionclash.campaign.WorkplaceState.Type.PEN;
+            pen.origin = h.absolutePos(new BlockPos(14, 2, 15));
+            pen.extent = h.absolutePos(new BlockPos(14, 2, 12));
+            t.addWorkplace(pen);
+            AABB inside = com.factionclash.work.PenJob.interior(pen).inflate(0.5);
+            java.util.function.Supplier<java.util.List<net.minecraft.world.entity.animal.Chicken>> hensIn = () -> level.getEntitiesOfClass(
+                    net.minecraft.world.entity.animal.Chicken.class, inside, LivingEntity::isAlive);
+            t.assertTrue(hensIn.get().isEmpty(), "precondition: a chicken is already in the pen");
+
+            // an older save: its starter supplies granted before the pen had chickens, the key absent from its tag
+            var registries = level.registryAccess();
+            t.base.starterGranted = true;
+            CompoundTag tag = t.base.save(registries);
+            tag.remove("chickensGranted");
+            BaseState old = BaseState.load(tag, registries);
+            t.assertTrue(old.starterGranted && !old.chickensGranted, "an older save's settlement loads with chickensGranted " + old.chickensGranted);
+            t.data.bases.put(old.id, old);
+            BaseBuilder.starterChickens(level, t.data, old);
+            java.util.List<net.minecraft.world.entity.animal.Chicken> pair = hensIn.get();
+            pair.forEach(t::track);
+            t.assertTrue(pair.size() == 2 && old.chickensGranted, "the director's pass put " + pair.size() + " chickens in an older save's empty pen"
+                    + " (granted " + old.chickensGranted + "), not 2");
+            BaseBuilder.starterChickens(level, t.data, old);
+            t.assertTrue(hensIn.get().size() == 2, "the next pass put more chickens in: " + hensIn.get().size());
+            BaseState saved = reload(t, old);
+            t.assertTrue(saved.chickensGranted, "the grant did not survive a save");
+            pair.forEach(net.minecraft.world.entity.Entity::discard);
+            BaseBuilder.starterChickens(level, t.data, saved);
+            t.assertTrue(hensIn.get().isEmpty(), "a pen emptied since its grant got another pair: " + hensIn.get().size());
+            // a pen that keeps a chicken already: the flag only; a destroyed settlement: nothing
+            saved.chickensGranted = false;
+            net.minecraft.world.entity.animal.Chicken own = t.track(h.spawn(EntityType.CHICKEN, new BlockPos(12, 2, 16)));
+            BaseBuilder.starterChickens(level, t.data, saved);
+            t.assertTrue(saved.chickensGranted && hensIn.get().size() == 1, "a pen with a chicken: granted " + saved.chickensGranted
+                    + ", " + hensIn.get().size() + " chickens in it");
+            own.discard();
+            saved.chickensGranted = false;
+            saved.destroyed = true;
+            BaseBuilder.starterChickens(level, t.data, saved);
+            t.assertTrue(!saved.chickensGranted && hensIn.get().isEmpty(), "a destroyed settlement got chickens");
+            // the jobs below run on the handle's own base (test-sized: a reloaded copy is not), every grant marked done
+            t.data.bases.put(t.base.id, t.base);
+            t.base.chickensGranted = true;
+            t.base.arrowsGranted = true;
+            t.base.arrowsOwed = 0;
+
+            // the carer: an escaped hen is lured back to a pen with no chicken; chickens are bred up to 16, cows to 8
+            t.assertTrue(com.factionclash.work.AnimalCarerJob.cap(EntityType.CHICKEN) == 16 && com.factionclash.work.AnimalCarerJob.cap(EntityType.COW) == 8,
+                    "the carer's caps: chickens " + com.factionclash.work.AnimalCarerJob.cap(EntityType.CHICKEN) + ", cows "
+                            + com.factionclash.work.AnimalCarerJob.cap(EntityType.COW));
+            FactionNpc carer = t.npc(3, 20, NpcRole.ANIMAL_CARER);
+            carer.setNoAi(true);
+            carer.inventory().setItem(0, new ItemStack(Items.WHEAT_SEEDS, 16));
+            Object job = carer.job();
+            t.assertTrue(job instanceof com.factionclash.work.AnimalCarerJob, "the carer's job is " + job);
+            var findStray = carerMethod("findStray");
+            var chooseTask = carerMethod("chooseTask");
+            net.minecraft.world.entity.animal.Chicken stray = t.track(h.spawn(EntityType.CHICKEN, new BlockPos(14, 2, 9)));
+            stray.setNoAi(true);
+            Object lured = call(findStray, job, pen);
+            t.assertTrue(lured == stray, "an escaped hen of a pen with no chicken is not lured back (found " + lured + ")");
+            stray.discard();
+            java.util.List<net.minecraft.world.entity.animal.Chicken> flock = new java.util.ArrayList<>();
+            for (int i = 0; i < 16; i++) {
+                net.minecraft.world.entity.animal.Chicken c = t.track(h.spawn(EntityType.CHICKEN, new BlockPos(10 + i % 9, 2, 14 + i / 9)));
+                c.setNoAi(true);
+                flock.add(c);
+                if (flock.size() == 8) {
+                    Object task = call(chooseTask, job, pen);
+                    t.assertTrue(task instanceof net.minecraft.world.entity.animal.Chicken, "with 8 hens and seeds the carer does not breed them ("
+                            + task + ")");
+                }
+            }
+            Object full = call(chooseTask, job, pen);
+            t.assertTrue(full == null, "with 16 chickens the carer still has a task: " + full);
+            flock.forEach(net.minecraft.world.entity.Entity::discard);
+            carer.discard();
+
+            // the butcher: 13 adult hens, 4 kept for breeding, 9 culled
+            java.util.List<net.minecraft.world.entity.animal.Chicken> hens = new java.util.ArrayList<>();
+            for (int i = 0; i < 13; i++) {
+                net.minecraft.world.entity.animal.Chicken c = t.track(h.spawn(EntityType.CHICKEN, new BlockPos(10 + i % 9, 2, 16 + i / 9)));
+                c.setNoAi(true); // they stay where they are put, away from the gate
+                hens.add(c);
+            }
+            t.assertTrue(hensIn.get().size() == 13, "precondition: " + hensIn.get().size() + " hens in the pen, not 13");
+            FactionNpc butcher = t.npc(6, 8, NpcRole.BUTCHER);
+            butcher.equip(new ItemStack(Items.STONE_SWORD));
+            int keep = com.factionclash.work.ButcherJob.BREEDING_STOCK;
+            int culls = hens.size() - keep;
+            long[] doneAt = {-1};
+            h.runAtTickTime(PEN_TIMEOUT - 5, () -> t.fail("the butcher culled " + hens.stream().filter(c -> !c.isAlive()).count() + " of "
+                    + culls + " hens in time: " + butcher.status() + " at " + h.relativePos(butcher.blockPosition()).toShortString()));
+            t.onEachTick(() -> {
+                long dead = hens.stream().filter(c -> !c.isAlive()).count();
+                t.assertTrue(dead <= culls, "the butcher culled into the breeding stock: " + dead + " of 13 hens dead");
+                if (doneAt[0] < 0 && dead == culls) {
+                    doneAt[0] = h.getTick();
+                }
+                if (doneAt[0] >= 0 && h.getTick() >= doneAt[0] + 100) {
+                    BaseState home = t.base;
+                    int meat = penHaul(level, home, butcher, field, Items.CHICKEN);
+                    int feathers = penHaul(level, home, butcher, field, Items.FEATHER);
+                    t.assertTrue(hens.stream().filter(LivingEntity::isAlive).count() == keep, "the breeding stock left: "
+                            + hens.stream().filter(LivingEntity::isAlive).count());
+                    t.assertTrue(meat == culls, "raw chicken from " + culls + " culls: " + meat);
+                    t.assertTrue(feathers >= 1, "no feather from " + culls + " culls");
+                    FactionClash.LOGGER.info("GAMETEST the butcher culled {} hens by tick {}: {} raw chicken, {} feathers", culls, doneAt[0], meat, feathers);
+                    t.succeed();
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
 }

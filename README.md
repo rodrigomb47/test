@@ -99,7 +99,7 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   pad outside the west gate and a 10-block landing with a path outside the east gate, all sloped into the ground
   around them. Every base starts with a finished reporting station, map board, faction heart, categorised storage
   (food, raw, building, tools, weapons, armour, special, general), workshop (crafting table, 2 furnaces, smoker,
-  anvil, enchanting table with bookshelves), 10 beds, a farm, a pen with 2 cows and 2 pigs, walls with gates,
+  anvil, enchanting table with bookshelves), 10 beds, a farm, a pen with 2 cows, 2 pigs and 2 chickens, walls with gates,
   lighting, and four oak saplings on the grove pad, two of them already grown. No mine and no fence are built: the
   miner chooses its own mine site and the woodcutter fells the trees around the base. A belt of ground beside the
   walls (out to 58 blocks west and 78 east of the centre) is kept loaded and ticking, so the grove grows and nearby
@@ -364,8 +364,10 @@ Players respawn at their faction's nearest surviving base when they have no bed.
 * **Animal carers** go into the pen through the gate (waiting for the animals to move away from it and closing
   it behind them), feed two adults the food their species eats (wheat for cows and sheep, carrots, potatoes or
   beetroot for pigs, seeds for chickens) so vanilla breeding makes a real baby, shear sheep, milk cows with
-  buckets, pick up eggs and wool, and lure animals that got out back into the pen by holding their food. Pens
-  stop breeding at 8 animals per species.
+  buckets, pick up eggs and wool, and lure animals that got out back into the pen by holding their food (cows,
+  pigs and chickens always, any other species while the pen keeps some). Pens stop breeding at 8 animals per
+  species, and at 16 chickens: their feathers make arrows. A settlement from an older save whose pen has no chicken
+  gets the starting pair once.
 * **Butchers** kill only surplus adults with real sword hits — never babies, never animals that are breeding,
   and never below 4 breeding adults per species — and collect the meat and leather.
 * **Fishermen** fish real water outside the walls with a rod (a pond, lake, river or the sea), never the farm's
@@ -569,7 +571,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1196 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
+* `./gradlew test` — 1197 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
   presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
   minute's watch) and fresh (half a day), the faces counted with no extrapolation, the plan of half again the count
@@ -641,7 +643,8 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   the logistics ledger, food payment, affix caps, XP curve, stuck-recovery selection, scout rules; and the rules of
   arrows that are used up, which the game partly reads already (since tasks T2 and T3 the shortage line, the quiver's
   size, the take, the restock trip and the draw order, since T6 the sweep's safety, since T7 the run for arrows
-  mid-fight, spare sidearms and the spent raider; `docs/design/arrows.md`: the take that keeps a raid
+  mid-fight, spare sidearms and the spent raider, since T8 a raid party's shares by each pick's own raid quiver and
+  the ranged hire's stock; `docs/design/arrows.md`: the take that keeps a raid
   reserve, the restock trip, the draw order that never shoots an arrow that would help its target, the blacksmith's
   crafts, the trader's budget, the target that cannot stall the ranged hire, the sweep's safety, the run for arrows
   mid-fight, spare sidearms, a raid party's shares of the stock, the shortage line).
@@ -649,7 +652,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 490 GameTests on a real headless server, including **carrying arrows** (an archer
+* `./gradlew runGameTestServer` — 493 GameTests on a real headless server, including **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
   archer restocks at the storehouse, special arrows first and never a Healing one, keeps 48 across every kind when it
@@ -673,7 +676,17 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   sword's blow, takes its bow back after the fight, keeps the sword with arrows and an enemy within 6 blocks and
   takes the bow once the enemy is 8 blocks off, keeps its sword at an unload while its cargo goes to the
   storehouse, and a tick of its job in the fight leaves the sword in its hand; a raider with neither arrows nor a
-  sidearm leaves the raid after its fight and goes home, one with a sword marches on),
+  sidearm leaves the raid after its fight and goes home, one with a sword marches on), **the council's own
+  party** (an archer with no arrows and an iron sword in its backpack counts its sword, one with 15 counts its bow
+  only once a share of the stock above the reserve brings it to 16, while what a scout sees of either is still its
+  bow; with the stock short the archers left dry are picked last, and the council and an operator's raid send two
+  swordsmen and the dry archer with a sword rather than their three best dry archers; the ranged hire wants 49
+  arrows an archer would shoot in the storehouse, not counting those carried at home nor Healing arrows), **the
+  pen's chickens** (the starting pen's animals are 2
+  cows, 2 pigs and 2 chickens; an older save's settlement with an empty pen gets the pair once, kept across a save, a
+  pen that keeps a chicken gets none and a destroyed settlement nothing; the carer lures an escaped hen back and
+  breeds chickens up to 16, cows still to 8; in a pen of 13 hens the butcher culls 9 and keeps 4, with their raw
+  chicken and feathers),
   **the starting arrows** (a new
   campaign's storehouse holds its 512 in stacks of 64 and no later pass adds more; an older save's settlement gets
   them once on the director's pass, what does not fit owed across a save and delivered once there is room; a lair and
