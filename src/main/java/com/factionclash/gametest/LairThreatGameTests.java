@@ -69,7 +69,9 @@ public final class LairThreatGameTests {
      * monster off it (the centre 21 blocks east: the monster 29 out, the soldier on the ground), or a player in creative
      * mode; a player in survival threatens it as the soldier does (equal treatment), and so does a
      * monster that targets a person on the ground. A monster of the lair killed on its ground threatens it from that
-     * game time; a generic kill, or a death with the centre 60 blocks away, does not.
+     * game time, and a step on the next quiet period (the director's clock is the game time) defends; a generic kill, or
+     * a death with the centre 60 blocks away, does not. The operators' log line tells the first step's reason ("repair"),
+     * not the defence that comes within 1200 ticks of it, and the defence on its first step 1200 ticks after.
      */
     @GameTest(template = "platform", timeoutTicks = 40, batch = "lair_threat", skyAccess = true)
     public static void aThreatenedLairBuysDefendersAndGrowsNothing(GameTestHelper h) {
@@ -123,6 +125,9 @@ public final class LairThreatGameTests {
             t.assertTrue(lair.lairCap == 9 && lair.lastThreatAt == 0 && is(lair, LairPolicy.Action.GROW, 3) && standing(t, nest) == 53,
                     "unthreatened: cap " + lair.lairCap + ", last threat " + lair.lastThreatAt + ", decision " + lair.lairDecision
                             + ", the nest " + standing(t, nest));
+            // the operators' log line: the first step tells its reason
+            t.assertTrue(LairPolicy.REPAIR.equals(lair.lairLoggedReason) && lair.lairLoggedAt == p + 100, "the first step's log line: "
+                    + lair.lairLoggedReason + " at " + lair.lairLoggedAt + " (" + LairPolicy.REPAIR + " at " + (p + 100) + " expected)");
             breakWall.run();
 
             // the fight: between spawn ticks the lair waits for a defender and grows nothing; on a spawn tick it buys one
@@ -150,6 +155,10 @@ public final class LairThreatGameTests {
             LairGameTests.step(t, s2 + LairRules.THREAT_TICKS + 100, LairGameTests.DAY);
             t.assertTrue(lair.lastThreatAt == s2 && is(lair, LairPolicy.Action.GROW, 3) && standing(t, nest) == 53,
                     "700 ticks after the fight: decision " + lair.lairDecision + ", the nest " + standing(t, nest));
+            // the defence came within 1200 ticks of the repair's line, so it was not told, and the repair is told already
+            t.assertTrue(LairPolicy.REPAIR.equals(lair.lairLoggedReason) && lair.lairLoggedAt == p + 100,
+                    "within 1200 ticks the log line told " + lair.lairLoggedReason + " at " + lair.lairLoggedAt + " ("
+                            + LairPolicy.REPAIR + " at " + (p + 100) + " expected)");
             breakWall.run();
 
             // fighting again: a defender on each spawn tick up to the cap of 9, the nest still broken
@@ -164,6 +173,10 @@ public final class LairThreatGameTests {
                         "threatened, spawn tick for monster " + n + ": " + one.size() + " new, " + lair.lairMobs.size()
                                 + " monsters, decision " + lair.lairDecision + ", the nest " + standing(t, nest));
             }
+            // the defence is told on its first step 1200 ticks or more after the last line (the second spawn tick here)
+            long told = s2 + 3L * LairRules.PULSE;
+            t.assertTrue(LairPolicy.DEFEND.equals(lair.lairLoggedReason) && lair.lairLoggedAt == told, "fighting again, the log line told "
+                    + lair.lairLoggedReason + " at " + lair.lairLoggedAt + " (" + LairPolicy.DEFEND + " at " + told + " expected)");
             // at the cap the threat changes nothing: the repair
             long full = s - LairRules.PULSE + 100;
             LairGameTests.step(t, full, LairGameTests.DAY);
@@ -263,6 +276,12 @@ public final class LairThreatGameTests {
             long now = level.getGameTime();
             t.assertTrue(!others.get(1).isAlive() && lair.lastThreatAt == LairRules.threatStamp(now),
                     "a monster killed on the ground: last threat " + lair.lastThreatAt + " (" + now + ")");
+            // the choice reads that stamp on the director's clock (the game time): the next quiet period defends
+            long after = quietAfter(now);
+            LairGameTests.step(t, after, LairGameTests.DAY);
+            t.assertTrue(lair.lastThreatAt == LairRules.threatStamp(now) && is(lair, LairPolicy.Action.WAIT, 1),
+                    "a period after a monster was killed on the ground: last threat " + lair.lastThreatAt + ", decision "
+                            + lair.lairDecision);
             lair.lastThreatAt = 0;
             LairGameTests.genericKill(others.get(2));
             t.assertTrue(!others.get(2).isAlive() && lair.lastThreatAt == 0, "a generic kill on the ground threatened the lair");

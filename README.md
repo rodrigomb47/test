@@ -713,7 +713,8 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   cap and grow nothing meanwhile, for 600 ticks after the last blow; at its cap the threat changes nothing, and a blind
   lair still grows its spire; a survival player threatens it as a soldier does, a creative player does not; a raider
   fighting, a fight off the ground or with the lair 60 blocks away is no threat; a monster killed on the ground is, a
-  generic kill is not; with `war.lairEnergy` false nothing threatens it),
+  generic kill is not; the server log tells a change of the lair's choice at most once in 1200 ticks; with
+  `war.lairEnergy` false nothing threatens it),
   **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an

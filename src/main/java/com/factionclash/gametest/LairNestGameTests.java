@@ -39,7 +39,7 @@ import java.util.UUID;
 
 /**
  * Nests in the campaign ({@code docs/design/lair_energy.md} 3.2.2 to 3.2.4, 3.3 and 7.2, task T4): the lair finds a
- * nest's site one quadrant per period and grows the nest itself through its interim choice (GameTest 5), a nest working
+ * nest's site one quadrant per period and grows the nest itself through its choice (GameTest 5), a nest working
  * at 48 blocks and not below (GameTest 6), the sites kept out of a settlement's clearance and a barren quadrant left
  * for a day (GameTest 8), and the lair's ground forced so a monster out of a nest ticks with no player near (GameTest
  * 15). The lair's step is called by the test with the period's {@code t}, as in {@link LairGameTests}; the nest tests

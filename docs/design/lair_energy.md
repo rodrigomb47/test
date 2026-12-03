@@ -1478,9 +1478,10 @@ What differs from the text above, or settles a point it leaves open:
 - **A foe must be alive.** A monster's target or last attacker that has died is no threat. Vanilla clears a dead last
   attacker on the monster's next tick anyway. So a person who strikes and dies within one period, with no monster dead,
   leaves no threat. The design reads the fight once a period (4.2), which accepts that.
-- **Two clocks, one time**: the scan stamps the period's `t`, which the director passes from the server's game time.
-  The death stamps the game time it happens. In a campaign they are the same clock; the tests pass their own `t` to
-  the step and the death's stamp is checked against the level's game time.
+- **Two clocks, one time**: the scan stamps the period's `t`, which the director gets from the overworld's game time
+  (`CampaignManager.tick`). The death stamps the game time it happens. In a campaign they are the same clock. The
+  tests pass their own `t` to the step; test 12 checks the death's stamp against the level's game time, then steps on
+  the next quiet period of that clock and sees the lair defend (added after the review of T6, below).
 - **The log line is T6's, the dump T7's.** Section 9 gives T6 "the decision and its reason kept for the dump and the
   log line" and T7 "the dump's lair fields". So the decision is kept (`lairDecision`) and the line is written here; the
   dump reads nothing new yet. A wait and a growth for the same reason ("brood" waiting, then growing) are one reason, so
@@ -1516,6 +1517,12 @@ What differs from the text above, or settles a point it leaves open:
   ground threatens it; that a raider fighting on the ground, a foe off the ground and a monster off it do not; and the
   three deaths (killed on the ground; a generic kill; the centre 60 blocks away). The fought monster is a skeleton, so
   no zombie reinforcement joins on a hard test world.
+- **After a review of T6** (the same day; the commit after fc405c1, "Lair energy, task T6: the log line and the clock in
+  test 12"): test 12 now also checks the log line's game side (the first step tells "repair"; the defence that comes
+  within 1200 ticks is not told; it is told on its first step 1200 ticks after the last line) and the death's threat
+  read by the choice on the game's clock (above). Two more sabotages, each failing test 12: the line's time not kept
+  ("the first step's log line: repair at 0 (repair at 500 expected)") and its reason not kept ("null at 500"). Two test
+  comments that still named the interim choice were corrected. The full GameTest run after it passed 521 of 521.
 - **T1's note on the spawn tick** ("T6's live run should check that lairs still reach their cap of 5 and begin their
   nests") goes to T9: T6's row has no campaign, and T9 (7.4) runs one on the full choice.
 

@@ -86,9 +86,10 @@ public final class LairGameTests {
      * and, with {@code town}, a record-only settlement (a centre and a heart, no blocks) {@link #TOWN_WEST} blocks west of
      * the lair's centre as it is now. Another test's base may still be registered (platforms stand about 29 blocks apart,
      * within any lair's sense, and the nest site rules read every base), so for this one call every other record is set
-     * aside, then put back in the same order before anything else runs. A lair that senses the town chooses as in task T4
-     * (it buys and broods); one with nothing to sense grows its spire first (task T5, {@code LairPolicy.interim}). With
-     * {@code war.lairEnergy} off no town is added.
+     * aside, then put back in the same order before anything else runs. A lair that senses the town buys to its cap and
+     * then broods (as it did in task T4) and grows its spire on at the cap (rule 7, task T6); one with nothing to sense
+     * grows its spire first (rule 4, task T5) once it has its garrison of 4. With {@code war.lairEnergy} off no town is
+     * added.
      */
     static void step(GameTestBases.Handle t, long tick, long dayTime, boolean town, BaseState... keep) {
         ServerLevel level = t.helper.getLevel();
