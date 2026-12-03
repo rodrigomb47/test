@@ -755,12 +755,13 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02)
+## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6 (2026-12-03)
 The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
 T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), carry and restock (T3),
-consumption (T4) and pickup by touch (T5): archers and crossbowmen carry their arrows in the backpack, shoot only while
-they have one they would shoot at their target, and use one up with each shot; anyone may pick their shots up, and
-every faction NPC picks up the arrows it touches as a player does. The values marked "to come" are not read yet. All
+consumption (T4), pickup by touch (T5) and the sweep after a fight (T6): archers and crossbowmen carry their arrows in
+the backpack, shoot only while they have one they would shoot at their target, and use one up with each shot; anyone
+may pick their shots up, every faction NPC picks up the arrows it touches as a player does, and soldiers fetch the
+arrows they can see round them after a fight. The values marked "to come" are not read yet. All
 PROPOSED; each config key is added by the task that reads it.
 * Starting stock (T2): `campaign.starterArrows` **512** (0-4096; the owner's answer 1), put in each starting
   settlement's storehouse with its starter supplies, in stacks of 64, in place of the old 4 arrows. A standing
@@ -791,9 +792,7 @@ PROPOSED; each config key is added by the task that reads it.
   `/fc admin spawn` gives a ranged NPC a home quiver.
 * Config to come (default, range): `war.arrowTarget` **256** (0-2048), used as max(target, ranged places x quiver + 1),
   so 256 with quivers of 48 and 321 with 64.
-* Still to come: a mid-fight run to the storehouse within **32** blocks, not with an enemy within **4**; sweep **12**
-  blocks for at most **600** ticks, within **1200** ticks of the last shot or blow, no enemy in sight nearer than
-  **24**.
+* Still to come: a mid-fight run to the storehouse within **32** blocks, not with an enemy within **4**.
 * Blacksmith: at most **16** crafts (64 arrows) a plan, flint sessions of **16** gravel. Trader: at most **128** arrows
   a trip. Ranged hire: a quiver plus the recruit's 1 arrow in store (**49**).
 * Draw order (read since T3): special arrows (spectral; tipped with only harmful or neutral effects) before plain;
@@ -815,6 +814,20 @@ PROPOSED; each config key is added by the task that reads it.
   a thrown trident is no arrow and stays (vanilla lets only its thrower take it). Soldiers keep what they pick up up
   to their quiver; anything above it, and a worker's, goes to the storehouse at the next unload. The faction counts
   them (`arrowStats` picked up).
+* The sweep after a fight (T6): a soldier on patrol (any soldier role; the first thing its patrol does) that shot or
+  landed a blow within the last **1200** ticks (vanilla's lifetime of an arrow in the ground; a reload forgets the
+  fight), with no enemy it can see nearer than **24** (`Pursuit.WATCH`; any monster, another faction's NPC or an
+  enemy player its senses reach, one it has given up on included), not raiding, with room in its backpack for an
+  arrow, and at night standing inside its walls, looks every **10** ticks for an arrow to fetch: one anyone may pick
+  up, lying in the ground within **12** blocks of where it stands and in its line of sight (as it sees an enemy: an
+  arrow behind a wall is not known to it; at night only those inside its walls). Its sweep begins once it sees one
+  (its last shots may still be flying when the fight ends) and keeps to the arrows within 12 blocks of where it
+  began, the nearest first, walking to within **1.0** block of each; its touch picks each up. It gives up on an arrow
+  it has walked toward for **200** ticks or that is still there **20** ticks after it arrived beside it, and stops
+  after **600** ticks, at once when an enemy comes into sight, when the window closes, when its backpack has no room
+  for an arrow, or when it sees none left. One sweep a fight: once a sweep has begun (or the window has closed) the
+  fight is done, and only its next shot or blow brings another. A fight that pauses its job ends the sweep, and so
+  does a reload. Raiders and workers only touch.
 
 ## Golden apples
 * Soldiers take one golden apple from storage when one is stored. Any NPC carrying one eats it when its health

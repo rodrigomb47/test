@@ -118,8 +118,13 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
      */
     private long campaignId;
     private long lastHurtTime;
-    /** (Not 0: a freshly spawned NPC has not "just landed a blow" in its first 40 ticks.) */
-    private long lastAttackTime = -1000;
+    /**
+     * Its last landed blow or shot, a {@code tickCount} (not saved). {@link #NEVER_ATTACKED} until its first since it was
+     * spawned or loaded: not 0, so a freshly spawned NPC has not "just landed a blow" in its first 40 ticks, and far below
+     * any tick, so it never reads as a fight a while ago either ({@link #sinceAttack}).
+     */
+    private long lastAttackTime = NEVER_ATTACKED;
+    private static final long NEVER_ATTACKED = Long.MIN_VALUE / 4;
 
     public FactionNpc(EntityType<? extends FactionNpc> type, Level level) {
         super(type, level);
@@ -234,6 +239,15 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
     /** The tick of its last landed blow or shot. */
     public long lastAttackTick() {
         return lastAttackTime;
+    }
+
+    /**
+     * Ticks since its last landed blow or shot, or -1 when it has landed none since it was spawned or loaded: the sweep
+     * after a fight ({@code docs/design/arrows.md} 2.4, task T6) reads it, and a reload forgets the fight, as it ends a
+     * sweep.
+     */
+    public long sinceAttack() {
+        return lastAttackTime == NEVER_ATTACKED ? -1 : tickCount - lastAttackTime;
     }
 
     /** It just attacked (a hero's throw or move; blows and arrows mark it themselves): it is trading blows. */

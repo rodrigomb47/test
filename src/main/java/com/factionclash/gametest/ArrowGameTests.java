@@ -53,8 +53,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * general, 108 slots in all); T4, each shot uses its arrow up as a player's does (a bow's shot and a crossbow's bolt
  * take one; a crossbow already loaded fires its load first; Infinity spares plain arrows; never an arrow that would help
  * the target; a hero's kit arrow is never used up and its shots cannot be picked up); T5, pickup by touch (a player
- * picks up an NPC's shot, and every faction NPC picks up the arrows it touches by a survival player's rule). Every
- * shooting test has a wall behind its targets and counts the arrows by their shooter.
+ * picks up an NPC's shot, and every faction NPC picks up the arrows it touches by a survival player's rule); T6, the
+ * sweep (after a fight a soldier fetches the arrows it can see round it, never one behind a wall, and only within the
+ * window after its last shot or blow and with no enemy in sight). Every shooting test has a wall behind its targets and
+ * counts the arrows by their shooter.
  */
 @GameTestHolder(FactionClash.MODID)
 @PrefixGameTestTemplate(false)
@@ -1234,6 +1236,274 @@ public final class ArrowGameTests {
                 int dPicked = stat(t, FactionState.ArrowStat.PICKED_UP) - picked;
                 t.assertTrue(dPicked == 1, "the faction counted " + dPicked + " arrows picked up, not 1");
                 t.succeed();
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    // ---------------------------------------------------------------- task T6: the sweep after a fight
+
+    /** Whether a soldier's guard job is sweeping now (its private sweep clock is running). */
+    private static boolean sweeping(FactionNpc n) {
+        return ((Long) guardField(n, "sweepSince")) >= 0;
+    }
+
+    /** Puts a soldier's last landed blow or shot (private) {@code ago} ticks back, as a fight that long ago leaves it. */
+    private static void lastAttackAgo(FactionNpc n, long ago) {
+        try {
+            var f = FactionNpc.class.getDeclaredField("lastAttackTime");
+            f.setAccessible(true);
+            f.setLong(n, n.tickCount - ago);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** One of {@code archer}'s shots lying on the floor at relative (x, z): anyone may pick it up, as its shots since T4. */
+    private static AbstractArrow lyingShot(GameTestBases.Handle t, FactionNpc archer, double x, double z) {
+        AbstractArrow a = ProjectileUtil.getMobArrow(archer, new ItemStack(Items.ARROW), 1.0F, new ItemStack(Items.BOW));
+        a.pickup = AbstractArrow.Pickup.ALLOWED; // as performRangedAttack leaves a shot that used an arrow
+        return putDown(t, a, x, 2.3, z, false);
+    }
+
+    /**
+     * {@code soldiersSweepTheirArrowsAfterAFight} (arrows.md 2.4, 9.2, 9.3, task T6). Two archers on patrol at their
+     * post in the middle of the yard, the walls 11 out, with arrows anyone may pick up lying round them: three 8 or 9
+     * blocks off in the open, one in a stone room whose only door faces away from the yard (behind a wall: it can be
+     * walked to but not seen from the yard), and one near the far corner, in sight and 6 blocks past the south-east one
+     * but more than 12 blocks from the post. For 400 ticks neither fetches any: one has never fought, the other's last
+     * shot was 1300 ticks ago (past the 1200-tick window). Then the second shoots once for real (into the room's wall, on
+     * the yard side) while an enemy it does not fight, a zombified piglin with no AI, stands in its sight 8 blocks off:
+     * it does not sweep for 60 ticks. Once the piglin is gone it sweeps, within 600 ticks picks up the three arrows in the
+     * open and its own shot (its backpack and its faction's count both show four arrows picked up), and ends its sweep
+     * leaving the arrow behind the wall and the one beyond 12 blocks of where it began (though within 12 of where it
+     * picked up the south-east one). One sweep a fight (what makes its 600 ticks a limit): back on guard at its post, it
+     * leaves an arrow laid 6 blocks off in its sight once that sweep is over, still inside the fight's window, for 100
+     * ticks. Each arrow lay in the ground in the open, in its sight and within reach of a sweep from its post, for the
+     * whole of the first stretch, and the hidden one out of its sight; the test passes by day and by night (all of it
+     * inside the walls).
+     */
+    @GameTest(template = "platform", timeoutTicks = 2000, batch = "arrows_sweep")
+    public static void soldiersSweepTheirArrowsAfterAFight(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 11, 8, 2000);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            // a stone room 3 high round (4..6, 11..13), its one door in the west wall at (3, 12): the arrow in it lies
+            // behind a wall, reachable on foot round the room, seen only from the west of the door
+            for (int y = 2; y <= 4; y++) {
+                for (int i = 0; i <= 4; i++) {
+                    h.setBlock(new BlockPos(7, y, 10 + i), net.minecraft.world.level.block.Blocks.STONE);
+                    h.setBlock(new BlockPos(3 + i, y, 10), net.minecraft.world.level.block.Blocks.STONE);
+                    h.setBlock(new BlockPos(3 + i, y, 14), net.minecraft.world.level.block.Blocks.STONE);
+                    if (i != 2 || y == 4) {
+                        h.setBlock(new BlockPos(3, y, 10 + i), net.minecraft.world.level.block.Blocks.STONE);
+                    }
+                }
+            }
+            FactionNpc idle = t.npc(6, 4, NpcRole.ARCHER), veteran = t.npc(4, 6, NpcRole.ARCHER);
+            for (FactionNpc a : new FactionNpc[]{idle, veteran}) {
+                a.equip(new ItemStack(Items.BOW));
+                GameTestBases.quiver(a, 10);
+            }
+            AbstractArrow[] open = new AbstractArrow[3];
+            AbstractArrow[] hidden = new AbstractArrow[1], far = new AbstractArrow[1], shot = new AbstractArrow[1], late = new AbstractArrow[1];
+            net.minecraft.world.entity.monster.ZombifiedPiglin[] piglin = new net.minecraft.world.entity.monster.ZombifiedPiglin[1];
+            String[] openNames = {"the arrow 8 blocks east", "the arrow 9 blocks south-east", "the arrow 8 blocks north-east"};
+            int[] phase = {0};
+            long[] at = {0, 0};
+            int[] before = {0, 0};
+            StringBuilder trail = new StringBuilder(); // the arrows it walked to, and the ones it gave up on
+            Object[] lastPick = {null};
+            net.minecraft.world.phys.Vec3[] from = {null};
+            java.util.Set<java.util.UUID> skipped = new java.util.HashSet<>();
+            java.util.function.Function<Object, String> nameOf = o -> {
+                if (o == null) {
+                    return "none";
+                }
+                for (int i = 0; i < open.length; i++) {
+                    if (o == open[i]) {
+                        return openNames[i];
+                    }
+                }
+                return o == shot[0] ? "its shot" : o == hidden[0] ? "the hidden arrow" : o == far[0] ? "the far arrow" : "another arrow";
+            };
+            Runnable sightAndReach = () -> {
+                for (FactionNpc a : phase[0] == 1 ? new FactionNpc[]{idle, veteran} : new FactionNpc[]{veteran}) {
+                    t.assertTrue(guardState(a).equals("PATROL"), "precondition: " + a.npcName() + " is not on patrol: " + guardState(a));
+                    for (int i = 0; i < open.length; i++) {
+                        t.assertTrue(settled(open[i]) && a.hasLineOfSight(open[i]) && a.distanceTo(open[i]) < 12,
+                                "precondition: " + openNames[i] + " is not in the ground, in " + a.npcName() + "'s sight and within 12 blocks"
+                                        + " (settled " + settled(open[i]) + ", seen " + a.hasLineOfSight(open[i]) + ", "
+                                        + String.format("%.1f", a.distanceTo(open[i])) + " blocks)");
+                    }
+                    t.assertTrue(settled(far[0]) && a.hasLineOfSight(far[0]) && a.distanceTo(far[0]) > 13,
+                            "precondition: the far arrow is not in the ground, in sight and over 13 blocks off ("
+                                    + String.format("%.1f", a.distanceTo(far[0])) + ")");
+                    t.assertTrue(settled(hidden[0]) && !a.hasLineOfSight(hidden[0]) && a.distanceTo(hidden[0]) < 10,
+                            "precondition: the arrow behind the wall is not in the ground, out of " + a.npcName()
+                                    + "'s sight and within 10 blocks (seen " + a.hasLineOfSight(hidden[0]) + ")");
+                }
+            };
+            t.onEachTick(() -> {
+                long now = h.getTick();
+                switch (phase[0]) {
+                    case 0 -> {
+                        // both have been to the storehouse and stand guard at the post in the middle of the yard
+                        if (guardState(idle).equals("PATROL") && guardState(veteran).equals("PATROL")
+                                && idle.distanceToSqr(h.absoluteVec(new net.minecraft.world.phys.Vec3(12.5, 2, 12.5))) < 9
+                                && veteran.distanceToSqr(h.absoluteVec(new net.minecraft.world.phys.Vec3(12.5, 2, 12.5))) < 9) {
+                            open[0] = lyingShot(t, veteran, 20.5, 12.5);
+                            open[1] = lyingShot(t, veteran, 19.5, 18.5);
+                            open[2] = lyingShot(t, veteran, 18.5, 6.5);
+                            far[0] = lyingShot(t, veteran, 22.5, 23.5); // 6 blocks past the south-east one
+                            hidden[0] = lyingShot(t, veteran, 5.5, 12.5);
+                            lastAttackAgo(veteran, com.factionclash.logic.combat.ArrowRules.SWEEP_WINDOW + 100);
+                            at[0] = now;
+                            phase[0] = 1;
+                        }
+                        t.assertTrue(now < 400, "precondition: the archers never stood guard at their post");
+                    }
+                    case 1 -> {
+                        // no sweep: one never fought, the other fought before the window
+                        t.assertTrue(!sweeping(idle), "the archer that never fought began a sweep");
+                        t.assertTrue(!sweeping(veteran), "the archer whose last shot was " + veteran.sinceAttack()
+                                + " ticks ago (past the 1200-tick window) began a sweep");
+                        for (AbstractArrow a : new AbstractArrow[]{open[0], open[1], open[2], far[0], hidden[0]}) {
+                            t.assertTrue(a.isAlive(), "an arrow was taken with no fight in the window");
+                        }
+                        if (now - at[0] == 20 || now - at[0] == 400) {
+                            sightAndReach.run();
+                            t.assertTrue(idle.sinceAttack() == -1, "precondition: the archer that never fought reads a fight "
+                                    + idle.sinceAttack() + " ticks ago");
+                            long since = veteran.sinceAttack();
+                            t.assertTrue(since >= com.factionclash.logic.combat.ArrowRules.SWEEP_WINDOW && since < 2000,
+                                    "precondition: the veteran's last shot reads " + since + " ticks ago");
+                        }
+                        if (now - at[0] == 400) {
+                            idle.discard(); // one soldier in the fight: only it may pick arrows up from here on
+                            piglin[0] = t.track(h.spawn(EntityType.ZOMBIFIED_PIGLIN, new BlockPos(12, 2, 4)));
+                            piglin[0].setNoAi(true);
+                            piglin[0].setPersistenceRequired();
+                            Husk target = EntityType.HUSK.create(level); // a target the shot is aimed at, never in the world
+                            t.assertTrue(target != null, "precondition: no husk could be made");
+                            net.minecraft.world.phys.Vec3 p = h.absoluteVec(new net.minecraft.world.phys.Vec3(8.5, 2, 12.5));
+                            target.moveTo(p.x, p.y, p.z, 0F, 0F);
+                            shot[0] = shoot(h, veteran, target); // the fight: a real shot, into the outer face of the room's east wall
+                            t.assertTrue(shot[0] != null && shot[0].pickup == AbstractArrow.Pickup.ALLOWED,
+                                    "precondition: the veteran's shot " + (shot[0] == null ? "put no arrow in the world" : "is " + shot[0].pickup));
+                            t.track(shot[0]);
+                            at[0] = now;
+                            phase[0] = 2;
+                        }
+                    }
+                    case 2 -> {
+                        // an enemy in its sight: no sweep
+                        t.assertTrue(!sweeping(veteran), "it began a sweep with an enemy in sight "
+                                + String.format("%.1f", veteran.distanceTo(piglin[0])) + " blocks off");
+                        t.assertTrue(veteran.getTarget() == null, "precondition: it took the zombified piglin as its target");
+                        if (now - at[0] == 60) {
+                            t.assertTrue(veteran.hasLineOfSight(piglin[0]) && veteran.distanceTo(piglin[0]) < 24,
+                                    "precondition: the zombified piglin is not in its sight within 24 blocks");
+                            long since = veteran.sinceAttack();
+                            t.assertTrue(since >= 0 && since < com.factionclash.logic.combat.ArrowRules.SWEEP_WINDOW,
+                                    "precondition: its shot reads " + since + " ticks ago");
+                            for (AbstractArrow a : open) {
+                                t.assertTrue(a.isAlive(), "an arrow was taken while an enemy was in sight");
+                            }
+                            sightAndReach.run();
+                            piglin[0].discard();
+                            before[0] = countIn(veteran.inventory(), Quiver::isArrow);
+                            before[1] = stat(t, FactionState.ArrowStat.PICKED_UP);
+                            at[0] = now;
+                            phase[0] = 3;
+                        }
+                    }
+                    case 3 -> {
+                        // the enemy gone: the sweep
+                        if (sweeping(veteran)) {
+                            net.minecraft.world.phys.Vec3 start = (net.minecraft.world.phys.Vec3) guardField(veteran, "sweepFrom");
+                            t.assertTrue(settled(shot[0]) && veteran.hasLineOfSight(shot[0]) && shot[0].position().distanceTo(start) < 11,
+                                    "precondition: its shot is not in the ground, in its sight and within 11 blocks of where its sweep began"
+                                            + String.format(" (%.1f blocks, seen %b)", shot[0].position().distanceTo(start), veteran.hasLineOfSight(shot[0])));
+                            t.assertTrue(far[0].position().distanceTo(start) > 12.5, "precondition: the far arrow is "
+                                    + String.format("%.1f", far[0].position().distanceTo(start)) + " blocks from where its sweep began");
+                            at[1] = now;
+                            phase[0] = 4;
+                        } else {
+                            t.assertTrue(now - at[0] < 40, "it did not begin to sweep with its shot " + veteran.sinceAttack()
+                                    + " ticks ago and no enemy in sight");
+                        }
+                    }
+                    case 4 -> {
+                        if (sweeping(veteran)) {
+                            t.assertTrue(now - at[1] <= com.factionclash.logic.combat.ArrowRules.SWEEP_TICKS + 1,
+                                    "its sweep lasted over " + com.factionclash.logic.combat.ArrowRules.SWEEP_TICKS + " ticks");
+                            Object pick = guardField(veteran, "sweepArrow");
+                            if (pick != lastPick[0]) {
+                                lastPick[0] = pick;
+                                trail.append(" +").append(now - at[1]).append(" ").append(nameOf.apply(pick)).append(";");
+                            }
+                            @SuppressWarnings("unchecked")
+                            java.util.Set<java.util.UUID> s = (java.util.Set<java.util.UUID>) guardField(veteran, "sweepSkipped");
+                            skipped.addAll(s);
+                            from[0] = (net.minecraft.world.phys.Vec3) guardField(veteran, "sweepFrom");
+                            return;
+                        }
+                        for (int i = 0; i < open.length; i++) {
+                            t.assertTrue(!open[i].isAlive(), openNames[i] + " was not picked up in its sweep of " + (now - at[1]) + " ticks");
+                        }
+                        net.minecraft.world.phys.Vec3 sp = shot[0].position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(h.absolutePos(BlockPos.ZERO)));
+                        t.assertTrue(!shot[0].isAlive(), "its own shot was not picked up (" + (shot[0].inGround ? "in the ground" : "not in the ground")
+                                + String.format(" at %.2f %.2f %.2f", sp.x, sp.y, sp.z) + ", seen " + veteran.hasLineOfSight(shot[0])
+                                + ", given up on " + skipped.contains(shot[0].getUUID()) + ", pickable " + com.factionclash.npc.Quiver.pickable(shot[0])
+                                + String.format(", %.1f blocks from where the sweep began", shot[0].position().distanceTo(from[0]))
+                                + ", day time " + (level.getDayTime() % 24000) + ", sweep ended +" + (now - at[1]) + "; walked to:" + trail + ")");
+                        t.assertTrue(hidden[0].isAlive(), "the arrow behind the wall was fetched");
+                        t.assertTrue(far[0].isAlive(), "the arrow more than 12 blocks from where its sweep began was fetched");
+                        int got = countIn(veteran.inventory(), Quiver::isArrow) - before[0];
+                        int counted = stat(t, FactionState.ArrowStat.PICKED_UP) - before[1];
+                        t.assertTrue(got == 4 && counted == 4, "its backpack gained " + got + " arrows and its faction counted " + counted
+                                + " picked up, not 4 and 4");
+                        at[1] = now;
+                        phase[0] = 5;
+                    }
+                    case 5 -> {
+                        // its sweep is over: back to its post, with no second sweep for this fight
+                        t.assertTrue(!sweeping(veteran), "it began a second sweep for the same fight, " + (now - at[1])
+                                + " ticks after its first ended");
+                        if (guardState(veteran).equals("PATROL")
+                                && veteran.distanceToSqr(h.absoluteVec(new net.minecraft.world.phys.Vec3(12.5, 2, 12.5))) < 6.25) {
+                            late[0] = lyingShot(t, veteran, 12.5, 18.5); // 6 blocks south of its post, off its way back
+                            at[0] = now;
+                            phase[0] = 6;
+                        }
+                        t.assertTrue(now - at[1] < 300, "precondition: it was not back at its post 300 ticks after its sweep");
+                    }
+                    case 6 -> {
+                        t.assertTrue(!sweeping(veteran), "it began a second sweep for the same fight (an arrow laid "
+                                + (now - at[0]) + " ticks ago in its sight, its shot " + veteran.sinceAttack() + " ticks ago)");
+                        if (now - at[0] >= 100) {
+                            // the negative is not empty: that arrow was there to fetch, inside the window, with room for it
+                            long since = veteran.sinceAttack();
+                            t.assertTrue(settled(late[0]) && veteran.hasLineOfSight(late[0]) && veteran.distanceTo(late[0]) < 12,
+                                    "precondition: the late arrow is not in the ground, in its sight and within 12 blocks (settled "
+                                            + settled(late[0]) + ", seen " + veteran.hasLineOfSight(late[0]) + ", "
+                                            + String.format("%.1f", veteran.distanceTo(late[0])) + " blocks)");
+                            t.assertTrue(since >= 0 && since < com.factionclash.logic.combat.ArrowRules.SWEEP_WINDOW,
+                                    "precondition: its shot reads " + since + " ticks ago at the end");
+                            t.assertTrue(guardState(veteran).equals("PATROL"), "precondition: it is not on patrol: " + guardState(veteran));
+                            t.assertTrue(com.factionclash.work.Inv.fits(veteran.inventory(), new ItemStack(Items.ARROW)),
+                                    "precondition: its backpack has no room for an arrow");
+                            t.succeed();
+                        }
+                    }
+                    default -> {
+                    }
+                }
             });
         } catch (RuntimeException | Error e) {
             t.cleanup();

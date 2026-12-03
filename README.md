@@ -244,7 +244,9 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   up. Every faction member (workers, soldiers, heroes) picks up the arrows it walks over, as a player does: an arrow
   in the ground, done shaking, that anyone may pick up (its own shots, other NPCs', players'), never a skeleton's
   or a free shot, and only with room in its backpack. Soldiers keep them in their quiver; workers carry them to the
-  storehouse.
+  storehouse. After a fight (within 1200 ticks of its last shot or blow, before its arrows despawn) a soldier on
+  patrol sweeps: with no enemy in sight, not on a raid, and at night only inside its walls, it walks to the arrows it
+  can see within 12 blocks, nearest first, never one behind a wall, for at most 600 ticks, once a fight.
 * **Workers work like players.** Nothing is produced by a timer or a loot roll: every item comes from a block a
   worker really broke, an animal it really bred or killed, or a vanilla loot table a player would also roll.
   * Breaking uses the player formula (tool speed, Efficiency, Haste, underwater and in-air penalties, ×30 with the
@@ -627,7 +629,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   escape routes and structure sightings, cave survey walk graph, vanilla experience levels, the vanilla food bar,
   the logistics ledger, food payment, affix caps, XP curve, stuck-recovery selection, scout rules; and the rules of
   arrows that are used up, which the game partly reads already (since tasks T2 and T3 the shortage line, the quiver's
-  size, the take, the restock trip and the draw order; `docs/design/arrows.md`: the take that keeps a raid
+  size, the take, the restock trip and the draw order, since T6 the sweep's safety; `docs/design/arrows.md`: the take that keeps a raid
   reserve, the restock trip, the draw order that never shoots an arrow that would help its target, the blacksmith's
   crafts, the trader's budget, the target that cannot stall the ranged hire, the sweep's safety, spare sidearms, a
   raid party's shares of the stock, the shortage line).
@@ -635,7 +637,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 486 GameTests on a real headless server, including **carrying arrows** (an archer
+* `./gradlew runGameTestServer` — 487 GameTests on a real headless server, including **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
   archer restocks at the storehouse, special arrows first and never a Healing one, keeps 48 across every kind when it
@@ -649,7 +651,10 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   stays and its shots, and a crossbow hero's, cannot be picked up), **picking arrows up** (a player touching an
   archer's shot in a wall gets the arrow it was; a worker walking over arrows takes a player's and its faction counts
   it, but leaves a skeleton's, an Infinity shot, one still in the air, one beside its path, a thrown trident, and any
-  arrow when its backpack is full),
+  arrow when its backpack is full), **sweeping arrows** (after a real shot an archer on patrol fetches the arrows in
+  its sight within 12 blocks of where its sweep began, and its own shot, but not one behind a wall nor one farther
+  off; an archer that never fought and one whose fight was past the 1200-tick window fetch none, nor one with an enemy
+  in sight; one sweep a fight, so an arrow laid after it is left),
   **the starting arrows** (a new
   campaign's storehouse holds its 512 in stacks of 64 and no later pass adds more; an older save's settlement gets
   them once on the director's pass, what does not fit owed across a save and delivered once there is room; a lair and

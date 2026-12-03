@@ -9,8 +9,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +26,8 @@ import java.util.List;
  * <p>An archer's or crossbowman's arrows are in its backpack ({@code docs/design/arrows.md} 3, task T3): it keeps its
  * quiver when it unloads ({@link #quiverKeep}), tops it up at every storehouse visit, goes for more at once when it is
  * low and the storehouse had arrows when it last looked, and a ranged raider stops at the storehouse for a raid quiver
- * before it marches ({@link State#RAID_STOCK}), leaving the reserve for the archers at home.
+ * before it marches ({@link State#RAID_STOCK}), leaving the reserve for the archers at home. After a fight, a soldier on
+ * patrol sweeps up the arrows it can see round it before they despawn ({@link #sweep}, arrows.md 2.4, task T6).
  */
 public class GuardJob extends Job {
     /** {@code RAID_STOCK} is appended (saved by name): an older save never holds it. */
@@ -87,6 +92,9 @@ public class GuardJob extends Job {
         }
         if (!isRaider(f) && (state == State.RAID_TRAVEL || state == State.RAID_ASSAULT || state == State.RAID_LOOT)) {
             state = State.RAID_RETURN;
+        }
+        if (state != State.PATROL && sweepSince >= 0) {
+            endSweep(); // drafted, or off to the storehouse: the sweep is part of the patrol
         }
         switch (state) {
             case STORAGE -> {
@@ -268,6 +276,9 @@ public class GuardJob extends Job {
     }
 
     private void patrol(BaseState home) {
+        if (sweep(home)) {
+            return; // the arrows round it despawn; the storehouse's and its post wait (arrows.md 2.4)
+        }
         if (now() - lastStorage > 6000 || (cargoCount() > 0 && Inv.freeSlots(npc.inventory()) < 6)) {
             state = State.STORAGE;
             return;
@@ -290,6 +301,164 @@ public class GuardJob extends Job {
         if (++timer > 160 + level().random.nextInt(200)) {
             post = null;
         }
+    }
+
+    // ---------------------------------------------------------------- the sweep (docs/design/arrows.md 2.4, task T6)
+
+    /** PROPOSED: a sweep gives up on an arrow it has walked toward this long without getting it (one stuck out of reach). */
+    static final int SWEEP_ARROW_TICKS = 200;
+    /** PROPOSED: ... or that is still there this long after it arrived beside it: two of its touch checks (every 10 ticks). */
+    static final int SWEEP_ARRIVED_TICKS = 20;
+    /** How close it walks to an arrow: well inside its touch box (its box grown by 1 x 0.5 x 1, about 1.3 blocks out). */
+    static final double SWEEP_REACH = 1.0;
+    /** PROPOSED: while it is not sweeping, it looks whether to begin every this many ticks (an entity query and sight lines). */
+    static final int SWEEP_LOOK_TICKS = 10;
+
+    /** The fight its last sweep was for (its last blow or shot, {@code FactionNpc.lastAttackTick}): one sweep a fight. */
+    private long sweptFight = Long.MIN_VALUE;
+    /** When its sweep began (-1: not sweeping). Not saved: a reload ends it, and forgets the fight too. */
+    private long sweepSince = -1;
+    /** Where it stood when its sweep began: it fetches only the arrows within {@code SWEEP_RADIUS} of here. */
+    private Vec3 sweepFrom;
+    /** The arrow it is walking to, since when, and how many ticks it has stood beside it. */
+    private AbstractArrow sweepArrow;
+    private long sweepArrowSince;
+    private int sweepArrived;
+    /** Arrows this sweep gave up on: it could not get to them. */
+    private final java.util.Set<java.util.UUID> sweepSkipped = new java.util.HashSet<>();
+
+    /**
+     * The sweep after a fight (arrows.md 2.4, task T6), the first thing its patrol does: arrows despawn 1200 ticks after
+     * they land, so a soldier that shot or struck within the last {@code SWEEP_WINDOW} ticks, with no enemy it can see
+     * nearer than {@code SWEEP_CLEAR}, not raiding, and at night standing inside its walls ({@code ArrowRules.sweepSafe}),
+     * walks to the arrows anyone may pick up that lie in the ground within {@code SWEEP_RADIUS} of where it stood when it
+     * began and that it can see from where it stands (a line of sight from its eyes, as it sees an enemy; at night only
+     * those inside its walls), the nearest first. Its touch ({@code FactionNpc}'s tick, task T5) picks each one up. It
+     * begins once it sees one such arrow (its last shots may still be flying when the fight ends), sweeps for at most
+     * {@code SWEEP_TICKS} and stops at once when an enemy comes into sight, when the window closes, when its backpack has
+     * no room for an arrow, or when it sees no arrow left to fetch: one sweep a fight. True while it sweeps (the rest of
+     * the patrol waits).
+     */
+    private boolean sweep(BaseState home) {
+        long since = npc.sinceAttack();
+        if (sweepSince < 0) {
+            if (since < 0 || npc.lastAttackTick() == sweptFight || npc.tickCount % SWEEP_LOOK_TICKS != 0) {
+                return false; // never fought since it was loaded, or this fight is swept
+            }
+            if (!com.factionclash.logic.combat.ArrowRules.sweepSafe(since, Double.POSITIVE_INFINITY, false, false, true)) {
+                sweptFight = npc.lastAttackTick(); // the fight's window has closed: its arrows have despawned
+                return false;
+            }
+            if (!roomForArrow()) {
+                return false; // it looks again: it may unload
+            }
+            sweepFrom = npc.position();
+            sweepSkipped.clear();
+            AbstractArrow first = nextArrow(home);
+            if (first == null || !sweepSafeNow(home, since)) {
+                // it looks again: its last shots may still be flying or shaking in the ground, the enemy may go, it may
+                // walk back inside; the fight is not swept until a sweep begins
+                sweepFrom = null;
+                return false;
+            }
+            sweptFight = npc.lastAttackTick();
+            sweepSince = now();
+            sweepArrow = first;
+            sweepArrowSince = now();
+            sweepArrived = 0;
+        } else if (now() - sweepSince >= com.factionclash.logic.combat.ArrowRules.SWEEP_TICKS || !roomForArrow()
+                || !sweepSafeNow(home, since)) {
+            endSweep();
+            return false;
+        }
+        if (sweepArrow == null || !com.factionclash.npc.Quiver.pickable(sweepArrow)) {
+            sweepArrow = nextArrow(home);
+            sweepArrowSince = now();
+            sweepArrived = 0;
+            if (sweepArrow == null) {
+                endSweep(); // none left that it can see
+                return false;
+            }
+        }
+        AbstractArrow a = sweepArrow;
+        status("Collecting arrows after the fight", "Collecting");
+        com.factionclash.npc.NpcNavigator.Result r = npc.navigator().travel(BlockPos.containing(a.position()), SWEEP_REACH, 1.0);
+        if (r == com.factionclash.npc.NpcNavigator.Result.ARRIVED) {
+            sweepArrived++;
+        }
+        if (r == com.factionclash.npc.NpcNavigator.Result.FAILED || sweepArrived > SWEEP_ARRIVED_TICKS
+                || now() - sweepArrowSince > SWEEP_ARROW_TICKS) {
+            // out of its reach (stuck high in a wall, behind water): it leaves this one and goes on to the next
+            sweepSkipped.add(a.getUUID());
+            sweepArrow = null;
+            npc.navigator().reset();
+        }
+        return true;
+    }
+
+    /** {@code ArrowRules.sweepSafe} now, as this soldier sees it. */
+    private boolean sweepSafeNow(BaseState home, long since) {
+        FactionState f = data().faction(npc.getFaction());
+        return com.factionclash.logic.combat.ArrowRules.sweepSafe(since, nearestSeenEnemy(), isRaider(f), isNight(),
+                com.factionclash.campaign.BaseZones.insideWalls(home, npc.blockPosition(), 0));
+    }
+
+    /**
+     * How far off the nearest enemy it can see is ({@code Double.POSITIVE_INFINITY} with none within
+     * {@code SWEEP_CLEAR}): any enemy ({@code FactionNpc.isEnemy}: a monster, another faction's NPC, an enemy player),
+     * one it has given up on included, that its senses reach and that is in its line of sight.
+     */
+    private double nearestSeenEnemy() {
+        double best = Double.POSITIVE_INFINITY;
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class,
+                npc.getBoundingBox().inflate(com.factionclash.logic.combat.ArrowRules.SWEEP_CLEAR),
+                e -> e != npc && e.isAlive() && !e.isSpectator() && npc.isEnemy(e))) {
+            double d = npc.distanceTo(e);
+            if (d < best && npc.senses(e) && npc.getSensing().hasLineOfSight(e)) {
+                best = d;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The nearest arrow it may fetch now: one anyone may pick up ({@code Quiver.pickable}: in the ground, done shaking,
+     * {@code ALLOWED}), within {@code SWEEP_RADIUS} of where the sweep began, not given up on, at night inside its walls,
+     * and in its line of sight from where it stands (an arrow behind a wall is not known to it). Null with none.
+     */
+    private AbstractArrow nextArrow(BaseState home) {
+        double radius = com.factionclash.logic.combat.ArrowRules.SWEEP_RADIUS;
+        boolean night = isNight();
+        AbstractArrow best = null;
+        double bestD = Double.MAX_VALUE;
+        for (AbstractArrow a : level().getEntitiesOfClass(AbstractArrow.class, new AABB(sweepFrom, sweepFrom).inflate(radius),
+                a -> com.factionclash.npc.Quiver.pickable(a) && !sweepSkipped.contains(a.getUUID())
+                        && a.position().distanceToSqr(sweepFrom) <= radius * radius)) {
+            if (night && !com.factionclash.campaign.BaseZones.insideWalls(home, a.blockPosition(), 0)) {
+                continue;
+            }
+            double d = npc.distanceToSqr(a);
+            if (d < bestD && npc.hasLineOfSight(a)) {
+                best = a;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
+    /** Whether its backpack takes one more arrow (a sweep with no room would pick nothing up). */
+    private boolean roomForArrow() {
+        return Inv.fits(npc.inventory(), new ItemStack(net.minecraft.world.item.Items.ARROW));
+    }
+
+    /** The sweep is over: it goes back to a guard post. */
+    private void endSweep() {
+        sweepSince = -1;
+        sweepFrom = null;
+        sweepArrow = null;
+        sweepSkipped.clear();
+        npc.navigator().reset();
+        post = null;
     }
 
     private BlockPos choosePost(BaseState b) {
@@ -442,6 +611,9 @@ public class GuardJob extends Job {
     @Override
     public void onPause() {
         super.onPause();
+        if (sweepSince >= 0) {
+            endSweep(); // a fight (or a flight) breaks it off; the next fight has a sweep of its own
+        }
         if (state == State.PATROL) {
             post = null;
         }

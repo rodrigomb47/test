@@ -2,7 +2,8 @@
 
 Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
 the starting stock and the base's arrows, T3, carry and restock, T4, consumption (each shot uses its arrow up), and
-T5, pickup by touch, built 2026-12-02 (section 11.1); T6-T13 not built.**
+T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, built 2026-12-03 (section 11.1); T7-T13 not
+built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -602,6 +603,10 @@ another player's. No rule here is for NPCs only or players only.
 | `ArrowRules.SWEEP_TICKS` | 600 | constant | a sweep is short; arrows despawn 1200 ticks after landing |
 | `ArrowRules.SWEEP_WINDOW` | 1200 | constant | after the last shot or blow; vanilla's arrow lifetime in the ground |
 | `ArrowRules.SWEEP_CLEAR` | 24 blocks | constant | no sweep with an enemy in sight nearer than this: `Pursuit.WATCH`, compared as `Pursuit` does |
+| `GuardJob.SWEEP_LOOK_TICKS` | 10 | constant | added in T6: how often a soldier that may sweep looks for an arrow to fetch (an entity query and sight lines) |
+| `GuardJob.SWEEP_REACH` | 1.0 block | constant | added in T6: how close it walks to an arrow, well inside its touch box (about 1.3 blocks out) |
+| `GuardJob.SWEEP_ARROW_TICKS` | 200 | constant | added in T6: it gives up on an arrow it has walked toward this long (stuck out of reach) |
+| `GuardJob.SWEEP_ARRIVED_TICKS` | 20 | constant | added in T6: ... or that is still there this long after it arrived beside it (two touch checks) |
 | `ArrowRules.ARROW_ORDER_MAX` | 16 crafts | constant | at most 64 arrows a blacksmith plan, so tools never wait long |
 | `ArrowRules.ARROWS_PER_CRAFT` | 4 | constant | vanilla's recipe (`Crafting.ARROWS`) |
 | `ArrowRules.FLINT_SESSION` | 16 gravel | constant | about 1.5 minutes with a stone shovel |
@@ -675,7 +680,8 @@ in this phase (the owner deferred the jar until heroes are playable).
 - `rangedHireOk`: at 49, not at 48.
 - `sweepSafe`: false with an enemy in sight within 24, while raiding, outside the walls at night, or past the
   1200-tick window. (The sight rule is tested here: in a GameTest a soldier targets any monster it sees within its
-  follow range of 48, and its job, where the sweep runs, is paused while it has a target.)
+  follow range of 48, and its job, where the sweep runs, is paused while it has a target. As built in T6 the GameTest
+  covers it too: a zombified piglin with no AI is an enemy in sight that a soldier does not take as its target.)
 - `spareSidearms`: swords and axes stored less melee soldiers at home without one; the blacksmith's sidearm count and
   the archers' takes agree (N archers without one, no spare: N made, N taken).
 - `partyShares` and `effectiveTier` (for `partyPower`): two archers and a stock 36 above the reserve: the first gets 36,
@@ -744,7 +750,7 @@ Existing GameTests that change (section 1's list):
 | the sidearm swap left to the job (paused in the fight) | `anArcherDrawsItsSidearm` |
 | the sweep ignores its 1200-tick window | `soldiersSweepTheirArrowsAfterAFight` |
 | the sweep fetches arrows it cannot see | `soldiersSweepTheirArrowsAfterAFight` |
-| the sweep ignores enemies in sight | `ArrowRulesTest.sweepSafe` |
+| the sweep ignores enemies in sight | `ArrowRulesTest.sweepSafe`, and since T6 `soldiersSweepTheirArrowsAfterAFight` |
 | the trader reads the storehouse at the village | `theTraderBuysArrowsFromAFletcher` (the storehouse is filled after its budget is set) |
 | two archers counted on the same stock | `ArrowRulesTest.partySharesNeverCountTheSameArrowsTwice` |
 | the hero kit arrow consumed | `aBowHerosKitArrowStaysAndCannotBePickedUp` |
@@ -1087,6 +1093,70 @@ Built as 2.4's first paragraph (the touch) says, with these details and differen
 - Not covered by a GameTest: the riding box, a hero's pickup (the same tick as any NPC's) and an arrow without
   physics (a returning loyalty trident is the vanilla case, and NPCs leave tridents). The live check (T13) counts
   what NPCs pick up (`arrowStats`).
+
+**T6 (2026-12-03): the sweep after a fight.** After a fight, a soldier on patrol fetches the arrows it can see round
+it before they despawn. Built as 2.4's second paragraph says, with these details and differences (the code is the
+truth):
+
+- Where: `GuardJob.sweep`, the first thing `patrol` does, so every soldier role (swordsman, archer, crossbowman, axe
+  fighter; all run `GuardJob`) sweeps, not only archers: a melee soldier picks up the archers' arrows near it. Raiders
+  do not (`sweepSafe`'s raiding flag, and a raider's states are not `PATROL`); workers and haulers only touch.
+- The fight: `FactionNpc.sinceAttack()`, the ticks since its last landed blow or fired shot (`lastAttackTime`, not
+  saved, so a reload forgets the fight as it ends a sweep). Its "never" value moved from -1000 to far below any tick
+  (`NEVER_ATTACKED`): with -1000 a freshly spawned NPC read as one that had fought 1000 ticks before, inside the
+  window. The other readers of that field (`NpcMeleeAttackGoal`, the stale-target check, the shield, a hero's drawn
+  weapon) read "long ago" either way.
+- Difference: a sweep begins only once the soldier sees an arrow it may fetch. While the other conditions hold it
+  looks every 10 ticks (`SWEEP_LOOK_TICKS`). 2.4 reads as a sweep that starts as soon as they hold; built that way, a
+  sweep begun while the fight's last shots were still flying or shaking in the ground found none, ended and spent the
+  fight (found when the window's sabotage first went uncaught).
+- Difference: the 12 blocks are counted from where it stood when the sweep began, not from where it stands as it
+  walks: otherwise each arrow picked up brings the next 12 blocks into reach, and a sweep could wander across the base.
+  Within that circle it fetches the nearest arrow to where it stands that it can see from there (`hasLineOfSight`, its
+  eyes to the arrow, as it sees an enemy), so an arrow hidden from its starting place but seen once it has walked is
+  fetched.
+- Enemy in sight: any `FactionNpc.isEnemy` entity (a monster, another faction's NPC, an enemy player) within 24 that its
+  senses reach (`senses`: Blindness cuts it to 5) and that it can see (`getSensing().hasLineOfSight`), one it does not
+  take as its target included (a zombified piglin it leaves alone, a target it gave up on).
+- Night (difference): 2.4 names only the spot it stands on. As built, at night it begins and goes on only while
+  standing inside its walls (`BaseZones.insideWalls`), and it also fetches only arrows inside its walls, since an arrow
+  outside would take it out. By day neither rule applies.
+- The walk: `NpcNavigator.travel` to within 1.0 block of the arrow (`SWEEP_REACH`, inside its touch box); T5's touch
+  picks it up. It gives up on an arrow it has walked toward for 200 ticks (`SWEEP_ARROW_TICKS`), that is still there 20
+  ticks after it arrived beside it (`SWEEP_ARRIVED_TICKS`, two touch checks), or whose path fails (an arrow stuck high
+  in a wall, across water), and goes on to the next; this sweep does not try it again.
+- It ends after 600 ticks, when an enemy comes into sight, when the window closes, when its backpack has no room for an
+  arrow (and it begins only with room), when it sees no arrow left, when its job pauses (`onPause`: a target, lava, a
+  creeper), when its state leaves `PATROL` (drafted, off to the storehouse) and at a reload. It then picks a guard post
+  again.
+- Addition: one sweep a fight. A fight (its last blow or shot) is swept once: once a sweep has begun, or once the
+  window has closed, only its next shot or blow allows another. Without this, 600 ticks would be no limit, since a
+  soldier would start again at once.
+- Known limit: a fight that pauses a sweep ends it, and if the soldier lands no blow or shot in that new fight (its
+  target dies to another or runs), the earlier fight stays swept, and its arrows wait for a touch or despawn. Only a
+  target or a threat pauses a job (lava, a creeper, a civilian's flight, a withdrawal with a target), never a routine
+  goal.
+- Test (in `ArrowGameTests`, batch `arrows_sweep`): `soldiersSweepTheirArrowsAfterAFight`. Two archers stand guard at
+  their post in the middle of a walled yard, with arrows anyone may pick up lying round them: three 8 or 9 blocks off
+  in the open, one in a stone room whose only door faces away from the yard (it can be walked to but not seen), and
+  one in sight but more than 12 blocks from the post. For 400 ticks neither fetches any: one has never fought, and the
+  other's last shot was 1300 ticks ago. Then the second shoots once for real, into the room's wall on the yard side,
+  while a zombified piglin with no AI stands in its sight 8 blocks off: no sweep for 60 ticks. With the piglin gone it
+  sweeps and, within 600 ticks, picks up the three open arrows and its own shot (its backpack and its faction's count
+  both gain four), leaving the hidden arrow and the far one (within 12 of where it picked up the nearest open arrow,
+  but not of where it began). Back at its post, it leaves an arrow laid 6 blocks off in its sight for 100 ticks: one
+  sweep a fight. Preconditions check that each arrow lay in the ground, in sight (or, for the hidden one, out of
+  sight) and in reach while the archer was expected to leave it.
+- Sabotaged, each failing that test: the window ignored (an archer whose fight was 1322 ticks ago began a sweep); no
+  sight check (the arrow behind the wall fetched); enemies ignored (a sweep began with the piglin 7.7 blocks off);
+  the 12 blocks counted from where it stands (the far arrow fetched); and one sweep a fight dropped (a second sweep
+  9 ticks after the first). These cover 9.3's rows for T6, the window and the sight, and the enemy row is caught here as
+  well as by `ArrowRulesTest.sweepSafe`.
+- Not covered by a GameTest: night (the soldier's side is `sweepSafe`'s unit test; the inside-the-walls filter on
+  arrows has no test), no room in the backpack, the 600-tick cap (the test asserts it, but its sweep is shorter), the
+  give-up timers, and a reload. The live check (T13) counts what NPCs pick up (`arrowStats`).
+- No config key (no toml change), and no access transformer or reflection outside the tests, so no dedicated-server
+  check was needed beyond T5's (the touch, which reads `inGround` through T5's access transformer).
 
 ## 12. Critique (2026-11-25)
 
