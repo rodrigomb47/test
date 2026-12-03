@@ -3,11 +3,11 @@
 Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
 the starting stock and the base's arrows, T3, carry and restock, T4, consumption (each shot uses its arrow up), and
 T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, T7, out of arrows, T8, the council's own party
-and the ranged hire, T9, the blacksmith fletches, T10, the pen's chickens, and T11, the trader buys arrows, built
-2026-12-03 (section 11.1); T12 (the docs) and T13 (the live check) not built.**
+and the ranged hire, T9, the blacksmith fletches, T10, the pen's chickens, T11, the trader buys arrows, and T12, the
+docs, built 2026-12-03 (section 11.1); T13, the live check, comes with the lair energy round's combined check.**
 
-The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
-large amount of arrows in their storage".
+The owner's request (2026-11-25, verbatim): "archers should consune arrows normally, stsrting faction bases stsrt with a
+large amount of arrow in their storage".
 
 Read with this: `docs/design/knowledge.md` (a faction knows only what its people saw and carried home) and
 `docs/design/missing_npcs.md` (the roll call). The war balance stays as the owner left it ("keep a hard defence for
@@ -1498,6 +1498,29 @@ sidearm. Built as 5.1, 6.1 and 6.10 say, with these details and differences (the
   `aMinerTakesTheAmethystClusterItsTunnelUncovers` and the known `soldiersHoldOutOfReachOfAPlayerTheyCannotReach`; each
   passed twice alone, so they are noted as timing flakes (the machine was shared with another workflow's work).
 - No config key (no toml change). No reflection in the test.
+
+**T12 (2026-12-03): the docs.** Section 8's text was carried into README.md and BALANCE.md task by task, in its as-built
+form (section 8 is the draft: flint, for one, comes from the storehouse's gravel at the blacksmith's workshop stand,
+not "the miners' gravel"), so T12 consolidated rather than pasted:
+
+- README.md: the starting stock's line and the unit-test line no longer read as a build in progress ("the first part
+  of", "which the game partly reads already"); every rule of `ArrowRules` is read by the game.
+- BALANCE.md: the Arrows section's heading and opening paragraph state the built rule with the owner's answers of
+  2026-11-26 (512, the bow heroes' kit arrow, no off switch) and how the base keeps its arrows up; each bullet keeps
+  the task label that points to its entry above. Section 8's compact draft was not pasted: the built bullets are the
+  as-built form of each of its lines.
+- `docs/factionclash-common.toml`: regenerated from the file the mod writes on first start (the run folder's copy moved
+  aside, then a filtered GameTest run): identical to the committed copy, whose last arrow key (`war.arrowTarget`) came
+  with T9, so it is unchanged.
+- `docs/HANDOFF.md`: history item **20**, not 15 as the T12 row says (items 15 to 19 went to later requests before this
+  one was built, and other docs cite them by number); section 5's entry "Archers use arrows up"; a section 6 bullet
+  with what the live check must measure, what no GameTest covers and the open items; architecture map rows for
+  `npc/Quiver`, `logic/combat/ArrowRules` and `combat/ResupplyGoal`.
+- `docs/ROADMAP.md`: the row "Archers use arrows up; starting storehouses hold plenty (owner, 2026-11-25)" in Phase 1,
+  status "built; live check with the lair energy round". `docs/design/README.md`'s entry likewise.
+- Section 10 already held the owner's answers of 2026-11-26 (recorded with T1, 54420d7) and is unchanged. The request
+  quoted at the top is now the owner's words as he wrote them, as HANDOFF and ROADMAP quote it (it was given with the
+  spelling corrected).
 
 ## 12. Critique (2026-11-25)
 

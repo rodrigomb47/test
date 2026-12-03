@@ -765,18 +765,17 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`, `war.arrowTarget`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6-T11 (2026-12-03)
-The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
-T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), carry and restock (T3),
-consumption (T4), pickup by touch (T5), the sweep after a fight (T6), running out (T7), the council's party with
-the ranged hire (T8), the blacksmith's arrows, flint and sidearms (T9), the pen's chickens for feathers (T10) and
-the trader's arrows (T11):
-archers and crossbowmen
-carry their arrows in the backpack, shoot only while they have one they would shoot at their target, and use one up
-with each shot; anyone may pick their shots up, every faction NPC picks up the arrows it touches as a player does,
-and soldiers fetch the arrows they can see round them after a fight. Out of arrows they run for the storehouse when
-it is near, or draw a sidearm, and a raider with neither goes home. All PROPOSED; each config key was added by the task
-that reads it.
+## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`, `war.arrowTarget`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — built 2026-12-02 and 2026-12-03 (tasks T1 to T11), live check to come
+The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty), with his answers of
+2026-11-26: 512 starting arrows, bow and crossbow heroes keep their bound kit arrow, and no switch turns the rule off
+(arrows are always used up). Archers and crossbowmen carry their arrows in the backpack, shoot only while they have
+one they would shoot at their target, and use one up with each shot; anyone may pick their shots up, every faction NPC
+picks up the arrows it touches as a player does, and soldiers fetch the arrows they can see round them after a fight.
+Out of arrows they run for the storehouse when it is near, or draw a sidearm, and a raider with neither goes home.
+After the starting stock, while the base's arrows are below their target, the blacksmith fletches (flint from the
+storehouse's gravel, feathers from the pen's chickens) and the trader buys arrows from fletchers. Each bullet names
+the task of `docs/design/arrows.md` that built it (its section 11.1 has the details); the live check (T13) comes with
+the lair energy round. All values PROPOSED except the owner's 512.
 * Starting stock (T2): `campaign.starterArrows` **512** (0-4096; the owner's answer 1), put in each starting
   settlement's storehouse with its starter supplies, in stacks of 64, in place of the old 4 arrows. A standing
   settlement of an older save is granted them once on the director's pass (`BaseState.arrowsGranted`). What does not

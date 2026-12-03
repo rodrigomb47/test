@@ -26,8 +26,9 @@
   R12; live check R8 on 2026-11-26; the owner's answers on it built 2026-12-02): a war council judges an enemy defence only by a scout sent to watch that base, the
   plan with its reserve, the sightings, the spyglass, the operators' tools; its as-built notes are 3.8 and 5.7 to 5.10.
 
-- `arrows.md`: archers use arrows up and starting bases hold plenty (designed 2026-11-25, the owner's answers in
-  section 10; built in tasks T1 to T13, its status line at the top says how far).
+- `arrows.md`: archers use arrows up and starting bases hold plenty (designed 2026-11-25, the owner's answers of
+  2026-11-26 in section 10; built 2026-12-02 and 2026-12-03 in tasks T1 to T12, its as-built notes in 11.1; the live
+  check, T13, comes with the lair energy round).
 
 - `lair_energy.md`: the Hollow's energy (designed 2026-11-25, not built yet): lairs that gather energy and spend it on
   nests, more monsters and a wider sense of settlements; tasks T1 to T9.

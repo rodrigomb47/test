@@ -105,7 +105,7 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   walls (out to 58 blocks west and 78 east of the centre) is kept loaded and ticking, so the grove grows and nearby
   mines keep working without players. Starter supplies are finite and granted once (saved flag); among them **512
   arrows** (`campaign.starterArrows`), which an older save's settlements also get once, and of which what does not fit
-  waits until the storehouse has room (the first part of archers using arrows up, `docs/design/arrows.md`).
+  waits until the storehouse has room; archers use them up (see the gear paragraph below, `docs/design/arrows.md`).
 * **Ten starting NPCs**: builder, miner, farmer, woodcutter, blacksmith, chef, scout and three swordsmen. Animal
   carers, butchers, smelters, fishermen, cave explorers, extra miners for caves, haulers and an enchanter are
   recruited when the base needs them and has a bed free. A worker left with nothing to do for half a day (a miner
@@ -652,15 +652,11 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   step out from every cell, never beside water, a drop or an earlier patch), branch ends in protected wood, replanting (2x2 for mega spruces and jungle trees) and the grove, fishing water and stand rules including vanilla's open-water test, work zones, scouts'
   escape routes and structure sightings, cave survey walk graph, vanilla experience levels, the vanilla food bar,
   the logistics ledger, food payment, affix caps, XP curve, stuck-recovery selection, scout rules; and the rules of
-  arrows that are used up, which the game partly reads already (since tasks T2 and T3 the shortage line, the quiver's
-  size, the take, the restock trip and the draw order, since T6 the sweep's safety, since T7 the run for arrows
-  mid-fight, spare sidearms and the spent raider, since T8 a raid party's shares by each pick's own raid quiver and
-  the ranged hire's stock, since T9 the blacksmith's crafts, its flint session's size and its sidearm order, since
-  T11 the trader's budget;
-  `docs/design/arrows.md`: the take that keeps a raid
-  reserve, the restock trip, the draw order that never shoots an arrow that would help its target, the blacksmith's
-  crafts, the trader's budget, the target that cannot stall the ranged hire, the sweep's safety, the run for arrows
-  mid-fight, spare sidearms, a raid party's shares of the stock, the shortage line).
+  arrows that are used up (`docs/design/arrows.md`, all read by the game: the take that keeps a raid reserve, the
+  quiver's size, the restock trip, the draw order that never shoots an arrow that would help its target, the
+  blacksmith's crafts, its flint session's size and its sidearm order, the trader's budget, the target that cannot
+  stall the ranged hire, the ranged hire's stock, the sweep's safety, the run for arrows mid-fight, spare sidearms, the
+  spent raider, a raid party's shares of the stock by each pick's own raid quiver, the shortage line).
 * `./gradlew verifyHeroAssets` — the hero asset checks alone (`HeroAssetsTest`, `BuiltinHeroesTest`) and, where
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of

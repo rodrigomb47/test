@@ -347,6 +347,15 @@ commits, language and testing are in `/CLAUDE.md`.
     warn only if they then see enemies, and anyone who hears the home bell ring is alerted, whoever rang it. Not
     decided by the owner: the lead defaults and PROPOSED rules above; archers from height (`strategic_buildings.md`
     13, reading 4); every attack-side tactic; dogs and cats as defence.
+20. **Archers use arrows up; starting storehouses hold plenty** (owner, 2026-11-25, asked before items 15 to 19 and
+    numbered here when it was built): "archers should consune arrows normally, stsrting faction bases stsrt with a large
+    amount of arrow in their storage". Designed in `docs/design/arrows.md` (critiqued in its section 12). The owner's
+    answers of 2026-11-26 to its section 10, all three as recommended: (1) "ok", 512 starting arrows, set by
+    `campaign.starterArrows`; (2) "ok", bow and crossbow heroes keep their bound kit arrow, never used up, and their
+    shots cannot be picked up; (3) "ok", no off switch: arrows are always used up. Built on 2026-12-02 and 2026-12-03
+    in tasks T1 to T12 (section 5, "Archers use arrows up"); the live check (T13, `arrows.md` 9.4) comes with the lair
+    energy round's combined check. The standing rules it keeps: vanilla decides what a shot costs and who may pick an
+    arrow up, for an NPC as for a player; a faction knows its arrows only by what its people see at home.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
@@ -367,6 +376,9 @@ plan), `Whereabouts.reconPlan` (a recon trip's plan). |
 | `npc/` | `FactionNpc` (the entity: inventory, hunger, gear, affixes, role changes release workplaces; hooks a hero overrides (A11 adds `travelHelper`, `travelBusy`, `travelTicketRadius`, `ticksSinceHurt`): `withdrawsToRecover`, `regeneratesNaturally` (a hero heals by its boss reset, not its food bar), `fightsBareHanded`, `needsRoleTool`, `takesStoreWeapons`, `takesShield`, and since A4 `fightsLikeSoldier`, `jobIgnoresCombat`, `rangedFighter`, `meleeLeash`, `kiteDistance`, `skirmishes`, `holdsDistance`, `leashCentre` (where the leash is measured from: a hero caught in a fight far from home uses where it began); `senses` is blindness's 5-block sight), `NpcNavigator` (travel/ARRIVED/MOVING/FAILED, stall and no-progress watchdogs, danger-zone waypoints; a hero's `TravelHelper` runs its links and flights, and is asked before a trip fails), `NpcPathNavigation` (its `GateEvaluator` is what a hero's evaluator extends), `DigOut` (digging/bridging/pillaring out when stuck; `perched` also knows a bare pillar), `NpcRole`, `ToolKind`. |
 | `structure/` | `BaseLayout` (settlement blueprint: 49x49 walls, gates W/E, grove pad W, 10-block landing E, `WORK_AREA_WEST/EAST`), `Blueprint`, `Terrain` (level/skirt pads), `SiteFinder` (base sites), `MineLayout` (per-level mine geometry, `nearStairs`), `TreePlotLayout` (legacy fences only), `LairLayout`, `ProjectLayouts`. |
 | `combat/` | Goals and rules: `CombatRules` (who is hostile, `sameSide`: the same faction), melee/ranged goals, `CivilianFleeGoal`, `CreeperEvadeGoal`, `WithdrawGoal`, `Alerts`. `Pursuit` (per NPC: a target it cannot walk up to: work through a `logic/ReachPlanner` plan or wait out of reach), `Reach` (what a fighter may break or build), `HeroAbilityGoal` and `HeroThrowGoal` (a hero's moves and its thrown basic attack, A3), `HeroTargetGoal` (a hero's target: focus, protects, no attack tokens, A4), `StunnedGoal` (holds a stunned mob, A4) and `HeroHoldGoal` (holds a hero in a stagger, a phase transition, its intro or a flinch, A6a/A6b), `HeroEscapeGoal` (runs a hero from a lost fight on foot, its `Movement` hook ready for A12, A6b), `OpenGateGoal` (fence gates on a fighting NPC's path; `npc/NpcPathNavigation` makes them passable while fighting), `KillCredits` with `KillCreditEvents` (kill credit for every receiver, HEROES_V2 6.17: each one's newest enemy push or blow for 15 s, a push as a hit of 0 in its combat tracker, the last-attacker refresh, the credit at a death; pure rules `logic/hero/KillCredit`). Lethal terrain (T1 and T3, 2026-11-19): `TerrainEdges` (what a push would carry anyone into, read from the blocks, the ring of edges round a receiver, a safe cell), `EdgeSense` (per NPC and hero: the pushers near and the path cost of a cell with a lethal edge at its back; pure rules `logic/combat/EdgeSafety`), `LavaEscapeGoal` (out of lava at once), `TerrainSurvival` (Fire Resistance and the water landing, neither while stunned; the poured water saved with the NPC). The pushers an `EdgeSense` reads: every one sets the reach, the four lines read are heroes first, then the nearest (`EdgeSafety.keep`). |
+| `npc/Quiver` (arrows, `docs/design/arrows.md`) | An NPC's arrows are the arrow stacks in its backpack, as a player's are in its inventory (no quiver item, no slot; the old one-arrow slot `FactionNpc.ammo` holds only a hero's bound kit arrow, never used up). `kind` (special, plain, never: from the effects a shot applies), `has`/`draw` (what an archer would shoot at this target, special first, never one that would help it), `cost` (vanilla's `useAmmo` rule: one arrow, or nothing for Infinity with a plain arrow, whose shot is then `CREATIVE_ONLY`), `touch` (every faction NPC picks up the arrows it touches by a survival player's rule, every 10 ticks from its own tick), `armForFight` (the sidearm drawn while dry and the bow taken back), `shootable` (the arrows the base's count and the hire count). The keep rule (`GuardJob.keep`), restock, the raid stock stop (`RAID_STOCK`), the sweep after a fight and the sidearm a ranged soldier takes (`GuardJob.sidearms`) live in `GuardJob`; the arrow order, flint from gravel and the sidearm order in `BlacksmithJob`; the trip's arrow budget in `TraderJob`; the base's arrows (`Logistics.Resource.ARROWS`, `Logistics.arrowTarget`, `arrowShortage`) in `campaign/Logistics`; `FactionState.arrowStats` (fired, ran dry, picked up, crafted, bought) in the dump and `sim.py`'s `arrows` line. |
+| `logic/combat/ArrowRules` (arrows, unit-tested by `ArrowRulesTest`) | The pure rules of arrows that are used up, with no Minecraft classes: the take and the raid reserve, the quiver target, the restock trip by the stock last seen, an arrow's kind and draw order (never Harming at the undead), the blacksmith's crafts, the target that never stalls the ranged hire (`effectiveTarget`, `rangedCap`), the flint session, the trader's budget (`tradeBudget`, `TRADE_BUY_MAX` 128), the ranged hire, the sweep's safety, spare sidearms and the sidearm order, the run for arrows mid-fight, the spent raider, a raid party's shares and each pick's effective tier, the shortage line with its hysteresis, and the defaults the config keys start from. Every rule is read by the game. |
+| `combat/ResupplyGoal` (arrows task T7) | An archer or crossbowman out of arrows in a fight runs to its storehouse stand for more, as a player archer would, at the withdrawal's priority (2): no arrow it would shoot at its target, fewer than its quiver, within 32 blocks of the stand in its home area, the storehouse had arrows when it last looked, no enemy within 4 blocks (`ArrowRules.resupplyRun`, `GuardJob.wantsResupply`); it takes its quiver at the stand and goes back to its target. A run that finds nothing it would shoot is not made again for that target; one that does not reach the stand in its time is not tried again for a while. Otherwise the archer fights with its sidearm (`Quiver.armForFight`). |
 | `command/` | `FCCommands`: `/fc start [radius]`, `/fc status|join|leave|base|info|map|achievements`, admin: `/fc admin dump|npcs|spawn|recruit|info|probe|mine <id>|blocks <from> <to>|destroy|raid <faction> <base>` (the last launches a raid now with the council's party, for live checks; the dump lists, per faction, each known base's recon, the recon orders, `struckBy`, the sightings and the last plan, and per scout its recon trip: recon.md 10.4, task R6), `/fc admin roll [faction]` (who is away, missing, presumed or known dead, beside the truth, and the news carried). |
 | `config/` | `FCConfig` (NeoForge common config; sections campaign, movement, survival, achievements, workplaces, recruitment, war). |
 | `info/`, `net/`, `client/` | Station/info screen text (`BaseInfo`; `warLines`: the council's last plan in the faction's words, the open recon orders, each enemy base's recon, the strikes and the sightings, never the operators' truth), map payload (`MapPayload` marker kinds: … VILLAGE 7, PILLAGER_OUTPOST 8, WOODLAND_MANSION 9, STALE flag 16), client screens (`MapScreen`, `InfoScreen`). |
@@ -1505,9 +1517,61 @@ python3 tools/rcon.py "stop"
   rewritten). Each failed on the code before it, and each item's rule was sabotaged and caught (the commits list them).
   Checked by GameTest and, for the pose, in the client; not yet in a campaign (section 6 says what the next live check
   must look at). **1179 unit tests, 474 GameTests.**
+- **Archers use arrows up** (2026-12-02 and 2026-12-03, section 2 item 20; `docs/design/arrows.md`, built in tasks T1
+  to T12, its as-built notes in 11.1; the owner's answers of 2026-11-26 in its section 10). Each starting storehouse
+  holds **512 arrows** (`campaign.starterArrows`), in place of the old 4; an older save's standing settlement gets
+  them once on the director's pass, what does not fit owed and delivered as room is made (`BaseState.arrowsGranted`,
+  `arrowsOwed`). An NPC's arrows are the arrow stacks in its backpack (`npc/Quiver`; the old one-arrow slot holds only
+  a hero's bound kit arrow, and an older save's arrow moves into the backpack once). Archers and crossbowmen keep
+  `war.quiverArrows` (48) at home and take `war.raidQuiverArrows` (64) at a stop before a raid, leaving
+  `war.arrowReserve` (64) for home; they restock at each storehouse visit and at once below 16 when the storehouse had
+  arrows when last seen (`GuardJob.arrowsSeen`). They shoot only an arrow they would shoot at that target, special
+  first, never one that would help it (a beneficial tipped arrow, Harming at the undead), and each shot costs what it
+  costs a player (vanilla's `useAmmo`: Infinity spares plain arrows; a crossbow takes its arrow as the charge
+  completes); a shot that used an arrow is `ALLOWED`, a free one (Infinity, a hero's kit arrow) `CREATIVE_ONLY`. Every
+  faction NPC picks up the arrows it touches by a survival player's rule, every 10 ticks from its own tick (the access
+  transformer opens `AbstractArrow.inGround`), and a soldier on patrol sweeps the arrows it can see within 12 blocks
+  after a fight (within 1200 ticks of its last shot or blow, no enemy it sees within 24). Out of arrows in a fight
+  an archer within 32 blocks of its storehouse runs there for more (`combat/ResupplyGoal`) or else draws a sidearm, a
+  spare sword or axe it took from the storehouse (`Quiver.armForFight`), and a raider with neither leaves the raid.
+  The war council counts a drafted archer by the weapon it would fight with (`FactionDirector.partyPower`: under 16
+  arrows with its share of the stock, its sidearm), what scouts see (`power()`) unchanged, and hires an archer only
+  with a quiver (49) in store. The base's arrows are the storehouse's plus the quivers of its members at home
+  (`Logistics.Resource.ARROWS`; shortage line below 128, cleared at 192), kept up to `war.arrowTarget` (256, never
+  under a full ranged garrison's quivers plus one, `Logistics.arrowTarget`): the blacksmith fletches (ahead of swords
+  while arrows run short), digs flint out of the storehouse's gravel at its workshop stand with a stored shovel, and
+  makes a stone sword for each archer at home without a sidearm, less the spares in store; the starting pen gets 2
+  chickens (once in an older save's pen), bred up to 16, always lured back, and culled by the butcher down to 4 adults
+  for their feathers; the trader buys plain arrows from fletchers within a budget fixed at home (at most 128 a trip)
+  and, while it has a budget, sells no flint or feathers. Each faction counts fired, ran dry, picked
+  up, crafted and bought (`FactionState.arrowStats`, in the dump; `sim.py`'s `arrows` line); the dump's NPCs show
+  `arrows` and `kitArrow`. Pure rules in `logic/combat/ArrowRules` (every rule read by the game). Commits: T1
+  54420d7 and e978d20, T2 bb658b6 and 45baa39, T3 712a8ce, T4 a5e8495, T5 7cc5f96, T6 536f7f7, T7 b82e417, T8
+  809300a, T10 e9d13f9, T9 e6d4e8e and c4f62b1, T11 d49880b, then this docs commit (T12). Tests: `ArrowGameTests`
+  (23, each job-running one in its own `arrows_...` batch, shots counted by their shooter's UUID with a wall behind
+  the targets) and `ArrowRulesTest` (19); each task's rules were sabotaged and caught (11.1 lists them). Checked by
+  GameTest only, not yet in a campaign: the live check (T13, `arrows.md` 9.4) comes with the lair energy round
+  (section 6). **1198 unit tests, 496 GameTests.**
 
 ## 6. Known open items and ideas (none blocking)
 
+- Left by the arrows round (2026-12-03, `docs/design/arrows.md` 11.1). **What the live check (T13, `arrows.md` 9.4,
+  run with the lair energy round's combined check) must measure:** per faction per day the base's arrows (the ledger)
+  and those carried, `arrowStats` (fired, picked up, crafted, bought, ran dry), the shots per settlement fight and per
+  lair fight (they replace the estimates of `arrows.md` 4.2), whether the flows add up within the arrows lost at deaths,
+  archers holding a bow in a fight with arrows in a storehouse within 32 blocks, the blacksmith's arrows by day 4 and
+  its tool orders keeping up, chickens and feathers a day, a trader's purchases where its village has a fletcher, the
+  war rate against the knowledge campaigns (the hard defence stays), and tick time; then one day on an older save (the
+  512 granted once, owed arrows delivered, the archers' single arrows in their backpacks). If any base falls below the
+  target before day 3, or none is below 400 by day 7, `campaign.starterArrows` goes back to the owner. **Not covered by
+  a GameTest** (each task's list is in 11.1): the director's call sites of the old-save grants, a raid called off
+  during its stock stop, crossbowmen beyond the shot itself, night and reloads during a sweep or a run, digging flint by
+  hand and its stall, the trader's trading loop and its budget zeroed at home. **Open:** (1) the trader's other wants
+  still look home from the village (gear through `FactionStorage.findBest`, bread through the rationing flag), the
+  knowledge leak of `arrows.md` 1 that the arrow budget does not copy; (2) holding the flint shovel swaps it with the
+  item in the blacksmith's hand, which goes to the storehouse at the next unload (its hand is normally empty); (3) the
+  fletcher role (`arrows.md` 5.5) is proposed to the owner only if the live check finds the blacksmith's tool orders
+  falling behind.
 - Left by the owner's answers round (2026-12-02, recon.md 16.1). **What the next live check (the lair energy round's
   combined check) must look at:** (a) a woodcutter hit on its scaffold: it lands, takes the blocks left standing down
   (no stray block left for good, no woodcutter stuck in its errand loop) and finishes the tree; count the scaffold
