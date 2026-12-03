@@ -1618,12 +1618,12 @@ What differs from the text above, or settles a point it leaves open:
 - **A fallen lair in the dump** keeps its last decision and its counted monsters (a raider that died away stays in
   `lairMobs` until the lair misses it, and a fallen lair takes no more steps), and its range is that of its ruined
   spire; it senses nothing (`lairSensed` -1). Presentation only.
-- **The short run** (7.4's tools on real logs; T9 runs the campaign): a fresh world with `setup_server.sh`'s settings
-  (seed 20261107, RCON, view and simulation distance 6) in a copy of an earlier server install rather than a new one
-  (its libraries linked, `-Xmx6G` instead of 8G), the jar of the tree, `war.lairRaidIntervalTicks` lowered to 6000 in
-  that server's config only, `days.sh` to day 1.87 with `rolltrack.py` every 8 s, one council raid on a lair by order
-  (`fc admin raid tide_alliance 5`; lair 5 fell at about day 1.18, after its last decision at 1.17 and before the next
-  poll at 1.20) and one `/kill` of a lair monster. Every `FC_LAIR` line came: decisions, 3 lair raids (2 ended
+- **The short run** (7.4's tools on real logs; T9 runs the campaign): a fresh world from `setup_server.sh` (run on a
+  folder holding an earlier install's `run.sh` and a link to its libraries, so it skipped the installer; `-Xmx6G`
+  written after it in place of its 8G), the jar of the tree, `war.lairRaidIntervalTicks` lowered to 6000 in that
+  server's config only, `days.sh` to day 1.87 with `rolltrack.py` every 8 s, one council raid on a lair by order (`fc
+  admin raid tide_alliance 5`; lair 5 fell at about day 1.18, after its last decision at 1.17 and before the next poll
+  at 1.20) and one `/kill` of a lair monster. Every `FC_LAIR` line came: decisions, 3 lair raids (2 ended
   `no_raiders`, 1 still out), 11 deaths (away by NPC 4, a swordsman's and a woodcutter's; away by none 1, burning;
   home by NPC 4, in the council's raid; home by none 2, the `/kill` marked `generic` and one burning). Two scouts'
   lair reports in the saved campaign carried the text ("The Hollow lair seen, a spire about 10 high"; "... a spire
