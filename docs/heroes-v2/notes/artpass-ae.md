@@ -400,6 +400,9 @@ applies.
 Why three widths: `rot` alone would pass spiky hair (Benika: rot 2.47 but mass 1.49). `mass` alone would pass one
 wide flare over a thin crown; `body` catches that. `lod` keeps the far silhouette.
 
+**Helmets** (owner, 2026-12-03: "There can be helmet"): a look whose headwear is a helmet is exempt from these
+thresholds; section 4, "Waivers", gives the rule and negative test 11.
+
 **Generators** (both only under C):
 
 - `hair.volume` (0-1.5 px): `gen.strands` reads `ctx.model.artpass.hair.volume` (only for parts of category
@@ -915,7 +918,16 @@ either without an import cycle in the chain the Java unit suite loads.
 - Never in `assets.check_committed`: `HeroAssetsTest` compares that function's problems and notes with the Java
   checker's, message for message, so one new NOTE there would fail the Java suite. `assets.py` is not edited.
 
-**Waivers**: none (the owner granted none). See question 3.
+**Waivers**: one, for helmets (owner, 2026-12-03: "There can be helmet", answering the lead's note that the
+default of question 3 left no room for a helmeted hero). A look whose worn headwear is a helmet is exempt from C's
+hair thresholds (`mass`, `body`, `lod` and the bangs NOTE), because the helmet covers the hair; A, D and E still
+apply to that hero, and C's budget still counts any `hair_mass` part it wears. A helmet is a part in
+`artpass.HELMETS` (step 2): today `headwear/kabuto` and `headwear/visored_helm`, listed by id because their files may
+not change (1.4), plus any new part file that declares `"helmet": true`. C is checked per look: a hero whose helmet
+comes off in a phase look meets C in that look. If the build cannot measure a look on its own, the waiver applies
+only when the helmet is worn in every look, and otherwise C applies to the hero as built (the rule fails closed). The
+rule gives one NOTE naming the waiver. No other waiver: a bald or hairless new hero and a boss without a helmet meet
+C like any other hero (the owner allowed helmets only). Negative test 11 covers it.
 
 **Tests** (`tools/herogen/tests/test_artpass_rule.py`, started in step 0b with negative tests 1, 4 and 6-10; step 2
 adds 3 and 5, step 3 adds 2, once the parts they need exist):
@@ -936,6 +948,11 @@ adds 3 and 5, step 3 adds 2, once the parts they need exist):
   9. `test_every_source` with an in-memory extra source `style_newcomer` (no block) → it fails naming that id.
   10. A D part counted from `accessories/` instead of `trims/`/`props/` → no D credit: a test hero wearing only
       `accessories/rope_belt` and `accessories/prayer_beads` gets the D error.
+  11. The helmet waiver (step 2): a test hero wearing `headwear/visored_helm` with `hair.volume` 0 and no
+      `hair_mass` part → no C error and the waiver NOTE; the same hero without the helmet → the C error; a phase look
+      that takes the helmet off → the C error for that look (or, if looks cannot be measured apart, for the hero); an
+      in-memory part with `"helmet": true` counts as a helmet, one without the key does not; a helmeted hero missing
+      `tones`, D or E still gets those errors.
 
 ## 5. The demo
 
@@ -1332,7 +1349,9 @@ git push -u origin claude/minecraft-mod-build-9amjyg        # 7. on a network er
   `check`; `lint --artpass` puts each `hair_mass` part over each hair part on the six bases);
   `herosrc/parts/hair_mass/{side_swell,back_swell,heavy_bangs}.json` (each with its `occupies` tag and `"requires":
   ["hair/short_crop"]`); `tests/test_hairmass.py` (tests 1-10 of 2.2); `tests/test_artpass_rule.py` (negative tests
-  3 and 5); `tests/artpass_fixtures.py`.
+  3, 5 and 11); `tests/artpass_fixtures.py`. The helmet waiver of section 4 (owner, 2026-12-03): `artpass.HELMETS`
+  and C's check per look, with negative test 11 and a sabotage (the waiver given to a look without a helmet → test 11
+  fails).
 - **Measure**: mass, body, lod and bangs on the 18 made ids (tests 2 and 10 pin them); propose `BANGS_MIN` (2.2) in
   the report.
 - **Sabotage**: the seven of 2.2, in the worktree.
@@ -1491,6 +1510,9 @@ README, BALANCE and the config toml stay as they are.
    it; the far silhouette is what reference-study 2 point 6 is about.
 3. **Waivers** for C, D or E (a full helmet over the hair, a bald hero, a boss). The owner granted none. Default: no
    waivers; a helmeted hero shows hair under the helmet with `side_swell` or `back_swell`.
+   **Answered by the owner, 2026-12-03: "There can be helmet".** A look with a helmet is exempt from C's hair
+   thresholds (section 4, "Waivers"; negative test 11, built in step 2). The rest of the default stands: no waiver for
+   a bald or hairless hero or a boss, and none for D or E.
 4. **The off twin**: the task text asks for "a matching off twin". Default: derived in memory, not a file (5.3).
 5. **One demo or two.** Default: one adult. Unit tests already cover chibi and teen with in-memory test heroes. A
    teen demo would show E on a teen; add it if the lead wants a second fixture.
