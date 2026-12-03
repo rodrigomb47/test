@@ -105,6 +105,71 @@ public final class GameTestBases {
         return handle;
     }
 
+    /** The seed of a test lair's hall (its moss and broken wall tops); the roof is closed whatever it gives. */
+    private static final long LAIR_SEED = 20261126L;
+
+    /**
+     * A real Hollow lair for a GameTest ({@code docs/design/lair_energy.md} 7.2): the {@code LairLayout} hall built with a
+     * fixed random around {@code relCentre} (relative; its floor one block below), its roof closed (no holes), registered
+     * as a lair of the Hollow with an id from the test range, at the starting cap ({@code war.lairBaseCap}) and with no
+     * monsters (a test spawns or buys its own), with the Hollow standing. Its chunks are not forced (the test's area is
+     * loaded). Cleanup discards every monster of the lair (the entities in its {@code lairMobs}, and what
+     * {@link Handle#track} was given), releases the chunk areas the lair's step held for them, removes the record and
+     * gives the Hollow back its state as it was.
+     * In the {@code platform} template the centre (12, 2, 12) puts the hall's floor on the platform's floor and its
+     * roof at relative y 6, within the template.
+     */
+    public static Handle registerLair(GameTestHelper h, BlockPos relCentre, int timeoutTicks) {
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        CampaignData data = CampaignData.get(level.getServer());
+        if (PURGED.compareAndSet(false, true)) {
+            purgeLeftovers(data);
+        }
+        BlockPos c = h.absolutePos(relCentre);
+        com.factionclash.structure.Blueprint bp = com.factionclash.structure.LairLayout.generate(c,
+                net.minecraft.util.RandomSource.create(LAIR_SEED));
+        int inner = com.factionclash.structure.LairLayout.HALF - 1;
+        for (int x = -inner; x <= inner; x++) {
+            for (int z = -inner; z <= inner; z++) {
+                bp.set(x, 4, z, Blocks.COBBLESTONE.defaultBlockState());
+            }
+        }
+        bp.placeAll(level);
+        BaseState lair = new BaseState();
+        lair.id = FIRST_ID + NEXT.getAndIncrement();
+        lair.faction = FactionType.HOLLOW;
+        lair.kind = BaseState.Kind.LAIR;
+        lair.center = c.immutable();
+        lair.name = "Test lair " + lair.id;
+        lair.points.putAll(bp.markers);
+        lair.lairCap = com.factionclash.config.FCConfig.LAIR_BASE_CAP.get();
+        lair.lastLairGrowth = level.getGameTime();
+        lair.lastLairRaid = level.getGameTime();
+        data.bases.put(lair.id, lair);
+        Handle handle = new Handle(h, data, lair);
+        // the Hollow stands for the test (a fallen Hollow's lairs neither step nor gather); the cleanup gives it back its
+        // state as it was
+        com.factionclash.campaign.FactionState hollow = data.faction(FactionType.HOLLOW);
+        hollow.alive = true;
+        hollow.eliminatedAt = 0;
+        handle.onCleanup(() -> {
+            for (UUID u : List.copyOf(lair.lairMobs)) {
+                net.minecraft.world.entity.Entity e = level.getEntity(u);
+                if (e instanceof net.minecraft.world.entity.Mob m) {
+                    com.factionclash.util.ChunkLoading.releaseTraveler(m);
+                }
+                if (e != null) {
+                    e.discard();
+                }
+            }
+            lair.lairMobs.clear();
+        });
+        if (timeoutTicks - 2 > h.getTick()) {
+            h.runAtTickTime(timeoutTicks - 2, handle::cleanup);
+        }
+        return handle;
+    }
+
     /**
      * The GameTest world ({@code run/world}) is kept from one run to the next, and a run stopped in the middle of a test (a
      * timeout's kill) leaves that test's base in the campaign data (and members of it in the roster). Before this run's first test base, every test base

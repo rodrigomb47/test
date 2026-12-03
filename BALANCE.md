@@ -1057,18 +1057,26 @@ the lair energy round. All values PROPOSED except the owner's 512.
   100` (`heroPowerPercent` **100**, 0-200; 0 counts a hero as one soldier by heads, as before). The target score reads
   the defence in soldier units. With no hero on either side every decision is the same as before.
 * Hollow lairs: start with 5 monsters, +1 per day up to 12; raid every 30000 ticks on the nearest settlement within 300 blocks
-  (an exception kept: the Hollow senses settlements in its territory). A lair monster that falls within **28** blocks
-  of its lair (PROPOSED `FactionDirector.LAIR_GROUND`) is missed at once; one that falls further off after **6000**
-  ticks away (knowledge review of 2026-11-19).
-* The Hollow's energy (`docs/design/lair_energy.md`; pure rules only, not yet read by the game: task T1, 2026-12-03).
-  The "Hollow lairs" bullet above stays true until its later tasks land. All PROPOSED, in `LairRules` unless named:
+  (an exception kept: the Hollow senses settlements in its territory). A missing monster is **bought** with the
+  lair's energy (below; `war.lairEnergy`, default true): on one director period in four (every **400** ticks) while the
+  lair is under its cap, of the kind that keeps its mix, paid at its cost once it is in the world; none while the lair
+  cannot pay, a block, a fluid or someone stands on the hall's spawn point or the cell above it, or the world is
+  peaceful (lair_energy T2, 2026-12-03). The five starting monsters are free (zombie, skeleton, zombie, skeleton,
+  zombie). With `war.lairEnergy` false a missing monster is replaced for free (60% zombies), as before. A lair monster
+  that falls within **28** blocks of its lair (PROPOSED `LairRules.GROUND`, read by `FactionDirector.LAIR_GROUND`) is
+  missed at once; one that falls further off after **6000** ticks away (knowledge review of 2026-11-19).
+* The Hollow's energy (`docs/design/lair_energy.md`; the pure rules in task T1, in the game since task T2, 2026-12-03:
+  the pulse, the kill energy and the paid spawns; buildings, nests and the spire's sense come with its later tasks,
+  until then the cap and the sense of the "Hollow lairs" bullet above). All PROPOSED, in `LairRules` unless named:
   energy **0** to **300**; a pulse every **400** ticks gives **1** by day and **3** at night (13000 to 23000), **110** a
-  day; **+10** for a person's death on the lair's ground, or away when its own monster killed them (given once that
-  monster is home). Costs: zombie **12**, skeleton **16**, a building block **2**; once a settlement is sensed, growth
+  day; **+10** for a person's death (a faction NPC, a hero or a player) on the lair's ground, whoever killed them, or
+  away when its own living monster killed them, by blow or arrow (carried by that monster and given once it is back
+  on the ground; lost if it dies first); nothing for a generic kill (a faction's fall, `/kill`). Costs: zombie **12**,
+  skeleton **16**, a building block **2**; once a settlement is sensed, growth
   keeps **16** in reserve; below **4** monsters at home the lair rebuilds its garrison first. The cap: the base (**5**)
   plus **4** for each working nest (at most **2**, a nest working from **48** of its **53** blocks), held to the max
   (**12**). The sense: **96** blocks plus **5** per block of the spire's column (**32** blocks), at most **256**, by
-  horizontal distance, edge included (`DEFAULT_DETECT_BASE`, `DEFAULT_DETECT_MAX`; the config keys come later). New
+  horizontal distance, edge included (`war.lairDetectBase`, `war.lairDetectMax`, registered in T2 and read from T5). New
   monsters keep the mix at **7** zombies to **5** skeletons; a raid takes max(2, half) of them. A threat holds growth
   back for **600** ticks. The spire has **54** blocks (`LairPlans`: plinth 9, column 32, ribs 12, crown 1); a nest
   **53** (walls 26, roof 25, cobwebs 2). Nests stand in the four quadrants of the **28**-block ground, every cell at

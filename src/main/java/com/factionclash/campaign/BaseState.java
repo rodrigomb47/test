@@ -125,6 +125,16 @@ public final class BaseState {
     public long lastLairGrowth;
     public int lairRaidTarget = -1;
     public int lairRaidProgress;
+    /**
+     * The Hollow's energy ({@code docs/design/lair_energy.md} 2, task T2): what this lair has gathered and not yet spent,
+     * 0 to {@code LairRules.ENERGY_MAX}. Missing in old saves, which means 0.
+     */
+    public int lairEnergy;
+    /**
+     * When this lair was last threatened ({@code lair_energy.md} 4.2; read from task T6): a game time, 0 for never.
+     * Missing in old saves, which means never.
+     */
+    public long lastThreatAt;
 
     /** Transient index of planned blocks (rebuilt on demand, never saved). */
     private transient Map<Long, net.minecraft.world.level.block.state.BlockState> planIndex;
@@ -277,6 +287,8 @@ public final class BaseState {
         t.putLong("lastLairGrowth", lastLairGrowth);
         t.putInt("lairRaidTarget", lairRaidTarget);
         t.putInt("lairRaidProgress", lairRaidProgress);
+        t.putInt("lairEnergy", lairEnergy);
+        t.putLong("lastThreatAt", lastThreatAt);
         CompoundTag led = new CompoundTag();
         ledgers.forEach((k, l) -> {
             CompoundTag e = new CompoundTag();
@@ -366,6 +378,8 @@ public final class BaseState {
         b.lastLairGrowth = t.getLong("lastLairGrowth");
         b.lairRaidTarget = t.contains("lairRaidTarget") ? t.getInt("lairRaidTarget") : -1;
         b.lairRaidProgress = t.getInt("lairRaidProgress");
+        b.lairEnergy = t.getInt("lairEnergy"); // (absent in an old save: 0, lair_energy.md 6.7)
+        b.lastThreatAt = t.getLong("lastThreatAt");
         CompoundTag led = t.getCompound("ledgers");
         for (String k : led.getAllKeys()) {
             b.ledgers.put(k, com.factionclash.logic.Ledger.of(led.getCompound(k).getLongArray("t"), led.getCompound(k).getIntArray("v")));

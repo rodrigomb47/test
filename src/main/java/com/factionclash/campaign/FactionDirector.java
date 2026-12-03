@@ -19,9 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -63,7 +60,6 @@ public final class FactionDirector {
     }
 
     public static final Map<FactionType, CouncilPlan> LAST_PLAN = new HashMap<>();
-    private static final Map<UUID, Long> MISSING_SINCE = new HashMap<>();
 
     private FactionDirector() {
     }
@@ -84,7 +80,7 @@ public final class FactionDirector {
             if (b.isSettlement()) {
                 settlement(level, data, b, t);
             } else {
-                lair(level, data, b, t);
+                LairRuntime.step(level, data, b, t); // the Hollow's lair (docs/design/lair_energy.md)
             }
         }
     }
@@ -1422,128 +1418,15 @@ public final class FactionDirector {
 
     // ------------------------------------------------------------------ Hollow lairs
 
-    private static void lair(ServerLevel level, CampaignData data, BaseState lair, long t) {
-        FactionState f = data.faction(FactionType.HOLLOW);
-        if (!f.alive) {
-            return;
-        }
-        List<Mob> mobs = new ArrayList<>();
-        for (UUID u : List.copyOf(lair.lairMobs)) {
-            Entity e = level.getEntity(u);
-            if (e instanceof Mob m && m.isAlive()) {
-                mobs.add(m);
-                MISSING_SINCE.remove(u);
-            } else if (e != null && atLair(lair, e.blockPosition())) {
-                lair.lairMobs.remove(u); // dead at the lair: seen there
-                data.setDirty();
-            } else {
-                // Entities load asynchronously after a restart: only forget a monster after a long absence,
-                // otherwise the lair would respawn monsters that still exist (duplication on reload).
-                long since = MISSING_SINCE.computeIfAbsent(u, k -> t);
-                if (t - since > 6000) {
-                    lair.lairMobs.remove(u);
-                    MISSING_SINCE.remove(u);
-                    data.setDirty();
-                }
-            }
-        }
-        int tracked = lair.lairMobs.size();
-        if (t - lair.lastLairGrowth >= 24000) {
-            lair.lastLairGrowth = t;
-            lair.lairCap = Math.min(FCConfig.LAIR_MAX_CAP.get(), lair.lairCap + 1);
-            data.setDirty();
-        }
-        if (tracked < lair.lairCap && (t / PERIOD) % 4 == 0) {
-            Mob m = BaseBuilder.spawnLairMob(level, data, lair);
-            if (m != null) {
-                mobs.add(m);
-            }
-        }
-        for (Mob m : mobs) {
-            ChunkLoading.updateTraveler(m, m.distanceToSqr(lair.center.getX(), m.getY(), lair.center.getZ()) > 28 * 28);
-        }
-        lairRaid(level, data, lair, mobs, t);
-    }
-
     /**
      * PROPOSED: a lair's own ground, where its monsters see one of theirs fall (the 28 blocks its monsters keep chunks
      * loaded within, ChunkLoading). Beyond it a death is the lair's only once the monster stays away.
      */
-    public static final int LAIR_GROUND = 28;
+    public static final int LAIR_GROUND = com.factionclash.logic.campaign.LairRules.GROUND;
 
     /** Within the lair's own ground ({@link #LAIR_GROUND}, horizontally). */
     public static boolean atLair(BaseState lair, BlockPos p) {
         double dx = p.getX() - lair.center.getX(), dz = p.getZ() - lair.center.getZ();
         return dx * dx + dz * dz <= LAIR_GROUND * LAIR_GROUND;
-    }
-
-    private static void lairRaid(ServerLevel level, CampaignData data, BaseState lair, List<Mob> mobs, long t) {
-        if (lair.lairRaidTarget >= 0) {
-            BaseState target = data.base(lair.lairRaidTarget);
-            List<Mob> raiders = mobs.stream().filter(m -> m.getPersistentData().getInt("factionclash_raid") == lair.lairRaidTarget + 1).toList();
-            boolean over = target == null || target.destroyed || raiders.isEmpty() || t - lair.lastLairRaid > 24000;
-            if (!over) {
-                BlockPos heart = target.point(BaseState.HEART);
-                int atHeart = 0;
-                for (Mob m : raiders) {
-                    if (m.blockPosition().closerThan(heart, 4.5)) {
-                        atHeart++;
-                    }
-                    if (m.getTarget() == null && m.blockPosition().closerThan(heart, 30)) {
-                        m.getNavigation().moveTo(heart.getX() + 0.5, heart.getY(), heart.getZ() + 0.5, 1.0);
-                    }
-                }
-                if (atHeart > 0) {
-                    lair.lairRaidProgress += PERIOD * atHeart;
-                    level.destroyBlockProgress(-lair.id - 1000, heart, Math.min(9, lair.lairRaidProgress * 10 / 3000));
-                    if (lair.lairRaidProgress >= 3000) {
-                        level.destroyBlockProgress(-lair.id - 1000, heart, -1);
-                        CampaignManager.destroyBase(level, target, FactionType.HOLLOW, "Hollow raiders");
-                        over = true;
-                    }
-                }
-            }
-            if (over) {
-                for (Mob m : raiders) {
-                    m.getPersistentData().remove("factionclash_raid");
-                    if (m instanceof PathfinderMob pm) {
-                        pm.restrictTo(lair.center, 10);
-                    }
-                }
-                lair.lairRaidTarget = -1;
-                lair.lairRaidProgress = 0;
-                data.setDirty();
-            }
-            return;
-        }
-        if (t - lair.lastLairRaid < FCConfig.LAIR_RAID_INTERVAL_TICKS.get() || mobs.size() < 4) {
-            return;
-        }
-        // The Hollow senses settlements within its territory (PROPOSED: 300 blocks): an explicit exception to "a faction
-        // knows only what its people saw" (docs/design/knowledge.md), its monsters never leave the lair to scout
-        BaseState target = null;
-        double best = 300 * 300;
-        for (BaseState b : data.bases.values()) {
-            if (b.isSettlement() && !b.destroyed && b.center.distSqr(lair.center) < best) {
-                best = b.center.distSqr(lair.center);
-                target = b;
-            }
-        }
-        if (target == null) {
-            return;
-        }
-        int n = Math.max(2, mobs.size() / 2);
-        for (int i = 0; i < n && i < mobs.size(); i++) {
-            Mob m = mobs.get(i);
-            m.getPersistentData().putInt("factionclash_raid", target.id + 1);
-            if (m instanceof PathfinderMob pm) {
-                pm.restrictTo(target.point(BaseState.HEART), 4);
-            }
-        }
-        lair.lairRaidTarget = target.id;
-        lair.lastLairRaid = t;
-        lair.lairRaidProgress = 0;
-        data.setDirty();
-        com.factionclash.FactionClash.LOGGER.info("Hollow lair {} raids {} with {} monsters", lair.id, target.faction.displayName, n);
     }
 }

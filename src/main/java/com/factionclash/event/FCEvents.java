@@ -137,7 +137,7 @@ public final class FCEvents {
         }
         if (event.getEntity().level() instanceof ServerLevel level && event.getEntity().getPersistentData().contains(BaseBuilder.LAIR_TAG)) {
             if (event.getEntity() instanceof Mob m && !event.isCanceled()) {
-                // a monster away from its lair held a ticking area (FactionDirector's lair); it gives it up at its death,
+                // a monster away from its lair held a ticking area (the lair's step, LairRuntime); it gives it up at its death,
                 // wherever and however it dies (on a raid, or with the Hollow at its fall), as a faction NPC does
                 com.factionclash.util.ChunkLoading.releaseTraveler(m);
             }
@@ -145,11 +145,16 @@ public final class FCEvents {
             BaseState lair = data.base(event.getEntity().getPersistentData().getInt(BaseBuilder.LAIR_TAG));
             // the Hollow follows the roll call too (knowledge review of 2026-11-19, equal treatment): a monster that falls
             // at its lair is missed at once; one that falls far off (on a raid) is missed only when it stays away
-            // (FactionDirector's lair keeps it for its absence first), so the lair does not replace it at once
+            // (the lair's step, LairRuntime, keeps it for its absence first), so the lair does not replace it at once
             if (lair != null && com.factionclash.campaign.FactionDirector.atLair(lair, event.getEntity().blockPosition())
                     && lair.lairMobs.remove(event.getEntity().getUUID())) {
                 data.setDirty();
             }
+        }
+        if (event.getEntity().level() instanceof ServerLevel level && !event.isCanceled()) {
+            // the Hollow's kill energy (docs/design/lair_energy.md 2.2): a person's death on a lair's ground feeds it at
+            // once; one its monster killed away is carried home by that monster
+            com.factionclash.campaign.LairEnergy.onDeath(level, event.getEntity(), event.getSource());
         }
     }
 

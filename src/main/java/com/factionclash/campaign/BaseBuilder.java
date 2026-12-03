@@ -385,8 +385,22 @@ public final class BaseBuilder {
         lair.lastLairGrowth = level.getGameTime();
         lair.lastLairRaid = level.getGameTime();
         ChunkLoading.forceBase(level, lair, true);
+        int zombies = 0, skeletons = 0;
         for (int i = 0; i < lair.lairCap; i++) {
-            spawnLairMob(level, data, lair);
+            if (LairEnergy.enabled()) {
+                // the starting monsters are free, as before; under the energy rules their kinds follow the lair's mix
+                // (zombie, skeleton, zombie, skeleton, zombie: lair_energy.md 3.3)
+                com.factionclash.logic.campaign.LairRules.Kind k = com.factionclash.logic.campaign.LairRules.nextKind(zombies, skeletons);
+                if (spawnLairMob(level, data, lair, LairRuntime.type(k), lair.point(BaseState.SPAWN)) != null) {
+                    if (k == com.factionclash.logic.campaign.LairRules.Kind.ZOMBIE) {
+                        zombies++;
+                    } else {
+                        skeletons++;
+                    }
+                }
+            } else {
+                spawnLairMob(level, data, lair);
+            }
         }
         data.faction(FactionType.HOLLOW);
         data.setDirty();
@@ -398,14 +412,26 @@ public final class BaseBuilder {
     /** A lair monster's leash: it stays within this many blocks of the lair's centre (a focused recon watches that ground). */
     public static final int LAIR_LEASH = 10;
 
-    /** Hollow monsters are ordinary vanilla mobs with their usual behaviour, tied to a lair. */
+    /**
+     * Hollow monsters are ordinary vanilla mobs with their usual behaviour, tied to a lair: a zombie (60%) or a skeleton
+     * at the hall's spawn point (the lairs of before, and {@code war.lairEnergy} false).
+     */
     public static Mob spawnLairMob(ServerLevel level, CampaignData data, BaseState lair) {
         EntityType<? extends Mob> type = level.random.nextFloat() < 0.6F ? EntityType.ZOMBIE : EntityType.SKELETON;
+        return spawnLairMob(level, data, lair, type, lair.point(BaseState.SPAWN));
+    }
+
+    /**
+     * A monster of {@code type} for the lair, standing at {@code at}: vanilla's own spawn ({@code finalizeSpawn(EVENT)}),
+     * a leather helmet that never drops when it came with none (so it does not burn by day), persistent, the lair's mark
+     * and its 10-block leash. It is the lair's only once it is in the level: a join that is refused (null) leaves the lair
+     * as it was, though {@code FCEvents.onJoin} may have adopted it first.
+     */
+    public static Mob spawnLairMob(ServerLevel level, CampaignData data, BaseState lair, EntityType<? extends Mob> type, BlockPos at) {
         Mob mob = type.create(level);
         if (mob == null) {
             return null;
         }
-        BlockPos at = lair.point(BaseState.SPAWN);
         mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360F, 0F);
         DifficultyInstance diff = level.getCurrentDifficultyAt(at);
         mob.finalizeSpawn(level, diff, MobSpawnType.EVENT, null);
@@ -419,7 +445,12 @@ public final class BaseBuilder {
         if (mob instanceof net.minecraft.world.entity.PathfinderMob pm) {
             pm.restrictTo(lair.center, LAIR_LEASH);
         }
-        level.addFreshEntity(mob);
+        if (!level.addFreshEntity(mob)) {
+            if (lair.lairMobs.remove(mob.getUUID())) {
+                data.setDirty();
+            }
+            return null;
+        }
         lair.lairMobs.add(mob.getUUID());
         data.setDirty();
         return mob;

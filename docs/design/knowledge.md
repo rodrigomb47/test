@@ -319,7 +319,8 @@ Found and left open (not fixed here, low severity):
   estimate; a raid brings home only the ruins it saw, and the next judgement waits for a fresh recon.)
 * **Losses are kept as a count and the last one's time**: (moot since 2026-11-26: losses are gone, recon.md 7.)
 * **Two more reads of the truth, not listed in sections 9 and 10**: a Hollow raid ends the moment its target is destroyed,
-  whoever razed it (`FactionDirector.lairRaid`, with the Hollow's 300-block sense); a raiding hero heading home reads its
+  whoever razed it (`LairRuntime.raid`, `FactionDirector.lairRaid` until lair_energy T2, with the Hollow's 300-block
+  sense); a raiding hero heading home reads its
   own base's fall from afar (`HeroRaid.home`), as an escaping hero's refuge does.
 * **"Never at 6" holds without a home hero**: the party still sizes off the garrison with its heroes by heads
   (`Intel.partySize(soldiers.size(), ...)`), the prior off the soldiers alone, so six soldiers and a hero at home send

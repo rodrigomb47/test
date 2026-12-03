@@ -167,6 +167,21 @@
 	# Default: 30000
 	# Range: 1200 ~ 480000
 	lairRaidIntervalTicks = 30000
+	#Hollow lairs gather energy (1 every 400 ticks by day, 3 at night, 10 for a person's death on a lair's
+	#ground or a kill its monster carries home) and pay it for new monsters (a zombie 12, a skeleton 16;
+	#docs/design/lair_energy.md). false: the lairs of before, for comparison runs (a lost monster is replaced
+	#for free, nothing gathered).
+	lairEnergy = true
+	#How far a Hollow lair senses settlements with no watch spire, in blocks (lair_energy.md 3.4; not read
+	#yet: lairs still sense settlements within 300 blocks until the spire is built).
+	# Default: 96
+	# Range: 32 ~ 512
+	lairDetectBase = 96
+	#The most a lair's watch spire lets it sense, in blocks (lair_energy.md 3.4; raise it with the map on
+	#far-apart starts; not read yet).
+	# Default: 256
+	# Range: 32 ~ 1024
+	lairDetectMax = 256
 	#How much a hero weighs in the war councils' odds, in percent of its war power (PROPOSED: 100;
 	#a level-10 epic leader is worth about five iron soldiers). 0 counts a hero as one soldier by heads, as before.
 	# Default: 100

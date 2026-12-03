@@ -30,6 +30,9 @@ public final class FCConfig {
     public static final ModConfigSpec.IntValue LAIR_BASE_CAP;
     public static final ModConfigSpec.IntValue LAIR_MAX_CAP;
     public static final ModConfigSpec.IntValue LAIR_RAID_INTERVAL_TICKS;
+    public static final ModConfigSpec.BooleanValue LAIR_ENERGY;
+    public static final ModConfigSpec.IntValue LAIR_DETECT_BASE;
+    public static final ModConfigSpec.IntValue LAIR_DETECT_MAX;
     public static final ModConfigSpec.BooleanValue KEEP_FACTION_AREAS_LOADED;
     public static final ModConfigSpec.BooleanValue AUTO_START;
     public static final ModConfigSpec.IntValue UNSTUCK_HORIZONTAL;
@@ -200,6 +203,17 @@ public final class FCConfig {
                 .defineInRange("lairMaxCap", 12, 0, 80);
         LAIR_RAID_INTERVAL_TICKS = b.comment("Minimum ticks between Hollow raids from one lair.")
                 .defineInRange("lairRaidIntervalTicks", 30000, 1200, 480000);
+        LAIR_ENERGY = b.comment("Hollow lairs gather energy (1 every 400 ticks by day, 3 at night, 10 for a person's death on a lair's",
+                        "ground or a kill its monster carries home) and pay it for new monsters (a zombie 12, a skeleton 16;",
+                        "docs/design/lair_energy.md). false: the lairs of before, for comparison runs (a lost monster is replaced",
+                        "for free, nothing gathered).")
+                .define("lairEnergy", true);
+        LAIR_DETECT_BASE = b.comment("How far a Hollow lair senses settlements with no watch spire, in blocks (lair_energy.md 3.4; not read",
+                        "yet: lairs still sense settlements within 300 blocks until the spire is built).")
+                .defineInRange("lairDetectBase", com.factionclash.logic.campaign.LairRules.DEFAULT_DETECT_BASE, 32, 512);
+        LAIR_DETECT_MAX = b.comment("The most a lair's watch spire lets it sense, in blocks (lair_energy.md 3.4; raise it with the map on",
+                        "far-apart starts; not read yet).")
+                .defineInRange("lairDetectMax", com.factionclash.logic.campaign.LairRules.DEFAULT_DETECT_MAX, 32, 1024);
         HERO_POWER_PERCENT = b.comment("How much a hero weighs in the war councils' odds, in percent of its war power (PROPOSED: 100;",
                         "a level-10 epic leader is worth about five iron soldiers). 0 counts a hero as one soldier by heads, as before.")
                 .defineInRange("heroPowerPercent", 100, 0, 200);

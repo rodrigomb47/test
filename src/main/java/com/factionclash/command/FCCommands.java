@@ -659,6 +659,7 @@ public final class FCCommands {
             o.addProperty("projects", b.projects.size());
             o.addProperty("lairMobs", b.lairMobs.size());
             o.addProperty("lairCap", b.lairCap);
+            o.addProperty("lairEnergy", b.lairEnergy); // the Hollow's energy (docs/design/lair_energy.md 4.5)
             BlockPos station = b.point(BaseState.STATION);
             o.addProperty("stationPresent", station != null && level.getBlockState(station).is(com.factionclash.registry.ModBlocks.REPORTING_STATION.get()));
             if (b.isSettlement()) {

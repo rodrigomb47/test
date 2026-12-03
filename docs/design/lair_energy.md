@@ -1,7 +1,8 @@
 # The Hollow's energy: lairs that gather, grow, breed and watch
 
 Design, 2026-11-25, with a critique the same day (section 11); the owner accepted the three defaults of section 10 on
-2026-11-26. Being built: T1 (the pure rules, no game change) on 2026-12-03, its notes in 9.1; tasks T1 to T9 (section 9;
+2026-11-26. Being built: T1 (the pure rules, no game change) and T2 (the energy in the game: gathering, kill energy,
+paid spawns) on 2026-12-03, their notes in 9.1; tasks T1 to T9 (section 9;
 cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own) build it. It answers the
 open question about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of
 2026-11-25 already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now
@@ -985,6 +986,94 @@ Where the code has moved since the design (the code is the truth; checked 2026-1
 - Today's sense is 3D `distSqr` with a strict `< 300 * 300` (`FactionDirector.lairRaid`), as section 1 says.
 - `BaseBuilder.spawnLairMob` adds the monster to `lairMobs` whatever `addFreshEntity` returns. 3.1 says a spawn is paid
   once `addFreshEntity` succeeds; T2's paid spawn should pay and record only then.
+
+**T2 (2026-12-03): the energy in the game.** Commit "Lair energy, task T2: the energy in the game". What it
+added:
+
+- **`campaign/LairRuntime`** (new): the lair's step, `step(level, data, lair, t)` (and a form with the `dayTime` passed
+  in, for tests), is the body of `FactionDirector.lair` and `lairRaid` moved out, in the same order, with the energy
+  added: the roll call (unchanged, with its `MISSING_SINCE`), the pulse on a spawn tick, the carried kills given home,
+  the daily cap (+1 a day up to `lairMaxCap`, kept until T4), a spawn on a spawn tick while under the cap (bought under
+  the energy rules, free with them off), the travellers' chunk tickets, and the raid (the 3D `< 300` sense and the party
+  of before, kept until T5). The director calls it on the same phase as before (`LairRuntime.due`: `(t + 17 id) % 100 == 0`);
+  the spawn tick is still `(t / 100) % 4 == 0` (`LairRules.onPulse`), so a lair's pulse and its spawn fall on one of
+  its steps in four. `FactionDirector.LAIR_GROUND` now reads `LairRules.GROUND`.
+- **`campaign/LairEnergy`** (new): `add` (held to 0..300), `pulse(data, lair, dayTime)` and `pulse(lair, dayTime)`,
+  `carryHome`, `onDeath` (called at the end of `FCEvents.onDeath`, when the event is not cancelled), `person` and the
+  monster's `factionclash_carried` tag.
+- **`BaseState.lairEnergy` and `lastThreatAt`**, saved under those keys; a save without them loads both as 0, so an old
+  lair starts with no energy and never threatened (`CampaignData.FORMAT` stays 5). Nothing sets or reads `lastThreatAt`
+  until T6.
+- **Config**: `war.lairEnergy` (true; read), `war.lairDetectBase` (96, 32 to 512) and `war.lairDetectMax` (256, 32 to
+  1024), registered and not read until T5; `docs/factionclash-common.toml` regenerated (only the three keys changed).
+- **Paid spawning** (`LairRuntime.buy`): nothing in peaceful; nothing without a free spawn cell (the hall's `SPAWN`
+  point, loaded, it and the cell above with no collision shape and no fluid, and no living thing in them); the kind by
+  `LairRules.nextKind` from the lair's living monsters; nothing the lair cannot pay for (it waits, and pays nothing);
+  paid once `addFreshEntity` has taken the monster, with 8 soul particles at its feet. A new lair's starting five are
+  still free and, under the energy rules, follow the mix (zombie, skeleton, zombie, skeleton, zombie).
+- **Kill energy**: a person (a faction NPC or hero that is not a display copy, or a player that is not a spectator)
+  dying on a standing lair's ground gives that lair 10 at once, whoever killed them; one killed elsewhere by a living
+  monster of a standing lair has that monster carry 10 home, given on the first step it is within 28 of the centre and
+  lost if it dies first. A generic kill gives nothing.
+- **The dump** has `lairEnergy` on each lair (beside `lairCap`); `sim.py`'s lair line prints `energy=` when the dump
+  has it (an older dump prints the line of before).
+- **Tests**: `GameTestBases.registerLair` and `LairGameTests` with 7.2's tests 1, 7, 11, 13 (its energy part) and 14,
+  each in its own batch (`lair_gather`, `lair_buy`, `lair_kill`, `lair_save`, `lair_off`). Suites: 1247 unit tests
+  (unchanged: T2 adds no pure rules) and 509 GameTests (504 before), all passing. The first full run had two failures:
+  `aminertakestheamethystclusteritstunneluncovers`, a known flake (a timeout), passed on two filtered reruns; and
+  `lairenergyoffistodayslair` failed in the test itself: another test's base record (id 990137), still registered when
+  its batch ran, stood within 300 blocks and became the raid's target. Its two raid checks now run the step with every
+  other settlement record set aside for that one call (`stepAlone`), and the second full run passed.
+
+Sabotages of 7.3 (T2's rows), each run on its own test, seen to fail and restored (the files compared with their
+backups afterwards): night gain the same as day (`LairRules.gain(false)` in the pulse) fails test 1 ("a pulse at night
+gave 1, not 3"); spawns without paying (the payment line removed) fail test 7 ("after 800 ticks: 5 monsters and 102
+energy (74 expected)"); a spawn onto a blocked spawn cell (the free-cell check removed) fails test 7 ("with a block at
+15, 2, 15 the lair has 4 monsters and 85 energy (101 expected)"); the kill energy given without the carrier reaching
+home (the ground check removed from `carryHome`) fails test 11 ("the kill was given while the carrier was away: the lair
+has 30, the monster carries 0").
+
+What differs from the text above, or settles a point it leaves open:
+
+- **`registerLair(h, relCentre, timeoutTicks)`** takes no faction (a lair is the Hollow's). It builds the hall with a
+  fixed random and fills every roof cell inside the walls, so the roof has no holes; it makes the Hollow standing for
+  the test (its state of before is put back at the cleanup) and, at the cleanup, discards the lair's monsters, releases
+  their chunk tickets and removes the record. It has no `testGround` and forces no chunks: T3 and T4 add what they need.
+- **Test 7** checks more than 7.2 lists: with 2 zombies, a skeleton, cap 5 and 100 energy, the real cadence over 800
+  ticks (the step run on the director's own phase, `due`, with the world's game time) gives 8 steps, 2 pulses, a
+  skeleton (16) and then a zombie (12) as the mix asks, and 100 + 2 - 28 = 74 energy; each way a spawn cell is not free
+  (a block on the point, a block above it, water, a monster standing there) and peaceful each spawn nothing and pay
+  nothing; with 5 energy nothing is bought; a full lair buys nothing; and the cap by days (6 a day on) lets one more be
+  bought. 7.2's "with a block on every spawn point" is the hall's one point until T4 adds the nests'.
+- **Test 11** covers arrows as well: a skeleton's arrow kill away is carried, a dying skeleton's arrow carries nothing,
+  and an NPC archer's shot feeds no lair. A player's death on the ground is checked by calling `LairEnergy.onDeath` with
+  a mock player (the call `FCEvents.onDeath` makes), not by killing the mock player.
+- **Test 13** is its energy part: `BaseState`'s save and load keep the energy, `lastThreatAt`, the cap and the monsters;
+  a lair saved without the two keys loads with 0 and 0 and keeps its monsters and cap; a monster's carried energy is
+  saved with the monster. Buildings, `complete`, barren quadrants and the plans come with T3 and T4.
+- **Test 14** checks free respawn on a spawn tick (nothing paid, no pulse), no kill energy and nothing carried or given
+  home, the cap +1 a day, and the 300 sense (a settlement at 290 is the raid's target with a party of 2, one at 310 is
+  not; the raid is ended at once). "No growth" and "only the hall's box is forced" are left to T3 and T4, which bring
+  growth and forcing. Any test that checks the raid's target must keep other tests' base records out of the sense (the
+  platforms stand about 29 blocks apart), as `LairGameTests.stepAlone` does.
+- **The killer** is the death's source entity (`DamageSource.getEntity`: the one who struck, or an arrow's shooter). It
+  must be alive: vanilla keeps a dying mob in the level for its death animation, and an arrow it shot before can land
+  then. Since the arrows round an NPC's arrow may be picked up and shot again; that shot is a new arrow of its new
+  shooter, so it is never a lair's kill unless a lair monster shot it, and a skeleton's arrows cannot be picked up. A
+  person who dies of a fall, lava or the void after a lair monster's blow has no source entity, so nothing is carried
+  for that death (on the ground it counts anyway). Deaths outside the overworld count for no lair, and nothing counts
+  once the Hollow has fallen.
+- **The kind** is chosen from the lair's living monsters in the level; the cap counts every tracked monster (`lairMobs`,
+  those away included), as before.
+- **With `war.lairEnergy` false** the lair is the one of before: a free monster of a random kind (60% zombies) on a
+  spawn tick, with no free-cell or peaceful check, a random starting five, no pulse, no kill energy and nothing given
+  home. One change holds in both modes: a monster that `addFreshEntity` refuses is no longer recorded in `lairMobs` (it
+  was, and counted towards the cap until the roll call missed it), as the last of T1's code notes asks.
+- **The dump's key** is `lairEnergy`, beside the dump's `lairCap`, not `energy` (4.5); `sim.py` prints `energy=`.
+
+Where the code has moved since the design (the code is the truth; checked 2026-12-03): nothing beyond T1's notes. The
+spawn tick T2 keeps is the old lair's own, and `FCEvents.onDeath` already gave the roll call a lair monster's death on
+the ground, which T2 leaves as it was.
 
 ## 10. Questions for the owner
 

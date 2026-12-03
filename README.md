@@ -486,7 +486,11 @@ Players respawn at their faction's nearest surviving base when they have no bed.
 * **War**: guards patrol, pick up loot and answer a base defence alarm; hostile vanilla mobs hunt NPCs; zombies
   and skeletons do half damage to NPCs; wounded civilians flee and call guards; NPCs jump back from priming
   creepers. Factions raid targets their scouts reported, keeping home defenders; raiders travel physically, break
-  the target's heart, loot its storage and carry it home. Hollow lairs grow and raid nearby settlements.
+  the target's heart, loot its storage and carry it home. Hollow lairs grow and raid nearby settlements. Each lair
+  gathers energy (a little every 20 seconds, three times as much at night, and more for each person who dies on its
+  ground or is killed by one of its monsters, which carries that kill home) and pays it for every new monster: a lair
+  that has lost its monsters cannot buy them back at once, and none appears on a blocked spawn point or in peaceful
+  (`war.lairEnergy`; false gives the free respawn of before).
 * **Levels**: completed work earns XP for the NPC that did it; every level grants one capped affix (e.g. faster
   digging, instant sapling regrowth); reloads never re-stack bonuses. Affixes for the newer systems: **Thrifty**
   (gear wears less), **Hardy** (hunger drains slower), **Duelist** (stronger critical hits, melee soldiers),
@@ -669,7 +673,13 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 504 GameTests on a real headless server, including **carrying arrows** (an archer
+* `./gradlew runGameTestServer` — 509 GameTests on a real headless server, including **the Hollow's energy** (a lair
+  gathers 1 a pulse by day and 3 at night up to 300; a person's death on its ground gives 10 once, a generic kill
+  nothing; its monster carries a kill made away home and gives it only there, a skeleton's arrow is its shooter's kill
+  and a dying shooter carries nothing; a monster is bought at its kind's cost within the cap, a skeleton then a zombie
+  over 800 ticks of the real cadence, none while the lair is too poor, its spawn cell is blocked or the world is
+  peaceful; the energy saved, an old save loading with none; `war.lairEnergy` false keeps the lair of before),
+  **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
   archer restocks at the storehouse, special arrows first and never a Healing one, keeps 48 across every kind when it

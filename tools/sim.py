@@ -120,7 +120,9 @@ def summary(d):
             if b.get("pen"):
                 print(f"      pen: {b['pen']}")
         else:
-            print(line + f" mobs={b['lairMobs']}/{b['lairCap']}")
+            # the Hollow's energy (docs/design/lair_energy.md 4.5); a dump from before it has none
+            energy = f" energy={b['lairEnergy']}" if "lairEnergy" in b else ""
+            print(line + f" mobs={b['lairMobs']}/{b['lairCap']}{energy}")
     for f in d["factions"]:
         if f.get("council"):
             print(f"  council {f['faction']:15s} {f['council']}")
