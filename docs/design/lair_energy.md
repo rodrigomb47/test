@@ -1618,16 +1618,18 @@ What differs from the text above, or settles a point it leaves open:
 - **A fallen lair in the dump** keeps its last decision and its counted monsters (a raider that died away stays in
   `lairMobs` until the lair misses it, and a fallen lair takes no more steps), and its range is that of its ruined
   spire; it senses nothing (`lairSensed` -1). Presentation only.
-- **The short run** (7.4's tools on real logs; T9 runs the campaign): a fresh world from `setup_server.sh` on the jar
-  of the tree, `war.lairRaidIntervalTicks` lowered to 6000 in that server's config only, `days.sh` to day 1.87 with
-  `rolltrack.py` every 8 s, one council raid on a lair by order (`fc admin raid tide_alliance 5`; lair 5 fell at day
-  1.12) and one `/kill` of a lair monster. Every `FC_LAIR` line came: decisions, 3 lair raids (2 ended `no_raiders`, 1
-  still out), 11 deaths (away by NPC 4, a swordsman's and a woodcutter's; away by none 1, burning; home by NPC 4, in the
-  council's raid; home by none 2, the `/kill` marked `generic` and one burning). Two scouts' lair reports in the saved
-  campaign carried the text ("The Hollow lair seen, a spire about 10 high"; "... a spire about 15 high, 1 nest"). No
-  raider was alive at a raid's end, so `warcheck.py`'s survivor branch was checked on a copy of the run's records with a
-  made-up raid (one survivor home by a later poll, one not seen home, one dead). The outputs (`lair.log`,
-  `lair.jsonl`, `warcheck.txt`, the `sim.py` summaries) are kept with the round's notes.
+- **The short run** (7.4's tools on real logs; T9 runs the campaign): a fresh world with `setup_server.sh`'s settings
+  (seed 20261107, RCON, view and simulation distance 6) in a copy of an earlier server install rather than a new one
+  (its libraries linked, `-Xmx6G` instead of 8G), the jar of the tree, `war.lairRaidIntervalTicks` lowered to 6000 in
+  that server's config only, `days.sh` to day 1.87 with `rolltrack.py` every 8 s, one council raid on a lair by order
+  (`fc admin raid tide_alliance 5`; lair 5 fell at about day 1.18, after its last decision at 1.17 and before the next
+  poll at 1.20) and one `/kill` of a lair monster. Every `FC_LAIR` line came: decisions, 3 lair raids (2 ended
+  `no_raiders`, 1 still out), 11 deaths (away by NPC 4, a swordsman's and a woodcutter's; away by none 1, burning;
+  home by NPC 4, in the council's raid; home by none 2, the `/kill` marked `generic` and one burning). Two scouts'
+  lair reports in the saved campaign carried the text ("The Hollow lair seen, a spire about 10 high"; "... a spire
+  about 15 high, 1 nest"). No raider was alive at a raid's end, so `warcheck.py`'s survivor branch was checked on a
+  copy of the run's records with a made-up raid (one survivor home by a later poll, one not seen home, one dead). The
+  outputs (`lair.log`, `lair.jsonl`, `warcheck.txt`, the `sim.py` summaries) are kept with the round's notes.
 - **Not in T7's row, left for the lead** (7.4 items 5 and 6, which T9 checks): no log line tells a lair block broken
   and what broke it, and no tool times a nest's new monster to the leash (the dump's monster places at each poll give
   only a rough look). `knowledge.md` 9 and `recon.md` 3.7 and 8 were checked: nothing they say is false after T7 (the
