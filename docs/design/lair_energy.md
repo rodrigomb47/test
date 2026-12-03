@@ -987,7 +987,7 @@ Where the code has moved since the design (the code is the truth; checked 2026-1
 - `BaseBuilder.spawnLairMob` adds the monster to `lairMobs` whatever `addFreshEntity` returns. 3.1 says a spawn is paid
   once `addFreshEntity` succeeds; T2's paid spawn should pay and record only then.
 
-**T2 (2026-12-03): the energy in the game.** Commit "Lair energy, task T2: the energy in the game". What it
+**T2 (2026-12-03): the energy in the game.** Commit 5e22e8b ("Lair energy, task T2: the energy in the game"). What it
 added:
 
 - **`campaign/LairRuntime`** (new): the lair's step, `step(level, data, lair, t)` (and a form with the `dayTime` passed
