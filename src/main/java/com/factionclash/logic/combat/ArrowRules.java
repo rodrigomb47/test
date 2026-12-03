@@ -296,13 +296,26 @@ public final class ArrowRules {
      * i-th pick carries, negative for a soldier that is not ranged (it gets 0).
      */
     public static int[] partyShares(int[] carried, int stored, int reserve, int raidQuiver) {
+        int[] quivers = new int[carried.length];
+        for (int i = 0; i < carried.length; i++) {
+            quivers[i] = carried[i] < 0 ? 0 : raidQuiver;
+        }
+        return partyShares(carried, quivers, stored, reserve);
+    }
+
+    /**
+     * {@link #partyShares(int[], int, int, int)} with each pick's own raid quiver ({@code raidQuivers[i]}: 64, the 1
+     * plain arrow of an Infinity bow, 0 or less for a soldier that is not ranged, which gets 0 whatever it carries),
+     * as each takes at its own stock stop (task T8).
+     */
+    public static int[] partyShares(int[] carried, int[] raidQuivers, int stored, int reserve) {
         int[] shares = new int[carried.length];
         int left = stored;
         for (int i = 0; i < carried.length; i++) {
-            if (carried[i] < 0) {
+            if (carried[i] < 0 || raidQuivers[i] <= 0) {
                 continue;
             }
-            shares[i] = take(carried[i], raidQuiver, left, reserve);
+            shares[i] = take(carried[i], raidQuivers[i], left, reserve);
             left -= shares[i];
         }
         return shares;
@@ -314,6 +327,15 @@ public final class ArrowRules {
     }
 
     /**
+     * As {@link #armedForParty(int, int)} for a pick whose raid quiver is {@code raidQuiver}: at least
+     * {@link #RESTOCK_AT}, or its whole quiver when that is smaller (an Infinity bow's 1 plain arrow is never short), as
+     * the below-16 rule reads it ({@link #restockNow}).
+     */
+    public static boolean armedForParty(int carried, int share, int raidQuiver) {
+        return carried + share >= Math.min(RESTOCK_AT, raidQuiver);
+    }
+
+    /**
      * A ranged pick's weapon tier for its party's power (6.2), on {@code ToolKind.tierOf}'s scale (-1 nothing, 0 wood or
      * gold, 1 stone or a bow, 2 iron, 3 diamond, 4 netherite), so {@code FactionDirector.power} reads it in place of the
      * held weapon's: its bow ({@code bowTier}) when armed ({@link #armedForParty}), else its sidearm ({@code sidearmTier},
@@ -321,5 +343,10 @@ public final class ArrowRules {
      */
     public static int effectiveTier(int carried, int share, int bowTier, int sidearmTier) {
         return bowTier >= 0 && armedForParty(carried, share) ? bowTier : sidearmTier;
+    }
+
+    /** {@link #effectiveTier(int, int, int, int)} for a pick whose raid quiver is {@code raidQuiver} ({@link #armedForParty(int, int, int)}). */
+    public static int effectiveTier(int carried, int share, int raidQuiver, int bowTier, int sidearmTier) {
+        return bowTier >= 0 && armedForParty(carried, share, raidQuiver) ? bowTier : sidearmTier;
     }
 }

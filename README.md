@@ -187,7 +187,10 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   wait on, then the one that needs the fewest of its soldiers, then the nearest. The raid party is every soldier
   beyond a third of the garrison (at least `raidPartySize`), and it goes when it is at least two thirds of that plan,
   weighed by arms and armour (a soldier in diamond with a diamond sword counts almost three times one in leather with a
-  stone sword): so a party goes against as many soldiers counted as it sends, in the same gear. Enemy soldiers seen
+  stone sword): so a party goes against as many soldiers counted as it sends, in the same gear. Its own archers count
+  by the weapon they would fight with: one that would march with fewer than 16 arrows (what it carries plus its share
+  of the storehouse above the 64 kept at home, handed out in pick order so no two count the same arrows) counts its
+  sidearm, or its fists, and is picked after the others; an enemy's scout still sees the bow in its hand. Enemy soldiers seen
   falling at our walls lower nothing; they send a scout to the striker's base once the fight is over, and a **counter-
   attack** may go sooner, at 3 to 2 on what that scout counted (only after the faction's first raid: before it the first
   war's gate ends the interval too, and the scout is sent half a day before it like any other). Lairs are watched from
@@ -393,7 +396,9 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   netherite weapons, armour and pickaxes and bows in the storehouse (soldiers' gear first); everyone then prefers
   enchanted gear of the same material. Silk Touch tools are kept aside (ore would come out as ore blocks).
 * **Recruitment** replaces missing workers and grows the garrison (40% archers by default) up to the number of
-  beds; it charges food by normal hunger value plus exactly one equipment payment route. A fisherman is hired only
+  beds; it charges food by normal hunger value plus exactly one equipment payment route. An archer or crossbowman is
+  hired only while the storehouse holds a quiver after the recruit's arrow (49 arrows an archer would shoot; those its
+  members carry do not count); otherwise the base hires a melee soldier. A fisherman is hired only
   where the base has found fishing water or has not looked yet (or last looked two days ago), no miner is hired for
   an open mine or a surveyed cave while one of the base's miners is free to take it up, and a role found barren is
   not hired again for two days.

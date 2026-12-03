@@ -251,7 +251,9 @@ public final class FactionDirector {
             // every third ranged soldier carries a crossbow when one can be paid for, every third melee one an axe
             boolean crossbowAvailable = FactionStorage.count(level, b, s -> s.is(Items.CROSSBOW)) > 0
                     || (FactionStorage.count(level, b, s -> s.is(Items.IRON_INGOT)) >= 2 && FactionStorage.count(level, b, s -> s.is(Items.STRING)) >= 2);
-            if (ar < Math.round(FCConfig.RANGED_SHARE.get() * (soldiers + 1)) && (bowAvailable || crossbowAvailable)) {
+            // and only when the storehouse holds a quiver after the recruit's bill (arrows.md 6.3, task T8: 49 by default)
+            if (ar < Math.round(FCConfig.RANGED_SHARE.get() * (soldiers + 1)) && (bowAvailable || crossbowAvailable)
+                    && com.factionclash.logic.combat.ArrowRules.rangedHireOk(Logistics.storedArrows(level, b), FCConfig.QUIVER_ARROWS.get())) {
                 boolean crossbow = crossbowAvailable && (living(f, b, NpcRole.CROSSBOWMAN) + 1) * 3 <= ar + 1 || !bowAvailable;
                 out.add(new Need(crossbow ? NpcRole.CROSSBOWMAN : NpcRole.ARCHER, "ranged support"));
             } else {
@@ -902,10 +904,11 @@ public final class FactionDirector {
             f.sightings.prune(t, revive);
         }
         List<Sightings.Base> settlements = reportedSettlements(data, f);
-        // the party it would send (the best soldiers first), judged against every target's plan below
-        List<FactionNpc> picks = new ArrayList<>(draftable);
-        picks.sort(Comparator.comparingInt((FactionNpc n) -> n.npcLevel()).thenComparingDouble(n -> n.getArmorValue()).reversed());
-        double partySoldiers = picks.subList(0, party).stream().mapToDouble(FactionDirector::power).sum();
+        // the party it would send (the best soldiers first, archers short of 16 arrows last), judged against every target's
+        // plan below, each soldier counted with the weapon it would fight with (arrows.md 6.2, task T8)
+        Party drafted = party(level, home, draftable);
+        List<FactionNpc> picks = drafted.picks();
+        double partySoldiers = drafted.power(party);
         double partyHeroes = 0; // heroes go only by their own rules (leaders, behaviour.raids), which come with L4
         double partyPower = com.factionclash.logic.hero.HeroRules.countedPower(partySoldiers, partyHeroes);
         BaseState waitingOn = null;
@@ -1149,7 +1152,7 @@ public final class FactionDirector {
         }
         BlockPos min = home.point(BaseState.MIN), max = home.point(BaseState.MAX);
         AABB area = new AABB(min.getX(), min.getY() - 40, min.getZ(), max.getX() + 1, max.getY() + 40, max.getZ() + 1);
-        List<FactionNpc> picks = new ArrayList<>(level.getEntitiesOfClass(FactionNpc.class, area, n -> n.isAlive()
+        List<FactionNpc> picks = List.copyOf(level.getEntitiesOfClass(FactionNpc.class, area, n -> n.isAlive()
                 && n.getFaction() == f.type && n.getRole().combatant && n.baseId() == home.id && !n.isDisplayOnly()
                 && !(n instanceof com.factionclash.hero.HeroEntity)));
         int keep = Math.max(FCConfig.HOME_DEFENDERS.get(), (picks.size() + 2) / 3);
@@ -1157,7 +1160,8 @@ public final class FactionDirector {
         if (party <= 0) {
             return f.type.displayName + " has no soldier at home to send";
         }
-        picks.sort(Comparator.comparingInt((FactionNpc n) -> n.npcLevel()).thenComparingDouble(n -> n.getArmorValue()).reversed());
+        Party drafted = party(level, home, picks); // picked as the council picks (arrows.md 6.2, task T8)
+        picks = drafted.picks();
         // the faction's own view of the target: its usable recon if it has one (planned as at the interval, recon.md 5.5),
         // else "no scout's report" (recon.md 7, task R5); never the target's records
         Report known = null;
@@ -1176,7 +1180,7 @@ public final class FactionDirector {
         String against = plan == null ? null : Reserve.defenceText(plan, lair, target.faction.displayName, heroNames(plan));
         if (plan != null) {
             LAST_PLAN.put(f.type, new CouncilPlan(now, target.id, target.faction, lair, false, plan, party,
-                    picks.subList(0, party).stream().mapToDouble(FactionDirector::power).sum(), 0, "BY_ORDER", against, true));
+                    drafted.power(party), 0, "BY_ORDER", against, true));
         } else {
             LAST_PLAN.remove(f.type); // an operator's raid with no scout's report of it: no plan
         }
@@ -1226,11 +1230,86 @@ public final class FactionDirector {
 
     /**
      * One soldier's fighting power (PROPOSED): 1, plus up to 1 for armour (20 points = full diamond) and up to 1 for
-     * the weapon's material (diamond 0.75, netherite 1).
+     * the weapon's material (diamond 0.75, netherite 1). What anyone sees of it (the armour worn, the weapon held): an
+     * enemy's scout ({@code BaseWatch}), the sightings and the garrison's {@code soldierPower} read it, never its arrows.
      */
     static double power(FactionNpc n) {
-        int tier = com.factionclash.npc.ToolKind.tierOf(n.getMainHandItem());
-        return 1.0 + Math.min(20, n.getArmorValue()) / 20.0 + Math.max(0, tier) / 4.0;
+        return power(n.getArmorValue(), com.factionclash.npc.ToolKind.tierOf(n.getMainHandItem()));
+    }
+
+    /** {@link #power(FactionNpc)} from the armour points and the weapon's tier (-1, nothing, counts as 0: fists). */
+    private static double power(int armour, int tier) {
+        return 1.0 + Math.min(20, armour) / 20.0 + Math.max(0, tier) / 4.0;
+    }
+
+    /**
+     * One of its own drafted soldiers as its council counts it (arrows.md 6.2, task T8): a ranged soldier with a quiver
+     * counts its bow or crossbow when the arrows it carries plus {@code share} (what it would take at its stock stop,
+     * {@link #party}) reach 16 (its whole raid quiver, when that is smaller: an Infinity bow's 1 plain arrow), else its
+     * best sidearm, and with neither its fists. Any other soldier counts as {@link #power(FactionNpc)}. Only for its own
+     * soldiers at home and its own storehouse: no other reader (scouts, sightings, {@code soldierPower}) uses it.
+     */
+    public static double partyPower(FactionNpc n, int share) {
+        int raidQuiver = com.factionclash.work.GuardJob.quiverTarget(n, true);
+        if (raidQuiver <= 0) {
+            return power(n);
+        }
+        int tier = com.factionclash.logic.combat.ArrowRules.effectiveTier(com.factionclash.work.GuardJob.carriedArrows(n), share,
+                raidQuiver, com.factionclash.npc.Quiver.rangedWeaponTier(n), com.factionclash.npc.Quiver.sidearmTier(n));
+        return power(n.getArmorValue(), tier);
+    }
+
+    /**
+     * A raid party in its council's pick order (arrows.md 6.2, task T8): {@code picks} every draftable soldier, the best
+     * first, and {@code shares[i]} the arrows the i-th would take at its stock stop from the storehouse's arrows above
+     * {@code war.arrowReserve}, handed out in that order ({@code ArrowRules.partyShares}), so two archers never count the
+     * same arrows.
+     */
+    public record Party(List<FactionNpc> picks, int[] shares) {
+        /** The first {@code n} picks' power as their council counts it ({@link #partyPower}). */
+        public double power(int n) {
+            double sum = 0;
+            for (int i = 0; i < n && i < picks.size(); i++) {
+                sum += partyPower(picks.get(i), shares[i]);
+            }
+            return sum;
+        }
+    }
+
+    /**
+     * The council's pick of {@code draftable} (its own soldiers at {@code home}): the best first by level, then armour;
+     * then every ranged soldier that would march short of 16 arrows, its carried arrows plus its share, moves to the end
+     * in the same order (a stable move: the others keep their order and only gain arrows by it, so none of them falls
+     * short), and the shares are handed out again in the new order.
+     */
+    public static Party party(ServerLevel level, BaseState home, List<FactionNpc> draftable) {
+        List<FactionNpc> best = new ArrayList<>(draftable);
+        best.sort(Comparator.comparingInt((FactionNpc n) -> n.npcLevel()).thenComparingDouble(n -> n.getArmorValue()).reversed());
+        int stored = Logistics.storedArrows(level, home);
+        int reserve = FCConfig.ARROW_RESERVE.get();
+        int[] shares = shares(best, stored, reserve);
+        List<FactionNpc> picks = new ArrayList<>(best.size());
+        List<FactionNpc> dry = new ArrayList<>();
+        for (int i = 0; i < best.size(); i++) {
+            FactionNpc n = best.get(i);
+            int raidQuiver = com.factionclash.work.GuardJob.quiverTarget(n, true);
+            boolean shortOfArrows = raidQuiver > 0 && !com.factionclash.logic.combat.ArrowRules.armedForParty(
+                    com.factionclash.work.GuardJob.carriedArrows(n), shares[i], raidQuiver);
+            (shortOfArrows ? dry : picks).add(n);
+        }
+        picks.addAll(dry);
+        return new Party(picks, shares(picks, stored, reserve));
+    }
+
+    /** Each pick's share of the stock above the reserve, in this order ({@code ArrowRules.partyShares}; none for a soldier with no quiver). */
+    private static int[] shares(List<FactionNpc> picks, int stored, int reserve) {
+        int[] carried = new int[picks.size()];
+        int[] quivers = new int[picks.size()];
+        for (int i = 0; i < picks.size(); i++) {
+            quivers[i] = com.factionclash.work.GuardJob.quiverTarget(picks.get(i), true);
+            carried[i] = quivers[i] > 0 ? com.factionclash.work.GuardJob.carriedArrows(picks.get(i)) : -1;
+        }
+        return com.factionclash.logic.combat.ArrowRules.partyShares(carried, quivers, stored, reserve);
     }
 
     /**

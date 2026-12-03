@@ -2,8 +2,8 @@
 
 Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
 the starting stock and the base's arrows, T3, carry and restock, T4, consumption (each shot uses its arrow up), and
-T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, and T7, out of arrows, built 2026-12-03
-(section 11.1); T8-T13 not built.**
+T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, T7, out of arrows, and T8, the council's own
+party and the ranged hire, built 2026-12-03 (section 11.1); T9-T13 not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -1239,6 +1239,67 @@ differences (the code is the truth):
   the stand), the 600-tick give-up and the 200-tick retry, an axe as a sidearm in a fight, and a reload mid-run (the
   run is not saved; the sidearm and the bow are items in its hand and backpack, which are). The live check (T13)
   watches the runs and the sidearms in a campaign.
+- No config key (no toml change), and no reflection outside the tests.
+
+**T8 (2026-12-03): the council's own party and the ranged hire.** The war council counts its own drafted soldiers by
+the weapon each would fight with and picks archers short of arrows last; the director hires a ranged soldier only with
+a quiver in store. Built as 6.2 and 6.3 say, with these details and differences (the code is the truth):
+
+- `FactionDirector.partyPower(n, share)` (public): a soldier that keeps a quiver (`GuardJob.keepsQuiver`: ranged, no
+  hero's kit arrow) counts `ArrowRules.effectiveTier` in place of its held weapon's tier, on `power()`'s formula (1 +
+  armour/20 + tier/4, the tier at least 0); any other soldier counts `power(n)`. Its bow's tier is the one in its hand
+  or waiting in its backpack (`Quiver.rangedWeaponTier`, -1 with none), its sidearm's the best of its hand and
+  backpack (`Quiver.sidearmTier`).
+- Difference: "carried" and the raid quiver come from one definition shared with the archer's own job:
+  `GuardJob.carriedArrows(n)` and `GuardJob.quiverTarget(n, true)` (now public static; the job's instance methods call
+  them). So an Infinity bow's raid quiver is its 1 plain arrow, and it counts as armed with that one arrow: 6.2's "at
+  least 16" is read as at least min(16, its raid quiver), as the below-16 rule reads it (`restockNow`). New pure
+  overloads: `ArrowRules.partyShares(carried, raidQuivers, stored, reserve)` (each pick up to its own raid quiver; 0 or
+  less, not ranged), `armedForParty(carried, share, raidQuiver)` and `effectiveTier(carried, share, raidQuiver, bowTier,
+  sidearmTier)`; the T1 forms delegate to or stand beside them (unit test `eachPickTakesUpToItsOwnRaidQuiver`).
+- The pick: `FactionDirector.party(level, home, draftable)` returns a `Party(picks, shares)`. It sorts as before (level,
+  then armour, the best first), hands the storehouse's arrows (`Logistics.storedArrows`, those an archer would shoot)
+  above `war.arrowReserve` out in that order, moves every ranged pick short of 16 (its carried plus its share) to the
+  end in the same order, and hands the shares out again in the new order (the others keep their order and only gain
+  arrows by the move, so none of them falls short). `Party.power(n)` sums the first n picks' `partyPower`. Both the
+  council (`raids`: the party's sum, which also feeds `Reserve.judge`, `Reserve.needed` and the heroes-out verdict, and
+  the soldiers sent to `launch`) and the operator's raid (`forceRaid`: its picks and its plan's party power) go
+  through it. `power()` is unchanged in what it returns; `soldierPower`, `BaseWatch.look` and the sightings still call it.
+- The ranged hire: `needs()`'s "ranged support" branch also needs `ArrowRules.rangedHireOk(Logistics.storedArrows(level,
+  b), war.quiverArrows)`, so 49 arrows an archer would shoot in the storehouse; the arrows its members carry are not
+  counted. Otherwise the branch falls to "garrison growth", as before.
+- Gap between 6.2 and T7 (not changed; for the owner and T13): 6.2 counts a dry archer with no sidearm at its fists
+  (1 + armour/20), but T7's spent rule sends a drafted ranged soldier with no arrow and no sidearm home from its march
+  (`raidTravel`; it leaves before it marches when its stock stop gave it none). Such a soldier is counted in the party's
+  power yet never reaches the fight. It is picked last, so it is drafted only when the party is larger than the soldiers
+  armed or with a sidearm; at most one soldier's power (about 1) is counted that never arrives.
+- Test infrastructure (an addition): `GameTestBases.purgeLeftovers` now also removes the roster entries that earlier
+  runs left with test-base ids (1449 in the GameTest world at the first run). Ids restart at 990100 every run, so those
+  entries were counted as members of the new base with the same id: the director's census for
+  `noRangedHireWithoutAQuiver` saw 27 soldiers there and wanted none.
+- Tests (in `ArrowGameTests`): `aDryArcherCountsItsSidearm` (batch `arrows_party`, on the knowledge tests' council base,
+  members with no AI): `power()` of four archers (no arrows with an iron sword in the backpack, none with nothing, 15
+  arrows, 16 arrows) is their bow's 1.25; `partyPower` is 1.5, 1.0, 1.0 (1.25 with a share of 1) and 1.25, and a
+  swordsman's equals its `power()`. With the reserve plus 20 arrows stored, the iron-sword archer (level 6), a swordsman
+  (level 1) and the bare archer (level 5) are picked iron, swordsman, bare with shares 20, 0, 0 and power 1.25 + 1.25 +
+  1.0. With none stored, all six are picked 16-arrow archer, the two swordsmen, then the three dry archers in level
+  order. Then, the 16 arrows taken, against an empty yard (a focused recon counting none) the council sends the two
+  swordsmen and the iron-sword archer, not its three best (dry) archers, with a plan's party power of 1.25 + 1.25 + 1.5;
+  the operator's raid sends the same three with the same power (it goes from the faction's first standing
+  settlement, so the test sets aside, for that call, any settlement of its side an earlier test of the run left
+  standing: the first full run had one). `noRangedHireWithoutAQuiver` (batch `arrows_hire`): two
+  swordsmen and an archer at home, 8 beds, bread, a bow: 48 stored gives "garrison growth" and 49 "ranged support"; 48
+  stored with 48 in the archer's backpack at home, "garrison growth"; 49 Healing arrows stored, "garrison growth".
+- Sabotaged, each failing its test: the sidearm ignored (counted 1.0, not 1.5); the shares not taken from the stock
+  (the second archer got 20 too); the reserve ignored (the first took 64, the second 20); the dry archers not moved
+  last; the council summing `power()` (3.75, not 4.0); the operator's raid with the old sort (it sent the dry
+  archers); the operator's raid summing `power()`; `power()` reading the arrows (the bow read as the sidearm); the
+  hire check removed (48 gave "ranged support"); the hire reading the arrows carried at home too; the hire counting
+  Healing arrows; and in the unit test, the raid quiver ignored by `armedForParty` (an Infinity bow's one arrow read as
+  short). 9.3 lists no row for T8 (its "two archers counted on the same stock" is T1's unit test, which still passes).
+- Not covered by a GameTest: a crossbowman (the same code), an Infinity archer in a party (the unit test covers the
+  rule), a hero (never drafted; one with a kit arrow counts `power()`), and armour (every soldier in the tests wears
+  none). The live check (T13) compares the councils' parties with what marches.
 - No config key (no toml change), and no reflection outside the tests.
 
 ## 12. Critique (2026-11-25)

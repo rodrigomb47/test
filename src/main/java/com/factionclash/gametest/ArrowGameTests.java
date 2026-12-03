@@ -2056,4 +2056,209 @@ public final class ArrowGameTests {
             throw e;
         }
     }
+
+    // ---------------------------------------------------------------- the council's own party and the ranged hire (task T8)
+
+    /** A member of the council test's base with no AI, of {@code level}, holding {@code weapon}. */
+    private static FactionNpc soldier(GameTestBases.Handle t, int x, int z, NpcRole role, int level, net.minecraft.world.item.Item weapon) {
+        FactionNpc n = KnowledgeGameTests.member(t, x, z, role);
+        n.restoreProgress(level, 0, java.util.Map.of());
+        n.equip(new ItemStack(weapon));
+        return n;
+    }
+
+    private static boolean near(double a, double b) {
+        return Math.abs(a - b) < 1e-9;
+    }
+
+    private static String names(java.util.List<FactionNpc> picks, java.util.Map<FactionNpc, String> name) {
+        return picks.stream().map(n -> name.getOrDefault(n, "?")).toList().toString();
+    }
+
+    /**
+     * {@code aDryArcherCountsItsSidearm} (arrows.md 6.2, 9.2, task T8): in its own council's party an archer whose arrows
+     * carried plus its share of the storehouse's stock above the reserve are short of 16 counts its sidearm's tier (an
+     * iron sword: 1.5), and with none its fists (1.0); with 16 it counts its bow (1.25). What anyone sees of it,
+     * {@code power()} (an enemy's scout, the sightings, the garrison's {@code soldierPower}), is unchanged: its bow. The
+     * stock is handed out in pick order, so the second archer does not count the arrows the first takes, and the reserve
+     * is never handed out. Archers short of 16 go after the others (the order within each kept). The war council's party
+     * and an operator's raid both pick that way and count that power: against an empty yard the council sends its two
+     * swordsmen and its best dry archer, not its three best archers, and its plan's power is theirs by this count.
+     */
+    @GameTest(template = "platform", timeoutTicks = 60, batch = "arrows_party")
+    public static void aDryArcherCountsItsSidearm(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = KnowledgeGameTests.base(h, 60);
+        FactionState f = t.data.faction(KnowledgeGameTests.SIDE);
+        KnowledgeGameTests.keepRaidState(t, f);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            int reserve = FCConfig.ARROW_RESERVE.get();
+            int[][] at = KnowledgeGameTests.GARRISON;
+            FactionNpc s1 = soldier(t, at[0][0], at[0][1], NpcRole.SWORDSMAN, 1, Items.STONE_SWORD);
+            FactionNpc s2 = soldier(t, at[1][0], at[1][1], NpcRole.SWORDSMAN, 1, Items.STONE_SWORD);
+            FactionNpc iron = soldier(t, at[2][0], at[2][1], NpcRole.ARCHER, 6, Items.BOW);
+            FactionNpc bare = soldier(t, at[3][0], at[3][1], NpcRole.ARCHER, 5, Items.BOW);
+            FactionNpc fifteen = soldier(t, at[4][0], at[4][1], NpcRole.ARCHER, 4, Items.BOW);
+            FactionNpc sixteen = soldier(t, at[5][0], at[5][1], NpcRole.ARCHER, 3, Items.BOW);
+            com.factionclash.work.Crafting.addAll(iron.inventory(), new ItemStack(Items.IRON_SWORD));
+            iron.inventory().setChanged();
+            GameTestBases.quiver(fifteen, 15);
+            GameTestBases.quiver(sixteen, 16);
+            java.util.Map<FactionNpc, String> name = java.util.Map.of(s1, "s1", s2, "s2", iron, "iron", bare, "bare",
+                    fifteen, "fifteen", sixteen, "sixteen");
+
+            // what anyone sees is unchanged: the bow in its hand, whatever its arrows
+            for (FactionNpc a : new FactionNpc[]{iron, bare, fifteen, sixteen}) {
+                t.assertTrue(near(KnowledgeGameTests.power(a), 1.25), name.get(a) + "'s power() reads " + KnowledgeGameTests.power(a)
+                        + ", not its bow's 1.25 (it must not read its arrows or its sidearm)");
+            }
+            // in its own party, with nothing from the storehouse
+            t.assertTrue(near(com.factionclash.campaign.FactionDirector.partyPower(iron, 0), 1.5),
+                    "a dry archer with an iron sword counts " + com.factionclash.campaign.FactionDirector.partyPower(iron, 0) + ", not 1.5");
+            t.assertTrue(near(com.factionclash.campaign.FactionDirector.partyPower(bare, 0), 1.0),
+                    "a dry archer with no sidearm counts " + com.factionclash.campaign.FactionDirector.partyPower(bare, 0) + ", not its fists' 1.0");
+            t.assertTrue(near(com.factionclash.campaign.FactionDirector.partyPower(fifteen, 0), 1.0)
+                            && near(com.factionclash.campaign.FactionDirector.partyPower(fifteen, 1), 1.25),
+                    "15 arrows count as dry, 15 and a share of 1 as its bow: " + com.factionclash.campaign.FactionDirector.partyPower(fifteen, 0)
+                            + " / " + com.factionclash.campaign.FactionDirector.partyPower(fifteen, 1));
+            t.assertTrue(near(com.factionclash.campaign.FactionDirector.partyPower(sixteen, 0), 1.25),
+                    "16 arrows carried count as its bow: " + com.factionclash.campaign.FactionDirector.partyPower(sixteen, 0));
+            t.assertTrue(near(com.factionclash.campaign.FactionDirector.partyPower(s1, 0), KnowledgeGameTests.power(s1)),
+                    "a swordsman's party power is its power()");
+
+            // the stock above the reserve, handed out in pick order: 20 to the first archer, none to the second
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 64));
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, reserve + 20 - 64));
+            t.assertTrue(Logistics.storedArrows(level, b) == reserve + 20, "precondition: the storehouse holds " + Logistics.storedArrows(level, b));
+            var p = com.factionclash.campaign.FactionDirector.party(level, b, java.util.List.of(bare, s1, iron));
+            t.assertTrue(p.picks().equals(java.util.List.of(iron, s1, bare)) && java.util.Arrays.equals(p.shares(), new int[]{20, 0, 0}),
+                    "the first archer takes the 20 above the reserve and counts its bow, the second gets none and goes last: "
+                            + names(p.picks(), name) + " " + java.util.Arrays.toString(p.shares()));
+            t.assertTrue(near(p.power(3), 1.25 + KnowledgeGameTests.power(s1) + 1.0), "the party's power: " + p.power(3));
+
+            // with no stock: every archer short of 16 after the others, each group in its order (level, then armour)
+            clearChests(level, b);
+            p = com.factionclash.campaign.FactionDirector.party(level, b, java.util.List.of(iron, bare, fifteen, sixteen, s1, s2));
+            t.assertTrue(p.picks().equals(java.util.List.of(sixteen, s1, s2, iron, bare, fifteen)),
+                    "the pick order: " + names(p.picks(), name));
+
+            // the war council and an operator's raid: sixteen's arrows gone, four dry archers above two swordsmen
+            sixteen.inventory().clearContent();
+            sixteen.inventory().setChanged();
+            long now = level.getGameTime();
+            int interval = FCConfig.RAID_INTERVAL_TICKS.get();
+            t.data.startedAt = now - interval - 1;
+            f.lastRaidAt = now - interval - 1;
+            BaseState enemy = KnowledgeGameTests.enemyBase(t, KnowledgeGameTests.ENEMY, b.center.offset(0, 0, 200));
+            KnowledgeGameTests.deliverRecon(t, f, enemy, KnowledgeGameTests.counted(0, 0, now, java.util.Map.of()), now);
+            double expected = KnowledgeGameTests.power(s1) + KnowledgeGameTests.power(s2) + 1.5;
+            java.util.Set<java.util.UUID> party = java.util.Set.of(s1.getUUID(), s2.getUUID(), iron.getUUID());
+            KnowledgeGameTests.raids(t, f, now + 1);
+            var plan = com.factionclash.campaign.FactionDirector.LAST_PLAN.get(f.type);
+            t.assertTrue(f.raidTarget == enemy.id && new java.util.HashSet<>(f.raiders).equals(party),
+                    "the council should send the swordsmen and the dry archer with a sword (target " + f.raidTarget + ", raiders "
+                            + f.raiders.stream().map(u -> u.equals(s1.getUUID()) ? "s1" : u.equals(s2.getUUID()) ? "s2"
+                            : u.equals(iron.getUUID()) ? "iron" : u.equals(bare.getUUID()) ? "bare" : u.equals(fifteen.getUUID()) ? "fifteen"
+                            : "sixteen").toList() + "): " + com.factionclash.campaign.FactionDirector.LAST_COUNCIL.get(f.type));
+            t.assertTrue(plan != null && !plan.byOrder() && near(plan.partyPower(), expected),
+                    "the council's party power: " + (plan == null ? null : plan.partyPower()) + ", not " + expected);
+            f.raidTarget = -1;
+            f.raiders.clear();
+            f.lastParty.clear();
+            // the operator's raid goes from the faction's first standing settlement: a test base of this side that an
+            // earlier test of the run left standing (one that ended without its cleanup) is set aside for the call
+            java.util.Map<Integer, BaseState> others = new java.util.LinkedHashMap<>();
+            t.data.bases.values().stream().filter(o -> o != b && o.faction == f.type && !o.destroyed && o.isSettlement())
+                    .forEach(o -> others.put(o.id, o));
+            String done;
+            if (!others.isEmpty()) {
+                FactionClash.LOGGER.info("GAMETEST aDryArcherCountsItsSidearm: {} settlements left standing set aside: {}", f.type.displayName,
+                        others.keySet());
+            }
+            try {
+                others.keySet().forEach(t.data.bases::remove);
+                done = com.factionclash.campaign.FactionDirector.forceRaid(level, t.data, f, enemy);
+            } finally {
+                t.data.bases.putAll(others);
+            }
+            plan = com.factionclash.campaign.FactionDirector.LAST_PLAN.get(f.type);
+            t.assertTrue(f.raidTarget == enemy.id && new java.util.HashSet<>(f.raiders).equals(party),
+                    "the operator's raid should pick as the council does: " + done + " (set aside: " + others.keySet() + ")");
+            t.assertTrue(plan != null && plan.byOrder() && near(plan.partyPower(), expected),
+                    "the operator's raid's party power: " + (plan == null ? null : plan.partyPower()) + ", not " + expected);
+            t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code noRangedHireWithoutAQuiver} (arrows.md 6.3, 9.2, task T8): with beds, food, a bow and a ranged place free
+     * (two swordsmen and one archer), the director wants a ranged soldier only when the storehouse holds a quiver after
+     * the recruit's bill, 49 arrows: at 48 it wants a melee one for "garrison growth". The arrows carried by a member at
+     * home are the base's but not the storehouse's (48 stored and 48 in the archer's backpack: still melee), and an arrow
+     * no archer shoots is no stock (49 Healing arrows: melee).
+     */
+    @GameTest(template = "platform", timeoutTicks = 60, batch = "arrows_hire")
+    public static void noRangedHireWithoutAQuiver(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 8, 60);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            int quiver = FCConfig.QUIVER_ARROWS.get();
+            t.npc(10, 10, NpcRole.SWORDSMAN).setNoAi(true);
+            t.npc(14, 10, NpcRole.SWORDSMAN).setNoAi(true);
+            FactionNpc archer = t.npc(12, 12, NpcRole.ARCHER);
+            archer.setNoAi(true);
+            for (int i = 0; i < 8; i++) {
+                b.beds.add(b.center.offset(i - 4, 0, 6));
+            }
+            FactionStorage.insert(level, b, new ItemStack(Items.BREAD, 64));
+            FactionStorage.insert(level, b, new ItemStack(Items.BOW));
+            t.assertTrue(com.factionclash.campaign.Recruitment.storedFoodValue(level, b) >= FCConfig.RECRUIT_FOOD_VALUE.get() * 3,
+                    "precondition: food for a recruit");
+            long members = t.data.faction(SIDE).roster.values().stream().filter(r -> r.baseId == b.id).count();
+            t.assertTrue(members == 3, "precondition: the base's roster holds " + members + " members, not its 3");
+            long now = level.getGameTime();
+            java.util.function.Supplier<String> hire = () -> {
+                for (var need : com.factionclash.campaign.FactionDirector.needs(level, t.data, b, now)) {
+                    if (need.reason().equals("ranged support") || need.reason().equals("garrison growth")) {
+                        return need.reason();
+                    }
+                }
+                return "none";
+            };
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, quiver));
+            t.assertTrue(hire.get().equals("garrison growth"), "with " + quiver + " arrows stored the soldier wanted is " + hire.get());
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 1));
+            t.assertTrue(hire.get().equals("ranged support"), "with " + (quiver + 1) + " arrows stored the soldier wanted is " + hire.get());
+
+            // the arrows a member at home carries are not in the storehouse
+            clearChests(level, b);
+            FactionStorage.insert(level, b, new ItemStack(Items.BREAD, 64));
+            FactionStorage.insert(level, b, new ItemStack(Items.BOW));
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, quiver));
+            GameTestBases.quiver(archer, quiver);
+            t.assertTrue(Logistics.carriedArrowsAtHome(level, t.data, b) == quiver, "precondition: the archer at home carries "
+                    + Logistics.carriedArrowsAtHome(level, t.data, b));
+            t.assertTrue(hire.get().equals("garrison growth"), "with " + quiver + " stored and " + quiver
+                    + " carried at home the soldier wanted is " + hire.get());
+
+            // arrows no archer shoots are no stock
+            clearChests(level, b);
+            archer.inventory().clearContent();
+            FactionStorage.insert(level, b, new ItemStack(Items.BREAD, 64));
+            FactionStorage.insert(level, b, new ItemStack(Items.BOW));
+            FactionStorage.insert(level, b, PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.HEALING).copyWithCount(quiver + 1));
+            t.assertTrue(hire.get().equals("garrison growth"), (quiver + 1) + " Healing arrows made the soldier wanted " + hire.get());
+            t.succeed();
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
 }

@@ -312,6 +312,29 @@ public final class Quiver {
         return -1;
     }
 
+    /**
+     * The tier ({@link ToolKind#tierOf}: a bow or crossbow is 1) of its role's weapon in its hand or waiting in its
+     * backpack, or -1 with none (the council's party, arrows.md 6.2, task T8).
+     */
+    public static int rangedWeaponTier(FactionNpc npc) {
+        ToolKind kind = npc.getRole().tool;
+        if (kind != ToolKind.BOW && kind != ToolKind.CROSSBOW) {
+            return -1;
+        }
+        if (kind.matches(npc.getMainHandItem())) {
+            return ToolKind.tierOf(npc.getMainHandItem());
+        }
+        int slot = stowedWeaponSlot(npc);
+        return slot < 0 ? -1 : ToolKind.tierOf(npc.inventory().getItem(slot));
+    }
+
+    /** The tier of its best sidearm, in its hand or in its backpack, or -1 with none (the council's party, task T8). */
+    public static int sidearmTier(FactionNpc npc) {
+        int tier = isSidearm(npc.getMainHandItem()) ? ToolKind.tierOf(npc.getMainHandItem()) : -1;
+        int slot = sidearmSlot(npc);
+        return slot < 0 ? tier : Math.max(tier, ToolKind.tierOf(npc.inventory().getItem(slot)));
+    }
+
     /** Whether it holds its sidearm while its bow or crossbow waits in its backpack: it drew it when its arrows ran out. */
     public static boolean sidearmDrawn(FactionNpc npc) {
         return isSidearm(npc.getMainHandItem()) && stowedWeaponSlot(npc) >= 0;

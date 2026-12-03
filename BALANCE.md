@@ -507,6 +507,13 @@ woodcutters fell the natural trees around the base, replant them, and keep a gro
   party's power is at least 2/3 of the plan; a counter-attack may go after a quarter of the interval at 3/2, only
   against a faction that struck us since our last raid, on a recon made since its strike (`ReconRules.answersStrike`),
   the target chosen among those factions' settlements only.
+  Its own party (arrows T8, `FactionDirector.partyPower`, `docs/design/arrows.md` 6.2): an archer or crossbowman with
+  a quiver counts its bow or crossbow (tier 1) only when the arrows it carries plus its share reach **16** (its whole
+  raid quiver when that is smaller: Infinity's 1), else its best sidearm, else its fists (tier 0). The share is what it
+  would take at its stock stop: the storehouse's arrows above `war.arrowReserve` handed out in pick order, up to its
+  raid quiver each. The pick: level, then armour, then the ranged soldiers short of 16 after the others (each group in
+  its order). The operator's raid picks and counts the same way. What anyone else reads (an enemy's scout, the
+  sightings, the garrison's own `soldierPower`) is still the held weapon.
   Since the review of the knowledge review (2026-11-19, PROPOSED `Intel.twoThirds` and `Intel.threeToTwo`): two thirds
   of the defence counted in **whole soldiers** of its mean power (floor; the party is what a garrison of that size sends,
   the council's own rounding), the counter-attack's 3/2 to the **nearest** whole soldier, strengths within **0.01** of a
@@ -755,10 +762,11 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6 and T7 (2026-12-03)
+## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6-T8 (2026-12-03)
 The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
 T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), carry and restock (T3),
-consumption (T4), pickup by touch (T5), the sweep after a fight (T6) and running out (T7): archers and crossbowmen
+consumption (T4), pickup by touch (T5), the sweep after a fight (T6), running out (T7) and the council's party with
+the ranged hire (T8): archers and crossbowmen
 carry their arrows in the backpack, shoot only while they have one they would shoot at their target, and use one up
 with each shot; anyone may pick their shots up, every faction NPC picks up the arrows it touches as a player does,
 and soldiers fetch the arrows they can see round them after a fight. Out of arrows they run for the storehouse when
@@ -815,7 +823,12 @@ PROPOSED; each config key is added by the task that reads it.
 * A spent raider (T7): a drafted archer or crossbowman on the march with no arrow it would shoot and no sidearm leaves
   the raid and goes home. One with a sidearm marches on.
 * Blacksmith: at most **16** crafts (64 arrows) a plan, flint sessions of **16** gravel. Trader: at most **128** arrows
-  a trip. Ranged hire: a quiver plus the recruit's 1 arrow in store (**49**).
+  a trip.
+* Ranged hire (T8, `ArrowRules.rangedHireOk`): the director's "ranged support" need also wants the storehouse to hold a
+  quiver after the recruit's bill, `war.quiverArrows` + **1** (**49**) arrows an archer would shoot (`Quiver.shootable`;
+  the arrows its members carry do not count); otherwise it hires a melee soldier ("garrison growth").
+* The council's own party (T8): see War council above; at most a quarter of a soldier per dry archer either way (a
+  bow is tier 1 like a stone sword), and its main use is the pick.
 * Draw order (read since T3): special arrows (spectral; tipped with only harmful or neutral effects) before plain;
   never a tipped arrow with a beneficial effect; never Harming at the undead, and a Poison-only arrow after plain ones
   there. With no arrow it would shoot at its target an archer does not shoot; it draws a sidearm (T7), or with none

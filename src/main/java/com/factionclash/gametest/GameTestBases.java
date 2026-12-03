@@ -107,7 +107,7 @@ public final class GameTestBases {
 
     /**
      * The GameTest world ({@code run/world}) is kept from one run to the next, and a run stopped in the middle of a test (a
-     * timeout's kill) leaves that test's base in the campaign data. Before this run's first test base, every test base
+     * timeout's kill) leaves that test's base in the campaign data (and members of it in the roster). Before this run's first test base, every test base
      * (an id from {@link #FIRST_ID}) still there is removed with its workplaces: none of this run's is registered yet, and
      * a leftover was found by a test that looks a faction's settlement up (an operator's raid from the faction's first
      * standing settlement, found in the review of the focused reconnaissance round, sent nobody from another run's base).
@@ -120,8 +120,17 @@ public final class GameTestBases {
                 b.workplaces.forEach(data.workplaces::remove);
             }
         }
-        if (!stale.isEmpty()) {
-            com.factionclash.FactionClash.LOGGER.info("GameTest bases left by an earlier run removed: {}", stale);
+        // and the roster entries an earlier run left for its test bases (a member whose test did not clean it up): ids restart at
+        // FIRST_ID every run, so they would be counted as this run's members of the base that gets the same id (the director's
+        // census of a test base, task T8)
+        int members = 0;
+        for (com.factionclash.campaign.FactionState f : data.factions.values()) {
+            int before = f.roster.size();
+            f.roster.values().removeIf(r -> r.baseId >= FIRST_ID);
+            members += before - f.roster.size();
+        }
+        if (!stale.isEmpty() || members > 0) {
+            com.factionclash.FactionClash.LOGGER.info("GameTest bases left by an earlier run removed: {}, and {} roster entries", stale, members);
             data.setDirty();
         }
     }

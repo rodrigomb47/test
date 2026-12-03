@@ -240,6 +240,23 @@ class ArrowRulesTest {
     }
 
     @Test
+    void eachPickTakesUpToItsOwnRaidQuiver() {
+        int stored = RESERVE + 36;
+        assertArrayEquals(ArrowRules.partyShares(new int[]{0, -1, 0}, stored, RESERVE, RAID),
+                ArrowRules.partyShares(new int[]{0, -1, 0}, new int[]{RAID, 0, RAID}, stored, RESERVE),
+                "with every quiver at 64 the per-pick form gives the same shares");
+        assertArrayEquals(new int[]{1, 35}, ArrowRules.partyShares(new int[]{0, 0}, new int[]{1, RAID}, stored, RESERVE),
+                "an Infinity bow's pick takes its 1 plain arrow, the next archer the rest");
+        assertArrayEquals(new int[]{0, 36}, ArrowRules.partyShares(new int[]{5, 0}, new int[]{0, RAID}, stored, RESERVE),
+                "a pick with no quiver (not ranged) gets none whatever it carries");
+        assertTrue(ArrowRules.armedForParty(1, 0, 1), "an Infinity bow's single plain arrow is never short");
+        assertFalse(ArrowRules.armedForParty(0, 0, 1));
+        assertTrue(ArrowRules.armedForParty(10, 6, RAID) && !ArrowRules.armedForParty(10, 5, RAID), "16 with a raid quiver");
+        assertEquals(1, ArrowRules.effectiveTier(1, 0, 1, 1, 2), "Infinity with its arrow: its bow");
+        assertEquals(2, ArrowRules.effectiveTier(0, 0, 1, 1, 2), "Infinity without one: its sidearm");
+    }
+
+    @Test
     void shortageLineWithHysteresis() {
         assertTrue(ArrowRules.shortage(false, 127), "on below 128");
         assertFalse(ArrowRules.shortage(false, 128));

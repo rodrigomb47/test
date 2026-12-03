@@ -148,7 +148,15 @@ public class GuardJob extends Job {
 
     /** Whether it shoots arrows from a backpack quiver: a ranged fighter without a hero's kit arrow (that is its arrows). */
     private boolean keepsQuiver() {
-        return npc.rangedFighter() && !com.factionclash.npc.Quiver.hasKitArrow(npc);
+        return keepsQuiver(npc);
+    }
+
+    /**
+     * Whether {@code n} shoots arrows from a backpack quiver (a ranged fighter without a hero's kit arrow). One
+     * definition for its job and for the council's party (arrows.md 6.2, task T8).
+     */
+    public static boolean keepsQuiver(FactionNpc n) {
+        return n.rangedFighter() && !com.factionclash.npc.Quiver.hasKitArrow(n);
     }
 
     /** Raiding with a raid quiver: drafted, and not yet on its march home. */
@@ -158,10 +166,15 @@ public class GuardJob extends Job {
 
     /** Its quiver's size now (3.1): 48 at home, 64 on a raid, 1 plain arrow with Infinity; 0 for a soldier with none. */
     private int quiverTarget(boolean raiding) {
-        if (!keepsQuiver()) {
+        return quiverTarget(npc, raiding);
+    }
+
+    /** {@code n}'s quiver size (3.1), as its own job reads it: the council's party reads its raid quiver here too (task T8). */
+    public static int quiverTarget(FactionNpc n, boolean raiding) {
+        if (!keepsQuiver(n)) {
             return 0;
         }
-        return com.factionclash.logic.combat.ArrowRules.quiverTarget(raiding, com.factionclash.npc.Quiver.freePlain(npc),
+        return com.factionclash.logic.combat.ArrowRules.quiverTarget(raiding, com.factionclash.npc.Quiver.freePlain(n),
                 com.factionclash.config.FCConfig.QUIVER_ARROWS.get(), com.factionclash.config.FCConfig.RAID_QUIVER_ARROWS.get());
     }
 
@@ -171,8 +184,13 @@ public class GuardJob extends Job {
 
     /** The arrows its quiver counts: plain ones only with Infinity (its specials are kept besides), else every kind. */
     private int carriedArrows() {
-        return com.factionclash.npc.Quiver.freePlain(npc) ? com.factionclash.npc.Quiver.plainCount(npc)
-                : com.factionclash.npc.Quiver.count(npc);
+        return carriedArrows(npc);
+    }
+
+    /** The arrows {@code n}'s quiver counts, as its own job reads them (the council's party too, task T8). */
+    public static int carriedArrows(FactionNpc n) {
+        return com.factionclash.npc.Quiver.freePlain(n) ? com.factionclash.npc.Quiver.plainCount(n)
+                : com.factionclash.npc.Quiver.count(n);
     }
 
     @Override
