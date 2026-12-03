@@ -414,20 +414,27 @@ public final class BaseBuilder {
 
     /**
      * Hollow monsters are ordinary vanilla mobs with their usual behaviour, tied to a lair: a zombie (60%) or a skeleton
-     * at the hall's spawn point (the lairs of before, and {@code war.lairEnergy} false).
+     * at the hall's spawn point (the lairs of before, and {@code war.lairEnergy} false). As before, the monster is
+     * recorded whatever {@code addFreshEntity} answers, so the lair with the energy rules off is exactly the old one.
      */
     public static Mob spawnLairMob(ServerLevel level, CampaignData data, BaseState lair) {
         EntityType<? extends Mob> type = level.random.nextFloat() < 0.6F ? EntityType.ZOMBIE : EntityType.SKELETON;
-        return spawnLairMob(level, data, lair, type, lair.point(BaseState.SPAWN));
+        return spawnLairMob(level, data, lair, type, lair.point(BaseState.SPAWN), false);
     }
 
     /**
      * A monster of {@code type} for the lair, standing at {@code at}: vanilla's own spawn ({@code finalizeSpawn(EVENT)}),
      * a leather helmet that never drops when it came with none (so it does not burn by day), persistent, the lair's mark
      * and its 10-block leash. It is the lair's only once it is in the level: a join that is refused (null) leaves the lair
-     * as it was, though {@code FCEvents.onJoin} may have adopted it first.
+     * as it was, though {@code FCEvents.onJoin} may have adopted it first (the energy rules pay only for a monster that
+     * is there, lair_energy.md 3.1).
      */
     public static Mob spawnLairMob(ServerLevel level, CampaignData data, BaseState lair, EntityType<? extends Mob> type, BlockPos at) {
+        return spawnLairMob(level, data, lair, type, at, true);
+    }
+
+    private static Mob spawnLairMob(ServerLevel level, CampaignData data, BaseState lair, EntityType<? extends Mob> type, BlockPos at,
+                                    boolean onlyOnceIn) {
         Mob mob = type.create(level);
         if (mob == null) {
             return null;
@@ -445,7 +452,7 @@ public final class BaseBuilder {
         if (mob instanceof net.minecraft.world.entity.PathfinderMob pm) {
             pm.restrictTo(lair.center, LAIR_LEASH);
         }
-        if (!level.addFreshEntity(mob)) {
+        if (!level.addFreshEntity(mob) && onlyOnceIn) {
             if (lair.lairMobs.remove(mob.getUUID())) {
                 data.setDirty();
             }

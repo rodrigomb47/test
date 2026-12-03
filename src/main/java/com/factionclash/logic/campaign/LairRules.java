@@ -283,8 +283,8 @@ public final class LairRules {
     // ------------------------------------------------------------------ the ground and its quadrants (design 3.2.2)
 
     /**
-     * The lair's own ground: within this many blocks of its centre, horizontally (a circle). The same 28 as
-     * {@code FactionDirector.LAIR_GROUND} (the roll call, the kill energy, the threat), copied here for the pure rules.
+     * The lair's own ground: within this many blocks of its centre, horizontally (a circle). {@code FactionDirector.LAIR_GROUND}
+     * reads it (the roll call, the kill energy, the threat).
      */
     public static final int GROUND = 28;
     /**

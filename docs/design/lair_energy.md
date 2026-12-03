@@ -995,8 +995,8 @@ added:
   added: the roll call (unchanged, with its `MISSING_SINCE`), the pulse on a spawn tick, the carried kills given home,
   the daily cap (+1 a day up to `lairMaxCap`, kept until T4), a spawn on a spawn tick while under the cap (bought under
   the energy rules, free with them off), the travellers' chunk tickets, and the raid (the 3D `< 300` sense and the party
-  of before, kept until T5). The director calls it on the same phase as before (`LairRuntime.due`: `(t + 17 id) % 100 == 0`);
-  the spawn tick is still `(t / 100) % 4 == 0` (`LairRules.onPulse`), so a lair's pulse and its spawn fall on one of
+  of before, kept until T5). The director calls it on the same phase as before (`(t + 17 id) % 100 == 0`, which
+  `LairRuntime.due` repeats for tests); the spawn tick is still `(t / 100) % 4 == 0` (`LairRules.onPulse`), so a lair's pulse and its spawn fall on one of
   its steps in four. `FactionDirector.LAIR_GROUND` now reads `LairRules.GROUND`.
 - **`campaign/LairEnergy`** (new): `add` (held to 0..300), `pulse(data, lair, dayTime)` and `pulse(lair, dayTime)`,
   `carryHome`, `onDeath` (called at the end of `FCEvents.onDeath`, when the event is not cancelled), `person` and the
@@ -1023,7 +1023,9 @@ added:
   `aminertakestheamethystclusteritstunneluncovers`, a known flake (a timeout), passed on two filtered reruns; and
   `lairenergyoffistodayslair` failed in the test itself: another test's base record (id 990137), still registered when
   its batch ran, stood within 300 blocks and became the raid's target. Its two raid checks now run the step with every
-  other settlement record set aside for that one call (`stepAlone`), and the second full run passed.
+  other settlement record set aside for that one call (`stepAlone`), and the second full run passed. A follow-up
+  commit ("Lair energy, task T2: the lairs of before record as before") keeps the old recording with the energy rules
+  off (below); both full suites passed again after it (1247 and 509).
 
 Sabotages of 7.3 (T2's rows), each run on its own test, seen to fail and restored (the files compared with their
 backups afterwards): night gain the same as day (`LairRules.gain(false)` in the pulse) fails test 1 ("a pulse at night
@@ -1067,8 +1069,9 @@ What differs from the text above, or settles a point it leaves open:
   those away included), as before.
 - **With `war.lairEnergy` false** the lair is the one of before: a free monster of a random kind (60% zombies) on a
   spawn tick, with no free-cell or peaceful check, a random starting five, no pulse, no kill energy and nothing given
-  home. One change holds in both modes: a monster that `addFreshEntity` refuses is no longer recorded in `lairMobs` (it
-  was, and counted towards the cap until the roll call missed it), as the last of T1's code notes asks.
+  home; such a monster is recorded in `lairMobs` whatever `addFreshEntity` answers, as before. Under the energy rules
+  (a bought monster, and the starting five) a monster that `addFreshEntity` refuses is not recorded and costs nothing,
+  as the last of T1's code notes asks.
 - **The dump's key** is `lairEnergy`, beside the dump's `lairCap`, not `energy` (4.5); `sim.py` prints `energy=`.
 
 Where the code has moved since the design (the code is the truth; checked 2026-12-03): nothing beyond T1's notes. The
