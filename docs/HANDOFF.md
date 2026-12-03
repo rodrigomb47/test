@@ -356,6 +356,20 @@ commits, language and testing are in `/CLAUDE.md`.
     in tasks T1 to T12 (section 5, "Archers use arrows up"); the live check (T13, `arrows.md` 9.4) comes with the lair
     energy round's combined check. The standing rules it keeps: vanilla decides what a shot costs and who may pick an
     arrow up, for an NPC as for a player; a faction knows its arrows only by what its people see at home.
+21. **Extra care for the weapons of new heroes; ambition is welcome** (owner, 2026-12-03): "Also one thing i would
+    like you to do in future hero designs is their weapon, try to give an extra attention in their weapon design, i
+    dont want you to change the one already made but the hero with a lance, her weapon looks like a sword. / Also its
+    ok to be ambitious with heros skins and aninations". What it settles:
+    - Every hero designed from now on gets a weapon designed with extra care, and the weapon reads as its kind: a
+      lance looks like a lance, not a sword. The rule is designed in `docs/heroes-v2/notes/weapons.md` and built
+      after the art pass A-E round, before any new hero is designed.
+    - The made heroes keep their weapons (the made set of the art pass, `tools/herogen/madeset.py`). The lead reads
+      "the hero with a lance" as Ilsabet Frostmere. No made hero carries a lance or any polearm. Her kit sheet gives
+      her a longsword and a kite shield, and her move Frost Lance Charge is a couched charge with that longsword, so
+      the move's name promises a lance her weapon does not have. She stays as she is, the lead's reading of "i dont
+      want you to change the one already made"; the lead offered a fix in case the owner meant one.
+    - A standing permission: hero looks ("skins") and animations may be ambitious. Bigger budgets still go through
+      the 1/16/64 render measurement. The lead does not read it as a request for alternate costumes.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
