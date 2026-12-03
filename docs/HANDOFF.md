@@ -398,7 +398,8 @@ commits, language and testing are in `/CLAUDE.md`.
     (2026-11-26): "4 ok / 5 ok / 6 ok" (`lair_energy.md` 10 quotes the whole exchange). What it settles:
     - The Hollow's sense stays the owner's kept exception to "a faction knows only what its people saw", but its range
       now grows with a building: a watch spire of bone on the lair's roof gives 96 blocks plus 5 per standing block of
-      its column, at most 256, in place of the free 300; breaking the column shrinks the range back toward 96 until it grows again.
+      its column, at most 256, in place of the free 300; breaking the column shrinks the range back toward 96, which
+      reaches no starting settlement, until it grows again.
     - The lair grows its buildings by itself, one vanilla block every 5 seconds with the particles and sound of
       spreading sculk: a second Hollow-only rule beside the sense, allowed by the owner. Anyone breaks the blocks at
       their own hardness and gets vanilla drops.
@@ -1687,8 +1688,10 @@ python3 tools/rcon.py "stop"
   **1252 unit tests, 523 GameTests.** Commits d4c9023, eb7caa5, 67f2802 and 5ac7061.
   T8 (2026-12-03): the docs. History item 23 with the owner's answers, the architecture rows of the lair's classes,
   this entry's commits, the live check's list (section 6), the ROADMAP row, BALANCE's and the design index's lines
-  as built, and the pointers in `knowledge.md`, `recon.md` and `strategic_buildings.md`; no code, no config key (the
-  toml written by the mod is unchanged). Commit 1c9ba2f.
+  as built, the README's spire wording (breaking the column brings the range back toward 96, which reaches no
+  starting settlement), and the pointers in `knowledge.md`, `recon.md` and `strategic_buildings.md`; no code, no config
+  key (the toml written by the mod is unchanged). Commits 1c9ba2f, f9b1e7d and the follow-up with the review's
+  corrections.
   In all: `LairRulesTest` (30), `LairPlansTest` (4) and `LairPolicyTest` (19); `LairGameTests` (5),
   `LairGrowthGameTests` (4), `LairNestGameTests` (4), `LairSpireGameTests` (3), `LairThreatGameTests` (1) and
   `LairLookGameTests` (2), each job-running one in its own `lair_...` batch. Every sabotage of the design's 7.3 was

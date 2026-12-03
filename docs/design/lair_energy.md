@@ -1636,12 +1636,15 @@ What differs from the text above, or settles a point it leaves open:
   only a rough look). `knowledge.md` 9 and `recon.md` 3.7 and 8 were checked: nothing they say is false after T7 (the
   look's rule and the recon's count are unchanged; only the text grows).
 
-**T8 (2026-12-03): the docs.** Commit 1c9ba2f ("Lair energy, task T8: the docs"). No code and no config key.
+**T8 (2026-12-03): the docs.** Commits 1c9ba2f ("Lair energy, task T8: the docs"), f9b1e7d (its hash here and in
+`HANDOFF.md`) and the follow-up after it ("Lair energy, task T8: the review's corrections"). No code and no config key.
 Section 8's list, and where each item went:
 
 - `README.md` (The Hollow): T2 to T7 wrote the paragraph and the test lists. T8 changed only the spire's wording:
-  breaking the column brings the range back toward 96, the base range (the paragraph said the lair was then "blind"),
-  and the choice's "the spire while it is blind" now reads "while it senses no settlement".
+  breaking the column brings the range back toward 96, the base range, which reaches no starting settlement (the start
+  places every lair at least 100 blocks from the other bases, `CampaignStarter.tooClose`). The paragraph said the lair
+  was then "blind", as the lead told the owner (section 10): true of the campaign's settlements, but the range itself
+  is 96, not 0. The choice's "the spire while it is blind" now reads "while it senses no settlement".
 - `BALANCE.md`: "Hollow lairs" and "The Hollow's energy" were written by T2 to T7; T8 rewrote the second one's header
   (built in T1 to T8, the owner's three answers, the numbers PROPOSED until T9). The "lair prior note" needs nothing:
   the knowledge bullet already says the prior went with recon R5.
@@ -1660,7 +1663,7 @@ Section 8's list, and where each item went:
 - `ROADMAP.md`: a row for this request, "built; live check with the combined round".
 - `docs/design/README.md`: the entry says built in T1 to T8, with T9 in the combined round.
 - `docs/factionclash-common.toml`: the full GameTest run started with the run's config moved aside, and the file the
-  mod wrote is identical to it, so it stays as T2 left it (the three keys).
+  mod wrote is identical to it, so it stays as T5 left it (T2's three keys, with comments T4 and T5 rewrote).
 
 What differs, and why:
 
@@ -1670,7 +1673,9 @@ What differs, and why:
   the recon of lairs in 3.2.3 and 6.1 (built), and 4.5's example from before recon R5 stay as the design wrote them;
   T1's and T7's notes above correct them, and the code is the truth. Rewriting the body would lose what was designed.
 - **The numbers stay PROPOSED.** "4 ok / 5 ok / 6 ok" settled the three questions (the spire's sense, buildings grown
-  like sculk, no outposts), not the numbers, which T9 measures.
+  like sculk, no outposts). The lead's words before them named some numbers (96 plus 5 a block up to 256, zombie 12,
+  skeleton 16, 4 more a nest, a block every 5 seconds), and the owner accepted the questions with them in view; they are
+  still marked PROPOSED until T9 measures them, a call the lead may overrule.
 - **Suites**: no code changed since T7, so the counts are T7's: **1252 unit tests, 523 GameTests**. The full GameTest
   run had one failure, `anarcherwithnoarrowsdoesnotshoot` (an arrows test: "did not fight in melee (no husk struck by
   it)"), not one of the known flakes; it passed two filtered reruns, so it is named as a flake here and in the round's
