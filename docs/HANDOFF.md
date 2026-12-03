@@ -373,6 +373,21 @@ commits, language and testing are in `/CLAUDE.md`.
     - The design is in `docs/heroes-v2/notes/weapons.md` (2026-12-03). Its two questions were answered "Default for
       the 2 questions": each new weapon is shown with its batch's previews (plus an early look at the first lance),
       and a thrown weapon flies and comes back like a Loyalty trident.
+22. **Ambitious effects, skill radius and kits** (owner, 2026-12-03): "Also together with heroes design, is also ok to
+    be ambitious with the effects and skill ratius and kits / Like if something summons a lot of thunders or a skill
+    hits the entire area of a base". What it settles:
+    - A standing permission for hero design, next to item 21's: effects, the area a skill reaches and kits may be
+      ambitious. The owner's two examples are the test: a move that calls many thunderbolts at once, and a move that
+      covers a whole base. Neither fits the hero format today (area queries capped at radius 12 and 16 receivers, a
+      wave at most radius 16, a rain at most 12 impacts within radius 8), so the scale is designed first, docs only, in
+      `docs/heroes-v2/notes/big_moves.md`, and built with the weapon rule's round, before any new hero is designed.
+    - The standing rules still hold at any size: equal treatment (a player in the area takes the same hit as an NPC),
+      the own-side check, the hero physically there, a readable warning, terrain only through `docs/design/breaching.md`
+      and the hard defence as the owner left it (item 14: "as more tools and hero presence are introduced things will
+      change", so a hero this strong is priced by the war council, not capped back down).
+      Bigger costs go through the 1/16/64 render measurement and the scaling leg (section 6).
+    - "Kits" is read as bolder moves within the hero format, not a new kit system. The made heroes keep their kits, as
+      they keep their art and weapons; the permission is for heroes designed from now on.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
@@ -1631,7 +1646,8 @@ python3 tools/rcon.py "stop"
   far bases sleeping and catching up; the owner decides after numbers. **Planned:** a scaling leg alone on the box
   (after the lair round, with or right after the combined live check): staged NPC counts across more bases, mean and
   worst ticks, a profile of what dominates (chunk ticking points to sleeping far bases; NPC thinking or pathfinding to
-  throttling far NPCs). No design doc before the measurement.
+  throttling far NPCs). No design doc before the measurement. The leg also runs one base-scale hero move (item 22,
+  `docs/heroes-v2/notes/big_moves.md`) on a full base: tick time during the strike and the client frame time.
 - Left by the arrows round (2026-12-03, `docs/design/arrows.md` 11.1). **What the live check (T13, `arrows.md` 9.4,
   run with the lair energy round's combined check) must measure:** per faction per day the base's arrows (the ledger)
   and those carried, `arrowStats` (fired, picked up, crafted, bought, ran dry), the shots per settlement fight and per
