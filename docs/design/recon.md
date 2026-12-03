@@ -518,6 +518,16 @@ them all; the live check measures it (10.4). Three more things the review checke
   at night too (lair monsters wear a leather helmet when they spawned without one, but wild ones may wear one too, so a
   player could not tell them apart either). At night the count errs high, so the council waits rather than launches.
 
+**Since the lair energy (lair_energy T2 to T7, 2026-12-03).** The paragraph above tells the lairs of before, still
+those with `war.lairEnergy` false. Under the energy rules (the default) a lair buys each missing monster with its
+energy, of the kind that keeps a mix of 7 zombies to 5 skeletons, and it comes out of a working nest's inside (two nests
+take turns) before the hall's spawn point; the five starting monsters are free, as before. Every one keeps the 10-block
+leash round the centre (`BaseBuilder.LAIR_LEASH`), so one out of a nest walks back onto the ground this grid covers. A
+lair's cap is 5, 9 then 12 monsters by its nests. The nests stand in the four quadrants, every cell at least 12 blocks off
+both axes, so none stands between a gap axis's vantage and the grid; the watch spire stands on the hall's roof over the
+heart (section 8). A look at a lair also tells, in the report's text only, the spire's height and the nests in sight
+(lair_energy T7); no council reads it, and the count is the monsters' as before.
+
 ### 3.8 As built (task R4b): the scout's trip
 
 `ScoutJob` runs the trip; `work/ReconTrip` holds its state and saves it with the job. Where this list and the sections
@@ -1345,7 +1355,8 @@ faction's own `FactionState.sightings`).
   plus 5 for each block of its watch spire's column, at most 256, since lair_energy T5; `knowledge.md` 9) and how far it
   reaches belong to the lair-energy design (`docs/design/lair_energy.md`: lairs gather energy and spend it on buildings
   nearby, more monsters or a larger detection range); nothing here changes it. The spire stands on the hall's roof
-  over the heart, above every sight line of 3.7's vantage and grid, so the recon of a lair is unchanged.
+  over the heart, above every sight line of 3.7's vantage and grid, and the nests stand off the gap axes (3.7, since the
+  lair energy), so the recon of a lair is unchanged.
   It files no sightings, and its monsters are in no faction's reserve (they cannot be told from wild ones, 3.7).
 * **Sightings and the roll call.** A scout's sightings travel home as its news does (`missing_npcs.md` 5): told at the
   station, lost with the scout if it dies, told late by one presumed dead that walks home (then aged by their own

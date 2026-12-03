@@ -30,13 +30,14 @@
   2026-11-26 in section 10; built 2026-12-02 and 2026-12-03 in tasks T1 to T12, its as-built notes in 11.1; reviewed
   2026-12-03, its findings and fixes in section 13; the live check, T13, comes with the lair energy round).
 
-- `lair_energy.md`: the Hollow's energy (designed 2026-11-25, the owner's answers of 2026-11-26 in section 10; being
-  built: T1, the pure rules, T2, the energy in the game (gathering, kill energy, paid spawns), T3, the growth engine,
-  T4, nests in the campaign (sites, the cap by nests, the forced ground, an interim choice), T5, the watch spire and
-  the sense it grows, T6, the full choice (the threat, the garrison, the reserve, the log line, the raid party by
-  kind), and T7, presentation and tools (the buildings a look tells, the dump's lair fields, the `FC_LAIR` log lines,
-  the tools' lair lines), on 2026-12-03, their as-built notes in 9.1): lairs that gather energy and
-  spend it on nests, more monsters and a wider sense of settlements; tasks T1 to T9.
+- `lair_energy.md`: the Hollow's energy (designed 2026-11-25, the owner's answers of 2026-11-26 in section 10; built
+  on 2026-12-03 in tasks T1 to T8: T1, the pure rules, T2, the energy in the game (gathering, kill energy, paid
+  spawns), T3, the growth engine, T4, nests in the campaign (sites, the cap by nests, the forced ground, an interim
+  choice), T5, the watch spire and the sense it grows, T6, the full choice (the threat, the garrison, the reserve, the
+  log line, the raid party by kind), T7, presentation and tools (the buildings a look tells, the dump's lair fields,
+  the `FC_LAIR` log lines, the tools' lair lines), and T8, the docs; their as-built notes in 9.1; the live check, T9,
+  comes with the combined round, beside `arrows.md`'s T13): lairs that gather energy and spend it on nests, more
+  monsters and a wider sense of settlements.
 
 - `strategic_buildings.md`: a design not built yet (2026-12-02, for the owner's request of 2026-11-26): strategic
   buildings beyond workstations, the home watchtower built from a template and its vision rule (more sight on an open

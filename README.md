@@ -497,16 +497,16 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   A lair grows a watch spire of bone on its roof, topped by a soul lantern, first while it senses no settlement and
   then, once it holds all the monsters it can keep, to see farther: it senses settlements 96 blocks off, and 5 more for
   each block of the spire's column (up to 256), so a lair raids only what its spire lets it sense; break the column and
-  the lair is blind until it grows it back. A lair chooses what to pay for in order: defenders while its monsters fight
-  someone on its ground or one of them has died there (for 30 seconds after), a garrison of 4, repairs, the spire while
-  it is blind, monsters up to what it can keep, nests, the spire on; once it senses a settlement, every block it grows
-  leaves 16 energy for a new monster. A raid takes half its monsters in the lair's own mix of zombies and skeletons. The
-  server log tells each change of a lair's choice, never the chat. A scout who looks at a lair tells the buildings it
-  saw ("The Hollow lair seen, a spire about 20 high, 1 nest"), on the station's map; no council reads it. Operators get
-  each lair's state in `fc admin dump` and a log record of its choices, raids and monsters' deaths for the tools
-  (`tools/sim.py`, `rolltrack.py`, `warcheck.py`). A lair keeps its whole
-  ground loaded, so its monsters walk out with no player near (`war.lairEnergy`; false gives the free respawn, the cap
-  growing by one a day, no nests or spire and the 300-block sense, as before).
+  its range falls back toward 96 until it grows it back. A lair chooses what to pay for in order: defenders while its
+  monsters fight someone on its ground or one of them has died there (for 30 seconds after), a garrison of 4, repairs,
+  the spire while it senses no settlement, monsters up to what it can keep, nests, the spire on; once it senses a
+  settlement, every block it grows leaves 16 energy for a new monster. A raid takes half its monsters in the lair's own
+  mix of zombies and skeletons. The server log tells each change of a lair's choice, never the chat. A scout who looks
+  at a lair tells the buildings it saw ("The Hollow lair seen, a spire about 20 high, 1 nest"), on the station's map; no
+  council reads it. Operators get each lair's state in `fc admin dump` and a log record of its choices, raids and
+  monsters' deaths for the tools (`tools/sim.py`, `rolltrack.py`, `warcheck.py`). A lair keeps its whole ground loaded,
+  so its monsters walk out with no player near (`war.lairEnergy`; false gives the free respawn, the cap growing by one a
+  day, no nests or spire and the 300-block sense, as before).
 * **Levels**: completed work earns XP for the NPC that did it; every level grants one capped affix (e.g. faster
   digging, instant sapling regrowth); reloads never re-stack bonuses. Affixes for the newer systems: **Thrifty**
   (gear wears less), **Hardy** (hunger drains slower), **Duelist** (stronger critical hits, melee soldiers),

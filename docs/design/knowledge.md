@@ -180,7 +180,12 @@ since the strike; a weaker bystander does not block it; a lair with no reserve; 
 `ReconVantageGameTests`, `ReconTripGameTests`, `ReconOpticGameTests`, `SightingsGameTests` and `ReconOperatorsGameTests`
 (the dump's recons, orders, strikes and plan, the station's war lines with no truth in them, the truth of a watched box).
 The list below is this review's, as it was built; its estimate items (the prior, partial views, ageing, losses, heroes
-fading, the better look, the lair's prior) were deleted or rewritten with task R5 (recon.md 7).
+fading, the better look, the lair's prior) were deleted or rewritten with task R5 (recon.md 7). Since the lair energy
+(lair_energy T5, 2026-12-03) the Hollow's sense, the exception kept in section 9, has tests of its own: unit
+`LairRulesTest` (the range, 5 a column block from 96 to 256 and held at the max; the sense horizontal, its edge
+included; the nearest standing settlement within it) and GameTests `LairSpireGameTests` (the spire grows on the roof;
+breaking its column lowers the range and it grows back; the range gates the raid target, and a fallen settlement is
+never sensed).
 
 * Unit: `IntelTest` (the prior, a full and a partial view, a garrison seen gone and the look's ageing, never below
   what was seen, losses, heroes, the better look, a lair's prior); `WhereaboutsTest` (the raid's plan and a wipe-out
@@ -223,7 +228,10 @@ its limit.
   300 blocks of before, in 3D). It reads only where a settlement stands and whether it has fallen; its monsters never
   leave the lair to look, so without this sense lairs would never raid. Documented as an exception for the owner's
   decision; the owner's answer of 2026-11-25 moved it to the lair-energy design (`docs/design/lair_energy.md` 3.4 and
-  6.5). The Hollow estimates no defence, so focused reconnaissance does not touch it.
+  6.5), and on 2026-11-26 he accepted the sense tied to the spire over monsters walking out to look ("4 ok",
+  `lair_energy.md` 10). Breaking the spire's column brings the range back toward 96 until it regrows
+  (`LairSpireGameTests`: the range by the column, breaking and regrowing, the sense gating the raid target). The
+  Hollow estimates no defence, so focused reconnaissance does not touch it.
 * **A raid party's roll on the spot** (`FactionState.raiders`) and the raid's end on the spot read the truth (who is
   left to carry the raid on); the council at home hears of them only through its people (`missing_npcs.md` 6).
 * **The HeroState health and level snapshot** stays for the engine (revival) and operators; no council reads it.

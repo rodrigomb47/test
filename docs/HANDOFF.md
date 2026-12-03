@@ -388,6 +388,28 @@ commits, language and testing are in `/CLAUDE.md`.
       Bigger costs go through the 1/16/64 render measurement and the scaling leg (section 6).
     - "Kits" is read as bolder moves within the hero format, not a new kit system. The made heroes keep their kits, as
       they keep their art and weapons; the permission is for heroes designed from now on.
+23. **The Hollow's energy: lairs that gather and spend** (owner, 2026-11-25, answering the first recon design's question
+    on the Hollow's 300-block sense, `docs/design/recon.md` 14; numbered here when it was built): "monster lairs can
+    automatically gather energy and spend energy. Its energy can be spent on extra buildings nearby, more monsters or
+    increasing detection range". Designed in `docs/design/lair_energy.md` (critiqued the same day, its section 11). The
+    lead put its three questions to the owner as items 4 to 6 of a list of nine (1 to 3 the recon's, 7 to 9 the
+    arrows'): "4. Lair detection grows with the spire, rather than monsters walking out to scout. 5. Lairs grow their
+    own buildings like sculk, since they have no builders. 6. No outposts (second, smaller lairs) for now."; the owner
+    (2026-11-26): "4 ok / 5 ok / 6 ok" (`lair_energy.md` 10 quotes the whole exchange). What it settles:
+    - The Hollow's sense stays the owner's kept exception to "a faction knows only what its people saw", but its range
+      now grows with a building: a watch spire of bone on the lair's roof gives 96 blocks plus 5 per standing block of
+      its column, at most 256, in place of the free 300; breaking the column shrinks the range back toward 96 until it grows again.
+    - The lair grows its buildings by itself, one vanilla block every 5 seconds with the particles and sound of
+      spreading sculk: a second Hollow-only rule beside the sense, allowed by the owner. Anyone breaks the blocks at
+      their own hardness and gets vanilla drops.
+    - No outposts (second, smaller lairs) for now.
+    - Built on 2026-12-03 in tasks T1 to T8 (section 5, "The Hollow's energy"): energy gathered (by day, three times as
+      much at night, a person's death on the lair's ground, a kill its monster carries home) and spent on monsters
+      (zombie 12, skeleton 16, in place of the free respawn and the cap's +1 a day), up to two nests (each lets the
+      lair keep 4 more, and new monsters come out of them) and the spire, chosen by eight rules in order. The numbers
+      stay PROPOSED (BALANCE, "The Hollow's energy"). The hard defence is kept (item 14): a lair buys only zombies and
+      skeletons. `war.lairEnergy` false gives the lair of before. The live check (T9, `lair_energy.md` 7.4) comes with
+      the combined round, beside the arrows' T13 (section 6).
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
@@ -411,6 +433,9 @@ plan), `Whereabouts.reconPlan` (a recon trip's plan). |
 | `npc/Quiver` (arrows, `docs/design/arrows.md`) | An NPC's arrows are the arrow stacks in its backpack, as a player's are in its inventory (no quiver item, no slot; the old one-arrow slot `FactionNpc.ammo` holds only a hero's bound kit arrow, never used up). `kind` (special, plain, never: from the effects a shot applies), `has`/`draw` (what an archer would shoot at this target, special first, never one that would help it), `cost` (vanilla's `useAmmo` rule: one arrow, or nothing for Infinity with a plain arrow, whose shot is then `CREATIVE_ONLY`; `free` names such an arrow, `minecraft:arrow` only), `rangedWeapon` (its bow or crossbow: in hand, else the best in its backpack), `loadBlocks` (a crossbow load it would not shoot blocks it, as a player's), `touch` (every faction NPC picks up the arrows it touches by a survival player's rule, every 10 ticks from its own tick), `armForFight` (the sidearm drawn while dry and the bow taken back; an empty hand, a bow or sidearm broken, takes up the other), `shootable` (the arrows the base's count and the hire count). The keep rule (`GuardJob.keep`), restock, the raid stock stop (`RAID_STOCK`), the sweep after a fight and the sidearm a ranged soldier takes (`GuardJob.sidearms`) live in `GuardJob`; the arrow order, flint from gravel and the sidearm order in `BlacksmithJob`; the trip's arrow budget in `TraderJob`; the base's arrows (`Logistics.Resource.ARROWS`, `Logistics.arrowTarget`, `arrowShortage`) in `campaign/Logistics`; `FactionState.arrowStats` (fired, ran dry, picked up, crafted, bought) in the dump and `sim.py`'s `arrows` line. |
 | `logic/combat/ArrowRules` (arrows, unit-tested by `ArrowRulesTest`) | The pure rules of arrows that are used up, with no Minecraft classes: the take and the raid reserve, the quiver target, the restock trip by the stock last seen, an arrow's kind and draw order (never Harming at the undead), the blacksmith's crafts, the target that never stalls the ranged hire (`effectiveTarget`, `rangedCap`), the flint session, the trader's budget (`tradeBudget`, `TRADE_BUY_MAX` 128), the ranged hire, the sweep's safety, spare sidearms and the sidearm order, the run for arrows mid-fight, the spent raider, a raid party's shares and each pick's effective tier, the shortage line with its hysteresis and its clauses (what the blacksmith and the trader can do), and the defaults the config keys start from. Every rule is read by the game. |
 | `combat/ResupplyGoal` (arrows task T7) | An archer or crossbowman out of arrows in a fight runs to its storehouse stand for more, as a player archer would, at the withdrawal's priority (2): no arrow it would shoot at its target, fewer than its quiver, within 32 blocks of the stand in its home area, the storehouse had arrows when it last looked, no enemy within 4 blocks (`ArrowRules.resupplyRun`, `GuardJob.wantsResupply`); it takes its quiver at the stand and goes back to its target. A run that finds nothing it would shoot is not made again for that target until it has an arrow for it again; one that does not reach the stand in its time is not tried again for a while. Otherwise the archer fights with its sidearm (`Quiver.armForFight`). |
+| `campaign/LairRuntime` and the Hollow's energy in the game (`docs/design/lair_energy.md`, tasks T2 to T7) | A Hollow lair's step each director period (`LairRuntime.step`, also called by GameTests with their own `t` and `dayTime`): its ground forced once a server start, the roll call, the pulse and the kills carried home, the threat (`threat`, and `monsterDied` from `FCEvents.onDeath`), the sense (`senseRange`, `sensed`), the choice and what it pays for (`spend`: buy a monster out of a free spawn point, `grow`, save), the raid and its party by kind (`raid`, `party`, `endRaid`). `LairEnergy` (the pulse, kill energy on the ground and carried home by a monster, `onDeath`), `LairGrowth` and `LairBuilding` (the buildings a lair grows: `begin`, `peek` and `survey`, `step` one block in plan order with sculk's particles and sound; saved in `BaseState.lairBuildings`), `LairSites` (a nest's site, one diagonal quadrant a period, `barrenQuadrants`), `LairLog` (the `FC_LAIR` lines for the tools), `structure/LairBuildings` (block states, cells in growth order, the plan's records rebuilt at load, roots read from the world) and `ChunkLoading.forceBase` with the lair's ground. With `war.lairEnergy` false the step is the lair of before. |
+| `logic/campaign/LairRules`, `LairPlans`, `LairView`, `LairPolicy` (the Hollow's energy, task T1; unit-tested by `LairRulesTest` 30, `LairPlansTest` 4, `LairPolicyTest` 19) | The pure rules of the lair, with no Minecraft classes: gain and the clamp, the kill credit, costs and the reserve, the cap and a nest's working threshold, the range and the nearest settlement sensed, the next kind and the raid party, the threat, the quadrants on the ground's circle and the site rules, what a look tells of the buildings (`seenText`); the spire's and a nest's cells in growth order (`LairPlans`); what the choice reads (`LairView`) and the choice (`LairPolicy.decide`: eight rules in order with "can't act, can't pay"; `describe` and `logDue` for the log line). |
+| `gametest/Lair*GameTests` (the Hollow's energy, tasks T2 to T7) | `GameTestBases.registerLair` (a real hall at a known place with an id from the test range and the Hollow standing; its cleanup discards the monsters, removes the grown blocks and their plans, releases any forced chunk and the record) and `LairGameTests.step` (the lair's step with every other base set aside and a record-only settlement 95 blocks west, since the director runs only in a started campaign); `LairGameTests` (5: gathering, buying, kill energy, saves, the key off), `LairGrowthGameTests` (4), `LairNestGameTests` (4), `LairSpireGameTests` (3), `LairThreatGameTests` (1), `LairLookGameTests` (2), each in its own `lair_...` batch. |
 | `command/` | `FCCommands`: `/fc start [radius]`, `/fc status|join|leave|base|info|map|achievements`, admin: `/fc admin dump|npcs|spawn|recruit|info|probe|mine <id>|blocks <from> <to>|destroy|raid <faction> <base>` (the last launches a raid now with the council's party, for live checks; the dump lists, per faction, each known base's recon, the recon orders, `struckBy`, the sightings and the last plan, and per scout its recon trip: recon.md 10.4, task R6; per lair its range, sense, threat, raid, buildings, last decision and monsters: `lairDump`, lair_energy T7), `/fc admin roll [faction]` (who is away, missing, presumed or known dead, beside the truth, and the news carried). |
 | `config/` | `FCConfig` (NeoForge common config; sections campaign, movement, survival, achievements, workplaces, recruitment, war). |
 | `info/`, `net/`, `client/` | Station/info screen text (`BaseInfo`; `warLines`: the council's last plan in the faction's words, the open recon orders, each enemy base's recon, the strikes and the sightings, never the operators' truth), map payload (`MapPayload` marker kinds: … VILLAGE 7, PILLAGER_OUTPOST 8, WOODLAND_MANSION 9, STALE flag 16), client screens (`MapScreen`, `InfoScreen`). |
@@ -1600,8 +1625,11 @@ python3 tools/rcon.py "stop"
   (section 6). **1198 unit tests, 496 GameTests.** Reviewed on 2026-12-03 (`arrows.md` 13): eight findings, seven
   real and one partly real, each fixed with a test that failed first and sabotaged; `ArrowGameTests` 31,
   `ArrowRulesTest` 20. **1199 unit tests, 504 GameTests.**
-- **The Hollow's energy** (`docs/design/lair_energy.md`, being built in tasks T1 to T9; as-built notes in its 9.1).
+- **The Hollow's energy** (`docs/design/lair_energy.md`; the owner's request of 2026-11-25 and answers of 2026-11-26,
+  section 2 item 23). Built on 2026-12-03 in tasks T1 to T8, as-built notes in the design's 9.1; the live check (T9)
+  comes with the combined round (section 6).
   T1 (2026-12-03): the pure rules (`logic/campaign/LairRules`, `LairPlans`, `LairView`, `LairPolicy`), 48 unit tests.
+  **1247 unit tests, 504 GameTests.** Commits aff168d and 80252a0.
   T2 (2026-12-03): the energy in the game. The lair's step moved out of `FactionDirector` into `LairRuntime.step`
   (callable by GameTests); `BaseState.lairEnergy` and `lastThreatAt` saved (an old save loads with 0); a pulse every
   400 ticks (1 by day, 3 at night), 10 for a person's death on a lair's ground, 10 carried home by the lair monster that
@@ -1610,14 +1638,15 @@ python3 tools/rcon.py "stop"
   cap and the 300-block sense are kept until T4 and T5. Config `war.lairEnergy` (false: the lair of before),
   `war.lairDetectBase` and `war.lairDetectMax` (registered, read from T5). The dump's lair has `lairEnergy`, `sim.py`
   prints `energy=`. `GameTestBases.registerLair` builds a real hall for lair tests; `LairGameTests` (5). **1247 unit
-  tests, 509 GameTests.**
+  tests, 509 GameTests.** Commits 5e22e8b, 7d29102 and 8ed3693.
   T3 (2026-12-03): the growth engine, additive. `LairBuilding` (saved in `BaseState.lairBuildings`), the buildings'
   cells and records (`structure/LairBuildings`, the records rebuilt from the buildings at load), `LairGrowth`
   (`begin`, `survey`, `step`: one block in plan order, skipping someone else's block, a cell where someone stands and
   an unsupported cell, 2 energy a block, regrowth in place, `complete`); the plan's side effects come from every
   base's plan as before, and `FCEvents.onExplosion` skips lairs (`blastRepairBase`). Nothing in a campaign begins a
   building yet (T4 and T5 do); the transient `BaseState.testGround` brings the quadrants onto a test field.
-  `LairGrowthGameTests` (4), `LairGameTests` 13 and 14 extended. **1247 unit tests, 513 GameTests.**
+  `LairGrowthGameTests` (4), `LairGameTests` 13 and 14 extended. **1247 unit tests, 513 GameTests.** Commits 98ba467,
+  d080e46 and 3b105aa.
   T4 (2026-12-03): nests in the campaign. Under the energy rules a lair forces its whole ground (`ChunkLoading.forceBase`
   with the square ±28 round its centre, 16 to 25 chunks; only the hall's box with `war.lairEnergy` false; what was
   forced is recorded per base, `ChunkLoading.forcedChunks`), finds a nest's site one quadrant a period (`LairSites`;
@@ -1625,7 +1654,8 @@ python3 tools/rcon.py "stop"
   cap, else grow a nest, else save; "can't act, can't pay"). The cap is `lairBaseCap` + 4 per working nest (the daily
   growth only with the key off); new monsters come out of the working nests in turn, then the hall. The spire is not
   grown yet (T5). `LairNestGameTests` (4), `LairGameTests` 7, 13 and 14 and `LairGrowthGameTests` 9 extended.
-  **1250 unit tests, 517 GameTests.**
+  **1250 unit tests, 517 GameTests.** Commits b9626cd, aebce42 and f5fb546 (another session's 003b079 and 64da611,
+  "Weapons of new heroes", sit between the first two and touch none of T4's files).
   T5 (2026-12-03): the spire and the sense. `LairRuntime.senseRange` (`war.lairDetectBase` + 5 per standing bone block
   of the spire's column, at most `war.lairDetectMax`; 300 with the key off) is read once a step, before anything grows;
   `LairRuntime.sensed` gives the nearest standing settlement within it, horizontally (`LairRules.nearestSensed`; the 3D
@@ -1635,7 +1665,7 @@ python3 tools/rcon.py "stop"
   settlement sensed until T6's rule 7, and until T6's rules 1 and 2 a lair that senses nothing buys no monster (seek
   stands above muster). `LairSpireGameTests` (3, GameTests 2 to 4), `LairGameTests` 14 extended; the lair
   tests now step through `LairGameTests.step`, which adds a record-only town 95 blocks west so a lair senses something
-  and chooses as in T4. **1253 unit tests, 520 GameTests.**
+  and chooses as in T4. **1253 unit tests, 520 GameTests.** Commits d353571, 61815ec and 5a8a389.
   T6 (2026-12-03): the full choice. `LairRuntime.spend` reads `LairPolicy.decide` (the eight rules with `MIN_HOME` 4
   and the reserve 16; `LairPolicy.interim` removed). The threat: each step a monster on the lair's ground and not on a
   raid whose target or last attacker is a person on the ground (a faction NPC or hero, a player not in creative or
@@ -1645,7 +1675,7 @@ python3 tools/rcon.py "stop"
   `logDue`; the dump's fields are T7's). The raid party is taken by kind (`LairRuntime.party`, `LairRules.party`;
   the first in the roll call with the key off). `LairThreatGameTests` (GameTest 12), `LairSpireGameTests` 4 and
   `LairGameTests` 14 extended; GameTests 2, 3, 6, 7 and 9 adapted to rules 1, 2 and 7 (lair_energy.md 9.1). No config
-  key. **1250 unit tests, 521 GameTests.**
+  key. **1250 unit tests, 521 GameTests.** Commits 7ca4eae, fc405c1 and 7e0e2fb.
   T7 (2026-12-03): presentation and tools. A look at a lair (a passing look, and a recon trip's samples, the most any
   one saw, kept through a save) adds the buildings in sight to its report's note ("The Hollow lair seen, a spire about
   20 high, 1 nest"; `BaseWatch.lairSeen`, `LairRules.seenText`, the height to the nearest 5): shown on the station's
@@ -1654,7 +1684,18 @@ python3 tools/rcon.py "stop"
   lair line, `rolltrack.py`'s `lair.jsonl` and `lair.log`, and `warcheck.py`'s lairs section (section 4, "Watching the
   lairs"). `LairLookGameTests` (2), `LairRulesTest` (2 more). A short headless run (to day 1.87, the raid interval
   lowered on that server only) wrote every kind of line, and two scouts' lair reports carried the text. No config key.
-  **1252 unit tests, 523 GameTests.**
+  **1252 unit tests, 523 GameTests.** Commits d4c9023, eb7caa5, 67f2802 and 5ac7061.
+  T8 (2026-12-03): the docs. History item 23 with the owner's answers, the architecture rows of the lair's classes,
+  this entry's commits, the live check's list (section 6), the ROADMAP row, BALANCE's and the design index's lines
+  as built, and the pointers in `knowledge.md`, `recon.md` and `strategic_buildings.md`; no code, no config key (the
+  toml written by the mod is unchanged). Its commit is the docs commit after 5ac7061 ("Lair energy, task T8: the
+  docs").
+  In all: `LairRulesTest` (30), `LairPlansTest` (4) and `LairPolicyTest` (19); `LairGameTests` (5),
+  `LairGrowthGameTests` (4), `LairNestGameTests` (4), `LairSpireGameTests` (3), `LairThreatGameTests` (1) and
+  `LairLookGameTests` (2), each job-running one in its own `lair_...` batch. Every sabotage of the design's 7.3 was
+  run in the task that built what it breaks and rerun against the full choice in T6, with each task's own (9.1).
+  Checked by GameTest and a one-day headless run only: the campaign (T9) is still to come. **1252 unit tests, 523
+  GameTests.**
 
 ## 6. Known open items and ideas (none blocking)
 
@@ -1693,6 +1734,38 @@ python3 tools/rcon.py "stop"
   spare sidearm counts at its fists in the party's power until it takes it; (6) the shortage line checks neither sticks
   nor what a village buys; (7) ranged parity (wave 2B) must keep every shot, focus fire included, on targets within the
   48-block follow range, or settle `strategic_buildings.md` 4.8's recon standoff anew.
+- Left by the lair energy round (2026-12-03, `docs/design/lair_energy.md` 9.1). **What its live check (T9,
+  `lair_energy.md` 7.4; the combined round, with the arrows' T13 above and the owner's answers' items (a) to (e)
+  below) must measure,** on a fresh world with the last campaigns' seed and setup (20261107, `fc start 256`,
+  `days.sh` 8 days, `rolltrack.py`, `warcheck.py`'s lairs section and `sim.py`'s lair line every quarter day; section
+  4, "Watching the lairs"): (1) each spire begun within the first game hour and its first settlement sensed by day
+  0.8 after the lair's building (model 0.55 and 0.69); (2) the first raid 30000 ticks after the building (day 1.28 on
+  that clock), on the settlement of before (lair 5 on the Tide Alliance, lair 6 on the Ember Legion); (3) raid parties
+  within 1 of the design's 5.2 and the monsters on days 1, 3, 5 and 7 within 2 of the model rerun with the
+  campaign's own start hour and the survival and losses of (4); (4) the share of each raid party that comes home
+  (the model assumes none) and the losses at home per day (the model assumes one per 0.8 day a lair), from the
+  `FC_LAIR` deaths by place and killer; (5) each lair's first nest sited by day 1.5, in a diagonal quadrant, every
+  cell within 28 of the centre and none in a base's plan or land or within the settlement clearance (72), every
+  monster out of a nest at its leash within 600 ticks (none frozen), spires on the roofs and crowns lit at night; (6)
+  no worker digs or fells a lair block and no NPC breaks one except by an explosion; (7) no settlement razed by the
+  Hollow (the hard defence); (8) council raids on lairs still launched by day 7, with their outcome and losses
+  against the lair's count at the launch; (9) passing looks at lairs telling the buildings, and recons counting
+  within their rule; (10) tick time per day within 0.5 ms of the last campaign (6.6 to 8.8 ms) and at most 25 forced
+  chunks a lair (T4's sprint on the server could not tell the forced ground's cost apart, about 3 ms either way); (11)
+  with the viewer, a player breaking 6 blocks of a nest: the cap drops and the regrowth is seen and heard, and
+  screenshots of a grown spire, a nest and a lair at night go to the owner. Also from the as-built notes: (12) lairs
+  under their cap still reach it and begin their nests (a lair under its cap grows no nest and no spire beyond
+  seeking, T1's note on the spawn tick); (13) after a server restart each lair's saved chunk tickets are back before
+  its first step (T4). **Not instrumented yet** (T7): nothing logs a lair block broken and what broke it (item 6: the
+  dump's `missing` per building shows only that blocks went), and nothing times a nest's new monster to its leash
+  (item 5: the dump's monster places at each poll give only a rough look); the lead decides whether a probe comes
+  before the run. **Reading the records:** a raider that died away stays in the lair's count until the roll call
+  misses it (6000 ticks), so the lair buys its replacement only then; a fallen lair keeps its last decision, range
+  and counted monsters in the dump; a generic kill (an operator's `/kill`, the Hollow's fall) gives no energy and no
+  threat. **Open:** (1) a person who dies of a fall, lava or the void after a lair monster's blow has no killer, so no
+  kill is carried home for that death (on the lair's ground it counts anyway); (2) an old save's lair starts with no
+  energy, no buildings and the 96 range, with its monsters kept above the new cap (`lair_energy.md` 6.7): no older
+  save was loaded in this round.
 - Left by the owner's answers round (2026-12-02, recon.md 16.1). **What the next live check (the lair energy round's
   combined check) must look at:** (a) a woodcutter hit on its scaffold: it lands, takes the blocks left standing down
   (no stray block left for good, no woodcutter stuck in its errand loop) and finishes the tree; count the scaffold
@@ -1793,8 +1866,9 @@ python3 tools/rcon.py "stop"
   written at the face; a woodcutter's far scaffold columns are swept unseen; a miner reads the storehouse's pickaxes for
   a resting mine before walking home; a raiding hero picks its goal with defenders it cannot see and keeps a berth round unreported bases; an
   escaping hero's refuge is among its faction's truly standing bases. Kept as an exception for the owner's word: the
-  Hollow senses settlements within 300 blocks (the pact sworn at once was the other, until the owner removed pacts on
-  2026-11-25). Balance to watch: with walls 5
+  Hollow senses settlements within its detection range (300 blocks until lair_energy T5; since then 96 plus 5 per
+  standing block of its watch spire's column, at most 256, as the owner accepted on 2026-11-26; section 2, item 23)
+  (the pact sworn at once was the other, until the owner removed pacts on 2026-11-25). Balance to watch: with walls 5
   high, a scout outside sees little of a yard, so most estimates rest on the prior (a garrison like the council's own):
   since the review of the review (`knowledge.md` 11) factions raid an unseen settlement once their own garrison is 7 or
   more (before it: only at 9 or 12, and never at 10 or 11), and counter-attack only after seeing an enemy weakened

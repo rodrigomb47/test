@@ -1,11 +1,12 @@
 # The Hollow's energy: lairs that gather, grow, breed and watch
 
 Design, 2026-11-25, with a critique the same day (section 11); the owner accepted the three defaults of section 10 on
-2026-11-26. Being built: T1 (the pure rules, no game change), T2 (the energy in the game: gathering, kill energy, paid
-spawns), T3 (the growth engine), T4 (nests in the campaign: sites, the cap by nests, the forced ground, an interim
-choice), T5 (the watch spire and the sense it grows) and T6 (the full choice: the threat, the garrison, the reserve,
-the log line, the raid party by kind) on 2026-12-03, their notes in 9.1; tasks T1 to T9 (section 9;
-cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own) build it. It answers the
+2026-11-26. **Built** on 2026-12-03 in tasks T1 to T8: T1 (the pure rules, no game change), T2 (the energy in the
+game: gathering, kill energy, paid spawns), T3 (the growth engine), T4 (nests in the campaign: sites, the cap by nests,
+the forced ground, an interim choice), T5 (the watch spire and the sense it grows), T6 (the full choice: the threat, the
+garrison, the reserve, the log line, the raid party by kind), T7 (presentation and tools) and T8 (the docs), their notes
+in 9.1. The live check, T9 (7.4), comes with the combined round, beside `arrows.md`'s T13. The tasks are section 9's
+(cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own). It answers the
 open question about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of
 2026-11-25 already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now
 grows with a building (section 3.4).
@@ -1634,6 +1635,46 @@ What differs from the text above, or settles a point it leaves open:
   and what broke it, and no tool times a nest's new monster to the leash (the dump's monster places at each poll give
   only a rough look). `knowledge.md` 9 and `recon.md` 3.7 and 8 were checked: nothing they say is false after T7 (the
   look's rule and the recon's count are unchanged; only the text grows).
+
+**T8 (2026-12-03): the docs.** Commit after 5ac7061 ("Lair energy, task T8: the docs"; its hash is in `HANDOFF.md`
+section 5 and the round's result). No code and no config key. Section 8's list, and where each item went:
+
+- `README.md` (The Hollow): T2 to T7 wrote the paragraph and the test lists. T8 changed only the spire's wording:
+  breaking the column brings the range back toward 96, the base range (the paragraph said the lair was then "blind"),
+  and the choice's "the spire while it is blind" now reads "while it senses no settlement".
+- `BALANCE.md`: "Hollow lairs" and "The Hollow's energy" were written by T2 to T7; T8 rewrote the second one's header
+  (built in T1 to T8, the owner's three answers, the numbers PROPOSED until T9). The "lair prior note" needs nothing:
+  the knowledge bullet already says the prior went with recon R5.
+- `knowledge.md` 9: the owner's acceptance of the spire sense ("4 ok") and what breaking the column does; its
+  section 8: the sense's own tests (`LairRulesTest`, `LairSpireGameTests`).
+- `recon.md`: 3.7 gets a dated note for the energy rules (the bought monsters' mix, a nest's inside as the first spawn
+  point, every monster on the same 10-block leash, the nests off the gap axes, the look's text); 8 ("The Hollow") names
+  the nests beside the spire. The recon's rule and its count are unchanged, as T7 found.
+- `strategic_buildings.md` cites the sense in its table of sights: its "300 today" and two `FactionDirector` line
+  cites now say what T5 built (`LairRuntime.senseRange` and `sensed`).
+- `HANDOFF.md`: history item 23 (the request and the owner's answers); the architecture rows of `campaign/LairRuntime`
+  with the energy classes, `logic/campaign/LairRules`, `LairPlans`, `LairView` and `LairPolicy`, and
+  `gametest/Lair*GameTests`; section 5's entry with every task's commits and counts; section 6's sense line, and a
+  bullet with what T9 must measure (7.4's eleven items, two more from these notes, what is not instrumented, how to
+  read the records, two open items). Section 4's "Watching the lairs" is T7's.
+- `ROADMAP.md`: a row for this request, "built; live check with the combined round".
+- `docs/design/README.md`: the entry says built in T1 to T8, with T9 in the combined round.
+- `docs/factionclash-common.toml`: the full GameTest run started with the run's config moved aside, and the file the
+  mod wrote is identical to it, so it stays as T2 left it (the three keys).
+
+What differs, and why:
+
+- **Section 10 was not rewritten.** It has held the owner's answer, with the lead's words and the whole reply, since
+  T1 (aff168d).
+- **The body keeps its stale lines.** 6.7's `FORMAT` 4 (it is 5), 5.3's `Intel.lairPrior` (gone), "not built" for
+  the recon of lairs in 3.2.3 and 6.1 (built), and 4.5's example from before recon R5 stay as the design wrote them;
+  T1's and T7's notes above correct them, and the code is the truth. Rewriting the body would lose what was designed.
+- **The numbers stay PROPOSED.** "4 ok / 5 ok / 6 ok" settled the three questions (the spire's sense, buildings grown
+  like sculk, no outposts), not the numbers, which T9 measures.
+- **Suites**: no code changed since T7, so the counts are T7's: **1252 unit tests, 523 GameTests**. The full GameTest
+  run had one failure, `anarcherwithnoarrowsdoesnotshoot` (an arrows test: "did not fight in melee (no husk struck by
+  it)"), not one of the known flakes; it passed two filtered reruns, so it is named as a flake here and in the round's
+  result.
 
 ## 10. Questions for the owner
 

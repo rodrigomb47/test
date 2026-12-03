@@ -1071,11 +1071,12 @@ the lair energy round. All values PROPOSED except the owner's 512.
   zombie). With `war.lairEnergy` false a missing monster is replaced for free (60% zombies) at the hall, as before. A lair monster
   that falls within **28** blocks of its lair (PROPOSED `LairRules.GROUND`, read by `FactionDirector.LAIR_GROUND`) is
   missed at once; one that falls further off after **6000** ticks away (knowledge review of 2026-11-19).
-* The Hollow's energy (`docs/design/lair_energy.md`; the pure rules in task T1, in the game since task T2, 2026-12-03:
-  the pulse, the kill energy and the paid spawns; the growth engine since task T3; nests in a campaign since task T4,
-  the same day; the watch spire and its sense since task T5, the same day; the full choice, the threat and the raid
-  party by kind since task T6, the same day; what a look tells of the buildings since task T7, the same day).
-  All PROPOSED, in `LairRules` unless named:
+* The Hollow's energy (`docs/design/lair_energy.md`; built on 2026-12-03 in tasks T1 to T8: the pure rules in T1; the
+  pulse, the kill energy and the paid spawns in T2; the growth engine in T3; nests in a campaign in T4; the watch spire
+  and its sense in T5; the full choice, the threat and the raid party by kind in T6; what a look tells of the buildings
+  in T7; the docs in T8. The owner accepted the design's three defaults on 2026-11-26: the spire's sense, buildings
+  that grow like sculk, no outposts. The numbers below stay PROPOSED until the live check, task T9, with the combined
+  round). In `LairRules` unless named:
   energy **0** to **300**; a pulse every **400** ticks gives **1** by day and **3** at night (13000 to 23000), **110** a
   day; **+10** for a person's death (a faction NPC, a hero or a player) on the lair's ground, whoever killed them, or
   away when its own living monster killed them, by blow or arrow (carried by that monster and given once it is back
