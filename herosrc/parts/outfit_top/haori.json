@@ -1,5 +1,5 @@
 {
-  "_comment": "A haori coat (G6b): an open coat over the kimono, the body and arms in the main colour, a broad collar band down each side of the open front (trim), straight square sleeves to the forearm on the `sleeve` bones, and the coat's skirt as panels from the waist to mid-thigh, open in front, on the skirt bones. `length` reaches toward the knee.",
+  "_comment": "A haori coat (G6b): an open coat over the kimono, the body and arms in the main colour, a broad collar band down each side of the open front (trim), straight square sleeves to the forearm on the `sleeve` bones, and the coat's skirt as panels from the waist to mid-thigh, open in front, on the skirt bones. `length` reaches toward the knee; `flare` = the coat skirt's outward tilt in degrees (over a wider-flared hakama it needs as much more, so the coat stays outside it).",
   "id": "outfit_top/haori",
   "category": "outfit_top",
   "slots": {
@@ -9,7 +9,8 @@
   },
   "params": {
     "length": {"default": 0.6, "max": 1.0, "min": 0.3},
-    "sleeve": {"default": 0.8, "max": 1.2, "min": 0.4}
+    "sleeve": {"default": 0.8, "max": 1.2, "min": 0.4},
+    "flare": {"default": 8, "max": 15, "min": 5}
   },
   "occupies": ["torso", "sleeves", "coat_tails"],
   "paint": [
@@ -88,7 +89,7 @@
       "width": "(hips_w + hips_d) * 0.34 + 0.5",
       "depth": 0.6,
       "length": "(waist_y - hip_y) + (hip_y - knee_y) * length + 0.5",
-      "flare": 8,
+      "flare": "flare",
       "material": "cloth",
       "slot": "main",
       "fine": false,
@@ -107,7 +108,7 @@
       "width": 1.4,
       "depth": 0.45,
       "length": "(waist_y - hip_y) + (hip_y - knee_y) * length + 0.5",
-      "flare": 8,
+      "flare": "flare",
       "material": "cloth",
       "slot": "trim",
       "fine": false,

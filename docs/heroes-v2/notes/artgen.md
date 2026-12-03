@@ -5687,3 +5687,155 @@ since.
   decoys copying the clips want a look in the client.
 - Not run here (Gradle and Java are off limits in this task): the Java suites (`HeroAssetsTest`, `BuiltinHeroesTest`,
   `verifyHeroAssets`), GameTests, the in-game and campaign checks (gates 3 and 5), and the jar.
+
+---
+
+## C2-C4 review gate 2: Benika, Yugen, Kagenori, Ambrose, Ilsabet, Tobimaru (2026-12-02)
+
+HEROES_V2.md 14.4 gate 2 for the six heroes of C2-C4, by a separate art director, measured against every other hero
+with a source (Natsuho and Hinae, the approved bar, and the two boss heroes). Each finding was confirmed with a number
+or a render before it was fixed. The approved look (rig v3, style pass 2), the kits and the fixtures are unchanged; no
+hit tick, marker or clip length moved (the two timing files that changed, Benika's and Kagenori's, changed only their
+`source_sha256`). Natsuho, the test rig, `_fallback`, the Wither and the Ender Dragon build byte for byte as before;
+Hinae's `visual.json` changed one line, its `source_sha256`, because that hash covers the part files she wears and
+fix 2 changed the shared hakama (her geometry, animations, textures and timing file are byte-identical); fix 2's
+change to the haori moves no other hero's hash, since of the heroes only Kagenori wears it. Where this section and
+the six C2-C4 sections above differ, this one holds.
+
+How clipping was measured: the exact overlap of two oriented cubes (`grips.box_overlap`, the 15 separating axes; the
+worst pair of two cube sets with `grips.worst_overlap`), in pixels, on every tick of each of the hero's own clips and
+of his style's and the core's clips he uses, over its base, with the `sec.loop` held, in every phase look; rigid into
+rigid (an arm, a gauntlet or a prop into a head, a chest or a plate) separately from a limb into cloth. The yardstick
+is the approved pair: Natsuho's and Hinae's forearms go 2.2-2.6 px into their chests and heads in their own clips,
+and Hinae's thigh 3.83 px into her hakama in Purifying Dance.
+
+### The checklist
+
+| Item | Verdict |
+|---|---|
+| Distinctness NOTEs (14.2) | none: no two of the ten heroes share an archetype, so `herogen check` gives none, and none would fire anyway. Measured pairwise (front and side at 4x, `distinct.py`'s frame): the highest silhouette IoU was 0.82, Hinae and Kagenori (long dark hair over a floor-length hakama); after fix 2 it is 0.79, and the highest pair is Ilsabet and Tobimaru at 0.80 (two standing figures of the same height, one plated, one in close-fitting black); all under the NOTE's 0.90. Three cross-archetype pairs have both largest colour regions within delta-E 15: Hinae and Benika (11.6 and 6.2, IoU 0.68), Tobimaru and the Ender Dragon (13.5 and 8.3, 0.61), Tobimaru and the Wither (12.9 and 9.6, 0.52). C1's gate asked this one to put Benika beside Hinae: Benika's single red horn, the mane with red streaks, the open coat over a large build (108%, 1.97 blocks against 96%, 1.75), the light gauntlets and the club carry her apart; Hinae's white top (26% of her, the lightest value of any hero) has no counterpart on Benika. Tobimaru against the two bosses: his half mask, red scarf and grey wraps, the crouched twin-blade stance and a slim male build against their floor-length gowns, horns, wings and skull familiars |
+| Silhouette | each reads alone at 1x in the lineup: Benika the largest, the horn and the wild mane with its red tips, the club on her back or in both hands; Yugen the fox ears, the wide sleeves, three tails (six fanned in phase 2, nine in phase 3) and the orbiting lanterns; Kagenori the high ponytail, the haori and the hakama's trapezoid, the katana at his hip, the kabuto in phase 2; Ambrose the pointed hat, the long staff with its hanging cauldron and the crow on his shoulder; Ilsabet the plate and the kite shield, the braided crown of hair, then the visored helm and the standard; Tobimaru slim and low, the mask, the scarf's tails and two short blades |
+| Greyscale | all six read in at least three values (`lineup_grey`): Benika near-black hair and coat skirt (L24-29) with the red coat (L72) and light gauntlets, wraps and club; Yugen maroon (L60) under white hair (L220); Kagenori near-white hakama (L228), navy haori (L60), black hair (L32), gold trim (L150); Ambrose purple (L77), near-black (L29), the gold of the cauldron and buckles (L160); Ilsabet's silver plate (L208) and blonde hair (L206) are one value, but the blue cloth and the shield's field (L103) and gold trim (L175) separate them and the helm hides the hair from phase 2; Tobimaru dark by design (L34-39) with his face (L216), the scarf (L81) and the wraps (L78) |
+| Face frames | blink (half, closed), talk A and B, angry, hurt and the moods at 3/4, all six: right. Tobimaru's mask covers his mouth until phase 3 by design (his C4 section), so his talk frames show no change in phases 1 and 2; with the mask down in phase 3 they do |
+| Clipping | Benika's off-hand gauntlet went through her face in four moves (fix 1). Kagenori's front thigh showed through his hakama on every tick of the drawn stance (fix 2), and his knee through its front panel in the rise of his ultimate (fix 3). The rest is inside the approved band or hidden (below). Yugen's fan (closed and open), Kagenori's two blades, Ambrose's staff and props, Ilsabet's sword and shield and Tobimaru's blades stay clear of their bodies on every tick (`grips.animation_problems` in `check`) |
+| Weapon | in hand in every combat clip, sheathed or slung in the personal idles: Benika's club in both hands (the hammer style), Yugen's folding fan (focus), Kagenori's katana (and the short sword in his left hand in phase 3), Ambrose's staff (on the `mount` bone while he rides it), Ilsabet's longsword and kite shield, Tobimaru's reversed tanto and kunai |
+| Phase looks | visible in every `phases.png`: Benika's horn and arm stripes flare, then glowing eyes and steam; Yugen's tails three, six fanned, nine with foxfire tips and glowing eyes; Kagenori's kabuto, then glowing eyes, lit blade edges and the short sword; Ambrose's bristles at the staff's foot, then glowing eyes and the lifted brim; Ilsabet's visored helm, then the standard and the frost-lit edge. Tobimaru's phase 2 has no change of look by design (the hand seal and the smoke are the clip's); phase 3 bares his mouth |
+| One body | each hero's previews and the lineup show him or her only in the one adult body |
+| Tail rule | only Yugen has tails: `check`'s rule (every tail chain, every clip) passes, and from the side and behind his tails stay behind him in the sheets and the turnaround, never between his legs. The other five have none |
+| Modest | long coats, haori and hakama, robes, full plate, a ninja's full cover; Benika's coat closes in a V over a striped top, with a knee-length skirt and leggings |
+| Existing characters | compared, from two web searches and memory, each with the characters nearest its archetype. **Benika** with Yuugi Hoshiguma and Suika Ibuki (Touhou) and Shuten-douji and Ibaraki-douji (Fate): they share the oni's horns, the sake gourd and the strength; ours has one curved horn, black hair with red streaks, a red open coat, gauntlets and an iron-studded kanabo, a combination none of them wears. **Yugen** with Tomoe (Kamisama Kiss) and Soushi Miketsukami (Inu x Boku SS), white-haired fox men: his tails that grow 3-6-9 with the phases, maroon kimono and hakama, the folding fan, the orbiting paper lanterns and the red eye liner are his own. **Kagenori** with Kenshin Himura (Rurouni Kenshin) and the Shinsengumi haori of many series: the sawtooth hem is a historical pattern; his navy and gold haori over a white hakama, the high ponytail, the crane theme and the kabuto in phase 2 do not repeat any one of them. **Ambrose** with Harry Potter and the generic witch: pointed hat, round glasses and a crow are genre marks; the cauldron hung from the staff that is also his broom, the purple robe and the field kit are his. **Ilsabet** with Artoria (Fate), Jeanne d'Arc (Fate) and the Female Knight (Goblin Slayer): short blonde hair in a braided crown over plate is common to the genre; the frost-emblem kite shield, the visored helm in phase 2 and the standard only in phase 3 are hers. **Tobimaru** with Kakashi Hatake (Naruto), Strider Hiryu and Ryu Hayabusa: the half mask and the scarf are ninja marks; his black hair, grey eyes, the short red scarf, the reversed tanto with kunai and the mask that comes down only in phase 3 keep him apart. Verdict: each reads as the genre, not as a character. ROSTER_PLAN 8's own concept search remains for gate 4 |
+| Moves as the kit sheets | yes, every clip looked at on its sheet and every move GIF frame by frame. **Benika**: Overhead Slam (the club high, smashed down, stuck), Shoulder Charge (the snort, the run behind her shoulder, the skid), Ground Stomp, Gourd Swig, Grab and Throw, Meteor Club, Crash Waves' three rings, the ultimate's raise, leap and crash, rage, the knuckle-cracking intro. **Yugen**: Foxfire Volley with the tails flaring, Lantern Ring, Fan Cut, Vanish behind the sleeve, Mirage, Foxfire Rain, the lantern wheel of the ultimate, the bow with the fan. **Kagenori**: Three Cuts, Still Water, Thunderclap Draw (the grip at 0.25 s, the stillness, the cut at 1.3 s, sheathed by 2.2 s), Crane Step, Guard Splitter, Chained Lightning Draw, Falling Crane, the closed eyes of the ultimate, Twin Sky's second sword, the helmet, the bow and the hand to the hilt, the hair re-tie. **Ambrose**: Potion Barrage reaching for new vials, Cauldron, Hex Mark, Fume Step, Broom Hops, Great Brew, the cauldron lifted high in the ultimate (the staff raised with its pot), the hat tip and the glasses, the crow pecking his hat. **Ilsabet**: Shield Bash, Oath Strike, Rime Wall, Turning Sweep, Frost Lance Charge, Frozen Standard, Call the Guard, the raised sword of Vow of Winter, Bulwark, the visor snapping down, the standard planted, the salute. **Tobimaru**: Kunai Fan, Shadow Step, Backstab, Smoke Bomb, Shadow Clones, Log Swap, Shadow Dash ending in the kneel, Nightfall, the hand seal, the mask pulled down, the drop into a crouch |
+| Hit ticks | a script read every move's and ultimate's wind-up, active and recovery and its `hit` and `cast` markers from the built timing files and compared them with each hero's slice fixture (`src/test/resources/heroes/slice/`): 48 clips, equal to the tick except Ambrose's Potion Barrage, whose active part runs 17 ticks against the fixture's 16 (its third vial keeps the barrage's 8-tick spacing; the C3 section and his test allow it). `check`'s frames rule passes for all six |
+| Budgets (4.3) | `check` passes: Benika 61 bones, 217 cubes; Yugen 95, 298; Kagenori 72, 217; Ambrose 73, 217; Ilsabet 66, 237; Tobimaru 65, 173 |
+
+### Found and fixed
+
+1. **Benika's off-hand gauntlet went through her face.** Measured rigid into rigid, her left forearm and gauntlet
+   went 4.61 px into her head in Shoulder Charge (the forearm meant to be "before her face" as she runs, 0.90 s),
+   3.10 px in Grab and Throw (the arm cocked across her face), 3.37 px in Meteor Club and 4.02 px in the ultimate
+   (both hands buried in her face as the club drops behind her head, the shared pose `mc_drop`); renders at 8x showed
+   the gauntlet inside her cheek and eyes. Seven poses of her source were re-solved with an overlap cost against her
+   head: `sc_set`, `sc_snort`, `sc_run_a` and `sc_run_b` (the left arm only), `gt_cock` (the left arm only),
+   `mc_drop` (both arms, the hands brought forward before her face) and `ul_crouch`. Worst now: Shoulder Charge 1.31,
+   Grab and Throw 1.23, Meteor Club 2.22, the ultimate 2.76 px (the upper arm brushing her cheek at the apex, behind the
+   raised club), inside the approved band. The club does not move in the charge and the grab, nor on any hit tick; it
+   comes up to 1.7 px forward in the ultimate's crouch and 5-6 px in the recovery drop of Meteor Club (1.30-1.40 s) and
+   the ultimate (3.40-3.60 s), with the hands. The club's clearance rule still passes; her clip lengths, markers and
+   frames are unchanged.
+2. **Kagenori's front thigh showed through his hakama in the drawn stance.** A light patch on the front of his
+   hakama on every tick of the katana's `combat.idle` (and `attack.1`-`attack.2`, which open from it): the right thigh
+   1.89 px into the front panel on all 31 ticks, where Hinae's is 0.86 in the same shared stance. Hiding the thigh
+   removed the patch. The clip is the katana style's and the test rig shares it, so the fix is in the cloth: the
+   hakama's panel flare, a constant 9 degrees, is now a param, `flare` (default 9, 6-16), and Kagenori's source sets
+   13. The drawn stance is now 0.93 px (no tick over 1.0); his other clips: `attack.3` 2.14 to 1.20, Thunderclap Draw
+   2.57 to 2.38, the rest at most 2.34, inside Hinae's band, but for the leap and Falling Crane, 3.74 to 3.75 (left
+   as they are, below). The hem is 2.3 model px wider at the front (1.2 px a side, 3% more area in the front view).
+   **At 13 the hakama buried the haori's coat skirt.** The coat's panels (indigo with the gold edge, to mid-thigh)
+   start only 0.4 px further out at the waist and flare one degree less (8 against 9), so at 13 the hakama's pleats
+   came out over them: rays cast outward from the coat skirt's outer face met the hakama on 0.77 of it (0.35 with the
+   C3 flares) and on the front trim from the waist to mid-thigh, and the haori read as a short jacket over a white
+   skirt (the off-white's share of his front and side views went from 33% to 40%; it is 35% now, the hakama being
+   wider, with the navy back at 18% against C3's 19%). This was found before the commit, comparing every re-rendered preview with the committed one side by
+   side; a scan of limbs and props against the body does not compare one layer of cloth with another. The haori's
+   coat flare (its `skirt` and `front` strands, a constant 8 degrees) is now a param too, `flare` (default 8, 5-15),
+   and he wears 12, keeping the defaults' one degree between the two: the coat skirt is covered as little as with
+   the C3 flares (0.35; what meets the rays is the hakama's layered pleats at the flat coat panels' edges, in C3 as
+   now), the trim not at all, and the coat's hem is 0.7 px a side wider. With the coat outside the hakama again the
+   thigh no longer reaches the coat either: the worst entries that went into its panel at 13 and 8 (Iai Stance,
+   Three Cuts, Twin Sky, victory, both phases) now go into the hakama, each the same or lower. The wider coat skirt
+   meets what hangs at his sides a little more, cloth over his own hand and sleeve: the left hand on the scabbard at
+   0.20 s of the draws 2.68 px into the coat's side panel (2.38 in C3), the right sleeve 3.80 px into it in Guard
+   Splitter (3.60); the hand still shows on the scabbard in the GIFs. A wider-radius try (an
+   `ease` param) hid the coat skirt too and was dropped. Benika and Hinae wear the default hakama, and of the heroes
+   only Kagenori wears the haori (the style fixtures Garrick and Tobin wear the defaults), so everything else builds
+   as before (Hinae's hash line aside, above).
+3. **Kagenori's knee showed through his hakama in the rise of his ultimate.** At the hit of Heaven-splitting Draw
+   (1.90 s) the thrown-forward right thigh went 2.29 px into the front panels (the coat's, then at 8, and the
+   hakama's), and 1.4-1.9 px through the held zanshin to 2.85 s; at 8x from his front left a small triangle of the
+   knee showed through the panel. The computed
+   skirt follow (`recipes._skirts`: a third of a single raised knee, counted from the stance's thighs) left the
+   panel short for this lunge, and a pose key overrides it, so the fix is in his own source: the front panel keyed
+   10 degrees forward in his two rise poses, `kag.ul_rise` and `kag.ul_high` (keying it in `kag.ul_drawh` as well
+   made the draw worse, 4.37 px, and was dropped). From the hit to the chiburi the thigh now goes at most 0.78 px in
+   (1.94 at the hit without the two keys, with the coat at 12) and the triangle is gone at 8x. The clip's worst is
+   now 1.55 px in the chiburi (3.15 s) and 1.40 in the sink, and
+   a shin 2.2 px into a side panel in the sink; rendered at 8x from both front quarters with the legs hidden, the
+   hakama looks the same there (0.7, 1.3 and 3.0 s), so nothing shows. His timing file changed only its hash.
+
+### Left as they are (and why)
+
+- **Kagenori's leap and Falling Crane**: the kicking thigh goes 3.75 px through the hakama's front panel in mid-air
+  (it was 3.74), a leg thrown forward under a floor-length hakama; Hinae's approved Purifying Dance reaches 3.83.
+- **Kagenori's hair re-tie** (`personal.3`): his forearms go 4.2 px and his upper arms 3.5 px into his head at
+  0.6 s, the hands at the crown under the ponytail; at 8x from the front and behind the overlap is inside the hair
+  mass and only the hands show above his head, as a re-tie should. His bracers touch his waist and the scabbard
+  (2.5-2.72 px) with his hand on the hilt at the hip, and the kabuto's lames in phase 2 (2.6): hidden.
+- **Benika's** remaining overlaps are into her own torso and hidden by the coat and the club: the left forearm 3.01 px
+  in Grab and Throw, 3.07 px for one tick of Meteor Club's tug, 2.69 in the ultimate, 2.65 in phase 3, 2.64 in
+  Overhead Slam.
+- **Ilsabet's gauntlet cuffs** go 3.28 px (Frost Lance Charge, 1.80 s) and 3.21 px (Turning Sweep, 2.30 s) into
+  the breastplate: plate against plate at 8x, the cuff's edge disappears under the breastplate's rim, nothing shows
+  through. Her upper arm sits 2.61 px into the short cape at rest, under it.
+- **Yugen's Vanish**: the left forearm 3.08 px into his head at 0.30 s, the sleeve raised before his face as he
+  vanishes behind it, by design.
+- **Ambrose**: the intro's forearm 1.91 px, the taunt 1.29 and phase 3 1.28, inside the band (the staff-into-foot
+  numbers of a plain scan of his broom clips are an artefact: the hand staff is hidden while he rides).
+- **Tobimaru**: everything at most about 2.1 px; his talk frames do not show under the mask (by design, above).
+
+### Previews
+
+Rebuilt: Benika's set (the files that play a re-solved pose: `sheet.png`, `string.gif`, which ends with Meteor Club,
+`ultimate.gif` and the GIFs of Shoulder Charge, Grab and Throw, Meteor Club and Crash Waves, which opens with the
+ultimate it follows; the rest byte for byte), Kagenori's set (every file but
+`faces.png`), the lineup, the parts sheets (the hakama's and the haori's captions list the new params) and the
+locomotion film. Looked
+at: the lineup and its greyscale, all six turnarounds, faces, phases and sheets, every move GIF frame by frame where a
+move was in question, 8x stills of each clipping case from two or three sides, and every re-rendered preview beside
+the committed one (the frames that differ, cropped to where they differ).
+
+### Tests (611 -> 616: `tests/test_gate2_c2c4.py`, 5)
+
+- Benika's arms into her head (exact overlap, every tick): Shoulder Charge and Grab and Throw at most 1.5 px,
+  Meteor Club 2.4, the ultimate 2.9 (sabotage: the committed C2 poses give 4.61, 3.10, 3.37 and 4.02 and fail all
+  four).
+- Kagenori's thighs into the hakama's and the haori's panels in the katana's `combat.idle`, `attack.1` and
+  `attack.2`: at most 1.0 px (sabotage: the old flare of 9 gives 1.89 in all three).
+- Kagenori's thighs into the panels in his ultimate from the hit to the chiburi (1.90-2.85 s): at most 1.0 px
+  (sabotage: without the two keys, 1.94 at the hit).
+- Kagenori's haori still hangs over his hakama (`coat_covered`: on each coat-skirt panel a 3 x 11 grid on the middle
+  of its outer face casts a ray outward from 0.15 px off it, 1.5 px long, and counts the samples that meet a hakama
+  panel, in the bind pose and the drawn stance): at most 0.40 of the coat skirt and none of the front trim (now 0.35
+  and none, as with the C3 flares 9 and 8; sabotage: the coat back at 8 under the hakama's 13 gives 0.77 and 32
+  covered trim samples and fails both).
+- Each flare is a param whose default is the old constant, and only Kagenori's source sets them.
+
+The sabotages were run by putting the committed (pre-review) poses, the old flares and the unkeyed panel back in a
+copy of the source and running the measures: they failed as listed.
+
+### Checks run
+
+At the commit (the finished tree): the full suite (616 tests, OK); `check --all --style`; `build --all --check` (the
+libraries, `_fallback`, the test rig, Natsuho, Hinae, the bosses and the other four as committed, Benika and Kagenori
+fresh); `hero-previews --check` for all ten heroes and `--lineup --check`; `parts-previews --check`;
+`render-previews --check`; `anim-previews --core`, `--styles` and `--locomotion --check`; `icons --check` and
+`icons sheet --check`; `lint`.

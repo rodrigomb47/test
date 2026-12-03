@@ -567,12 +567,18 @@
         "part": "outfit_top/haori",
         "color": "primary",
         "alt": "secondary",
-        "trim": "trim"
+        "trim": "trim",
+        "params": {
+          "flare": 12
+        }
       },
       {
         "part": "outfit_bottom/hakama",
         "color": "secondary",
-        "trim": "trim"
+        "trim": "trim",
+        "params": {
+          "flare": 13
+        }
       },
       {
         "part": "armour/sode",
@@ -3603,7 +3609,7 @@
         ]
       },
       "kag.ul_rise": {
-        "_comment": "The heaven-splitting draw: out of the scabbard in one rising cut, the body uncoiling up out of the crouch, the blade swept up past his face to point at the sky, the left hand flung back.",
+        "_comment": "The heaven-splitting draw: out of the scabbard in one rising cut, the body uncoiling up out of the crouch, the blade swept up past his face to point at the sky, the left hand flung back. The hakama's front panel is keyed out over the thrown-forward knee (the computed skirt follow left the knee showing through).",
         "extends": "katana.stance",
         "bones": {
           "leg_r": [
@@ -3685,6 +3691,11 @@
             80.0,
             25.8,
             -34.0
+          ],
+          "skirt_f": [
+            -10,
+            0,
+            0
           ]
         },
         "knees": 0,
@@ -3778,6 +3789,11 @@
             60.6,
             -60.0,
             2.0
+          ],
+          "skirt_f": [
+            -10,
+            0,
+            0
           ]
         },
         "knees": 0,

@@ -1,9 +1,9 @@
 {
-  "_comment": "A hakama (style pass 2): pleated trouser-skirt panels from the waist to the shins (front and back sets with deeper pleats, alternately shaded), the legs painted in the same cloth underneath, a stiff back board and a trimmed waistband. drop = how far toward the ankle it reaches.",
+  "_comment": "A hakama (style pass 2): pleated trouser-skirt panels from the waist to the shins (front and back sets with deeper pleats, alternately shaded), the legs painted in the same cloth underneath, a stiff back board and a trimmed waistband. drop = how far toward the ankle it reaches; flare = the panels' outward tilt in degrees (a wider stance needs more, so a thigh thrown forward stays under the front panels).",
   "id": "outfit_bottom/hakama",
   "category": "outfit_bottom",
   "slots": {"main": "accent", "trim": "trim"},
-  "params": {"drop": {"default": 1.6, "max": 1.9, "min": 0.8}},
+  "params": {"drop": {"default": 1.6, "max": 1.9, "min": 0.8}, "flare": {"default": 9, "max": 16, "min": 6}},
   "occupies": ["skirt", "legs_upper"],
   "paint": [{"cubes": ["hips", "thigh_*", "shin_*"], "material": "cloth", "slot": "main"}],
   "cubes": [
@@ -35,7 +35,7 @@
       "width": "(hips_w + hips_d) * 0.24 + 0.6",
       "depth": 0.75,
       "length": "(waist_y - hip_y) + (hip_y - knee_y) + (knee_y - ankle_y) * (drop - 1) + 0.5",
-      "flare": 9,
+      "flare": "flare",
       "material": "cloth",
       "slot": "main",
       "fine": false,
