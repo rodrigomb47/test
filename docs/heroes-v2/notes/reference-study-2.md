@@ -97,7 +97,7 @@ the torso's outline.
    - Our committed heroes reach 1.45-1.8 times on a 10 px head. The ones nearer 1.45 (Yugen, Ilsabet) still read as
      "big face, thin hair shell".
 
-## 4. Options for a later art pass (decided by the owner on 2026-12-02; not built yet)
+## 4. Options for a later art pass (decided by the owner on 2026-12-02; built step by step, status under "Decided")
 
 | Option | What changes | Run-time cost |
 |---|---|---|
@@ -121,7 +121,10 @@ as a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
   renderer draws above any hero's head, shown by the mood system and by emote clips. No hero file holds its bones, so
   it reaches the heroes already made without changing their files. This replaces the table's "hidden symbol bones"
   in each hero.
-- **Order of building.** Nothing of A to E is built yet. The art round after the one now running builds A, C, D, E and
-  the B geometry in `tools/herogen`, each opt-in per hero source, so the heroes already made build byte-identical. A
-  later Java round draws the B overlay in game.
+- **Order of building.** Nothing of A to E was built when this was decided. The art round after the one now running
+  builds A, C, D, E and the B geometry in `tools/herogen`, each opt-in per hero source, so the heroes already made
+  build byte-identical. A later Java round draws the B overlay in game.
 - The cube budget still applies: C to E land with a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
+- **Status** (one dated line per option; the plan is `notes/artpass-ae.md`, the as-built notes `notes/artgen.md`,
+  "Art pass A-E"):
+  - A: built in the tool (2026-12-03, step 1); look check owed (steps 1r and 7, owner).

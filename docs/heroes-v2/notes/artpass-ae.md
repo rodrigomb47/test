@@ -1,7 +1,7 @@
 # Art pass A-E: the build plan
 
 Designer round, 2026-12-03; revised the same day after a critic's review (section 9 lists every finding and what
-was done with it). **This file is a plan. Built so far: steps 0a and 0b (2026-12-03); a section that is built says
+was done with it). **This file is a plan. Built so far: steps 0a, 0b and 1 (2026-12-03); a section that is built says
 so at its top.** Baseline: the art tree of commit `c4f62b1` on
 `claude/minecraft-mod-build-9amjyg`. HEAD was `5b428cd` when this was written (two Java-round commits later);
 `git diff c4f62b1 5b428cd -- herosrc tools/herogen docs/heroes-v2/previews` is empty, so both name the same art tree.
@@ -292,6 +292,17 @@ reaches the sink (patched to record, not write); `build.write_files` with a temp
 
 ### 2.1 A: one flat tone per cube
 
+*Built in step 1 (2026-12-03). Two rules below were changed from the plan's first text when they were built, and
+the text now says what is built: the tone formula clamps the sum to the five tones before it is doubled (with the
+plan's single clamp, two coplanar faces at sums -2 and -3, one colour today, came apart once an offset was added:
+`lint --artpass` found it on `accessories/apron`), and the coplanar groups cover every bone and rotated cubes too
+(the mirrored locks of `hair/braid_crown` tied under `lint --artpass` when rotated cubes were left out). Also as
+built: a group with a member A does not paint takes offset 0; `steps: 7` moves a tone that would land on index 1 or
+7 one half-step toward the middle; test 1 asserts the strict rise only where the five-tone ramp itself rises (the
+lightest colours' top tones already meet at the ramp's lightness cap); test 8's cloth case is a tabard on `adult_m`
+(no fold-eligible cloth on the sheet heroes). Measured: 63-66 colours off and 82-90 with A on the three sheet heroes
+(cost line). As built: `artgen.md`, "Art pass A-E", step 1.*
+
 **What.** Each strand, fringe piece and panel gets one flat tone from a 9-step ramp, with a small seeded jitter.
 Inside a face there is no more root light and no lower band: the gradient moves from inside faces to across cubes.
 
@@ -303,7 +314,7 @@ Inside a face there is no more root light and no lower band: the gradient moves 
   `resolve(..., nine=False)`: with `nine=True` it adds `"_ramps9"`; `_hex` and the 5-tone ramps stay as they are.
 - `paint.py`: `Painter.__init__(..., artpass=None)` and `paint_model(..., artpass=None)`. In `paint_face`, when A
   is on and the cube is in scope, the tone is on a doubled scale and indexes `ramp9` at `t2 + 4`:
-  `t2 = clamp(2 * (face_light + cube.tone + pattern + band + AO + outline + root + material_tone) + jitter + mass_step, -4, 4)`,
+  `t2 = clamp(2 * clamp(face_light + cube.tone + pattern + band + AO + outline + root + material_tone, -2, 2) + jitter + mass_step, -4, 4)`,
   where each term is today's value (`band` -1, `AO` -1, `outline` -2 or -1, `root` +1 from `ROOT_LIT`), and the
   table says which terms are kept per material. With A off nothing here runs (1.2).
 
@@ -324,18 +335,23 @@ Inside a face there is no more root light and no lower band: the gradient moves 
   worn parts.
 - **scope**: cubes of parts (not `part == "base"`) with material hair, fur, cloth or leather. Not the face planes,
   not fixed regions.
-- **coplanar faces share a tone**: before painting, `artpass.coplanar_groups(model)` joins axis-aligned faces that
-  lie in one plane (within 1e-6) and overlap in area, among the cubes of one **transform group**: a bone together
-  with its zero-offset visibility children (`fine_`, `p2_`, `p3_`, `p4_` bones made by `rig.nested_bone`, which share
-  the parent's pivot). A group takes the per-cube offset (jitter plus mass_step) of its representative, the member
-  with the smallest `(part, name)`, so the choice does not depend on order. Rotated cubes are left to the tie check.
+- **coplanar faces share a tone**: before painting, `artpass.coplanar_groups(model)` joins faces that face the same
+  way, lie in one plane (within 1e-6) and overlap in area in the rest pose, each taken with its cube's own rotation,
+  on any bones: a bone and its zero-offset visibility children (`fine_`, `p2_`, `p3_`, `p4_` bones made by
+  `rig.nested_bone`, which share the parent's pivot), and also two bones that only stand still together, such as
+  `hair_top` and `hair_back`. A group takes the per-cube offset (jitter plus mass_step) of its representative, the
+  member with the smallest `(part, name)`, so the choice does not depend on order; a group with a member A does not
+  paint (a base box, a metal or lacquer cube) takes 0, the tone that member keeps. Faces that only meet in a pose are
+  left to the tie check.
 - `build.paint_all` passes `model.artpass` to `paint_model`.
 
 **Params**: `steps` 7 or 9 (default 9); `jitter` 0-2 (default 1); `outline` true/false (default true);
 `root_light` true/false (default false); `no_jitter` (default none).
 
 **Cost**: 0 cubes on every form. 0 texture area: `uvpack.pack` gives every cube its own texels, so per-cube tones
-add no area. Colours on a model: today 54-66; estimate 90-150 with A (the A agent measures it).
+add no area. Colours on a model: today 54-66; estimate 90-150 with A. Measured in step 1 on the three sheet heroes
+(chibi, teen, adult): 63, 64 and 66 off; 85, 85 and 90 with A (`root_light: false`); 82, 85 and 90 with
+`root_light: true`.
 
 **What the checks say.**
 

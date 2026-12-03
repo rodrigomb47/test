@@ -160,11 +160,16 @@ def assemble(hero):
 
 def paint_all(model, hero, art_palette=None, face_changes=None, phase_look=False):
     art = hero["art"]
-    ramps = palette.resolve(art_palette if art_palette is not None else art.get("palette"), model.family)
+    # art pass A (artpass-ae.md 2.1): a hero whose art.artpass has a tones block paints from the nine-tone ramps;
+    # every other hero resolves and paints exactly as before
+    tones_on = artpass.tones_of(model) is not None
+    ramps = palette.resolve(art_palette if art_palette is not None else art.get("palette"), model.family,
+                            nine=tones_on)
     face = dict(art.get("face") or {})
     face.update(face_changes or {})
     spec = facemod.face_spec(face, model.family, ramps["_hex"])
-    img, glow = paint_model(model, ramps, base_layer_of(art), phase_look)
+    img, glow = paint_model(model, ramps, base_layer_of(art), phase_look,
+                            artpass=model.artpass if tones_on else None)
     facemod.paint_face(img, glow, model.rig, spec, ramps, ramps["_hex"])
     return spec, ramps, img, glow
 

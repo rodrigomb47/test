@@ -263,8 +263,33 @@ def ramp_n(colour, lo=-3, hi=3, step=STEP_L, light_hue=HIGHLIGHT_HUE, dark_hue=S
     return out
 
 
-def resolve(art_palette, family="female"):
-    """Palette slot name -> ramp. Derived slots are filled from authored ones."""
+def oklab_midpoint(c1, c2):
+    """The midpoint of two RGB colours in OKLab, as 8-bit sRGB (rounded as oklch_to_rgb rounds)."""
+    a, b = rgb_to_oklab(c1), rgb_to_oklab(c2)
+    lin = oklab_to_lin(tuple((p + q) / 2.0 for p, q in zip(a, b)))
+    return tuple(int(math.floor(min(255.0, max(0.0, _from_lin(min(1.0, max(0.0, c))))) + 0.5)) for c in lin)
+
+
+def ramp9_of(five):
+    """Nine tones from a five-tone ramp (art pass A, docs/heroes-v2/notes/artpass-ae.md 2.1): the even indices are the
+    five tones unchanged, each odd index the OKLab midpoint of its two neighbours."""
+    out = []
+    for i, c in enumerate(five):
+        if i:
+            out.append(oklab_midpoint(five[i - 1], c))
+        out.append(tuple(c))
+    return out
+
+
+def ramp9(colour, kind="default"):
+    """Nine RGB tuples for half-steps -4..+4 (index t2 + 4): `ramp(colour, kind)` at the even indices, so
+    `ramp9(c, k)[0::2] == ramp(c, k)` and a cube with no offset shows an approved colour."""
+    return ramp9_of(ramp(colour, kind))
+
+
+def resolve(art_palette, family="female", nine=False):
+    """Palette slot name -> ramp. Derived slots are filled from authored ones. `nine` (art pass A only) adds
+    `"_ramps9"`: slot -> ramp9_of(its final five-tone ramp, the skin shade included)."""
     pal = dict(DEFAULTS)
     for k, v in (art_palette or {}).items():
         if k not in SLOTS and k not in FIXED:
@@ -286,6 +311,8 @@ def resolve(art_palette, family="female"):
     for k, v in FIXED.items():
         ramps.setdefault(k, ramp(v))
     ramps["_hex"] = {k: v for k, v in pal.items()}
+    if nine:
+        ramps["_ramps9"] = {k: ramp9_of(v) for k, v in ramps.items() if not k.startswith("_")}
     return ramps
 
 

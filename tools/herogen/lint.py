@@ -17,7 +17,14 @@ Then every sample outfit (herosrc/style/outfits.json: the slice heroes' looks, c
 shows, such as a sash over a hakama band) on all six bases, with the same checks as a part.
 
 Problems are returned as lines "<what>: <problem>"; `herogen lint` prints them and fails on any.
+
+`herogen lint --artpass` (art pass A, docs/heroes-v2/notes/artpass-ae.md 2.1): the same mannequins and sample outfits
+on the six bases, painted with A on (`ARTPASS_BLOCK`, the default tones), with the whole build, the asset checks, the
+ground rule, the hand poses and the coplanar-face rule. A gives each cube its own tone, so this is where a coplanar
+pair the tone groups miss would show. The build and param extremes and the static checks do not depend on the paint
+and are left to the plain `herogen lint`.
 """
+import copy
 import fnmatch
 import glob
 import json
@@ -54,6 +61,15 @@ EMBLEM = "crest"
 LINT_PARAMS = {"markings/crest": {"back": 1, "chest": 1, "sleeves": 1}}
 # a part's own default colour that would vanish on the sheet mannequin (the crest's cream on a cream shirt)
 SHEET_PART_SLOTS = {"markings/crest": {"color": "primary"}}
+# `lint --artpass`: the block the mannequins and outfits wear (A with its default tones, artpass-ae.md 1.1 and 2.1)
+ARTPASS_BLOCK = {"version": 1, "tones": {}}
+
+
+def with_artpass(hero, block=None):
+    """The in-memory hero with art.artpass set (`ARTPASS_BLOCK` unless `block`): `lint --artpass` paints with A."""
+    hero = copy.deepcopy(hero)
+    hero["art"]["artpass"] = copy.deepcopy(ARTPASS_BLOCK if block is None else block)
+    return hero
 
 
 def weapon_entry(pid, params=None, sheet=False):
@@ -290,6 +306,13 @@ def _job(job):
     if kind == "part":
         _, pid, base_id, ties = job
         return "%s on %s" % (pid, base_id), full_check(lint_hero(pid, base_id), ties)
+    if kind == "artpass":
+        _, what, base_id, ties = job
+        if isinstance(what, dict):
+            label, hero = "outfit %s on %s" % (what["id"], base_id), outfit_hero(what, base_id)
+        else:
+            label, hero = "%s on %s" % (what, base_id), lint_hero(what, base_id)
+        return label + " (A)", full_check(with_artpass(hero), ties)
     if kind == "geometry":
         _, pid, base_id, build_name, params = job
         what = "%s on %s %s%s" % (pid, base_id, build_name,
@@ -326,16 +349,28 @@ def jobs(ids, ties=True, outfits=True, builds=True, params=True):
     return out
 
 
-def run(patterns=None, ties=True, outfits=True, workers=None, progress=None):
-    """Lint the library (or the parts matching `patterns`) and the sample outfits. Returns the problem lines."""
+def artpass_jobs(ids, ties=True, outfits=True):
+    """`lint --artpass`: each part's mannequin and each sample outfit on the six bases, painted with A on."""
+    out = [("artpass", pid, base_id, ties) for pid in ids for base_id in BASE_IDS]
+    if outfits:
+        out += [("artpass", o, base_id, ties) for o in load_outfits() for base_id in BASE_IDS]
+    return out
+
+
+def run(patterns=None, ties=True, outfits=True, workers=None, progress=None, artpass=False):
+    """Lint the library (or the parts matching `patterns`) and the sample outfits. Returns the problem lines.
+    `artpass`: the art pass mode (the module docstring), the painted mannequins and outfits only."""
     all_ids = part_ids()
     ids = part_ids(patterns)
     if patterns and not ids:
         raise HerogenError("no part matches %s" % ", ".join(patterns))
     problems = []
-    for pid in ids:
-        problems += ["%s: %s" % (pid, p) for p in static_check(pid, all_ids)]
-    todo = jobs(ids, ties=ties, outfits=outfits and not patterns)
+    if artpass:
+        todo = artpass_jobs(ids, ties=ties, outfits=outfits and not patterns)
+    else:
+        for pid in ids:
+            problems += ["%s: %s" % (pid, p) for p in static_check(pid, all_ids)]
+        todo = jobs(ids, ties=ties, outfits=outfits and not patterns)
     workers = workers or min(4, os.cpu_count() or 1)
     if workers > 1:
         import multiprocessing

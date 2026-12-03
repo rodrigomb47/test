@@ -126,7 +126,7 @@ def face_uv(face, p, c):
 
 
 class Painter:
-    def __init__(self, model, ramps, base_layer, phase_look=False):
+    def __init__(self, model, ramps, base_layer, phase_look=False, artpass=None):
         self.model = model
         self.phase_look = phase_look          # painting the phase texture (_p2): "phase" glow lights up
         self.ramps = ramps
@@ -138,6 +138,18 @@ class Painter:
         self._ao = {c.name: self._ao_top(c) for c in model.cubes}
         self.head_y = model.env["head_y"]
         self._rot = {}
+        # art pass A (docs/heroes-v2/notes/artpass-ae.md 2.1): `artpass` is the hero's parsed block (artpass.Spec);
+        # without it, or without its `tones`, nothing below runs and every face is painted as before
+        self.tones = artpass.tones if artpass is not None else None
+        if self.tones is not None:
+            import artpass as artpass_rules
+            import palette
+            self.offsets = artpass_rules.cube_offsets(model, self.tones)
+            self.ramps9 = ramps.get("_ramps9") or {k: palette.ramp9_of(r) for k, r in ramps.items()
+                                                   if not k.startswith("_")}
+            self._a_materials = artpass_rules.A_MATERIALS
+            self._a_mass = artpass_rules.A_MASS_MATERIALS
+            self._tone_index = artpass_rules.tone_index
 
     # -------------------------------------------------------------- geometry helpers
 
@@ -509,6 +521,8 @@ class Painter:
                 self.paint_face(cube, face, rect, img, glow)
 
     def paint_face(self, cube, face, rect, img, glow):
+        if self.tones is not None and cube.name in self.offsets:
+            return self._paint_face_a(cube, face, rect, img, glow)
         u, v, W, H = rect
         side = face in SIDE_FACES
         grid = []
@@ -570,6 +584,89 @@ class Painter:
                 if a and (lit is True or mat == "glow" or (lit == "phase" and self.phase_look)):
                     glow[v + j, u + i] = (r, g, b, 255)
 
+    def _paint_face_a(self, cube, face, rect, img, glow):
+        """Art pass A (artpass-ae.md 2.1) on a cube it paints (artpass.in_scope: a part's hair, fur, cloth or leather
+        cube): the same terms as paint_face, summed on a doubled scale that indexes ramp9 at t2 + 4,
+            t2 = clamp(2 * clamp(light + tone + pattern + band + AO + outline + root + material, -2, 2) + offset,
+                       -4, 4),
+        where `offset` is the cube's jitter and mass_step (artpass.cube_offsets, one per coplanar group). The sum is
+        clamped to the five whole tones before it is doubled, as paint_face clamps it: two coplanar faces that share
+        an offset and showed one colour before A (sums -2 and -3 both at the darkest tone) still show one colour, so
+        A adds no z-fight (the plan's formula clamped only once, after the offset; adapted in step 1). Hair and fur
+        with `root_light: false` drop the band and the root light inside the face (mass_step lights the cube
+        instead); `outline: false` drops the outline. A texel of another material (a metal trim on a cloth cube) is
+        painted as before."""
+        u, v, W, H = rect
+        side = face in SIDE_FACES
+        tones = self.tones
+        offset = self.offsets[cube.name]
+        grid = []
+        for j in range(H):
+            row = []
+            for i in range(W):
+                p = texel_point(cube, face, i, j, rect)
+                row.append((p,) + self.resolve(cube, face, p, j, H))
+            grid.append(row)
+        kept = [[self.keep(cube, face, i, j, W, H) for i in range(W)] for j in range(H)]
+        ends = [self._outline(cube, face, grid, i, H - 1, W, H, grid[H - 1][i][6]) for i in range(W)] if side else []
+        st = cube.stamp if cube.stamp is not None and face in cube.stamp["faces"] else None
+        if st is not None:
+            fit = (W, H) if st["rotate"] in (0, 180) else (H, W)
+            rows = emblems.rotated(emblems.bitmap(st["emblem"], st["size"], fit=fit), st["rotate"])
+            i0 = (W - len(rows[0])) // 2 + int(st["offset"][0])
+            j0 = (H - len(rows)) // 2 + int(st["offset"][1])
+        for j in range(H):
+            for i in range(W):
+                p, slot, mat, pattern, tone, is_trim, group, overlays, lit = grid[j][i]
+                pslot, ptone = self.pattern_at(pattern, face, p, cube.density)
+                if pslot:
+                    slot = pslot
+                for kind, what, *rest in overlays:
+                    if kind == "pattern":
+                        wp = self.world_point(cube, p) if what["type"] == "patches" else None
+                        oslot, otone = self.pattern_at(what, face, p, cube.density, wp)
+                        if oslot:
+                            slot, ptone = oslot, 0
+                            if rest and rest[0]:
+                                lit = rest[0]
+                        ptone += otone
+                    else:                                  # an op's emblem: (slot, tone)
+                        slot, ptone = what[0], what[1]
+                if st is not None:
+                    hit = stamp_slot(st, stamp_char(st, rows, i - i0, j - j0), slot)
+                    if hit is not None:
+                        slot, ptone = hit
+                t = (0 if face == "up" and cube.shade == "mass" else face_light(cube, face)) + tone + ptone
+                band = ao = edge = root = 0
+                if side and cube.outline and cube.shade != "mass":
+                    if mat in BANDED and H >= (4 if mat == "hair" else 5) and j >= H - _band_rows(mat, H) and ends[i] \
+                            and all(grid[k][i][6] == group for k in range(j, H)):
+                        band = -1
+                    if j == 0 and self._ao[cube.name] and self._ao_differs(cube, face, p, group):
+                        ao = -1
+                    if mat in OUTLINED and not is_trim and kept[j][i] and (
+                            self._outline(cube, face, grid, i, j, W, H, group)
+                            or (H >= 3 and j + 1 < H and not kept[j + 1][i])):
+                        edge = -1 if mat in RESTING and self._rests_on_body(cube, face, p) else -2
+                if side and H >= 3 and (cube.shade == "vertical" or (cube.shade is None and mat == "hair")) \
+                        and (j + 0.5) / H < ROOT_LIT:
+                    root = 1
+                mt = self.material_tone(cube, mat, face, i, j, W, H, p)
+                if mat in self._a_materials:
+                    if mat in self._a_mass and not tones.root_light:
+                        band = root = 0                    # lit and dark by cube (mass_step), flat inside the face
+                    if not tones.outline:
+                        edge = 0
+                    t2 = 2 * max(-2, min(2, t + band + ao + edge + root + mt)) + offset
+                    r, g, b = self.ramps9[slot][self._tone_index(t2, tones.steps)]
+                else:                                      # a texel A does not paint (a metal trim): as before
+                    t = max(-2, min(2, t + band + ao + edge + root + mt))
+                    r, g, b = self.ramps[slot][t + 2]
+                a = 255 if kept[j][i] else 0
+                img[v + j, u + i] = (r, g, b, a)
+                if a and (lit is True or mat == "glow" or (lit == "phase" and self.phase_look)):
+                    glow[v + j, u + i] = (r, g, b, 255)
+
     def _rests_on_body(self, cube, face, p):
         """True when another solid cube sits right behind this face at p (the face's cube is attached to it)."""
         n = {"north": (0, 0, 1), "south": (0, 0, -1), "east": (1, 0, 0), "west": (-1, 0, 0)}.get(face)
@@ -609,12 +706,13 @@ def new_canvas(w, h):
     return np.zeros((h, w, 4), dtype=np.uint8)
 
 
-def paint_model(model, ramps, base_layer, phase_look=False):
+def paint_model(model, ramps, base_layer, phase_look=False, artpass=None):
     """Paint every non-fixed cube face. Returns (colour, glow) RGBA arrays. `phase_look`: the phase texture (_p2),
-    where "phase" glow lights up."""
+    where "phase" glow lights up. `artpass`: the hero's art pass block (artpass.Spec; its `tones` turn on A, 2.1 of
+    docs/heroes-v2/notes/artpass-ae.md); None paints as before."""
     img = new_canvas(model.tex_w, model.tex_h)
     glow = new_canvas(model.tex_w, model.tex_h)
-    Painter(model, ramps, base_layer, phase_look).paint(img, glow)
+    Painter(model, ramps, base_layer, phase_look, artpass).paint(img, glow)
     return img, glow
 
 

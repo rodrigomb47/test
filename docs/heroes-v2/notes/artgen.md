@@ -6027,3 +6027,132 @@ each, `hero-previews --lineup --check` 320 s, `icons --check` 1 s, `icons sheet 
   (question 20); meanwhile the Java round writes into `src/` with `HEROGEN_WRITE_SRC=1`.
 - Steps 1-4 each remove their letter from `NOT_BUILT`; step 2 replaces `c_missing` with the measure and adds the
   hair numbers to the made heroes' NOTE.
+
+### Step 1: A, flat tones
+
+**What exists.** A hero whose `art.artpass` has a `tones` block is painted with option A (the plan's 2.1): every hair,
+fur, cloth and leather cube of a part gets one flat tone from a nine-step ramp, moved by a seeded jitter and, on hair
+and fur with `root_light: false`, by a mass step that lights the cubes near the top of their part and darkens those
+near its bottom; inside a hair or fur face there is no more root light or lower band. Coplanar faces share one tone.
+Every other hero paints exactly as before: no made hero has the block, the made set builds byte for byte (`herogen
+frozen` passes) and every committed preview checks. Skin, metal, glow, scale, wood, lacquer, bone, the face planes and
+the base's own boxes are painted as before even on an A hero.
+
+**Files**:
+
+- `tools/herogen/palette.py`: `oklab_midpoint`, `ramp9_of(five)` and `ramp9(colour, kind)` (the even indices are
+  `ramp()`'s five tones, each odd one the OKLab midpoint of its two neighbours, so a cube with no offset shows an
+  approved colour); `resolve(..., nine=False)` adds `"_ramps9"` only when asked.
+- `tools/herogen/artpass.py`: `A_MATERIALS`, `A_MASS_MATERIALS`, `MASS_TOP` 0.3 and `MASS_LOW` 0.4 (the shares of
+  `ROOT_LIT` and the hair band, moved from texels to cubes), `tones_of(model)`, `in_scope(cube)`,
+  `jitter(hero, part, name, j)` (from the sha256 of `hero \0 part \0 name`), `tone_index(t2, steps)`,
+  `mass_steps(model)`, `coplanar_groups(model)` and `cube_offsets(model, tones)`; "A" is no longer in `NOT_BUILT`.
+- `tools/herogen/paint.py`: `Painter(..., artpass=None)` and `paint_model(..., artpass=None)`. `paint_face` hands a
+  cube A paints to the new `_paint_face_a` when A is on; its own body is unchanged, so the off path is a branch, not a
+  zero (1.2). `artpass` and `palette` are imported inside the A branch.
+- `tools/herogen/build.py`: `paint_all` resolves the nine-tone ramps and passes `model.artpass` only when A is on.
+- `tools/herogen/lint.py`: `ARTPASS_BLOCK`, `with_artpass`, `artpass_jobs` and `run(..., artpass=False)`.
+  `herogen lint --artpass` builds each part's mannequin and each sample outfit on the six bases with A on (the default
+  tones) and runs the asset checks, the ground rule, the hand poses and the coplanar-face rule. The static checks and
+  the build and param extremes do not depend on the paint and stay with the plain `lint`.
+- `tools/herogen/cli.py`: `lint --artpass`; `artpass-previews --a [--check] [--out]`.
+- `tools/herogen/render/artpass_sheets.py` (new, imported lazily by `cli`): `SHEET_HEROES` (`artpass_a_chibi`,
+  `artpass_a_teen`, `artpass_a_adult`: copies of `style_tobin`, `style_rowan` and `style_maren` under ids of their
+  own, which seed the jitter and so never change; the teen has jitter 2), `sheet_hero`, `a_before_after`, `write_all`
+  and `check` (renders in a temporary folder and compares the bytes, like the other preview checks).
+- `tools/herogen/tests/artpass_fixtures.py`: `a_block`, `a_hero`, `golden_hero` and `sheet_hero`; every A hero
+  writes `root_light` out, both values, so the default that step 1r settles re-records nothing.
+- `tools/herogen/tests/test_artpass_tones.py` (new, 12 tests): tests 1-9 of 2.1, `resolve` adding `_ramps9` only on
+  request, the A golden, and A on differing from A off.
+- `tools/herogen/tests/golden/artpass_tones.json` (new): "a" holds the decoded-RGBA sha256 of the A texture of
+  `hair/bob` and `outfit_top/wrap_top` on `adult_f` and on `chibi_m`, with `root_light` false and true; "off" holds
+  the same hash of two lint mannequins (`hair/bob` on `adult_f`, `outfit_top/wrap_top` on `chibi_m`) painted with the
+  code before step 1, recomputed on that code in a fresh worktree before the commit, and never re-recorded.
+- `docs/heroes-v2/previews/artpass/a_before_after.png` (new, `herogen artpass-previews --a`, 68 s): the three sheet
+  heroes from the front three-quarter and the back, A off | A on (`root_light: false`) | A on (`root_light: true`), at 4
+  screen pixels per model pixel, at 1x, and the 1x row enlarged 4 times. For step 1r.
+
+**Where the code and the plan differ** (none touches a guarantee; 2.1 now says what is built):
+
+- The tone formula is `t2 = clamp(2 * clamp(sum, -2, 2) + offset, -4, 4)`, not `clamp(2 * sum + offset, -4, 4)`. With
+  offset 0 both give today's colour; they differ only where the sum lies beyond the ramp. The full `lint --artpass`
+  found `accessories/apron` on `chibi_m` tied (the `fine_skirt_f` frills, 350 px): two coplanar faces at sums -2 and
+  -3 showed one colour before A (both clamped to the darkest tone) and two once an offset was added. Clamping first,
+  as `paint_face` does, keeps them one colour.
+- The coplanar groups take every face, rotated or not (the corners rotated, the normals compared to 1e-4, the overlap
+  tested by separating axes in the plane), on any bones in the rest pose, not only inside one transform group. With
+  rotated cubes left to the tie check, `lint --artpass` found the mirrored locks of `hair/braid_crown` (`#part0` and
+  `#part0:l`) tied; and `hair/short_crop`'s `#cap` (bone `hair_top`) and `#back_base` (`hair_back`) share an up face
+  on every base. A first version dropped the union-find roots from the groups (no pair was ever grouped); it was found
+  while writing the tests and fixed.
+- A group with a member A does not paint (a base box, a metal, lacquer or skin cube) takes offset 0, the tone that
+  member keeps, so a cloth sleeve flush with the base's cloth torso shows one colour as before. On the three sheet
+  heroes this holds 1, 8 and 5 cubes at 0.
+- `steps: 7` moves a tone that would land on index 1 or 7 one half-step toward the middle (to 2 or 6), so jitter never
+  reaches the darkest or lightest step that the outline and the top light use. A cube whose height spans both the top
+  30% and the lowest 40% of its part gets mass step 0; a part's range is taken over its own hair and fur cubes, each
+  with its rotation.
+- Test 1 asserts the strict rise of OKLab L where the five-tone ramp itself rises (by more than 0.005): the lightest
+  colours' top tones already meet at the ramp's lightness cap, which A does not change. At least 50 of the 72 ramps
+  rise through all nine tones (asserted).
+- Test 8's cloth case is a tabard on `adult_m` (the sheet heroes have no cloth panel big enough to fold); its fur case
+  is the adult sheet hero's mantle. Each term is found by painting again with that term patched out, and the
+  difference must be one whole tone (two half-steps; partly at an end of the ramp).
+- The golden also holds the `root_light: true` textures and the "off" entries of test 7.
+
+**Numbers** (the three sheet heroes, chibi / teen / adult): colours on a model 63 / 64 / 66 with A off, 85 / 85 / 90
+with A (`root_light: false`), 82 / 85 / 90 with `root_light: true`, under the plan's 90-150 estimate. Cubes A paints:
+85 hair, 2 fur, 65 cloth; 76 hair, 24 cloth, 10 leather; 84 hair, 13 fur, 23 cloth, 11 leather. Cost: 0 cubes and 0
+texture area.
+
+**The look** (what I saw on the sheet and in crops kept in the scratchpad; the verdict is step 1r's): the adult's long
+hair from the back at 4x shows horizontal bands inside each strand with A off (a lit top, a dark lower band); with A
+and `root_light: false` the strands are told apart by their own flat tones, lighter at the crown and darker toward
+the tips, with no band inside a face; with `root_light: true` the strand tones carry the lit top band again. At 1x the
+`root_light: false` back reads a little flatter and darker at the crown than A off; `true` keeps the lit top. The
+teen's spiky hair at jitter 2 shows a separate tone per spike, one tone per cube and no speckle. The chibi's bob, fur
+ears and kimono change little. Faces, skin and metal look as before.
+
+**Tests**: 658 -> 670 (`test_artpass_tones.py`, 12). The art-pass tests together (`test_artpass_*.py`, 54) take 84 s
+on a quiet machine.
+
+**Sabotage** (a throwaway worktree on tmpfs at HEAD with the step's files copied in, each change undone after; first,
+before the files were copied, the "off" golden was recomputed there on the code before step 1 and matched):
+
+1. `ramp9`'s odd index equal to its lower even neighbour: tests 1 and 6 fail (and test 2, whose 9-step hero no longer
+   reaches index 1 or 7, and the A golden).
+2. Jitter seeded from `cube.order`: test 3 fails (and the A golden).
+3. A applied when the block is absent (`paint_all` gives every model default tones): test 7 fails, and `herogen
+   frozen` exits 1 with 28 FROZEN lines, every made texture including the phase, rebirth and glow textures (149 s).
+4. Coplanar grouping removed from `cube_offsets`: test 5 fails in both cases (and test 3's pair, and the golden).
+5. The root light kept inside hair faces under A with `root_light: false`: test 4 fails (and the golden).
+6. Coplanar grouping on one bone only: test 5 fails in its "bone and fine_ child" case only (and the golden).
+7. The group's representative taken as its first member in the cube list: test 3 fails on its last assertion (the
+   swapped pair; and the golden).
+
+**Checks** (all passed, on the final code: the eleven files of the step hashed when the run started matched at its
+end; four streams side by side on four CPUs, so the times are long). `herogen frozen` 261 s, `build --check --all`
+303 s, `check --all --style` 818 s (against step 0a's run only the 18 made-hero NOTEs of step 0b differ; nothing
+new), `render-previews --check` 405 s, `parts-previews --check` 2225 s, `anim-previews --core --check` 936 s,
+`--styles --check` 1590 s, `--locomotion --check` 410 s, `hero-previews <id> --check` for the ten heroes 319-901 s
+each, `hero-previews --lineup --check` 254 s, `icons --check` 1 s, `icons sheet --check` 5 s, `previews --out` and
+`diff -r` against `previews/style` 140 s, `lint` 3421 s (2720 builds and checks, 0 problems), the full suite 1912 s
+(670 tests, OK). New in the check set from this step: `herogen lint --artpass` 3622 s (792 builds and checks, 0
+problems) and `herogen artpass-previews --a --check` 118 s.
+
+**Decisions**:
+
+- The A path is a separate method, `_paint_face_a`, with `paint_face`'s terms and the A rules; `paint_face` gains only
+  the two lines of the branch, so the old path is the old code, not a zero offset.
+- A's colours come from `ramps["_ramps9"]`, resolved by `paint_all` only for an A hero; `_hex` and the five-tone ramps
+  are unchanged, so `palette.check_palette` and the face painter see what they saw before.
+- `lint --artpass` paints the mannequins and outfits only; it does not repeat the plain `lint`'s static checks and
+  build extremes.
+
+**Open items**:
+
+- Step 1r: the look check of `previews/artpass/a_before_after.png` and question 18 (the `root_light` default). The
+  1x observation above (`root_light: false` a little flatter at the crown) is for that check.
+- Faces that only meet in a pose stay with the tie check; `lint --artpass` found none left.
+- The sheet check compares PNG bytes, like every other preview check, so a Pillow or zlib upgrade would mean a
+  re-render.

@@ -3,6 +3,10 @@ new ids, one per base (chibi, teen and adult, female and male), held in memory o
 not become a source that `build.hero_ids()`, the golden or the rule's `test_every_source` would see.
 
 Later steps add their own makers here (step 1's A heroes, step 2's hair, step 3's kit, step 4's torso).
+
+Step 1 (A, 2.1): `a_block`, `a_hero`, `golden_hero` and `sheet_hero` (the three heroes of a_before_after.png, made by
+render/artpass_sheets.py). Every A hero writes `root_light` out, both values, so the default that step 1r settles
+(question 18) never re-records a golden.
 """
 import copy
 import dataclasses
@@ -53,3 +57,35 @@ def add_cubes(model, part, n, bone="chest", fine=False):
     if part not in model.parts_used and part != artpass.TORSO_PART:
         model.parts_used.append(part)
     return model
+
+
+# ------------------------------------------------------------------ step 1: A (flat tones, 2.1)
+
+# the golden of 2.1 (tests/golden/artpass_tones.json): hair/bob and outfit_top/wrap_top on adult_f and on chibi_m
+GOLDEN_PARTS = [{"part": "hair/bob", "color": "hair", "trim": "trim"},
+                {"part": "outfit_top/wrap_top", "color": "primary", "alt": "secondary", "trim": "trim"}]
+GOLDEN_BASES = ("adult_f", "chibi_m")
+
+
+def a_block(root_light, **tones):
+    """An art.artpass block with A on: `tones` with `root_light` always written out (and any other key given)."""
+    t = dict(tones)
+    t["root_light"] = bool(root_light)
+    return {"version": 1, "tones": t}
+
+
+def a_hero(base="adult_f", root_light=False, hero_id=None, parts=None, **tones):
+    """The test hero on `base` with A on (`a_block`)."""
+    return make_hero(base, hero_id, block=a_block(root_light, **tones), parts=parts)
+
+
+def golden_hero(base, root_light):
+    """The golden's hero: hair/bob and outfit_top/wrap_top on `base`, A on with `root_light` written out."""
+    return a_hero(base, root_light, hero_id="artpass_a_golden_" + base, parts=GOLDEN_PARTS)
+
+
+def sheet_hero(index, root_light):
+    """Hero `index` (0 chibi, 1 teen, 2 adult) of docs/heroes-v2/previews/artpass/a_before_after.png; A off when
+    `root_light` is None."""
+    from render import artpass_sheets
+    return artpass_sheets.sheet_hero(index, root_light)

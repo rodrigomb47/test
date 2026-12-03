@@ -32,6 +32,7 @@ At its top this module imports only `madeset` and the standard library: `build` 
 loads that chain (artpass-ae.md 1.2 and 6.0). `util.HerogenError` is imported where an error is raised.
 """
 import copy
+import hashlib
 import os
 from dataclasses import dataclass
 
@@ -84,7 +85,7 @@ TORSO_PART = "artpass/torso"
 TORSO_REPLACES = ("chest", "waist")
 
 # Options not built yet: letter -> the step of artpass-ae.md 6 that builds it. Each step removes its letter.
-NOT_BUILT = {"A": 1, "C": 2, "D": 3, "E": 4}
+NOT_BUILT = {"C": 2, "D": 3, "E": 4}      # A: built in step 1 (2.1, flat tones)
 
 # C's hair thresholds (2.2), checked from step 2 (hairmass.py measures them); a constant, not per hero.
 MASS_MIN = 1.8
@@ -386,6 +387,220 @@ def check_grandfathered(ids=None):
     sha = hashlib.sha256("\n".join(sorted(ids)).encode("utf-8")).hexdigest()
     if sha != madeset.MADE_IDS_SHA256 or len(ids) != 18:
         out.append("the grandfathered ids (%d) do not match the 18-id pin (madeset.MADE_IDS_SHA256)" % len(ids))
+    return out
+
+
+# ------------------------------------------------------------------ A: one flat tone per cube (2.1)
+
+# The materials A paints with one flat tone per cube (question 10); skin, metal, glow, scale, wood, lacquer, bone and
+# the face planes are painted as before. Only cubes of parts count, never the base's own boxes (`part == "base"`).
+A_MATERIALS = ("hair", "fur", "cloth", "leather")
+# With `root_light: false` these lose the in-face root light and lower band and get `mass_step` instead.
+A_MASS_MATERIALS = ("hair", "fur")
+# mass_step: the shares of the painter's ROOT_LIT (the top 30% of a strand lit) and of the hair band (the lowest 40%
+# dark), moved from the texels of one face to the cubes of one part.
+MASS_TOP, MASS_LOW = 0.3, 0.4
+COPLANAR_EPS = 1e-6
+# `steps: 7` drops the outer midpoints of ramp9 (indices 1 and 7): a half-step there goes to its neighbour toward the
+# middle, so jitter never pushes a tone into the darkest or lightest step the outline and the top light use.
+SEVEN = {1: 2, 7: 6}
+
+
+def tones_of(model):
+    """The hero's A settings (artpass.Tones), or None when A is off (no block, or no `tones`)."""
+    spec = getattr(model, "artpass", None)
+    return spec.tones if spec is not None else None
+
+
+def in_scope(cube):
+    """True for a cube A paints flat: a cube of a part (not the base's own boxes) of hair, fur, cloth or leather."""
+    return cube.part != "base" and cube.material in A_MATERIALS
+
+
+def jitter(hero_id, part_id, cube_name, j):
+    """A cube's seeded jitter, an int in -j..+j half-steps, from the sha256 of `hero \\0 part \\0 name`: never from the
+    cube's order or its place in a list, so adding or moving a cube never re-tones another."""
+    if j <= 0:
+        return 0
+    digest = hashlib.sha256(("%s\0%s\0%s" % (hero_id, part_id, cube_name)).encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "little") % (2 * j + 1) - j
+
+
+def tone_index(t2, steps=9):
+    """The ramp9 index of a tone on the doubled scale (t2 in -4..4 half-steps; clamped): t2 + 4, with `steps: 7`
+    using only the indices 0, 2, 3, 4, 5, 6 and 8."""
+    i = max(-4, min(4, int(t2))) + 4
+    return SEVEN.get(i, i) if steps == 7 else i
+
+
+def _corners(cube):
+    """The eight corners of a cube (inflate included) after its own rotation, in model coordinates."""
+    (x, y, z), (sx, sy, sz), f = cube.origin, cube.size, cube.inflate
+    pts = [(x - f + a, y - f + b, z - f + d) for a in (0, sx + 2 * f) for b in (0, sy + 2 * f) for d in (0, sz + 2 * f)]
+    if cube.rotation is not None:
+        from rot import rotate_points
+        pts = rotate_points(pts, cube.rotation, cube.pivot)
+    return pts
+
+
+def mass_steps(model):
+    """{cube name: -1, 0 or +1} for the hair and fur cubes A paints (`in_scope`): +1 half-step when the cube's top
+    lies in the top 30% (MASS_TOP) of its part's height range, -1 when its bottom lies in the lowest 40% (MASS_LOW),
+    both for a cube that spans the range. The range is that of the part's own hair and fur cubes, each taken with its
+    own rotation, so the hair still reads lit at the root and dark at the tips with every face flat."""
+    ext, by_part = {}, {}
+    for c in model.cubes:
+        if in_scope(c) and c.material in A_MASS_MATERIALS:
+            ys = [p[1] for p in _corners(c)]
+            ext[c.name] = (min(ys), max(ys))
+            lo, hi = by_part.get(c.part, (min(ys), max(ys)))
+            by_part[c.part] = (min(lo, min(ys)), max(hi, max(ys)))
+    out = {}
+    for c in model.cubes:
+        if c.name not in ext:
+            continue
+        lo, hi = by_part[c.part]
+        span = hi - lo
+        bottom, top = ext[c.name]
+        step = 0
+        if span > COPLANAR_EPS:
+            if top >= hi - MASS_TOP * span - 1e-9:
+                step += 1
+            if bottom <= lo + MASS_LOW * span + 1e-9:
+                step -= 1
+        out[c.name] = step
+    return out
+
+
+# face -> (axis of its normal, which end of the box it lies on: 0 the low end, 1 the high end); rig.py's NORMALS:
+# north faces -z, south +z, east -x, west +x, up +y, down -y
+_FACE_PLANE = {"north": (2, 0), "south": (2, 1), "east": (0, 0), "west": (0, 1), "down": (1, 0), "up": (1, 1)}
+
+
+def _face_quads(cube):
+    """[(unit normal, four corners)] of the cube's faces (inflate included) after its own rotation, in model
+    coordinates (the rest pose: the rig's bones carry no rotation of their own)."""
+    from rot import file_matrix, rotate_points
+    x0, y0, z0, x1, y1, z1 = cube.box
+    f = cube.inflate
+    lo, hi = (x0 - f, y0 - f, z0 - f), (x1 + f, y1 + f, z1 + f)
+    m = file_matrix(cube.rotation)
+    out = []
+    for face in cube.faces:
+        axis, end = _FACE_PLANE[face]
+        u, v = [a for a in (0, 1, 2) if a != axis]
+        pts = []
+        for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)):
+            p = [0.0, 0.0, 0.0]
+            p[axis] = (hi if end else lo)[axis]
+            p[u] = (hi if a else lo)[u]
+            p[v] = (hi if b else lo)[v]
+            pts.append(tuple(p))
+        normal = [0.0, 0.0, 0.0]
+        normal[axis] = 1.0 if end else -1.0
+        if cube.rotation is not None:
+            pts = rotate_points(pts, cube.rotation, cube.pivot)
+            normal = list(m @ normal)
+        out.append((tuple(float(c) for c in normal), [tuple(float(c) for c in p) for p in pts]))
+    return out
+
+
+def _overlap(p, q):
+    """True when two convex polygons (2D point lists) share an area wider than COPLANAR_EPS (separating axes)."""
+    for poly in (p, q):
+        for i in range(len(poly)):
+            (ax, ay), (bx, by) = poly[i], poly[(i + 1) % len(poly)]
+            nx, ny = by - ay, ax - bx
+            ln = (nx * nx + ny * ny) ** 0.5
+            if ln < 1e-12:
+                continue
+            nx, ny = nx / ln, ny / ln
+            pa = [x * nx + y * ny for x, y in p]
+            qa = [x * nx + y * ny for x, y in q]
+            if min(max(pa), max(qa)) - max(min(pa), min(qa)) <= COPLANAR_EPS:
+                return False
+    return True
+
+
+def coplanar_groups(model):
+    """[[cube names]] (each group sorted, groups sorted) of cubes joined by coplanar faces: two faces that face the
+    same way, lie in one plane (within 1e-6) and overlap in area in the rest pose, each taken with its cube's own
+    rotation, on any bones (a bone and its `fine_` or `p2_` child, and also two bones that only stand still together,
+    such as `hair_top` and `hair_back`; a mirrored cube rotated onto its twin, such as the parting locks of
+    hair/braid_crown). They z-fight in game unless they show one colour, so a group takes one tone offset
+    (`cube_offsets`). Faces that only meet in a pose are left to the tie check (`herogen check`, `lint --artpass`)."""
+    faces = []
+    for c in model.cubes:
+        for normal, pts in _face_quads(c):
+            key = tuple(int(round(x * 1e4)) + 0 for x in normal)
+            d = sum(a * b for a, b in zip(normal, pts[0]))
+            faces.append((key, d, normal, pts, c.name))
+    faces.sort(key=lambda r: (r[0], r[1], r[4]))
+    parent = {}
+
+    def find(n):
+        while parent.get(n, n) != n:
+            parent[n] = parent.get(parent[n], parent[n])
+            n = parent[n]
+        return n
+
+    def plane2d(normal, pts):
+        # two in-plane axes: the world axis least along the normal, crossed with it, and the normal crossed with that
+        k = min(range(3), key=lambda i: abs(normal[i]))
+        ax = [0.0, 0.0, 0.0]
+        ax[k] = 1.0
+        n = normal
+        e1 = (n[1] * ax[2] - n[2] * ax[1], n[2] * ax[0] - n[0] * ax[2], n[0] * ax[1] - n[1] * ax[0])
+        ln = sum(x * x for x in e1) ** 0.5
+        e1 = tuple(x / ln for x in e1)
+        e2 = (n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0])
+        return e1, e2
+
+    for i, (key, d, normal, pts, name) in enumerate(faces):
+        e1 = e2 = None
+        for key2, d2, _, pts2, other in faces[i + 1:]:
+            if key2 != key or d2 - d > COPLANAR_EPS:
+                break
+            if other == name or find(name) == find(other):
+                continue
+            if e1 is None:
+                e1, e2 = plane2d(normal, pts)
+            p = [(sum(a * b for a, b in zip(e1, x)), sum(a * b for a, b in zip(e2, x))) for x in pts]
+            q = [(sum(a * b for a, b in zip(e1, x)), sum(a * b for a, b in zip(e2, x))) for x in pts2]
+            if _overlap(p, q):
+                ra, rb = find(name), find(other)
+                parent[max(ra, rb)] = min(ra, rb)
+    groups = {}
+    for n in set(parent) | set(parent.values()):          # the joined cubes, roots included
+        groups.setdefault(find(n), set()).add(n)
+    return sorted(sorted(g) for g in groups.values() if len(g) > 1)
+
+
+def cube_offsets(model, tones=None):
+    """{cube name: tone offset in half-steps} for every cube A paints (`in_scope`): its jitter (0 for a part in
+    `tones.no_jitter`) plus, with `root_light: false`, its hair or fur `mass_step`. The cubes of a coplanar group
+    (`coplanar_groups`) all take the offset of its representative, the member with the smallest (part, name), so the
+    choice never depends on order; a group with a member A does not paint (a base box, a metal or lacquer cube) takes
+    0, the tone that member keeps (a cloth sleeve flush with the base's cloth torso shows one colour, as before).
+    Empty when A is off. `tones` defaults to the model's own (`tones_of`)."""
+    tones = tones if tones is not None else tones_of(model)
+    if tones is None:
+        return {}
+    masses = {} if tones.root_light else mass_steps(model)
+    out = {}
+    for c in model.cubes:
+        if in_scope(c):
+            j = 0 if c.part in tones.no_jitter else jitter(model.hero_id, c.part, c.name, tones.jitter)
+            out[c.name] = j + masses.get(c.name, 0)
+    by_name = {c.name: c for c in model.cubes}
+    for group in coplanar_groups(model):
+        members = [n for n in group if n in out]
+        if not members:
+            continue
+        rep = min(group, key=lambda n: (by_name[n].part, n))
+        value = out[rep] if len(members) == len(group) else 0
+        for n in members:
+            out[n] = value
     return out
 
 

@@ -12,7 +12,8 @@ ones the Java HeroAssetsTest mirrors), `--slice`, and the distinctness NOTEs of 
 artifact and boss token item textures, icons.py, and their contact sheet, render/iconsheet.py); `check` without ids
 covers the icons too. The art pass A-E (docs/heroes-v2/notes/artpass-ae.md, step 0b) adds the write rules of its 1.6
 to `build` and `icons` (the art-round lock, fixtures never in src/, new heroes need the pass), its rule to `check`
-(`--artpass` adds the demo fixtures) and `frozen` (the golden of the made set, frozen.py)."""
+(`--artpass` adds the demo fixtures) and `frozen` (the golden of the made set, frozen.py); step 1 adds `lint --artpass`
+(the mannequins and outfits painted with option A) and `artpass-previews --a` (render/artpass_sheets.py)."""
 import argparse
 import json
 import os
@@ -554,12 +555,31 @@ def cmd_lint(args):
         if found or args.verbose:
             print("%s %s" % ("FAIL" if found else "ok  ", what))
     problems = lint.run(args.parts or None, ties=not args.no_ties, outfits=not args.no_outfits,
-                        workers=args.jobs, progress=progress)
+                        workers=args.jobs, progress=progress, artpass=args.artpass)
     for p in problems:
         print("ERROR " + p)
     print("%s: %d builds and checks, %d problems (%.0f s)" % ("OK" if not problems else "FAILED", count[0],
                                                                len(problems), time.time() - t0))
     return 1 if problems else 0
+
+
+def cmd_artpass_previews(args):
+    """Art pass A-E previews (render/artpass_sheets.py) in docs/heroes-v2/previews/artpass/; step 1: `--a`."""
+    if not args.a:
+        print("ERROR artpass-previews: name a sheet (--a); the others come with their steps", file=sys.stderr)
+        return 2
+    from render import artpass_sheets
+    out = args.out or artpass_sheets.OUT_DIR
+    if args.check:
+        problems = artpass_sheets.check(out, a=args.a)
+        for p in problems:
+            print("DIFF " + p)
+        if not problems:
+            print("OK   %s: the committed art pass previews match a fresh render" % out)
+        return 1 if problems else 0
+    for k, p in sorted(artpass_sheets.write_all(out, a=args.a).items()):
+        print("%s: %s" % (k, p))
+    return 0
 
 
 def cmd_parts_previews(args):
@@ -728,7 +748,16 @@ def main(argv=None):
     li.add_argument("--no-outfits", action="store_true", help="skip the sample outfits")
     li.add_argument("--jobs", type=int, default=None, help="worker processes (default: up to 4)")
     li.add_argument("-v", "--verbose", action="store_true", help="list every build, not only the failing ones")
+    li.add_argument("--artpass", action="store_true", help="art pass A: the mannequins and outfits painted with "
+                                                           "option A on (builds, checks, coplanar faces)")
     li.set_defaults(fn=cmd_lint)
+    apv = sub.add_parser("artpass-previews", help="art pass A-E: write the before/after sheets to "
+                                                  "docs/heroes-v2/previews/artpass")
+    apv.add_argument("--a", action="store_true", help="option A: a_before_after.png")
+    apv.add_argument("--out", default=None)
+    apv.add_argument("--check", action="store_true", help="render in a temporary folder and fail if a committed "
+                                                          "sheet differs (stale)")
+    apv.set_defaults(fn=cmd_artpass_previews)
     pp = sub.add_parser("parts-previews", help="write the parts sheets (head parts, body parts, sample outfits on "
                                               "the six bases) to docs/heroes-v2/previews/parts")
     pp.add_argument("--out", default=None)

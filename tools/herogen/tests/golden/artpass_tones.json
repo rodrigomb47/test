@@ -1,0 +1,13 @@
+{
+ "_about": "Art pass A golden (docs/heroes-v2/notes/artpass-ae.md 2.1; tools/herogen/tests/test_artpass_tones.py). a: decoded-RGBA sha256 (\"RGBA w h\\n\" + pixels) of the A texture of an in-memory hero wearing hair/bob and outfit_top/wrap_top (artpass_fixtures.golden_hero), root_light false and true; re-recorded with `python3 tools/herogen/tests/test_artpass_tones.py --record` only when A changes on purpose. off: the same hash of lint mannequins painted without the block, recorded with the code before step 1 and never re-recorded (the off path must not change).",
+ "a": {
+  "adult_f root_light false": "3619685f736b560f9c1f727cb4c5ad43c4980cc9e8e4606c4b9148eedaccfc93",
+  "adult_f root_light true": "f630b14beec2eb0380dc830ab008aeaea8fa32b8348e8d09c01779f053451053",
+  "chibi_m root_light false": "bd29e9782c2416d96ee8f89872829040a45fbd441ed567b814c4494088be8300",
+  "chibi_m root_light true": "f7f8c8c5a8168f78ffb4474a1d1b659f7315e0ee708b46444b03aa1938a9a9c4"
+ },
+ "off": {
+  "lint_hair_bob_adult_f": "766d4b54c65bdfa476c38ed2dc24831d2dfd9e7fa2c3a3a615ce52e8e46e92ae",
+  "lint_outfit_top_wrap_top_chibi_m": "6118b567a853d08212f27e18a1664d6fd12b7a2acf9e4c4fea537a1db1eb61d0"
+ }
+}
