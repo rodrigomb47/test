@@ -1589,6 +1589,18 @@ python3 tools/rcon.py "stop"
 
 ## 6. Known open items and ideas (none blocking)
 
+- Scale: hundreds of NPCs and many bases (owner's question, 2026-12-03, verbatim: "Also one thing i was wondering, my
+  vision of this mod would be in a late game state with lots of base and peharps hundreds of npcs, would it be ok
+  performance wise or would it be too heavy  and doing some kind of offline simulation (like in stalker games) would
+  be better?"). Today every base is simulated in full all the time (`util/ChunkLoading`: a settlement's box, about
+  16 to 25 chunks, and a lair's ground stay force-loaded and ticking; a traveller carries a 3x3 ticket), with no
+  offline mode. Measured so far only on the headless test server: 4.8 to 9 ms of the 50 ms tick with 48 to 71 NPCs
+  (section 5); hundreds of NPCs are not measured. Answered in chat: no extrapolation; offline simulation would trade
+  against the player-like rule (far work computed, not performed); middle steps are far NPCs thinking less often and
+  far bases sleeping and catching up; the owner decides after numbers. **Planned:** a scaling leg alone on the box
+  (after the lair round, with or right after the combined live check): staged NPC counts across more bases, mean and
+  worst ticks, a profile of what dominates (chunk ticking points to sleeping far bases; NPC thinking or pathfinding to
+  throttling far NPCs). No design doc before the measurement.
 - Left by the arrows round (2026-12-03, `docs/design/arrows.md` 11.1). **What the live check (T13, `arrows.md` 9.4,
   run with the lair energy round's combined check) must measure:** per faction per day the base's arrows (the ledger)
   and those carried, `arrowStats` (fired, picked up, crafted, bought, ran dry), the shots per settlement fight and per
