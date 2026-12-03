@@ -765,7 +765,10 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
 * Bows: full draw (20 ticks), shot speed 1.6, range 16, 20 ticks between shots. Crossbows: real charge time
   (25 ticks, shortened by Quick Charge), bolt speed 2.2 with less spread (more damage), range 20, 20 ticks
   between shots. Both shoot the arrows in their backpack, special ones first and never one that would help the target,
-  and each shot uses one up as a player's does (section Arrows).
+  and each shot uses one up as a player's does (section Arrows). A Multishot crossbow fires one bolt. Note of
+  2026-12-03: the owner said yes to ranged parity on 2026-12-02 (`docs/design/vanilla_coverage.md` section 6, Q2):
+  an NPC's arrows at a player's speed and range, and Multishot's 3 bolts. It lands with the TNT expert (wave 2B);
+  these numbers stand until then (`docs/design/arrows.md` 13).
 * Garrison mix: 40% ranged; every third ranged recruit is a crossbowman when a crossbow is stored or 2 iron
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
