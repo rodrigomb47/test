@@ -1688,8 +1688,7 @@ python3 tools/rcon.py "stop"
   T8 (2026-12-03): the docs. History item 23 with the owner's answers, the architecture rows of the lair's classes,
   this entry's commits, the live check's list (section 6), the ROADMAP row, BALANCE's and the design index's lines
   as built, and the pointers in `knowledge.md`, `recon.md` and `strategic_buildings.md`; no code, no config key (the
-  toml written by the mod is unchanged). Its commit is the docs commit after 5ac7061 ("Lair energy, task T8: the
-  docs").
+  toml written by the mod is unchanged). Commit 1c9ba2f.
   In all: `LairRulesTest` (30), `LairPlansTest` (4) and `LairPolicyTest` (19); `LairGameTests` (5),
   `LairGrowthGameTests` (4), `LairNestGameTests` (4), `LairSpireGameTests` (3), `LairThreatGameTests` (1) and
   `LairLookGameTests` (2), each job-running one in its own `lair_...` batch. Every sabotage of the design's 7.3 was

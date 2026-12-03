@@ -1636,8 +1636,8 @@ What differs from the text above, or settles a point it leaves open:
   only a rough look). `knowledge.md` 9 and `recon.md` 3.7 and 8 were checked: nothing they say is false after T7 (the
   look's rule and the recon's count are unchanged; only the text grows).
 
-**T8 (2026-12-03): the docs.** Commit after 5ac7061 ("Lair energy, task T8: the docs"; its hash is in `HANDOFF.md`
-section 5 and the round's result). No code and no config key. Section 8's list, and where each item went:
+**T8 (2026-12-03): the docs.** Commit 1c9ba2f ("Lair energy, task T8: the docs"). No code and no config key.
+Section 8's list, and where each item went:
 
 - `README.md` (The Hollow): T2 to T7 wrote the paragraph and the test lists. T8 changed only the spire's wording:
   breaking the column brings the range back toward 96, the base range (the paragraph said the lair was then "blind"),
