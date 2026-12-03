@@ -1102,7 +1102,9 @@ the lair energy round. All values PROPOSED except the owner's 512.
   grow a nest (the begun one first, else a new one at the site found), else save; a rule that cannot act this period
   gives way, one that cannot pay (or a purchase off its spawn tick) waits and nothing below it runs, so a lair under its
   cap grows no nest; no reserve, threat or garrison rule yet, and the spire grows no further than the first settlement
-  it senses (rule 7, "watch farther", comes with T6). A lair under the
+  it senses (rule 7, "watch farther", comes with T6). So until T6 a lair that senses nothing buys no monster until its
+  spire senses a settlement or is finished (on the live map 34 and 58 energy of spire, under a day's gathering). A lair
+  under the
   energy rules force-loads its whole ground, the chunks of the square **±28** round its centre (16 to 25 chunks,
   ticking), so a monster out of a nest walks with no player near; with `war.lairEnergy` false only its hall's box.
   Growth (`LairGrowth`, T3): a step grows at most **one** vanilla block, the first in plan order that is missing (air

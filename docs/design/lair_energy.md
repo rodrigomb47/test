@@ -1348,6 +1348,12 @@ What differs from the text above, or settles a point it leaves open:
   reaches: on the live map (3.4) lair 5's column would stop at 8 (136 against Tide at 132) and lair 6's at 16 (176
   against Ember at 172). Such a spire is never `complete`, so its repair is the seek itself: a player who breaks the
   column blinds the lair, which then grows the missing blocks back first (they come first in plan order).
+- **No rules 1 and 2 until T6 either.** Seek stands above muster, and a seek that cannot pay waits, so until T6 a lair
+  that senses nothing buys no monster, whatever it has lost and even under attack, until its spire senses a settlement
+  or is finished. On the live map that is 17 blocks (34 energy) for lair 5 and 29 (58) for lair 6, well under a day's
+  gathering (110); lairs start with their 5 monsters, so only a lair that loses some while blind waits, and one a player
+  keeps blind by breaking its column buys nothing meanwhile. 4.3's "defend" and "rebuild the garrison", above seek, come
+  with T6.
 - **One range a step**, read before anything grows (the text does not say when): the choice and the raid agree, and a
   block grown this step counts from the next. In test 4 the 24th block grows on a step that read 146, and the
   settlement at 150 is first sensed, and raided, on the step after.

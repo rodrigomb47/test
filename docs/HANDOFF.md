@@ -1600,7 +1600,8 @@ python3 tools/rcon.py "stop"
   300 of before with the key off), and both the choice and the raid read it. The interim choice grows the spire while
   nothing is sensed (rule 4, "seek", after a repair, which takes the spire first while nothing is sensed); the spire is
   begun on the roof the first time it is grown (`LairBuildings.spire`, a root in each roof hole). It stops at the first
-  settlement sensed until T6's rule 7. `LairSpireGameTests` (3, GameTests 2 to 4), `LairGameTests` 14 extended; the lair
+  settlement sensed until T6's rule 7, and until T6's rules 1 and 2 a lair that senses nothing buys no monster (seek
+  stands above muster). `LairSpireGameTests` (3, GameTests 2 to 4), `LairGameTests` 14 extended; the lair
   tests now step through `LairGameTests.step`, which adds a record-only town 95 blocks west so a lair senses something
   and chooses as in T4. **1253 unit tests, 520 GameTests.**
 
