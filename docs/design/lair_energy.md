@@ -1138,6 +1138,11 @@ Every path that breaks blocks, checked from the breaking side for what it does t
 - **Explosions** are the one NPC way through (3.2.4, as for a settlement's walls): a hero's explosive move
   (`HeroBlasts`, gated by `mobGriefing` and `heroes.explosiveBlocks`) and a creeper's blast. `CampaignManager` breaks
   only the heart at a fall.
+- **The rest**, from a sweep of every call that breaks a block or sets one to air outside the tests: base construction
+  (`Terrain.level`, `BaseLayout`, `LairLayout`, through `BaseBuilder`) runs only in `CampaignStarter`, before any
+  building exists; the blacksmith's worn-out anvil is its own; heroes are NPCs and break blocks through the same
+  paths (`Pursuit`, `DigOut`, their jobs), plus `HeroBlasts`. Vanilla mobs stay vanilla: with `mobGriefing` an
+  enderman may carry off a root's coarse dirt, which is then a missing cell and grows back.
 
 What differs from the text above, or settles a point it leaves open:
 
