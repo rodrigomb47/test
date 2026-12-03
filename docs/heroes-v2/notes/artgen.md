@@ -5890,7 +5890,7 @@ two do not conflict yet; the lead settles which holds before step 2 (open item b
   `hero-previews --lineup --check` 184 s, `icons --check` 1 s, `icons sheet --check` 4 s, `previews --out` and
   `diff -r` against `previews/style` 110 s, `lint` 2800 s, the full suite 1999 s (622 tests, OK).
 
-### Step 0b: the lock, the write guards and the rule skeleton
+### Step 0b: the lock, the write guards and the rule skeleton (`6f3055c`)
 
 **What exists.** A new hero cannot reach `src/` without the art pass, a style or demo fixture never reaches it, and
 while the art round is open nothing reaches it at all unless `HEROGEN_WRITE_SRC=1` is set. The rule of the plan's

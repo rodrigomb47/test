@@ -190,10 +190,10 @@ modules that keep the off path, never `assets.py`), `tools/herogen/staging/overl
 ### 1.5 The proof
 
 *Built in steps 0a and 0b (2026-12-03): the golden and the pin in 0a (`f88cecb`), test 5's `GRANDFATHERED` clause
-and `herogen frozen` in 0b. Measured: `herogen frozen` takes 1.5-2.5 minutes on a quiet machine (143 s in step 0a,
-95 s in step 0b's worktree), not 4-6; with the whole check set running beside it on four CPUs it took 346 s.
-`test_artpass_frozen.py` takes about 30-37 s on its own, not 0.3 s, because test 4 builds the core animation library
-once per process (about 25 s). As built: `artgen.md`, "Art pass A-E".*
+and `herogen frozen` in 0b (`6f3055c`). Measured: `herogen frozen` took 143 s in step 0a, not 4-6 minutes, and 346 s
+in step 0b with the whole check set running beside it on four CPUs. `test_artpass_frozen.py` takes about 30-37 s on
+its own (95 s under that load), not 0.3 s, because test 4 builds the core animation library once per process (about
+25 s). As built: `artgen.md`, "Art pass A-E".*
 
 **Step 0a records a golden** (section 6), as its own commit, before any edit to an existing `tools/herogen`
 module.
@@ -256,10 +256,9 @@ ends by itself: it holds until such a decision, and then it is re-recorded, not 
 
 ### 1.6 A guard against writing into src/
 
-*Built in step 0b (2026-12-03). As built: one check serves both sinks (`artpass.src_write_refused` resolves the path
-against its root and refuses it under `<repository>/src/`, so a temporary root is never refused); rule 2 also
-refuses an id with no source at all; the negative tests are in `test_artpass_rule.py` (`WriteGuardTest`,
-`SinkTest`).*
+*Built in step 0b (2026-12-03, `6f3055c`). As built: one check serves both sinks (`artpass.src_write_refused` resolves
+the path against its root and refuses it under `<repository>/src/`, so a temporary root is never refused); rule 2 also
+refuses an id with no source at all; the negative tests are in `test_artpass_rule.py` (`WriteGuardTest`, `SinkTest`).*
 
 Today two herogen writers put files under `src/`: `build.write_files` (`herogen build` without `--check`, hero
 outputs and the shared animation libraries) and `icons.write` (`herogen icons` without `--check`, item textures).
@@ -884,10 +883,10 @@ fails; (7) `p2_` bones counted in phase 1 → test 4 fails.
 
 ## 4. The enforcement rule
 
-*Built in step 0b (2026-12-03), except what later steps add: C's thresholds (until step 2 any new hero gets "C: not
-measurable before step 2", so the rule fails closed, and a made hero's NOTE carries no hair numbers yet), the helmet
-waiver and negative tests 3, 5 and 11 (step 2), and negative test 2 (step 3). As built: `artgen.md`, "Art pass A-E",
-step 0b.*
+*Built in step 0b (2026-12-03, `6f3055c`), except what later steps add: C's thresholds (until step 2 any new hero gets
+"C: not measurable before step 2", so the rule fails closed, and a made hero's NOTE carries no hair numbers yet), the
+helmet waiver and negative tests 3, 5 and 11 (step 2), and negative test 2 (step 3). As built: `artgen.md`, "Art pass
+A-E", step 0b.*
 
 **Where**: new `tools/herogen/artpass.py`.
 
