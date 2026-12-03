@@ -1060,6 +1060,21 @@ the lair energy round. All values PROPOSED except the owner's 512.
   (an exception kept: the Hollow senses settlements in its territory). A lair monster that falls within **28** blocks
   of its lair (PROPOSED `FactionDirector.LAIR_GROUND`) is missed at once; one that falls further off after **6000**
   ticks away (knowledge review of 2026-11-19).
+* The Hollow's energy (`docs/design/lair_energy.md`; pure rules only, not yet read by the game: task T1, 2026-12-03).
+  The "Hollow lairs" bullet above stays true until its later tasks land. All PROPOSED, in `LairRules` unless named:
+  energy **0** to **300**; a pulse every **400** ticks gives **1** by day and **3** at night (13000 to 23000), **110** a
+  day; **+10** for a person's death on the lair's ground, or away when its own monster killed them (given once that
+  monster is home). Costs: zombie **12**, skeleton **16**, a building block **2**; once a settlement is sensed, growth
+  keeps **16** in reserve; below **4** monsters at home the lair rebuilds its garrison first. The cap: the base (**5**)
+  plus **4** for each working nest (at most **2**, a nest working from **48** of its **53** blocks), held to the max
+  (**12**). The sense: **96** blocks plus **5** per block of the spire's column (**32** blocks), at most **256**, by
+  horizontal distance, edge included (`DEFAULT_DETECT_BASE`, `DEFAULT_DETECT_MAX`; the config keys come later). New
+  monsters keep the mix at **7** zombies to **5** skeletons; a raid takes max(2, half) of them. A threat holds growth
+  back for **600** ticks. The spire has **54** blocks (`LairPlans`: plinth 9, column 32, ribs 12, crown 1); a nest
+  **53** (walls 26, roof 25, cobwebs 2). Nests stand in the four quadrants of the **28**-block ground, every cell at
+  least **12** from both axes (`QUADRANT_MIN`, 34 possible places a quadrant), on ground with a spread of at most **2**
+  and within **6** of the hall's floor, at least the largest workplace radius plus **8** (**72** with the defaults) from
+  any settlement's centre; a quadrant with no site waits **24000** ticks.
 * The base alarm: an intruder inside the walls box is handed to the guards only when one of the four nearest of the
   base's people within **24** blocks sees it, one stands within **3** blocks of it (PROPOSED `FactionDirector.HEARD`),
   one within 24 was hurt by it in the last **100** ticks (PROPOSED `HURT_MEMORY`), or it is within **4.5** blocks of the

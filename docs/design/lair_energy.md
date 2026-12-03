@@ -1,10 +1,11 @@
 # The Hollow's energy: lairs that gather, grow, breed and watch
 
-Design, 2026-11-25, with a critique the same day (section 11). Not built yet; tasks T1 to T9 (section 9; cite them as
-"lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own) build it. It answers the open question
-about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of 2026-11-25
-already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now grows with a
-building (section 3.4).
+Design, 2026-11-25, with a critique the same day (section 11); the owner accepted the three defaults of section 10 on
+2026-11-26. Being built: T1 (the pure rules, no game change) on 2026-12-03, its notes in 9.1; tasks T1 to T9 (section 9;
+cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own) build it. It answers the
+open question about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of
+2026-11-25 already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now
+grows with a building (section 3.4).
 
 ## 0. The request, and the design in brief
 
@@ -896,6 +897,89 @@ the spire. `war.lairEnergy` false gives today's lair in every build.
 
 Order: strictly T1 to T9. T3 needs T2's test helper; T5 extends T4's interim choice; T6 replaces it.
 
+### 9.1 As built
+
+**T1 (2026-12-03): the pure rules.** Commit "Lair energy, task T1: the pure rules". New, with no Minecraft classes:
+`logic/campaign/LairRules` (gain and the clamp, the kill credit, costs, the reserve, the cap and a nest's working
+threshold, the range, the nearest settlement sensed, the next kind, the raid party, the threat, the quadrants on the
+ground's circle, the mouth, the site rules and the settlement clearance), `LairPlans` (the spire's and a nest's cells in
+growth order), `LairView` (what the choice reads, with a builder) and `LairPolicy` (`decide`: the rules of 4.3 with
+"can't act, can't pay"). Tests: `LairRulesTest` (28), `LairPlansTest` (4) and `LairPolicyTest` (16), 48 in all, for
+7.1's items 1 to 12. Nothing calls these classes yet, so no behaviour changed, and no config key was added: the range
+keys come with T2, their defaults being `LairRules.DEFAULT_DETECT_BASE` (96) and `DEFAULT_DETECT_MAX` (256). The tests
+check the design's numbers as literals, so a changed rule or constant fails a test. Suites: 1247 unit tests (1199
+before), 504 GameTests passing (one failure in the full run, `soldiersleavethepenthroughthegateafteralongfight`, passed
+on two filtered reruns: a flake, with no game code changed).
+
+Sabotages of 7.3 (T1's rows), each run, seen to fail and restored: the reserve ignored in `LairRules.growthNeed`
+(`LairPolicyTest.growthKeepsSixteenInReserveOnceASettlementIsSensed` and `LairRulesTest.theCostsOfTheTable` fail) and,
+separately, only for a new nest in rule 6 (the reserve test fails); `QUADRANT_MIN` 11 (the 34-origins test and the
+sight-line test fail); the ground taken as a square instead of the circle (the 34-origins test and the smaller-ground
+test fail).
+
+What differs from the text above, or settles a point it leaves open:
+
+- **The plans are in T1.** 7.1's item 10 is one of T1's tests, so the plans' geometry is pure (`LairPlans`, its blocks
+  as an enum of vanilla block names); T3's `structure/LairBuildings` maps them to block states. The order: the spire's
+  roots (roof holes under the plinth), the plinth (its middle first), the column with each rib's four cells (east,
+  south, west, north) right after the column reaches its height, the crown last; that gives the critique's numbers
+  (after 24 cells a column of 11, range 151; the column at 8 after 17 cells and at 16 after 29). A nest: its roots
+  bottom-up, the walls' lower course then the upper, each walked round the ring from the footprint's corner, the roof's
+  ring (bone) before its inside, the cobwebs last; so a roof cell over the mouth always grows beside one standing. A
+  plan is given from its building's origin: the heart for the spire, the footprint's corner with the least x and z at
+  the nest's floor for a nest.
+- **A third test class**, `LairPlansTest`, beside the two 7.1 names.
+- **`LairView`** carries what 4.2 lists except "a raid out": no rule of 4.3 reads it, and the raid's place in the threat
+  is per monster (`LairRules.threatens`: a monster on a raid, or off the ground, is no threat). Each building is a
+  `LairView.Building(name, planned, standing, missing, complete, canGrow)`; the spire is never null (one not begun has
+  nothing standing); "a quadrant has a site" is `nestSite`, the next nest as a building not begun. A view built with
+  nothing set is an old save's lair (item 12): energy 0, no buildings, range 96, cap 5. T2 builds it from `BaseState`
+  with missing keys read as 0.
+- **`Decision`** has a `rule` (1 to 8) beside the design's four fields, and an action `WAIT` (a rule that could act but
+  cannot pay, its building or kind the one waited for) beside `SPAWN`, `GROW` and `SAVE`.
+- **Rule 1** gives way like any rule when its spawn cannot act (peaceful, no free spawn cell): the threat holds growth
+  back only while a defender can be bought. While it waits, only rule 4 may grow.
+- **Rule 2** needs the lair under its cap too (every spawn does, 3.3): with `lairBaseCap` below 4 it stops at the cap.
+- **Rule 6** grows the begun, unfinished nest first; when that one cannot grow this period it begins the next at the
+  quadrant's site, if fewer than two are begun (3.2: "the lair grows its other nest meanwhile").
+- **The kind** is chosen as 3.3 says, by each kind's share "once it is added"; from none the order is zombie,
+  skeleton, zombie, skeleton, zombie (3 : 2 at five, today's 60/40), and from 3 : 2 it fills to 7 : 5.
+- **The raid party's "share at home"** is the lair's mix at the launch: each pick is the kind whose count at home is
+  furthest above that share (ties to the zombie), so the zombies left at home stay within one of the launch mix's share.
+- **The sense includes its edge**: a settlement exactly at the range is sensed (as `atLair` includes its 28). Today's
+  check is 3D with a strict `< 300`; the new one is horizontal.
+- **The threat** lasts 600 ticks inclusive (`now - lastThreatAt <= 600`, as the alarm's `NOTICE_MEMORY`); 0 means none
+  (an old save), and `LairRules.threatStamp` never records 0.
+- **The kill credit** is one rule, `LairRules.credit(person, genericKill, onGround, byOwnMonster)`: at once on the
+  ground whoever killed, carried by the lair's own killer away, nothing for a generic kill or a death that is not a
+  person's.
+- **Site rules**: "ground within 6 blocks of the lair's floor" is every footprint column's top solid block within 6, up
+  or down, of the hall's ground (the top of its floor, the centre's y less 1): `SITE_DEPTH`. The choice compares the
+  least spread, then the footprint middle's distance from the centre, then x and z (so it never depends on the search
+  order). The workplace margin (3.2.3 rule 5) uses the same Chebyshev `clearOf` as the settlement clearance; the design
+  names no distance. The mouth: of the footprint's two sides facing the hall, the one whose middle cell is nearer the
+  centre (a tie: the side facing along x).
+- **Constants 5.1 does not list**: `SITE_DEPTH` 6, `WORKPLACE_MARGIN` 8 and `MAP_MARGIN` 8 (3.2.3), `NEST_SIZE` 5, the
+  mix `ZOMBIE_SHARE` 7 and `SKELETON_SHARE` 5 (3.3), and copies the pure rules need: `GROUND` 28 (of
+  `FactionDirector.LAIR_GROUND`; T2 should make that constant read this one), `NIGHT_START`/`NIGHT_END` 13000/23000
+  (of `Job`'s), `PERIOD` 100 (the director's).
+- **The cap and the range** take the config's ends as given: `cap` is min(`lairMaxCap`, base + 4 per working nest, at
+  most two), so a max set below the base wins, as today's daily growth ends at the max; `range` is min(`lairDetectMax`,
+  base + 5 per column block), so the max caps the base too.
+
+Where the code has moved since the design (the code is the truth; checked 2026-12-03):
+
+- `CampaignData.FORMAT` is **5** (`recon.md` R2), not 4 as 6.7 says. The energy keys stay optional, so it stays 5.
+- `Intel.lairPrior` is **gone**: `recon.md` R5 removed the lair's prior with the rest of the estimate's priors
+  (BALANCE). 5.3's "if `recon.md` R5 lands first, the prior is gone" is what happened.
+- **The recon of lairs (`recon.md` 3.7) is built**, though 3.2.3 and 6.1 call it "not built": a vantage on a gap axis
+  (`ReconRules.LAIR_STANDOFF` 46 to `LAIR_SIGHT` 64, no lateral offset), the grid over the monsters' ground out to
+  `BaseWatch.LAIR_REACH` (the leash, 10). 7.1 item 9's sight lines (vantages 24 to 64 out on the four axes, every point
+  within 11 of the axis and 15 along it) cover that band and that grid, so the nests stay out of its view as designed.
+- Today's sense is 3D `distSqr` with a strict `< 300 * 300` (`FactionDirector.lairRaid`), as section 1 says.
+- `BaseBuilder.spawnLairMob` adds the monster to `lairMobs` whatever `addFreshEntity` returns. 3.1 says a spawn is paid
+  once `addFreshEntity` succeeds; T2's paid spawn should pay and record only then.
+
 ## 10. Questions for the owner
 
 1. **Detection as a sense tied to the spire?** The lair senses settlements within 96 blocks, plus 5 for each block of
@@ -912,6 +996,19 @@ Order: strictly T1 to T9. T3 needs T2's test helper; T5 extends T4's interim cho
 3. **Outposts?** Should a grown lair found a second, smaller lair nearby, a new base the Hollow must lose before it is
    eliminated? **Recommended default: not now.** It changes elimination and the war far more than the rest of this
    design. It could come after the live check shows how the energy lairs hold up.
+
+**The owner's answer (2026-11-26): all three defaults.** The lead put the three questions to the owner as items 4 to 6
+of a list of nine (1 to 3 were the recon's, 7 to 9 the arrows'), in these words: "4. Lair detection grows with the
+spire, rather than monsters walking out to scout. 5. Lairs grow their own buildings like sculk, since they have no
+builders. 6. No outposts (second, smaller lairs) for now." Before them the lead had told the owner: "Buildings grow by
+themselves, one vanilla block every 5 seconds, with the particles and sound of vanilla's spreading sculk blocks, since
+the monsters have no builders. Anyone can break them at normal hardness. A watch spire of bone on the lair's roof:
+detection starts at 96 blocks and grows 5 blocks per spire block, up to 256, instead of today's free 300. Breaking the
+spire blinds the lair until it regrows. Up to two nests: each lets the lair keep 4 more monsters, and new monsters come
+out of them. Monsters cost energy (zombie 12, skeleton 16), instead of today's free +1 a day." The owner's whole reply
+was "1ok / 2 ok / 3 we can use the spyglass ... / 4 ok / 5 ok / 6 ok / 7 ok / 8 ok / 9 ok". So "4 ok / 5 ok / 6 ok"
+settles question 1 (the spire sense), question 2 (the lair grows its buildings like sculk, the Hollow-only growth the
+owner allows beside the sense) and question 3 (no outposts for now), each as its recommended default.
 
 ## 11. Critique (2026-11-25)
 
