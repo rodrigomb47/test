@@ -4,8 +4,11 @@ Design of 2026-12-02. Status: **designed, not built.** Docs only: no code, confi
 Critiqued against the code and vanilla 1.21.1 the same day; the fixes are folded in below and listed in section 14.
 The owner's answers of the same day settle four of its five questions (section 12): towers only, the lookout yes,
 strikes on enemy posts yes, and defence buildings allowed at outposts and towers now, and at the main base only together
-with an attack tool that counters each one. Question 2 (the tower warning) got no answer of its own: its default
-stands, not confirmed by the owner. Section 13 lists what the answers leave open.
+with an attack tool that counters each one. Question 2 (the tower warning) got no answer of its own that time, so
+the lead sent three points back. The owner's second answer of the same day (section 12) settles them, as the lead reads
+it: the home tower counts as a tower, a warning needs a person at the tower who spots the enemy and alerts the others
+(5.2), traps are the work of a new specialist, the trapper (`docs/design/trapper.md`), and a separate message allows
+lava, piston gates and obsidian walls under the same rule (2.3). Section 13 lists what the answers leave open.
 
 The owner's request (2026-11-26, verbatim): "Also to be added in their fitting phase / More building types, not only
 workstations but also strategic buildings, like a watchtower that provides a bonus vision to the npc on top of it and
@@ -41,7 +44,7 @@ a tech level, the hard defence kept, no pacts, a faction dies with its last base
 | The lookout | ***(addition)*** a soldier role that keeps watch from a platform, raises a spyglass in sweeps, lights the signal fire, and may take recon orders whose band holds its tower. Section 5.1. |
 | Outposts | A separate record (`OutpostState` in `CampaignData.outposts`), never a `BaseState`. It has no heart, no recruits, no home area, no forced chunks, no war council, no respawn and no revival. It never keeps a fallen faction alive: its staff are members and die with the faction. It is lost when its **standard** (a sign, later the leader's banner) is broken. Section 6. |
 | Where posts go | Only where the faction's scouts have been (explored sectors) and with every cell of the post's pad at least 69 blocks (Chebyshev) from every enemy base its people reported. A base its people never saw does not move a site. |
-| Defence | The vision rule was asked. The rest was the owner's call, answered on 2026-12-02 (section 12): the lookout yes (question 3); the alert, where no one leaves the walls on a tower's warning, stands by default, not confirmed by the owner (question 2); gatehouses with iron doors, wall walks, traps, moats and golems are **allowed** "at outposts and towers now, and at the main base only together with an attack tool that counters each one" (question 5, 2.2). The plan reads "together with" as a counter landing in the same wave or already there, each pairing checked in a campaign (section 13, reading 2). None of them is in the first build. Archers reaching farther from height is in question 5's allowed list; how it is delivered is a lead default, not the owner's words: it comes through ranged parity's real arrow flight (`vanilla_coverage.md` W3, which the owner said yes to, landing with the TNT expert in Phase 2), and the tower factor stays off fight ranges (section 13, reading 4). |
+| Defence | The vision rule was asked. The rest was the owner's call, answered on 2026-12-02 (section 12): the lookout yes (question 3); the alert, answered by the owner's second answer ("someone has to be there to spot and alert the others of enemies"), as the lead reads it (R2): a person at the tower spots and calls it, only members the call reaches react, and no one leaves the walls (question 2, 5.2); gatehouses with iron doors, wall walks, traps, moats and golems are **allowed** "at outposts and towers now, and at the main base only together with an attack tool that counters each one" (question 5, 2.2). The plan reads "together with" as a counter landing in the same wave or already there, each pairing checked in a campaign (section 13, reading 2). None of them is in the first build. The second answer adds the trapper and its traps (`trapper.md`); a separate message the same day allows, as the lead reads it (R5), defenders' lava, piston gates and obsidian walls under the same rule (2.3). Archers reaching farther from height is in question 5's allowed list; how it is delivered is a lead default, not the owner's words: it comes through ranged parity's real arrow flight (`vanilla_coverage.md` W3, which the owner said yes to, landing with the TNT expert in Phase 2), and the tower factor stays off fight ranges (section 13, reading 4). |
 | Morale | The game has no morale (the leader research's morale, `docs/heroes-v2/research/research-systems.md` 2.8, is pure and not built). No building here changes it. |
 
 ### 0.1 What was asked, and what is added
@@ -59,11 +62,13 @@ The owner welcomes additions when they are named. Each row says which kind it is
 | The target search finds NPCs at any height; an archer's range to a target below it measured across the ground | needed: without them an NPC on a tower is safe from below where a player is not, and an archer 16 up cannot hit the ground | ST0 |
 | Rays that never load chunks (a horizon profile), and profile reads that never block the server thread | needed: a longer reach would otherwise load chunks on the server thread | ST3 (the clip and the profile), ST5 (every look) |
 | The lookout role | added; accepted by the owner (2026-12-02, question 3): inside the garrison limit, never sent on raids, shooting into the yard from 16 up | ST4 |
-| The alert (workers come inside, guards to the gates, no sortie) | added; a small defence boost. Question 2 got no answer of its own on 2026-12-02: the default stands, not confirmed by the owner; the lead will mention it | ST4 |
+| The alert (a person at the tower spots and calls; those the call reaches come inside or take the gate; no sortie) | added; a small defence boost. Question 2 got no answer of its own in the first answer of 2026-12-02; the second answer of that day settled it: "someone has to be there to spot and alert the others of enemies" (5.2, the lead reading R2) | ST4, ST7 |
 | The watcher rule: an enemy standing on a tower gives a line, never the alert or a signal fire | added with the alert, so a rival's post cannot shut a base in for days (5.2) | ST4 |
 | Signal fire, horn, station bell | added | ST7 (the bell with ST4) |
 | Strikes on enemy posts after a short focused look | added; accepted by the owner (2026-12-02, question 4) | O5 |
-| Gatehouse, wall walk for archers, traps, golem post | listed; allowed by the owner (2026-12-02, question 5) at outposts and towers now, and at the main base only together with an attack tool that counters each one (2.2; what "traps" covers and the home tower are lead defaults, section 13); not in the first build | later |
+| Gatehouse, wall walk for archers, traps, golem post | listed; allowed by the owner (2026-12-02, question 5) at outposts and towers now, and at the main base only together with an attack tool that counters each one (2.2; the home tower counts as a tower by the owner's "1 default"; traps are the trapper's, section 13); not in the first build | later; ST8 |
+| The trapper, its traps and the trap register (the owner's "base anotations") | asked: the owner's second answer (2026-12-02), "there can be a trapper specialist npc, that can make traps" | `trapper.md` TP0 to TP9 |
+| Defenders' lava (a hand pour from the walls, lava traps), piston gates, obsidian walls and faced gates | allowed by the owner's separate message of 2026-12-02, "Lava piston gates and obsidian walls is ok too"; what each covers is the lead reading R5 (2.3) | ST8, ST9, `trapper.md` TP7 |
 
 ## 1. What exists today (read from the code)
 
@@ -129,11 +134,17 @@ Vanilla facts (checked in `mcsrc`):
 * Any hit from an entity pushes the one hit (`LivingEntity.hurt` calls `knockback(0.4, ...)`,
   `mcsrc:net/minecraft/world/entity/LivingEntity.java:1225`), so a watcher on an open platform's rim can be knocked off,
   player or NPC alike.
-* A bell's ring is heard by living things within 32; goat horns sound over 256 blocks; a campfire on a hay bale makes a
-  signal smoke that only the client draws (the vanilla-coverage audits of 2026-11-26, from `BellBlockEntity`,
-  `Instruments` and `CampfireBlock`). Bells have no recipe (the armorer, the weaponsmith and the toolsmith sell one for
-  36 emeralds, `mcsrc:net/minecraft/world/entity/npc/VillagerTrades.java:429, 443, 469, 481, 496, 510`); goat horns come from pillager outpost chests and ramming goats. A
-  campfire is placed **lit** (`mcsrc:net/minecraft/world/level/block/CampfireBlock.java:133-141`), and a signal fire is a campfire on a hay bale (155-156).
+* A bell's ring is heard by living things within 32. A bell rings from a hand (`attemptToRing` takes any entity), a
+  redstone signal, a projectile and a wind charge's burst; the ringer is named only for a hand or a player's projectile
+  (`mcsrc:net/minecraft/world/level/block/BellBlock.java:73-77, 85-89, 136, 224-226`). Only an explosion that
+  triggers blocks rings it (`Explosion.canTriggerBlocks`: a wind charge), so a TNT or creeper blast never does; it
+  can break the bell instead. Goat horns sound over 256 blocks;
+  a campfire on a hay bale makes a signal smoke that only the client draws (the vanilla-coverage audits of 2026-11-26,
+  from `BellBlockEntity`, `Instruments` and `CampfireBlock`). Bells have no recipe (the armorer, the weaponsmith and the
+  toolsmith sell one for 36 emeralds, `mcsrc:net/minecraft/world/entity/npc/VillagerTrades.java:429, 443, 469, 481, 496,
+  510`); goat horns come from pillager outpost chests and ramming goats. A campfire is placed **lit**
+  (`mcsrc:net/minecraft/world/level/block/CampfireBlock.java:133-141`), and a signal fire is a campfire on a hay bale
+  (155-156).
 
 ## 2. The building catalogue
 
@@ -196,23 +207,32 @@ A tower of either kind also has a `TowerState` (section 3.4).
 (2026-11-25), and the knowledge live check saw 2 of 15 settlement raids take their target (HANDOFF section 6). These
 rows were "defence boost, owner's call" until the owner answered question 5 on 2026-12-02 ("allow them"). Five rows
 move to **allowed**: the wall walk, the gatehouse, the moat, the dispenser traps (as a lead default reads "traps",
-section 13, reading 3) and the golem post.
+section 13, reading 3) and the golem post. The owner's second answer of the same day (section 12) made traps the work
+of a new specialist, the trapper (`trapper.md`), and a separate message allows, as the lead reads it, defenders' lava,
+piston gates and obsidian walls under the same rule. Their designs are 2.3.
 
-**The pairing rule** (option (b) of sent item 4, which the owner answered "allow them"): allowed "at outposts and
-towers now, and at the main base only together with an attack tool that counters each one". The plan reads "together
-with" as: the counter lands in the same wave as the building, or already exists when it lands, and each pairing is
-checked in a campaign judged by `tools/warcheck.py`'s launch table, as other fight-changing batches are (section 13,
-reading 2). So the TNT breach (Phase 2, `breaching.md` X1 to X3), which comes a phase before these buildings, meets
-it. The counters available are the TNT breach and shears on tripwires (`vanilla_coverage.md` T8, in wave 2B). Ladders
-over a wall (`vanilla_coverage.md` U1 with `breaching.md` 13's scaling) and ender pearls thrown over a wall
+**The pairing rule** (option (b) of sent item 4, which the owner answered "allow them"): allowed "at outposts and towers
+now, and at the main base only together with an attack tool that counters each one". The plan reads "together with" as:
+the counter lands in the same wave as the building, or already exists when it lands, and each pairing is checked in a
+campaign judged by `tools/warcheck.py`'s launch table, as other fight-changing batches are (section 13, reading 2). So
+the TNT breach (Phase 2, `breaching.md` X1 to X3), which comes a phase before these buildings, meets it. The counters
+available are the TNT breach and shears on tripwires (`vanilla_coverage.md` T8's port, in wave 2B; raiders who take
+shears to a wire they know of are PROPOSED, `trapper.md` TP3); `trapper.md` 3.6 adds other PROPOSED ones (raiders'
+leather boots and water buckets, the pickaxe breach) with their tasks, and section 13 copies its table. Ladders over a
+wall (`vanilla_coverage.md` U1 with `breaching.md` 13's scaling) and ender pearls thrown over a wall
 (`vanilla_coverage.md` S3) are attack-side tactics of `breaching.md` 13 that stay the owner's pick, so they count as
 counters only once the owner picks them. Each building's own design names the counter it is paired with. The hard
-defence holds, since no main-base item comes without its counter. None of these is in the first build (ST0 to ST5).
-What "traps" covers is a lead default (section 13, reading 3): pit traps, tripwire traps that fire dispensers and
-dispenser traps are covered; defenders' lava, buried TNT and `breaching.md` 13's other tactics are not, and stay the
-owner's pick. Section 13 is the one list of what the answer leaves open (the home tower, "together with", traps,
-archers' reach from height). Nothing vanilla is ever behind a tech level; the mod's own buildings (the radio tower,
-the lab) may be.
+defence holds, since no main-base item comes without its counter. None of these is in the first build (ST0 to ST5). What
+"traps" covers follows the owner's second answer and, for lava, his separate message, as the lead reads them (section
+13, reading 3): the kinds a trapper makes (`trapper.md` 3.3, TK1 to TK7), lava traps among them (R5); TNT only as the
+trapper's bait, placed beyond 16 blocks of the walls and inside the home area (lead default, owner may overrule,
+`trapper.md` 4.2); TNT under a plate or a wire stays out everywhere (`trapper.md` TX3, lead default). Section 13 is
+the one list of what the answers leave open ("together with", traps outside the walls, archers' reach from height).
+Nothing vanilla is ever behind a tech level; the mod's own buildings (the radio tower, the lab) may be. The owner's
+second answer adds (verbatim): "Also, everything is subject to more automatic and advanced stuff with in mind of the
+future tech update". The lead reading (R4): every building here is built now in its basic, player-like vanilla form
+and leaves room for more automatic and advanced versions in the tech tree (6.12 lists some, PROPOSED); nothing vanilla
+moves behind a tech level.
 
 | Building | Purpose | Vanilla blocks and cost (default size) | Builds / staffs | What it changes | Phase | In this design |
 |---|---|---|---|---|---|---|
@@ -220,13 +240,14 @@ the lab) may be.
 | **Tower post** (an outpost) | the same tower 80 to 104 blocks out toward a known enemy | the watchtower plus a site chest, a sign as its standard, a campfire on a hay bale | builder (far build) / two lookouts in shifts | sight beyond the home area, signals, sightings carried home, a vantage | 3 | **designed**: O1 to O5 |
 | **Signal fire** | one fact by sight: "enemies near here now" | a campfire (3 logs, 3 sticks, 1 coal or charcoal) on a hay bale (9 wheat); new craft rows with vanilla's recipes; flint and steel (flint, iron) to light it, a shovel to douse it | builder / the lookout | knowledge (5.3) | 3 | **designed**: ST7 |
 | **Goat horn** (carried) | one fact by sound over 256 blocks | a goat horn (pillager outpost chests, goats); no recipe | the lookout, when the storehouse has one | knowledge (5.3) | 3 | **designed**: ST7 |
-| **Alarm bell** *(addition)* | the alarm made audible: players at home hear what NPCs are told; at a post, its staff hear it | a bell, bought by the trader from a smith villager (36 emeralds; no recipe) | builder hangs it on the plaza / the nearest member rings it | presentation at home (the "told" rule stays: the yard's corners are beyond its 32); at a post only once posts keep more than one on duty | now (plaza), 3 (posts) | **designed**: ST7. Not near the home hero: a hero's bell weak point has no faction check |
-| Wall walk and corner towers | archers and guards on the walls | stone stairs up the inside of the wall, a walk 2 wide | builder / guards | the wall top is reachable by everyone, raiders included | 3 | **allowed** (question 5): a main-base wall, so only with its counter. Ladders (`vanilla_coverage.md` U1) are the one named, and scaling a wall with them is still the owner's pick (`breaching.md` 13), so for now no settled counter is named (section 13) |
-| Gatehouse | gates raiders cannot open by hand | iron doors (6 iron each), a lever and a stone plate inside; a gatekeeper | builder / a guard | today soldiers open every gate; this would stop them | 3, with breaching (Phase 2 X1 to X3) | **allowed** (question 5): at the main base only together with its counter, the breaching of the Phase column (a Phase 2 counter meets "together with" for a Phase 3 building, the plan reading: section 13, reading 2) |
+| **Alarm bell** *(addition)* | a warning made audible: players at home hear what NPCs are told; at a post, its staff hear it | a bell, bought by the trader from a smith villager (36 emeralds; no recipe) | builder hangs it on the plaza / the nearest member who heard a call or was told of the alarm walks to it and rings it | it carries the alert to every member within 32 of the plaza, players included. A ring is read from the world, whoever rang it; no wire runs to it, so it rings only from a member's hand or a stranger's hand, arrow or wind charge (R2; lead default; 5.2, 5.3). The alarm's "told" rule for intruders stays (the yard's corners are beyond its 32); at a post only once posts keep more than one on duty | now (plaza), 3 (posts) | **designed**: ST7. Not near the home hero: a hero's bell weak point has no faction check |
+| Wall walk and corner towers | archers and guards on the walls | stone stairs up the inside of the wall, a walk 2 wide | builder / guards | the wall top is reachable by everyone, raiders included | 3 | **allowed** (question 5): a main-base wall, so only with its counter. Ladders (`vanilla_coverage.md` U1) are the one named, and scaling a wall with them is still the owner's pick (`breaching.md` 13), so for now no settled counter is named (section 13). A guard posted on it may pour lava over the outer face where 2.3's checks pass (at a main base only within 3 of a gate, `trapper.md` 3.2) |
+| Gatehouse | gates raiders cannot open by hand | iron doors (6 iron each), a lever and a stone plate inside; or a **piston gate**: 4 sticky pistons (each 3 planks, 4 cobblestone, 1 iron, 1 redstone and a slime ball), a lever and redstone dust inside (2.3); a gatekeeper | builder / a guard (the gatekeeper) | today soldiers open every gate; this would stop them | 3, with breaching (Phase 2 X1 to X3) | **allowed** (question 5): at the main base only together with its counter, the breaching of the Phase column (a Phase 2 counter meets "together with" for a Phase 3 building, the plan reading: section 13, reading 2). A piston gate, allowed by the owner's "Lava piston gates and obsidian walls is ok too" (the lead reading R5), has the same counter; a guard in the gatehouse may pour lava over the gate where 2.3's checks pass |
+| Obsidian facing *(the owner's message of 2026-12-02, the lead reading R5)* | a gate frame or wall face that TNT does not break | obsidian: cast by a miner with water on lava, or mined with a diamond pickaxe (about 16 a gate) | builder / none | a breach must go round it | 3, with casting (wave 3E) | **allowed** (the lead reading R5 of "obsidian walls", faced gates included): at outposts and towers now; at the main base only with its counter, the TNT breach through a wall cell beside the gate; a full ring waits for the pickaxe breach (2.3; `trapper.md` 3.5) |
 | Palisade and ditch | a fence ring round a post | fences and a 1-deep ditch | builder / none | slows walkers at a post that has no walls | 3 | later, posts only |
-| Moat, magma or bubble ditch | a water ring (a ring of lava stays the owner's pick, section 13, reading 3) | water, magma (Nether), soul sand | builder / none | a strong defence | 3 | **allowed** (question 5): at outposts and towers; at the main base only with its counter, and none is settled yet (the TNT breach is none: a charge in water breaks nothing; section 13). The water moat is the "moats" of sent item 4; a magma or bubble ditch (water over magma or soul sand, `vanilla_coverage.md` U8's bubble columns) counts as a moat only as the plan reading, which the owner may overrule (section 13, reading 3); U8's magma gateway floor is no moat and stays the owner's pick |
-| Tripwire alarm | an approach that rings the post's bell in the dark | string, tripwire hooks (iron, stick, planks), a bell or note block | builder / none | the post's alarm; an NPC with shears must disarm a wire as a player does | 3 | later, posts only |
-| Dispenser traps | arrows or fire on a wire | dispensers (7 cobblestone, bow, redstone), arrows | builder / none | a defence | 3 | **allowed** as a defence (question 5): at outposts and towers; at the main base only with its counter (shears on tripwires and the TNT breach are named). That "traps" covers dispenser traps and tripwire traps that fire dispensers, never buried TNT, is a lead default (section 13, reading 3; `breaching.md` 13's dated note); vanilla, so never gated |
+| Moat, magma or bubble ditch | a water ring; a ring of lava only where `trapper.md` 3.5 allows it (2.3) | water, magma (Nether), soul sand | builder / none | a strong defence | 3 | **allowed** (question 5): at outposts and towers; at the main base only with its counter, and none is settled yet (the TNT breach is none: a charge in water breaks nothing; section 13). The water moat is the "moats" of sent item 4; a magma or bubble ditch (water over magma or soul sand, `vanilla_coverage.md` U8's bubble columns) counts as a moat only as the plan reading, which the owner may overrule (section 13, reading 3); U8's magma gateway floor is no moat and stays the owner's pick |
+| Tripwire alarm | an approach that rings the post's bell in the dark | string, tripwire hooks (iron, stick, planks), a bell or note block | the trapper (`trapper.md` 3.3) / none | the post's staff within 32 hear the ring and look that way; a warning starts only if they then see enemies (R2, 5.2), and home learns only from a signal lit on sight. No wire runs to the home bell (lead default). An NPC with shears must disarm a wire as a player does | 3 | later, posts only |
+| Dispenser traps | arrows or fire on a wire | dispensers (7 cobblestone, bow, redstone), arrows | trapper / none | a defence | 3 | **allowed** as a defence (question 5): at outposts and towers; at the main base only with its counter (`trapper.md` 3.6: for TK2, shears on the wire, T8's port in wave 2B with raiders who disarm a wire they know of, PROPOSED TP3; for TK3, stepping round or breaking a spotted plate, PROPOSED TP3; for TK6, the TNT breach's bypass by the gate-only rule, settled, and raiders' water buckets, PROPOSED TP7). The trapper builds them with its other kinds (`trapper.md` 3.3: TK2 and TK3, TK6 with lava; section 13, reading 3), and writes each in the trap register; TNT under a wire or a plate stays out (`trapper.md` TX3); vanilla, so never gated |
 | Golem post | an iron golem holding a gate or a post | 4 iron blocks and a carved pumpkin (36 iron) | builder / none | a defender that a rival counts only through a recon | 3 | **allowed** (question 5): at outposts and towers; at a main-base gate only with its counter. The golem taking the faction's side (`vanilla_coverage.md` M17, an addition beyond vanilla) is the plan reading of "golems"; the owner may overrule it |
 | Barracks | beds for soldiers near the gate | a house variant (bedrolls) | builder / none | housing only (houses already do it) | 3, templates | later (a template variant) |
 | Armoury | a second store for weapons near the gates | chests, item frames | builder / none | logistics only (the storehouse already has a weapons pair) | 3 | not needed now |
@@ -239,6 +260,79 @@ the lab) may be.
 | Lighthouse | a coastal tower | the watchtower template with a light at the top | builder / a lookout | the same vision rule; a style for a shore site, nothing more | 3 | a style variant of the tower |
 | Radio / communication tower | reports known when sent | the mod's own blocks; may need a tech level once the tree exists (Phase 6) | builder or engineer / none | **when** a faction knows, never **what** (`recon.md` 5.6) | 3 (ROADMAP row) | not here; a post is where a relay would stand |
 | Lab | research | the mod's own | engineer / researchers | the tech tree | 6 | not here |
+
+### 2.3 Lava, piston gates and obsidian walls (the owner's separate message, 2026-12-02)
+
+The owner wrote in a separate message (verbatim): "Lava piston gates and obsidian walls is ok too". The lead reading
+(R5): defenders' lava (a hand pour from a bucket, and lava in traps such as a dispenser that places lava), piston gates
+(vanilla sticky-piston gates closed from inside) and obsidian walls, read as covering obsidian-faced gates too (lead
+default, owner may overrule), are allowed under the same rule as the other defence buildings: at outposts and towers
+now, and at the main base only together with an attack tool that counters each one. Lava traps are the trapper's
+(`trapper.md` 3.3, TK6). The counters are `trapper.md` 3.6's (section 13 repeats its table), and its combination check
+(3.2) refuses a main-base defence that would leave raiders no working counter. Everything here is player-like: real
+lava carried in buckets, which flows, burns wood and hurts anyone, the faction's own members included; obsidian cast
+or mined at player speed; pistons and redstone from vanilla recipes. The numbers are PROPOSED.
+
+**The hand pour from the walls** (as `trapper.md` 3.4 sets it, a lead default the owner may overrule).
+- *Who.* A guard posted on a wall walk or in a gatehouse over the attacked side, or a tower's or post's lookout on its
+  platform. Each takes one lava bucket from the storehouse when the alarm or the alert reaches it
+  (`trapper.guardLavaBuckets`, at most 2 a base). The trapper fills the buckets from lava its people saw and never
+  pours.
+- *When.* At least 2 enemy fighters within 4 of the foot of the column, none of its own people within 6 of it, and
+  nothing that burns within 6 of the column or the foot. Never inside its own walls (`vanilla_coverage.md` X9). At a
+  main base only within 3 of a gate, so the TNT breach keeps a dry wall cell (`trapper.md` 3.2).
+- *How.* It places the source in the open cell just beyond the wall's outer face, at its own height, within a player's
+  reach. The lava falls to the foot and spreads there: up to 3 cells from the column on flat ground in the Overworld
+  (levels 6, 4, 2: `FlowingFluid.getNewLiquid` with lava's drop-off of 2; read, not run, `trapper.md` 1.2). The
+  GameTest `trapLavaHandPour` (`trapper.md` 9.2) settles it. It picks the source back up after 200 ticks, or when the
+  enemies leave.
+- *Own wood and roads.* The burn check keeps the lava off them, and it decides where a pour can happen at all. Today's
+  gates are oak doors, so no pour lies within 6 of one: a main-base pour needs a gatehouse with iron doors or a piston
+  gate. The default tower's platform floor is planks (2.1, the FLOOR role), and a post's platform holds a campfire on
+  a hay bale and a wooden sign, so neither is a pour post until a style with a stone floor exists. The home tower's
+  foot is inside the walls, so its lookout never pours.
+- *Equal treatment.* A player defender may pour as the guards do; a player raider meets all of it. Raiders answer with
+  the TNT breach away from the gate (settled, Phase 2) and, PROPOSED, with water buckets (`trapper.md` TP7).
+
+**Piston gates** (the gatehouse row of 2.2; the template is PROPOSED).
+- *What.* The 2-wide, 2-high gateway is closed by four sticky pistons in its side walls, two on each side, each
+  pushing a block of the wall's material across the opening. Redstone dust inside the wall links them to a lever on
+  the inside face. The template fixes the circuit, and `pistonGateKeepsRaidersOut` proves it (10.2).
+- *Cost.* 4 sticky pistons (12 planks, 16 cobblestone, 4 iron, 4 redstone, 4 slime balls), a lever (a stick and a
+  cobblestone), about 8 redstone dust and 4 wall blocks. Slime balls are the short part: from slimes the guards kill, or
+  bought from a wandering trader, who may offer one for 4 emeralds, at most 5 times (`vanilla_coverage.md` D7; checked
+  in `VillagerTrades`, the wandering trader's list). Both slimes and the wandering trader appear only near a player
+  (`vanilla_coverage.md` G4 and D7), so a base far from every player gets no slime balls, and its piston gate falls
+  back to iron doors. With none in store, the builder builds iron doors instead.
+- *Who builds it.* The builder, from the gatehouse template's piston variant, at player speed (task ST8).
+- *Who works it.* The gatekeeper, a guard posted at the lever. The gate stands open by default. The gatekeeper closes
+  it when the alarm or the alert reaches it, and keeps it closed while it sees an enemy fighter within 16 of the gate.
+  It opens it for its own members it sees waiting at the gate when no enemy is in its sight within 16, and closes it
+  once they are through. With no gatekeeper, the nearest guard inside does this.
+- *Equal treatment.* Anyone inside may pull the lever: a player of any faction, or a raider who got in. A closed gate is
+  a wall to every path search, and nobody outside can open it by hand, as with iron doors.
+- *Counter at a main base.* The TNT breach (settled, Phase 2): a gate the path search cannot pass makes the council plan
+  a breach 6 or more from it (`breaching.md` 6.1, 6.2). At outposts and towers it is allowed now (a tower's door, for
+  example).
+
+**Obsidian walls and faced gates** (a wall upgrade; the template is PROPOSED).
+- *Material.* Obsidian cast by a miner with water on lava sources its people know (`vanilla_coverage.md` L9, wave 3E),
+  or mined with a diamond pickaxe at player speed (9.4 s a block). There is no other source.
+- *Who builds it.* The builder, as a facing template on a standing wall (task ST9). It breaks each outer-face block at
+  player speed (the drop kept), places obsidian, and the base's plan records obsidian for that cell, so a repair puts
+  obsidian back from stock. With none in stock, the cell waits.
+- *What and when.* A faced gate is the outer face of the wall cells within 2 of a gateway and the course above it,
+  about 16 obsidian a gate. It matters only round iron doors or a piston gate, since anyone opens an oak door. A
+  cautious leader's answer to a breach (`breaching.md` 7.4) may face the side that failed.
+- *Counter at a main base.* A faced gate: the TNT breach through a wall cell beside it, 6 or more from the gate
+  (settled, Phase 2, with 3E's casting). A full ring: the pickaxe breach (PROPOSED, `trapper.md` TP8). Until it lands,
+  the combination check refuses a full ring at a main base (`trapper.md` 3.2, 3.5). At outposts and towers: allowed
+  now.
+
+**Traps outside a main base's walls** (lead default, owner may overrule; `trapper.md` 3.1). Within 16 blocks of the
+walls box a trap is main-base defence and waits for its counter. Beyond that it is a field trap, allowed now, and each
+kind still names its counter. The home tower is a tower (R1): a trap whose parts, and every cell it hurts, lie on its
+stair or platform is tower defence, allowed now; a trap at its foot is in the yard.
 
 ## 3. The watchtower
 
@@ -509,7 +603,7 @@ difference is named in 4.7.
   tower gets its height and its tool from the real view. The rule above is how an NPC's sight stands in for the same
   view, and it never exceeds the player's: every result is capped by V (4.2). Without V the first draft let an NPC on a
   tower see 120 where a player on the live checks' server (view distance 6) is sent nothing beyond 96. Only presentation
-  (the alert's line, a bell heard) is player-side.
+  (the alert's line in chat) is player-side.
 * **Anyone on the platform.** The rule reads the platform and the stance, never the faction: an enemy raider who climbs
   our tower, our scout on an enemy's abandoned post, a hero, all get it.
 * **The target box (task ST0, a prerequisite).** Vanilla's target search finds mobs in a box only 4 blocks up and down
@@ -587,10 +681,10 @@ leaves room for, and the role that staffs towers.
 
 | Point | Rule |
 |---|---|
-| Gear | a bow or a crossbow and its arrows (arrows.md: 48 at home, 64 away), a spyglass when the storehouse has one (the blacksmith already makes one for the scouts, `work/BlacksmithJob.java:301`, from vanilla's recipe, `work/Crafting.java:48-52`; lookouts come after scouts), flint and steel and a shovel for the signal fire (5.3), food |
+| Gear | a bow or a crossbow and its arrows (arrows.md: 48 at home, 64 away), a spyglass when the storehouse has one (the blacksmith already makes one for the scouts, `work/BlacksmithJob.java:301`, from vanilla's recipe, `work/Crafting.java:48-52`; lookouts come after scouts), flint and steel and a shovel for the signal fire (5.3), a goat horn when the storehouse has one (5.2, 5.3), food |
 | Hired | one per standing home tower and two per standing post (one on duty, one resting), as a ranged recruit is paid today (a bow or a crossbow). A need reads "a lookout for the tower". Lookouts count **inside** today's garrison cap and ranged share (12 soldiers, 40% ranged; `arrows.md` 1): a tower adds no soldier to a base, and a post's two lookouts are two fewer guards at home. The cap and the share count roles by name (`FactionDirector.java:171-172, 244-253`), so ST4 adds `LOOKOUT` to the ranged count there; with a full garrison the lookout comes from an archer retrained, not from a new hire |
-| Job | `WatchJob`: walk to its tower, climb the stair, stand on a rim post (3.1), sweep (5.2), moving to the rim post on the side of whatever it watches. At home it visits the storehouse every 6000 ticks as a guard does (food, arrows), so the tower is empty for a minute; a post lookout stays the whole shift |
-| Fights | it is a ranged soldier: it shoots what attacks it or what the alarm hands it (inside the alarm box), from the platform, at its ground reach (16 or 20 across the ground to a target below, ST0). It never leaves its tower to chase. Today's ranged goal would take it off the platform: a target out of range is walked toward and a melee enemy close by is kited away from, down the stair (`NpcRangedAttackGoal.java:100-113, 133-146`), so ST4 turns both off while it is on duty (it holds, as a player on a tower would). A lookout on the home tower is a new firing position over the yard: an archer 16 up that walls and roofs do not hide targets from. That is a defence effect, named in question 3 |
+| Job | `WatchJob`: walk to its tower, climb the stair, stand on a rim post (3.1), sweep and call the alert (5.2), moving to the rim post on the side of whatever it watches. At home it visits the storehouse every 6000 ticks as a guard does (food, arrows), so the tower is empty for a minute and warns nobody unless someone holds it (5.2); a post lookout stays the whole shift |
+| Fights | it is a ranged soldier: it shoots what attacks it or what the alarm hands it (inside the alarm box), from the platform, at its ground reach (16 or 20 across the ground to a target below, ST0). It never leaves its tower to chase. Today's ranged goal would take it off the platform: a target out of range is walked toward and a melee enemy close by is kited away from, down the stair (`NpcRangedAttackGoal.java:100-113, 133-146`), so ST4 turns both off while it is on duty (it holds, as a player on a tower would). A lookout on the home tower is a new firing position over the yard: an archer 16 up that walls and roofs do not hide targets from. That is a defence effect, named in question 3. It pours lava only where 2.3's checks pass, which no default platform does (a plank floor, and at home a foot inside the walls) |
 | Counted | the war council's census is the soldiers in the home's MIN/MAX box, 40 above and below (`FactionDirector.java:846-860`): the home tower's lookout is in it and counts in the garrison; a post's lookout on its shift is outside it and counts neither as at home nor for the party, which is right (it is away). It is **never drafted**: the party is drawn from that census, so ST4 excludes `LOOKOUT` there (and in the operators' `/fc admin raid`, 1150-1153). A rival's recon counts it when it is seen (4.8) |
 | Heroes | a hero whose duty maps to the lookout role (`HeroLoadout.dutyRoleId`) runs `WatchJob` as any worker-duty hero runs that worker's job; its lookout talent's radius takes the tower factor for its line (4.4) |
 
@@ -600,15 +694,16 @@ sent item 2(a): it counts toward the garrison limit, is never sent on raids, and
 
 ### 5.2 The sweep and what it makes
 
-Every **40 ticks**, a lookout on a platform looks round: one entity search in a box reaching its sweep range (64 x the
-tower's factor, at most 120 and at most V) to each side, and the platform's height plus 24 up and down; the **8
-nearest** candidates outside the blind ground at the tower's foot (3.1) get a ray (`LoadedClip`) from its eye at the
-rim post. Candidates are enemy faction NPCs and heroes and enemy member players. Monsters, the Hollow's included, are
-left to today's alarm and to the lookout's own target search, or every night would be an alert. (The first draft
-counted the Hollow's raiders by the lair's tag, `BaseBuilder.java:313-314`; that tag is persistent data no player can
-see, and the leather helmet a lair monster gets only when it spawned bare-headed, 308-311, is no mark either: wild
-monsters can spawn in one, `mcsrc:net/minecraft/world/entity/Mob.java:1041-1083`, and faction NPCs are given one,
-`BaseBuilder.java:257`.)
+Every **40 ticks**, a lookout on a platform looks round, and so does any other member NPC standing on a tower platform
+(a guard or a free archer holding it; R2's "any member standing there counts", lead default): one entity search in a box
+reaching its sweep range (64 x the tower's factor, at most 120 and at most V) to each side, and the platform's height
+plus 24 up and down; the **8 nearest** candidates outside the blind ground at the tower's foot (3.1) get a ray
+(`LoadedClip`) from its eye where it stands. Candidates are enemy faction NPCs and heroes and enemy member players.
+Monsters, the Hollow's included, are left to today's alarm and to the lookout's own target search, or every night would
+be an alert. (The first draft counted the Hollow's raiders by the lair's tag, `BaseBuilder.java:313-314`; that tag is
+persistent data no player can see, and the leather helmet a lair monster gets only when it spawned bare-headed, 308-311,
+is no mark either: wild monsters can spawn in one, `mcsrc:net/minecraft/world/entity/Mob.java:1041-1083`, and faction
+NPCs are given one, `BaseBuilder.java:257`.)
 
 Every **600 ticks**, and at once when its eyes see an enemy, it raises the spyglass (if it has one) and pans: **18
 headings, 20 ticks each** (one 360-tick use, under vanilla's 1200), looking with the tool's zoom inside its 10-degree
@@ -621,7 +716,7 @@ What one sweep makes:
 |---|---|---|
 | an enemy fighter or hero inside the alarm box | **noticed**: handed to the alarm as today. `FactionDirector.noticed` looks only among members within 24 of the intruder, so it also asks the base's lookouts on platforms, each at its own range | n/a (a post has no alarm box) |
 | an enemy fighter or hero anywhere in range | a **sighting**, known at once (`Sightings.Source.TOWER`, appended), for the council's reserve as other sightings are | a sighting the lookout **carries home** at the end of its shift, dated by its own time, lost if it dies |
-| an enemy fighter within the **alert zone** (Chebyshev 112 of the home centre: the home area plus 48), except a **watcher**: one standing on a tower platform, as a scout on a pillar is | the **alert** (below); a watcher gives a line ("a Tide lookout on the tower to the west") | the **signal** (5.3) is lit for any enemy fighter it sees, in the zone or not, but not for a watcher; the home is alerted only if the one who sees the signal is at home |
+| an enemy fighter within the **alert zone** (Chebyshev 112 of the home centre: the home area plus 48), except a **watcher**: one standing on a tower platform, as a scout on a pillar is | the **alert** (below), which the lookout calls; a watcher gives a line ("a Tide lookout on the tower to the west") | the **signal** (5.3) is lit for any enemy fighter it sees, in the zone or not, but not for a watcher; home is alerted only when a member there sees the signal and calls it |
 | an enemy scout or worker (not a fighter) | a line ("a Tide scout watching from the west"), and the station's "last watched from" per side | the same line, carried home |
 | a base, a lair, ruins | a passing look's report (where, standing or fallen), as a scout's | the same, carried home |
 | an enemy post | an `ENEMY_POST` report (6.9). An enemy's home tower is part of its base: the base's passing look already covers it | the same, carried home |
@@ -631,22 +726,63 @@ Nothing in this table is a count of an enemy base. Soldiers seen in their own ya
 as today (`EnemySightings.watch` keeps soldiers inside their walls box out). The war council's estimate stays a focused
 recon's (5.4).
 
-**The alert** *(addition; question 2)*. When a lookout at home, or a signal from a post (5.3), tells of enemy fighters in
-the alert zone, the base is alerted for **1200 ticks** after the last such sight (`BaseState.alertUntil`, the side it
-came from). While alerted:
+**The alert: a person's warning** *(addition; question 2)*. The owner's second answer (2026-12-02, verbatim): "someone
+has to be there to spot and alert the others of enemies". The lead reading (R2): a tower never warns by itself. A
+warning starts only when a member at the tower sees enemies along a line of sight and alerts the others in a
+player-like way. The reaction of the default sent to the owner stands, but only members the alert reaches react;
+others learn later, as news. No one at the tower, no warning. The same holds at a post (5.3). The rules below are
+lead defaults where R2's words do not fix them (owner may overrule); the numbers are PROPOSED.
 
-* workers outside the walls but inside the home area walk in through the nearest gate, and no remote work starts; members
-  farther out are away and are not told (they learn at home, as today);
-* guards on patrol pick the gate post on that side; lookouts stay on their platforms; a free archer may take a tower
-  platform as its post;
-* **no one leaves the walls** for it: guards still take only the alarm's intruders and their own target search, as
-  today;
-* the faction hears one line a minute ("Edrin Cole: five Tide soldiers to the north"), presentation only.
+* **Who spots.** A member on the tower's platform: its lookout on the rim post, or any member standing there (a guard
+  or a free archer holding it while the lookout is at the storehouse, a member player). Only a member's sweep (above)
+  or a player's own eyes start it. The tower block, a trap, a record or a sighting that someone else filed never do.
+  The one exception is the station bell: a ring is read from the world, as a player at home hears one, so it alerts
+  every member within 32 whoever or whatever rang it (below; lead default, owner may overrule, section 13).
+* **What it must see.** An enemy fighter or hero in the alert zone, by a ray from its eye within its sweep range, and
+  not a watcher (below).
+* **How it spreads: calling out** (lead default, since it needs no item). The spotter calls at once, naming the side
+  ("Enemies to the north!", a line over its head). Every member within `Watch.CALL_RANGE` (32) of it hears the call;
+  it is a sound, so no ray is needed. Each guard who hears a call passes it on once, `Watch.CALL_RELAY_TICKS` (20)
+  later, with the same side, as it moves to its gate. Workers do not pass it on: they walk in. A member player within
+  hearing gets the call in chat, as it would hear a shout.
+* **What carries it farther.** The station bell (2.2): of the members who heard a call or were told of the alarm (an
+  intruder noticed, 1.1), the nearest walks to the bell and rings it (`BellBlock.attemptToRing` takes any entity). A
+  ring is read from the world, as a player hears one: every member within 32 of the bell is alerted, with no side,
+  whoever or whatever rang it (a hand, an arrow, a wind charge; 1.1). No wire runs to the home bell (lead default, owner
+  may overrule: a wire would warn with nobody having seen the enemy). A goat horn: a lookout that carries one blows it
+  with its first call, and every member within 256 is alerted (vanilla's horn range). A post's horn names the post's
+  side; the home tower's names no side, since that tower stands within 12 of the centre (3.2) and its sound tells
+  nothing of where the enemy is (lead default). A post's signal fire (5.3): the member at home who sees it lit calls the
+  alert, naming the post's side.
+* **Who reacts.** Only members the alert reached, until `Watch.ALERT_TICKS` (1200) after the last call, bell or horn
+  each heard. Each NPC keeps its own time and side (`FactionNpc.alertUntil`, `alertSide`; not saved, since they last
+  a minute), in place of a base-wide `BaseState.alertUntil`. While alerted:
+  - workers outside the walls walk in through the nearest gate, and start no remote work;
+  - guards on patrol take the gate post on the called side; with no side (the bell, or the home tower's horn) they keep
+    their posts;
+  - lookouts stay on their platforms; a free archer may take a tower platform as its post;
+  - **no one leaves the walls** for it: guards still take only the alarm's intruders and their own target search, as
+    today.
+* **Who learns later.** A member the alert did not reach goes on as before. It learns of the alert as news: at the
+  station or the storehouse while the alert still runs (then it starts no remote work), or as a line once it is over.
+  A worker far out, beyond every hearer, is not warned: it meets the enemy unwarned, or sees it itself and flees as
+  today, as a player alone there would.
+* **What the faction knows.** The sighting enters the faction's knowledge as the table above says: a home tower's at
+  once (the home-area rule of `knowledge.md`), a post's when it is carried home. The alert decides who acts now, not
+  what the council knows.
+* **No one there, no warning.** An empty platform warns nobody, also during the lookout's storehouse visit (5.1) when
+  no one holds the platform. A post with nobody on duty lights no fire and blows no horn (6.6).
+* **Night.** NPC sight ignores light (section 13, Night), so a lookout spots by night as by day, keeps its shift
+  through the night (6.6), and a call is heard in the dark.
+* **Players and false warnings.** A member player warns NPCs only through what the world carries: ringing the bell,
+  blowing a horn, lighting a signal fire. The mod reads no chat. An enemy that rings our bell (by hand, with an arrow
+  or a wind charge) or lights our fire raises a false alert, read from the world like any other (lead default).
+* **The line.** Member players hear the call as NPCs do (within hearing); the station screen shows the last alert,
+  as news is shown there.
 
 Defence: it changes who is outside when a raid arrives, not who fights. It is still a small defence boost, so it was the
-owner's call (question 2). Not answered on 2026-12-02: the owner's answer to sent item 2 was "lookout soldier", which
-names the lookout only, so the default of 2(b) stands as written here, not confirmed by the owner; the lead will mention
-it (section 12).
+owner's call (question 2). The first answer of 2026-12-02 ("lookout soldier") named the lookout only; the second answer
+quoted above settles the warning. It is weaker than the default the lead sent: only members within hearing react.
 
 **Why a watcher raises no alert.** Starting settlements stand 150 to about 280 blocks apart (section 1), so a post 80 to
 104 out toward an enemy is often within that enemy's 112, and its lookout stands there for whole days. Counted as a
@@ -659,17 +795,19 @@ same holds for a player standing on one.
 
 A post is beyond the home area, so what its lookout sees is news it must carry. Two signals carry **one fact at once**:
 "enemies near post X now". Neither carries a count, a direction beyond the post's own, or a time other than now. The
-station bell, the third row, only makes the home alarm audible.
+station bell, the third row, carries a call to the members near it. The fire and the horn are made by a person (R2,
+5.2): a post with nobody on duty makes neither. A ring of the bell is read from the world, whoever rang it (5.2, lead
+default).
 
 | Signal | How it is made | Who learns | What it does |
 |---|---|---|---|
-| **Signal fire** | a campfire on a hay bale at a platform corner, placed and then doused with a shovel (as a player does). The lookout lights it with flint and steel when its sweep sees enemy fighters, and douses it 1200 ticks after the last sight | any member with a ray (`LoadedClip`) to a point 2 blocks above the campfire within its own passing-look range (64, raised on a platform or by a tool in use): the home tower's lookout is placed to see it (6.4). The smoke is only drawn on the client; the server's rule is this ray to the column's foot, never farther than a player standing there could see the fire. The ray's far end must be loaded: while a lookout stands at the post its area is. A lookout killed after lighting the fire leaves a lit fire that home stops seeing once the post's area unloads, where a player at home would still see the smoke; named in 13 | the base is alerted (5.2) if the one who sees it is in a home area; anyone away carries it home |
-| **Goat horn** | a lookout holding a goat horn blows it (vanilla's use, its own cooldown) on its first sight of enemies; horns come from pillager outpost chests and ramming goats, no recipe | every member within **256** blocks hears it (vanilla's horn range; a sound, so no ray) | as the fire, through hills and at night alike |
-| **Bell** (the station's) | a bell on the plaza (bought by the trader; no recipe), rung by the nearest member when the alarm or the alert starts | every member and player within 32 of it (vanilla's bell) | presentation: a player at home hears what NPCs are told. The alarm's "told" rule stays as it is (the yard's corners lie beyond 32 of the plaza). A post has no bell in the first build: it has one lookout on duty, and a bell there would reach nobody |
+| **Signal fire** | a campfire on a hay bale at a platform corner, placed and then doused with a shovel (as a player does). The lookout lights it with flint and steel when its sweep sees enemy fighters, and douses it 1200 ticks after the last sight | any member with a ray (`LoadedClip`) to a point 2 blocks above the campfire within its own passing-look range (64, raised on a platform or by a tool in use): the home tower's lookout is placed to see it (6.4). The smoke is only drawn on the client; the server's rule is this ray to the column's foot, never farther than a player standing there could see the fire. The ray's far end must be loaded: while a lookout stands at the post its area is. A lookout killed after lighting the fire leaves a lit fire that home stops seeing once the post's area unloads, where a player at home would still see the smoke; named in 13 | the one who sees it, if it is in its home area, calls the alert (5.2) with the post's side; anyone away carries it home |
+| **Goat horn** | a lookout holding a goat horn blows it (vanilla's use, its own cooldown) on its first sight of enemies; horns come from pillager outpost chests and ramming goats, no recipe | every member within **256** blocks hears it (vanilla's horn range; a sound, so no ray) | every member who hears it is alerted (5.2), through hills and at night alike: from the post's side for a post's horn, with no side for the home tower's |
+| **Bell** (the station's) | a bell on the plaza (bought by the trader; no recipe), rung by the nearest member who heard a call or was told of the alarm, who walks to it (5.2); anyone may ring it, by hand, with an arrow or a wind charge, and no wire runs to it | every member and player within 32 of it (vanilla's bell) | members within 32 are alerted with no side (5.2); a player at home hears it too. The alarm's "told" rule for intruders stays as it is (the yard's corners lie beyond 32 of the plaza). A post has no bell in the first build: it has one lookout on duty, and a bell there would reach nobody |
 
-Anyone may make or fake a signal: a player who lights an enemy post's fire alerts that enemy's base, exactly as an NPC
-lighting it would. A signal is read from the world (the fire's lit state, the horn's sound event), never from the
-record of who meant it.
+Anyone may make or fake a signal: a player who lights an enemy post's fire alerts the members of that enemy's base who
+see it and hear the call that follows, exactly as an NPC lighting it would. A signal is read from the world (the fire's
+lit state, the horn's sound event), never from the record of who meant it.
 
 ### 5.4 A watch from a tower as a recon: the "other related role"
 
@@ -830,6 +968,7 @@ in its index, so fighters' `Reach` keeps off them (6.2).
 | A relief that finds no one | takes the post and notes "no one at the north post on day 4.3" in its own news; the roll call has already counted the missing one by its plan |
 | Heroes | a lookout-duty hero takes shifts like any lookout. Its 10-minute revival is at home, never at the post |
 | Night | a lookout is a soldier, as a guard: the night rule for remote work (`Job.remoteAtNight`) does not apply to it. It keeps its shift through the night; NPCs do not sleep |
+| Nobody on duty | a relief late past `RELIEF_WAIT`, or a lookout dead: the post spots nothing, lights no fire and blows no horn. By the owner's second answer (2026-12-02, "someone has to be there to spot and alert the others of enemies"), no one there means no warning (R2, 5.2) |
 
 ### 6.7 Chunks and ticking
 
@@ -842,7 +981,9 @@ own area.
 
 * **Sight** beyond the home area: a post about 100 out, seeing 96 to 120 farther (at most V, 4.2), watches ground
   about 200 blocks from home.
-* **Early warning**: its signals alert the home (5.3) about a minute before raiders reach the walls (200 blocks at a walk is about 1000 ticks, at the pace `recon.md` 2.5 measured); the home tower alone gives about half that.
+* **Early warning**: its signals, seen or heard at home by a member who calls them, alert the home (5.2, 5.3) about a
+  minute before raiders reach the walls (200 blocks at a walk is about 1000 ticks, at the pace `recon.md` 2.5 measured);
+  the home tower alone gives about half that.
 * **Sightings** for the council's reserve, carried home.
 * **A recon vantage**, when an enemy base is in its band (5.4): in practice the only tower that can be one, since
   settlements stand 150 or more apart.
@@ -917,6 +1058,13 @@ Every later kind is an `OutpostState` with the same rules of 6.10:
 * **Waystation, trading post, portal post**: with mounts, the trader's village work and the Nether expeditions
   (`vanilla_coverage.md`).
 
+**Advanced versions** (the owner's "Also" line of 2026-12-02; the lead reading R4; PROPOSED, ROADMAP Phase 6). Each
+building in this document is built first in its basic vanilla form, and the tech tree may add a more automatic
+version beside it, never in its place: the radio relay at a post (named above) and a mod gate that closes itself
+when a member calls the alert. A version that warns with no person at all needs the owner's word first, since R2 asks
+for a person: `trapper.md` 7's trap sensor, and its alarm line, a mod wire that rings the base's bell from afar when
+an enemy trips it (section 13). Nothing vanilla moves behind a tech level.
+
 ## 7. Interactions
 
 ### 7.1 Focused reconnaissance (`recon.md`)
@@ -947,9 +1095,10 @@ Every later kind is an `OutpostState` with the same rules of 6.10:
 
 ### 7.3 Raids
 
-* A raid party marching on a base with posts is seen by them: its target is alerted about a minute before it arrives (workers
-  inside, guards at the gate on that side). The hard defence the owner keeps is not changed in who fights (question 2).
-  A lone lookout standing on its own tower near the target raises no alert there (5.2: a watcher).
+* A raid party marching on a base with posts is seen by them: the target's members that the call reaches are alerted
+  about a minute before it arrives (workers inside, guards at the gate on that side; 5.2). The hard defence the owner
+  keeps is not changed in who fights (question 2). A lone lookout standing on its own tower near the target raises no
+  alert there (5.2: a watcher).
 * Raiders see enemy posts on the march and report them (6.9).
 * A home tower inside enemy walls is part of that base's plan: raiders never break it while pursuing (`Reach`), and
   breaching (`breaching.md` X1 to X3) aims at walls, not towers. A lookout on it shoots intruders in the yard at its ground
@@ -1020,7 +1169,7 @@ its open platform gets the rule.
 
 | Work | How often | Cost |
 |---|---|---|
-| a lookout's sweep | every 40 ticks per lookout on a platform | one entity search, at most 8 rays of at most 120 blocks through `LoadedClip` |
+| a lookout's sweep | every 40 ticks per lookout, or other member NPC, on a platform | one entity search, at most 8 rays of at most 120 blocks through `LoadedClip` |
 | a scope sweep | 360 ticks in every 600 | the same sweep, narrowed to the field |
 | the open-view scan | every 1200 ticks per loaded tower | 32 rays of 8 blocks |
 | a post's damage scan | every 1200 ticks per post on duty | compare about 300 plan cells in loaded chunks |
@@ -1029,22 +1178,25 @@ its open platform gets the rule.
 | ST0's taller target search | every target search of every NPC and of every monster hunting NPCs | the box grows from 9 to 97 blocks tall: about six times the entity sections read per search. Measured by the live check's tick time (10.4) |
 
 With one home tower and at most two posts per settlement and four factions, at most 12 lookouts sweep: about 2.4 rays a
-tick across the server, less than the recon watches. No chunk is force-loaded, no ray loads a chunk, and no heightmap is
-read with a blocking call on the server thread; the profile's and the site search's short tickets load chunks to
-SURFACE only, never ticking, and drop them once read.
+tick across the server, less than the recon watches. Another member NPC on a platform is mostly a guard standing in
+for a lookout at the storehouse (5.1), so the count rarely grows. No chunk is force-loaded, no ray loads a chunk, and
+no heightmap is read with a blocking call on the server thread; the profile's and the site search's short tickets load
+chunks to SURFACE only, never ticking, and drop them once read.
 
 ### 7.10 Players
 
 A member player stands on a tower with its own view; it may light or douse a signal fire, blow a horn, ring a bell and
-break a standard, each with the same effect as an NPC doing it. Players still file no sightings and no recon (as today;
+break a standard, each with the same effect as an NPC doing it. Its own call is not read (the mod reads no chat): it
+alerts NPCs through the bell, a horn or a fire (5.2). Players still file no sightings and no recon (as today;
 `recon.md` 8). The station screen and `/fc info` show the faction's posts with what the faction knows of them.
 
 ### 7.11 Operators
 
 `/fc admin dump` lists each tower (h, open, who is on it), each post (status, staff, shift end, the faction's belief
-beside the truth) and each alert (when, from where, the enemies truly in the zone then). `sim.py` gets a `towers` and a
-`posts` line. `tools/rolltrack.py` and `tools/warcheck.py` add the sightings by source `TOWER`, the recons by vantage
-(tower or pillar), the alerts against the truth and the posts founded against the faction's knowledge at the time.
+beside the truth) and each alert (when, from where, who called it, whom it reached, the enemies truly in the zone then).
+`sim.py` gets a `towers` and a `posts` line. `tools/rolltrack.py` and `tools/warcheck.py` add the sightings by source
+`TOWER`, the recons by vantage (tower or pillar), the alerts against the truth and the posts founded against the
+faction's knowledge at the time.
 
 ## 8. PROPOSED constants (BALANCE.md, a new "Strategic buildings" part) and config
 
@@ -1069,9 +1221,13 @@ beside the truth) and each alert (when, from where, the enemies truly in the zon
 | `Watch.SWEEP_TICKS`, `Watch.SWEEP_RAYS` | **40, 8** | as a recon sample's rhythm |
 | `Watch.SCOPE_EVERY`, `SCOPE_HEADINGS`, `SCOPE_STEP_TICKS` | **600, 18, 20** | a 360-tick pan (18 headings of 20 degrees cover the round with a 10-degree field) under vanilla's 1200-tick use |
 | `Watch.ALERT_MARGIN` | **48** (zone: Chebyshev 112 from the home centre) | the home area plus about 15 s of a walker's warning |
-| `Watch.ALERT_TICKS` | **1200** | as `NOTICE_MEMORY` doubled: a minute after the last sight |
+| `Watch.ALERT_TICKS` | **1200** | as `NOTICE_MEMORY` doubled: a member stays alerted a minute after the last call, bell or horn it heard (5.2) |
+| `Watch.CALL_RANGE` | **32** | a called warning is heard as far as a bell is (vanilla's 32); a sound, so no ray (5.2) |
+| `Watch.CALL_RELAY_TICKS` | **20** | a guard passes a call on once, a second after it heard it (5.2) |
 | `Watch.SIGNAL_DOUSE_TICKS` | **1200** | the fire burns a minute after the last sight |
-| `Watch.LINE_EVERY` | **1200** | one alert line a minute |
+| `Watch.LINE_EVERY` | **1200** | one alert line a minute, to member players within hearing |
+| `Gatehouse.ENEMY_CLEAR` | **16** | a gatekeeper opens a piston gate only with no enemy fighter in its sight within 16 of the gate (2.3) |
+| Obsidian for a faced gate | **about 16** | the outer face within 2 of the gateway and the course above it (2.3) |
 | `war.maxOutposts` (config) | **2** per settlement (0: no posts) | the one new config key |
 | `OutpostRules.RING_MIN`, `RING_MAX` | **80, 104** | beyond the home area (64), within the home tower's sight |
 | `OutpostRules.FROM_HOME_TOWER` | **96** | the home lookout's eyes on a 16 platform |
@@ -1094,8 +1250,9 @@ beside the truth) and each alert (when, from where, the enemies truly in the zon
 README, under the war and the buildings: "Factions build watchtowers. Anyone standing on a tower's open platform sees
 farther (half again from 16 blocks up), and farther still through a spyglass raised to the eye and pointed; nothing is
 seen beyond 120 blocks, nor beyond what the game would show a player standing there, and a spyglass carried or lowered
-gives nothing. Lookouts keep watch from the towers: what they see at home is
-known at once, and they raise the alarm early so workers come inside. Factions also build tower posts on the road toward
+gives nothing. Lookouts keep watch from the towers: what they see at home is known at once, and when enemies come they
+call out a warning, so the workers who hear it come inside and the guards take that side's gate; with nobody on the
+tower, nobody is warned. Factions also build tower posts on the road toward
 an enemy they know of. A post is not a base: it never recruits, nobody respawns there, and it never keeps a faction
 alive. Its lookouts serve one-day shifts, carry what they saw home, and light a signal fire the home tower can see when
 enemies pass. An enemy who breaks a post's standard takes it out."
@@ -1119,17 +1276,18 @@ in the config list.
 
 ### 10.2 GameTests (`gametest/StrategicGameTests`; each test that runs a job has its own batch)
 
-GameTest platforms are about 29 blocks apart on a flat world near y = -60, so ranges of 64 to 120 do not fit. Tests scale
-the looks as `BaseState.testSight` and `ReconOptic.scaled` do: a test sets `TowerState.testRange`, the ground value of
-the looks it checks (10), so the ground sees 10 (13 with a spyglass raised), a platform 8 up 12 with the eyes and 17
-with a spyglass raised. Every observer on a platform stands on the rim post facing its target, and every test that
-expects a look to fail for a reason of the rule first asserts the line of sight is clear: from an 8-high platform's
-middle the floor hides the ground 12 to 15 out (3.1), which would make those tests pass for the wrong reason. The
-posts' distances and times do not fit either: a test post takes test values set on its record, as `testHalf` and
-`testSight` are on a base (a ring of 16 to 22 from its test home, a standoff of 12 from a test enemy base, a shift of 600
-ticks, a relief wait of 100, a grace of 200), and the pure rules are tested at their real values in 10.1. Towers
-are placed with `Blueprint.placeAll` (except in the build test), in structures with `skyAccess = true`; bases through
-`GameTestBases.register`, always cleaned up.
+GameTest platforms are about 29 blocks apart on a flat world near y = -60, so ranges of 64 to 120 do not fit. Tests
+scale the looks as `BaseState.testSight` and `ReconOptic.scaled` do: a test sets `TowerState.testRange`, the ground
+value of the looks it checks (10), so the ground sees 10 (13 with a spyglass raised), a platform 8 up 12 with the eyes
+and 17 with a spyglass raised. Every observer on a platform stands on the rim post facing its target, and every test
+that expects a look to fail for a reason of the rule first asserts the line of sight is clear: from an 8-high platform's
+middle the floor hides the ground 12 to 15 out (3.1), which would make those tests pass for the wrong reason. The posts'
+distances and times do not fit either: a test post takes test values set on its record, as `testHalf` and `testSight`
+are on a base (a ring of 16 to 22 from its test home, a standoff of 12 from a test enemy base, a shift of 600 ticks, a
+relief wait of 100, a grace of 200), and the pure rules are tested at their real values in 10.1. The alert's sound
+ranges scale the same way (`Watch.testCallRange`, `Watch.testBellRange`, `Watch.testHornRange`: transient, set by the
+test and cleared after it). Towers are placed with `Blueprint.placeAll` (except in the build test), in structures with
+`skyAccess = true`; bases through `GameTestBases.register`, always cleaned up.
 
 | Test | Batch | Checks |
 |---|---|---|
@@ -1157,9 +1315,20 @@ are placed with `Blueprint.placeAll` (except in the build test), in structures w
 | `postForcesNoChunk` | `posts_chunks` | a standing post with nobody there holds no forced chunk; with its lookout there, only the lookout's traveller tickets |
 | `enemyPostFoundOnlyBySight` | `posts_found` | a scout passing a post behind a hill files nothing; in view of the platform with the sign out of view, a post of unknown faction; with the sign in view, the faction's post |
 | `brokenStandardLosesThePost` | `posts_standard` | an enemy breaks the sign: the post is LOST; its faction's belief changes only when its lookout or a relief sees it |
-| `signalFireAlertsHome` | `posts_signal` | the post lookout sees an enemy and lights the fire; the home lookout sees it: the base is alerted, a worker outside walks in, no guard leaves the walls |
+| `signalFireAlertsHome` | `posts_signal` | the post lookout sees an enemy and lights the fire; the home lookout sees it and calls: a worker outside within hearing walks in, no guard leaves the walls |
+| `alertNeedsSomeoneAtTower` | `watch_alert_person` | R2: an enemy fighter in the zone, in clear view of the home tower's empty platform: no worker walks in, no line is told; a lookout on the rim post spots it and calls, and a worker outside within hearing walks in (the positive control); with no lookout, a guard standing on the platform spots it and calls the same way (the second positive control, any member there counts) |
+| `alertReachesOnlyThoseWhoHear` | `watch_alert_reach` | the call range scaled to 8 (`Watch.testCallRange`): worker A within the lookout's call walks in; worker B beyond it but within a guard's who heard the call walks in (the relay); worker C beyond both, but within B's 8, keeps working (workers do not relay) and learns of the alert only as news at the station |
+| `bellRungByAPlayerAlertsThoseNear` | `watch_alert_bell` | a mock member player rings the station bell with no call: NPC workers within the (scaled) bell range (`Watch.testBellRange`) walk in and guards keep their posts (no side); a worker beyond it keeps working. Then an arrow from a mock player of another faction rings it: the same workers walk in (a false alert, read from the world) |
+| `bellRungByMemberWhoHeardACall` | `watch_alert_bell_npc` | a lookout calls (call and bell ranges scaled); a guard within the call is the member nearest the bell, walks to it and rings it from within reach (never from afar); a worker beyond every call but within the bell's range walks in after the ring, not before. With no call and no alarm, nobody rings the bell (the negative control) |
+| `hornAlertsWithinRange` | `watch_alert_horn` | the horn range scaled to 24 (`Watch.testHornRange`): a post lookout blows its horn on sight; a worker within 24 walks in and a guard takes the gate on the post's side; a worker beyond 24 keeps working. The home tower's horn alerts the same way with no side: guards keep their posts |
+| `emptyPostLightsNoFire` | `posts_empty` | an enemy fighter in clear view of a post with nobody on its platform: the fire stays unlit and no member at home is alerted; with its lookout on duty the fire is lit (the positive control) |
+| `pistonGateKeepsRaidersOut` | `defence_piston_gate` | a piston gate placed from its template: the circuit works from the lever; the gatekeeper closes it when the alarm starts; an enemy soldier's path search finds no way through; the gatekeeper opens it for an own worker when no enemy is within the (scaled) 16 and closes it after; a mock player of another faction inside pulls the lever and it opens (equal treatment) |
+| `obsidianFacingIsRepairedInObsidian` | `defence_obsidian` | a faced gate's obsidian block broken: the repair queues obsidian and the builder places obsidian from stock, never stone; with no obsidian in stock the cell waits |
 | `siteIgnoresBasesNobodyReported` | `posts_site_knowledge` | a test enemy base on the best candidate: chosen while unreported, skipped once reported |
 | `outpostSurvivesSaveAndReload` | `posts_save` | the post, its tower (profile included), its staff's posting and the shift survive a save and load |
+
+The hand pour of 2.3 is tested with the traps (`trapper.md` 9.2, `trapLavaHandPour`), and the rule that refuses a full
+obsidian ring at a main base by `DefenceCheckTest` (`trapper.md` 9.1).
 
 ### 10.3 Sabotages (each must fail a test)
 
@@ -1178,6 +1347,18 @@ are placed with `Blueprint.placeAll` (except in the build test), in structures w
 | leave the ranged goal's approach or kiting on for a lookout | `lookoutHoldsItsPlatform` |
 | draft lookouts with the other soldiers | `lookoutIsNeverDrafted` |
 | raise the alert for a watcher on a platform | `watcherOnTowerIsALineNotAnAlert` |
+| raise the alert from the tower or its record with nobody on the platform | `alertNeedsSomeoneAtTower` |
+| alert every member of the base at once (a base-wide `alertUntil`) | `alertReachesOnlyThoseWhoHear` (worker C) |
+| skip the guards' relay | `alertReachesOnlyThoseWhoHear` (worker B) |
+| let workers relay too | `alertReachesOnlyThoseWhoHear` (worker C) |
+| alert only from NPC sweeps, ignoring a bell a player rings | `bellRungByAPlayerAlertsThoseNear` |
+| start the alert only from lookouts, ignoring another member on the platform | `alertNeedsSomeoneAtTower` (the guard) |
+| ring the bell from the record or from afar, with nobody walking to it | `bellRungByMemberWhoHeardACall` |
+| ring the bell with no call and no alarm | `bellRungByMemberWhoHeardACall` (the negative control) |
+| let a horn alert every member at any range, or give the home tower's horn a side | `hornAlertsWithinRange` |
+| light a post's fire from its record with nobody on duty | `emptyPostLightsNoFire` |
+| a gatekeeper that opens with an enemy near, or a lever that answers only to members | `pistonGateKeepsRaidersOut` |
+| repair a faced cell in the wall's old material | `obsidianFacingIsRepairedInObsidian` |
 | accept a watch with no order as a recon | `standingWatchIsNeverARecon` |
 | put posts in `livingBasesOf` | `lastSettlementFallsWithStaffedPost` |
 | make a post a home area | `postStaffGoMissingOnShiftPlan`, `homeTowerKnownAtOncePostCarried` |
@@ -1198,8 +1379,10 @@ An 8-day campaign with no operator command, `tools/rolltrack.py` running, on a s
 1. Every settlement whose faction knows an enemy builds its home tower; time to build and the builder's stuck
    recoveries against the workers' mean; no block placed out of reach (the builder's position at each placement, logged).
 2. Lookouts on duty most of the time; every sighting from a tower matches an enemy truly in range at that tick (no false
-   sighting); every alert matches an enemy fighter truly in the zone; workers inside during alerts; no guard beyond the
-   walls plus 4 during an alert without an intruder there.
+   sighting); every alert starts from a member on a platform who saw an enemy fighter truly in the zone (none from an
+   empty platform), or from a ring of the bell, counted apart with who or what rang it; the workers it reached inside
+   during alerts, and those it did not reach counted; no guard beyond the walls plus 4 during an alert without an
+   intruder there.
 3. Recons: how many were watched from towers and how many from pillars, their coverage and verdicts; every launch still
    rests on a good, fresh focused recon (`warcheck.py`'s launch table); scouts hit on pillars, knocked off and killed
    counted (the ST0 effect) against R8's none in 18, and the war rate against R8's. Lookouts: how often one was knocked
@@ -1225,23 +1408,26 @@ An 8-day campaign with no operator command, `tools/rolltrack.py` running, on a s
 | **ST2** | M | Templates: `BuildingTemplate`, `TemplateGen`, `TemplateCheck` (the player's reach from the eye, the 3-cell mouth, ring cell 0 at the door, heights 8 to 16); the watchtower template and styles; `ProjectLayouts`' WATCHTOWER plan; a templated `Project` saves its template, size and style; the builder places from the plan's standing cell, does not dig out of a failed walk on a template, and clears every project's blocks in the way through `BlockWork` at player speed with vanilla's drops; craft rows for the campfire, the hay bale and flint and steel (vanilla's recipes); unit tests | Phase 3, "Procedural buildings from templates" (its first template) |
 | **ST3** | M | The home tower: the director's rule (297 stone, 30 planks), the inner-ring site, the build, `TowerState` and `Towers`, the game-side `LoadedClip` (here, not in ST5: the open scan and the profile need it), the open scan, the horizon profile through throttled tickets of the mod's own read off the server thread, the recon sample's box at 20 up; re-run `recon.md` 3.3's coverage tables with the tower | Phase 3 |
 | **ST5** | M | Every sight of 4.4 reads the rule through one helper (V read from the server) and `LoadedClip`; the equal-treatment GameTests | Phase 3 |
-| **ST4** | L | The lookout role and `WatchJob`: hiring inside the cap (`LOOKOUT` in the ranged count, `FactionDirector.java:171-172`, or an archer retrained), never drafted (846-860, 1150-1153), rim posts, holding the platform (no approach, no kiting), sweeps and scope sweeps, `TOWER` sightings, noticing from the platform, the lines, the alert with the watcher rule (question 2), and the station bell bought by the trader (ST7's home part) | Phase 3 |
+| **ST4** | L | The lookout role and `WatchJob`: hiring inside the cap (`LOOKOUT` in the ranged count, `FactionDirector.java:171-172`, or an archer retrained), never drafted (846-860, 1150-1153), rim posts, holding the platform (no approach, no kiting), sweeps and scope sweeps, `TOWER` sightings, noticing from the platform, the lines, the alert as a person's warning (5.2, the lead reading R2 of the owner's second answer; the call, the guards' relay, each member's own alert time and the bell rung by a member who walks to it are lead defaults) with the watcher rule, and the station bell bought by the trader (ST7's home part) | Phase 3 |
 | **O1** | M | `OutpostState`, its save, `Outposts.tick`, and every never-a-base guard of 6.2 with its tests first, `DigOut` and `WorkSafety.mayDig` protecting a post's plan among them | Phase 3, "Forward outposts" |
 | **O2** | M | `OutpostRules.want` and `site` (pure), the site search bound to knowledge, its heightmap reads under ST3's throttle | Phase 3 |
 | **O3** | L | The far build: the outpost project, the site chest, one or two loads with a pickaxe and an axe, the ground prepared by hand at player speed, day trips | Phase 3 |
 | **O4** | M | Staff and shifts: hiring, the relief and what it carries, the roll call's plan, the cache, damage reports, the standard and the knowledge of a loss | Phase 3 |
 | **ST6** | M | Recon from a tower (after O4: only a post's tower can lie in another settlement's band, so before posts it is checked by GameTests alone): towers among the vantages, lookouts take orders at home, the tower factor in `reconSight`; an as-built note in `recon.md` | Phase 3 |
-| **ST7** | S-M | Signals: the signal fire (light, douse, seen), the horn, the alert from a post's signal; the station bell bought by the trader can land with ST4 (it is a home item) | Phase 3 |
+| **ST7** | S-M | Signals: the signal fire (light, douse, seen), the horn, the alert called by the member at home who sees a post's signal, and no signal from a post with nobody on duty (R2); the station bell bought by the trader can land with ST4 (it is a home item) | Phase 3 |
 | **O5** | M-L | Enemy posts: the `ENEMY_POST` report (never a `base()` kind; its faction only when seen), the lookout sweep's row for it, the post look, the strike with its own target field (question 4) | Phase 3 |
 | **O6** | S | Operators and docs: the dump, `sim.py`, `rolltrack.py` and `warcheck.py`, `tools/setup_server.sh` at view distance 8, README, BALANCE, the config file, HANDOFF, ROADMAP | Phase 3 |
 | **O7** | L | The live check of 10.4 | Phase 3 |
+| **ST8** | M | The gatehouse (2.2) with its piston variant (2.3): the template and its circuit, the gatekeeper's lever rule, paths through a closed gate, craft rows for pistons, sticky pistons and the lever (vanilla's recipes); `pistonGateKeepsRaidersOut`. At posts and towers at once; at the main base only once the Phase 2 TNT breach exists | Phase 3 (owner, 2026-12-02) |
+| **ST9** | M | Obsidian facing (2.3): the facing template, the plan's material change, repairs in obsidian, a faced gate beside iron doors or a piston gate; the full ring left to `DefenceCheck` (`trapper.md` 3.2); `obsidianFacingIsRepairedInObsidian` | Phase 3, wave 3E with casting (`vanilla_coverage.md` L9) |
 
 ST0 to ST5 (ST4 with the station bell) are a complete first slice, a home tower with its lookout, and can be built and
 checked live before any outpost exists. ST6 and ST7 come after O4: a recon from a tower needs a post's tower in an
 enemy's band (settlements stand 150 or more apart), and the signal fire and the horn are a post's signals. Later, each with its own small design: the forward camp and work camp (far-apart starts), the relay
 (then the radio tower), the waystation, trading post and portal post (with `vanilla_coverage.md`), and the defence
 buildings the owner allowed on 2026-12-02 (question 5): at posts and towers as those are built, at the main base each
-only together with its counter (2.2; section 13).
+only together with its counter (2.2; section 13). ST8 and ST9 are the first two of those. The hand pour of 2.3 lands
+with the traps (`trapper.md` TP7, after ST8 or a wall walk), and the traps are `trapper.md`'s tasks TP0 to TP9.
 
 ## 12. Questions for the owner
 
@@ -1249,12 +1435,13 @@ only together with its counter (2.2; section 13).
 no need to rework the heroes already made / 1 only for towers / 2 lookout soldier / 3 yes / 4 allow them / 5 default /
 6 yes to all / 7 Yes / 8 default". The numbers are those of the lead's merged list of eight questions (this section's
 five and `vanilla_coverage.md` 6's six); the letters answer the art options of
-`docs/heroes-v2/notes/reference-study-2.md` 4. For this document:
+`docs/heroes-v2/notes/reference-study-2.md` 4. A second answer the same day settled what the first left open (the
+end of this section). For this document:
 
 | Owner's item | Question here | Answer |
 |---|---|---|
 | 1 "only for towers" | 1 | towers only |
-| 2 "lookout soldier" | 3 (and 2, asked in the same item) | the lookout yes; question 2 (the tower warning, sent item 2b) got no answer of its own: its default stands, not confirmed by the owner |
+| 2 "lookout soldier" | 3 (and 2, asked in the same item) | the lookout yes; question 2 (the tower warning, sent item 2b) got no answer of its own in this answer; the second answer settled it (below) |
 | 3 "yes" | 4 | strikes on enemy posts yes |
 | 4 "allow them" | 5 (also `vanilla_coverage.md` Q4) | option (b): defence buildings allowed at outposts and towers now, at the main base only together with a counter |
 | 5 to 8 | none | `vanilla_coverage.md` 6 |
@@ -1296,6 +1483,9 @@ overrule)"); section 13 is the one list of what the answers leave open.
    stands: workers outside come in, guards take the gate on that side, nobody leaves the walls (5.2). The watcher rule
    (an enemy standing on a tower gives only a line) was not in the sent text; it stays this document's design. The
    lead will mention the default to the owner, who may still change it.
+   **Answered (owner, 2026-12-02, the second answer): "someone has to be there to spot and alert the others of
+   enemies".** The lead reading (R2, below): the default's reaction stands, but a person at the tower must spot the
+   enemy and call it, and only members the call reaches react. 5.2 is written to it; the watcher rule stays.
 3. **The lookout role** *(addition)*: a soldier that keeps watch from towers, lights signal fires and may take recon
    orders whose band holds its tower. It counts inside today's garrison cap (a tower adds no soldier) and is never
    drafted into a raid, but a lookout on the home tower shoots into the yard from 16 up, a new firing position, and from
@@ -1321,22 +1511,75 @@ overrule)"); section 13 is the one list of what the answers leave open.
    and at the main base only together with an attack tool that counters each one". What it settles:
    * the five catalogue rows that were marked "defence boost, owner's call" (the wall walk, the gatehouse, the moat, the
      dispenser traps and the golem post) are allowed under the pairing rule of 2.2, the dispenser traps as a lead
-     default reads "traps"; a moat of lava is not (section 13, reading 3);
+     default read "traps" then (the second answer made traps the trapper's, and the separate message allowed lava;
+     section 13, reading 3);
    * the six things sent item 4 named (gatehouses, wall walks, archers outranging from height, traps, golems, moats)
      are allowed under the same rule;
    * the owner's standing rule to keep the hard defence (2026-11-25) holds: no main-base item comes without its counter.
    What it does not settle, and the plan readings put on it, are section 13's one list: the home watchtower
-   (reading 1), "together with" (reading 2), what "traps" covers (reading 3: defenders' lava, buried TNT and other
-   tactics stay the owner's pick) and archers from height (reading 4). Golems taking the faction's side, an addition
+   (reading 1, closed by the second answer), "together with" (reading 2), what "traps" covers (reading 3, settled by
+   the second answer and, for lava, piston gates and obsidian, the separate message) and archers from height
+   (reading 4). Golems taking the faction's side, an addition
    beyond vanilla (`vanilla_coverage.md` M17), is the plan reading of "golems"; the owner may overrule it.
+
+**The second answer (2026-12-02).** The first answer left three points open, and the lead sent the owner this text
+(verbatim, the lead's words; the owner saw exactly this):
+
+> 1. **Is the home watchtower a "tower" or part of the main base?** You allowed defence "at outposts and towers now,
+>    and at the main base only together with an attack tool that counters each one". The home tower stands inside the
+>    walls.
+>    - My default is that it counts as a tower. Defence on the tower itself, such as its lookout shooting from the
+>      platform, is allowed now without a counter.
+>    - Defence on the walls, gates and ground around it is main-base defence, so it needs its counter.
+>
+> 2. **The tower warning.** You answered "lookout soldier" but said nothing about the warning in the same question. My
+>    default stands unless you object: when a tower spots enemies, workers outside come in, guards take that side's
+>    gate, and nobody leaves the walls.
+>
+> 3. **Defenders using lava, and a few other traps.** Your "traps" answer covers pit traps, tripwire traps and
+>    dispenser traps, plus the moats you named. These were not in my question, so they stay your call:
+>    - defenders pouring lava;
+>    - TNT buried under a pressure plate, which would also break the rule that a faction never uses TNT near its own
+>      base;
+>    - powder snow traps;
+>    - piston gates and obsidian-faced gates.
+>
+>    My default is not allowed for now; they stay listed as proposals.
+
+The owner answered (verbatim, line breaks kept; the third line is wrapped here):
+
+> 1 default
+> 2 someone has to be there to spot and alert the others of enemies
+> 3 there can be a trapper specialist npc, that can make traps, as for tnt traps they can create and leave it at a
+> distance at the base to bait enemies, but they write in the base anotations where traps are
+> Also, everything is subject to more automatic and advanced stuff with in mind of the future tech update
+
+In a separate message the same day the owner added (verbatim): "Lava piston gates and obsidian walls is ok too"
+
+What each settles here. The readings are the lead's, labelled as such; `trapper.md` 0.3 holds the same table.
+
+| The owner's words | The lead reading | What it settles here |
+|---|---|---|
+| "1 default" | **R1.** The home watchtower counts as a tower. Defence on the tower itself is allowed now with no counter; defence on the main base's walls, gates and ground is main-base defence and needs its counter | section 13, reading 1, closed as the owner's decision |
+| "2 someone has to be there to spot and alert the others of enemies" | **R2.** A tower never warns by itself. A warning starts only when a member at the tower (its lookout on the platform; any member standing there counts) sees enemies along a line of sight, and that member alerts the others in a player-like way. The default's reaction stands (workers outside come in, guards take that side's gate, nobody leaves the walls), but only members the alert reaches react; others learn later, as news. No one at the tower, no warning. The same holds at an outpost | question 2; the alert of 5.2 (calling out, the guards' relay, the bell, the horn), the signals of 5.3, a post with nobody on duty (6.6); tests in 10.2 |
+| "3 there can be a trapper specialist npc, that can make traps, as for tnt traps they can create and leave it at a distance at the base to bait enemies, but they write in the base anotations where traps are" | **R3.** A new role, the trapper, makes traps. Powder snow traps and the other kinds a trapper makes become allowed through it. TNT traps are allowed for the trapper as bait placed at a distance from the base; the lead default for "a distance" is outside the 16 blocks from the walls box of `breaching.md` 6.5 and inside the 64-block home area, so still "at the base" (owner may overrule). Every trap is written into "the base anotations": a trap register the faction keeps at its base, which its own people read | section 13, reading 3; the 2.2 trap rows; `trapper.md` |
+| "Also, everything is subject to more automatic and advanced stuff with in mind of the future tech update" | **R4.** A standing principle: every design is built now in a basic, player-like vanilla form and leaves room for more automatic and advanced versions from the future tech tree. Nothing vanilla moves behind a tech level | 2.2's intro, 6.12's advanced versions |
+| "Lava piston gates and obsidian walls is ok too" | **R5.** Defenders' lava (a hand pour from a bucket, and lava traps such as a dispenser that places lava), piston gates (vanilla sticky-piston gates closed from inside) and obsidian walls are allowed under the same rule: at outposts and towers now, at the main base only together with an attack tool that counters each one. The owner's "obsidian walls" is read as covering obsidian-faced gates too (lead default, owner may overrule). All player-like: lava collected in buckets from real lava, which flows, burns wood and hurts anyone, its own members included, and is kept off the faction's own wooden buildings and roads; obsidian cast or mined at player speed; pistons, sticky pistons and redstone from vanilla recipes, the slime balls from slimes or a wandering trader (2.3) | 2.2's gatehouse, moat and new obsidian rows; 2.3; section 13, reading 3 and the counters table; tasks ST8 and ST9 |
+
+The pairing rule still holds for traps at a main base. Each of the three points has an answer. Where an answer
+leaves room (how far "a distance" is for bait, the trap kinds left out as TX1 to TX3, faced gates, field traps, who
+pours lava, the bell relay), lead defaults fill it and the owner may overrule them (section 13; `trapper.md` 11).
 
 ## 13. Open items (not questions)
 
 * **What the defence answer leaves open** (question 5, sent item 4, dated 2026-12-02). This is the one list of it;
   `vanilla_coverage.md` 6 (Q4) and 6.1 point here with the same numbers. The sent text, which the owner accepted, reads
-  "at outposts and towers now, and at the main base only together with an attack tool that counters each one". Readings
-  1, 3 and 4 are lead defaults (owner may overrule); reading 2 is closed as the plan reading.
-  1. **The home watchtower** (lead default, owner may overrule; the lead will ask the owner). At face value the home
+  "at outposts and towers now, and at the main base only together with an attack tool that counters each one". Reading
+  1 is closed by the owner's second answer ("1 default"); reading 2 is closed as the plan reading; reading 3 follows
+  the second answer and the owner's separate message of the same day, with lead defaults inside it; reading 4 is a
+  lead default (owner may overrule).
+  1. **The home watchtower** (closed: the owner's decision, "1 default", 2026-12-02; the lead reading R1, section 12).
+     It was the lead's default, sent to the owner as point 1 of the text quoted there. At face value the home
      watchtower is a tower. So defence on the tower itself (its lookout shooting from the platform, anything built on
      the tower) is allowed now with no paired counter. Defence on the main base's walls, gates and ground (a gatehouse,
      a wall walk, a moat, traps, golems) is main-base defence and needs its counter. The sent text shows only that the
@@ -1346,19 +1589,25 @@ overrule)"); section 13 is the one list of what the answers leave open.
      to X3) meets it for a Phase 3 gatehouse. Each pairing is still checked in a campaign and judged by
      `tools/warcheck.py`'s launch table, as other fight-changing batches are. The number is kept so the readings keep
      their numbers.
-  3. **What "traps" covers** (lead default, owner may overrule). It covers the defenders' traps that `breaching.md` 13
-     lists as pit traps and as tripwire traps that fire dispensers, plus this document's dispenser traps (2.2). Moats
-     are named in the sent text, so a water moat is settled. A magma or bubble ditch (water over magma or soul sand)
-     counts as a moat only as the plan reading (2.2). A moat of lava is not settled, since lava stays the owner's pick,
-     and neither is a magma gateway floor (`vanilla_coverage.md` U8), which is no moat. Not covered, and still the
-     owner's pick in `breaching.md` 13: anything with lava (a defender's lava pours, lava buckets, lava walls), buried
-     TNT under a pressure plate or a tripwire, powder snow traps, cobweb traps, piston gates, obsidian-faced gates, and
-     every attack-side tactic there (a TNT cannon, raiders pouring lava, ender pearls thrown over a wall, scaling a wall
-     with dirt or ladders). Buried TNT at a faction's own base also conflicts with the standing TNT rule: "never near
-     its own base" (ROADMAP, TNT expert row) and "No NPC places TNT, lit or not, inside
-     or within 16 blocks of the walls box of a base of its own faction" and "Defenders never use TNT at their own base,
-     even against raiders inside" (`breaching.md` 6.5). A TNT trap at home breaks that rule. An outpost is not a base,
-     so the rule's letter does not reach a post; buried TNT stays the owner's pick there too.
+  3. **What "traps" covers** (settled by the owner's second answer of 2026-12-02 and, for lava, piston gates and
+     obsidian, his separate message of the same day, section 12; the lead readings R3 and R5, with lead defaults
+     inside them, owner may overrule). Traps are the trapper's: "there can be a trapper
+     specialist npc, that can make traps". The kinds it makes are covered (`trapper.md` 3.3, TK1 to TK7): covered
+     pits, wire and plate dispenser traps, powder snow trenches, cobweb screens, dispenser lava traps and the TNT
+     bait. TNT comes in only as the bait, left "at a distance at the base"; the lead default for the distance is
+     beyond 16 blocks of the walls box and inside the home area (`trapper.md` 4.2), so `breaching.md` 6.5's "Never at
+     home" gains one exception (its amended text). TNT under a pressure plate or a tripwire stays out everywhere
+     (`trapper.md` TX3, lead default). Every trap is written in the trap register (the owner's "base anotations",
+     `trapper.md` 5). The separate message, "Lava piston gates and obsidian walls is ok too", adds defenders' lava (a
+     hand pour and lava traps), a moat of lava where `trapper.md` 3.5 allows it, piston gates and obsidian walls, read
+     as covering obsidian-faced gates too (R5, lead default; 2.3). Water moats are settled as before; a magma or bubble
+     ditch counts as a moat only as the plan reading (2.2); a magma gateway floor (`vanilla_coverage.md` U8) is no
+     moat and stays the owner's pick. Still the owner's pick in `breaching.md` 13: every attack-side tactic (a TNT
+     cannon, raiders pouring lava, ender pearls thrown over a wall, scaling a wall with dirt or ladders). Traps outside
+     a main base's walls: beyond 16 blocks of the walls box a trap is a field trap, allowed now; within 16 it is
+     main-base defence and waits for its counter (lead default, `trapper.md` 3.1). Before the second answer and the
+     separate message this reading covered only pit traps, tripwire traps that fire dispensers and dispenser traps,
+     and left lava, buried TNT, powder snow, cobwebs, piston gates and obsidian to the owner.
   4. **Archers from height** (lead default, owner may overrule). Sent item 4 named "archers outranging from height".
      This document delivers it through ranged parity's real arrow flight (`vanilla_coverage.md` W3, sent item 6a, which
      lands with the TNT expert), never through the tower factor: arrows fly as far as a player's, so height adds reach
@@ -1368,11 +1617,38 @@ overrule)"); section 13 is the one list of what the answers leave open.
      they take its reach, and 4.8's standoff holds only while an archer shoots only what its target search (48) picks.
 
   What follows for the counters: those available are the TNT breach (Phase 2) and shears on tripwires
-  (`vanilla_coverage.md` T8, wave 2B). Ladders over a wall (`breaching.md` 13's scaling) and ender pearls thrown over a
+  (`vanilla_coverage.md` T8's port, wave 2B; raiders who take shears to a wire they know of are PROPOSED, `trapper.md`
+  TP3). Ladders over a wall (`breaching.md` 13's scaling) and ender pearls thrown over a
   wall are attack-side tactics, so they count as counters only once the owner picks them. A main-base wall walk names
   ladders as its counter (2.2), so for now it has no settled counter: its own design must name one the owner has
   settled, or wait for the owner's pick. A main-base moat has none either: the TNT breach is no counter to it, since a
   charge in water breaks nothing (`breaching.md` 13, water moats).
+
+  The second answer and the separate message (section 12) bring `trapper.md` 3.6's counters for the traps, lava,
+  piston gates and obsidian.
+  The table is copied from there (PROPOSED where its status says so); `trapper.md` stays the source:
+
+| Defence | Counter | Status | Earliest at a main base |
+|---|---|---|---|
+| TK1 covered pit, TK2 wire dispenser | shears on the wire: T8's port, and raiders who take shears and disarm a known wire | port settled (T8); behaviour PROPOSED (TP3) | with TP3, wave 3A (after T8 in 2B) |
+| TK3 plate dispenser | spot it; step round or break the plate | PROPOSED (TP3) | with TP3, wave 3A |
+| TK4 powder snow | leather boots for raiders who know | PROPOSED (TP5) | with TP5, wave 3A |
+| TK5 cobweb | cut with a sword or shears | PROPOSED (TP5) | with TP5, wave 3A |
+| TK6 lava trap, hand pour | TNT breach bypass (gate-only rule); raiders' water buckets | bypass settled (Phase 2); water PROPOSED (TP7) | Phase 2 TNT expert and TP7 |
+| Lava moat | raiders' water buckets | PROPOSED (TP7) | with TP7 |
+| Piston gate | TNT breach | settled | Phase 2 TNT expert |
+| Obsidian-faced gate | TNT breach through the wall beside it | settled | Phase 2 TNT expert and 3E (casting) |
+| Obsidian ring | pickaxe breach | PROPOSED (TP8) | with TP8 |
+| TK7 TNT bait | none: never at a main base | — | — |
+
+* **A warning with nobody watching** (for the owner, 2026-12-03; asked as `trapper.md` 11, question 5). May anything
+  warn the base when no member has seen the enemy? Three cases: a tripwire wired to the home bell; `trapper.md` 7's trap
+  sensor and alarm line; the home bell rung by an enemy's arrow or wind charge. R2 asks for a person who saw the enemy.
+  The default (lead default, owner may overrule): no device warns. Nothing is wired to the home bell, and the trap
+  sensor and the alarm line wait for the owner's word. A wire rings only a post's bell or note block; the post's staff
+  who hear it look that way and warn only on seeing enemies. The one exception is the home bell itself: a ring is read
+  from the world, as a player at home hears one, so a ring by any hand, arrow or wind charge alerts every member within
+  32, with no side (2.2, 5.2, 5.3, 6.12). A TNT or creeper blast does not ring a bell (1.1).
 * **Glass.** NPC rays stop at glass; a glazed tower top needs the glass sight fix of `vanilla_coverage.md` (which also
   re-runs the recon coverage tables). The owner said yes to that fix on 2026-12-02 (its Q3); the plan puts it in wave 1.
 * **Ladders.** A ladder link in the NPC navigator would allow thinner towers and wall walks; until then towers use a
@@ -1471,4 +1747,6 @@ the 16-block height limit also change numbers the first draft showed.
 
 The owner's answers of 2026-12-02 settle four of the five questions; question 2 got no answer of its own, so its
 default stands, not confirmed by the owner. Section 12 records them with the text the owner saw, section 13 what they
-leave open, and this critique is left as it was written.
+leave open, and this critique is left as it was written. A second answer the same day settled question 2 and the
+points the first left open, with a separate message for lava, piston gates and obsidian walls (section 12, "The
+second answer").

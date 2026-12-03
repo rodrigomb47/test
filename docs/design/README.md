@@ -10,7 +10,9 @@
 
 - `breaching.md`: a design not built yet (2026-11-18): ROADMAP phase 2's TNT expert, explosive breaching on raids by
   any NPC or hero that carries TNT, the defenders' answers, and how ordinary NPCs live with lethal terrain (the
-  owner's "no need for anyone to be civil in battle"), with a list of further tactics proposed to the owner.
+  owner's "no need for anyone to be civil in battle"), with a list of further tactics proposed to the owner. Updated
+  2026-12-02 for the owner's answers of that day: the trapper's TNT bait in 6.5, lava from the walls in 7, and what
+  section 13's two dated notes allow.
 
 - `missing_npcs.md`: deaths far from home are not known at once (the owner's request of 2026-11-13; built
   2026-11-19): what a faction knows of its members (here, away, missing, presumed dead, known dead), trips' expected
@@ -33,13 +35,23 @@
 - `strategic_buildings.md`: a design not built yet (2026-12-02, for the owner's request of 2026-11-26): strategic
   buildings beyond workstations, the home watchtower built from a template and its vision rule (more sight on an open
   platform, more again with a zoom tool raised to the eye), the lookout, signals, and faction outposts that are never
-  bases (tower posts first); its critique is section 14, the owner's questions section 12.
+  bases (tower posts first); its critique is section 14, the owner's questions section 12. The owner's second answer
+  of the same day is in 12 too: the tower warning as a person's call (5.2); and so is his separate message of that
+  day: lava, piston gates and obsidian walls (2.3).
 
 - `vanilla_coverage.md`: a plan not built yet (2026-12-02, for the last sentence of the same request, "every element and
   weapon/tool of vanilla minecraft"): 280 vanilla elements, what factions do with each today and the gap against a
   player, placed in five waves that fit the ROADMAP phases, with four gates (the kill credit, monsters that hunt NPCs,
   ports of rules vanilla gives players only, monsters that appear only round a player); its critique is section 8, the
   owner's questions section 6.
+
+- `trapper.md`: a design not built yet (2026-12-02, for the owner's second answer of that day on the points
+  `strategic_buildings.md` 13 left open, and his separate message on lava, piston gates and obsidian walls): the
+  trapper, a civilian specialist who builds vanilla traps at player speed (covered pits, wire and plate traps that fire
+  dispensers, powder snow trenches, cobweb screens, dispenser lava, and TNT bait left at a distance from the walls), the
+  trap register (the owner's "base anotations") its own people read and avoid, what enemies can learn of a trap, each
+  main-base trap's counter, and the guards' lava pour from the walls (who pours a lead default); tasks TP0 to TP9, the
+  owner's questions section 11, its critique section 12.
 
 These are historical working notes. Log files and world copies they mention lived in a temporary folder and are
 gone. Where the notes disagree with the code, README.md or BALANCE.md, those win.

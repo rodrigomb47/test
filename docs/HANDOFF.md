@@ -221,7 +221,84 @@ commits, language and testing are in `/CLAUDE.md`.
     confirmed); the lead defaults of `strategic_buildings.md` 13 (the home watchtower, what "traps" covers, archers from
     height) and the plan readings (golems taking the faction's side, "together with", a spawner's 16 blocks); lava,
     buried TNT and the other `breaching.md` 13 tactics outside the moats and the traps that reading covers; pearls over
-    a wall; dogs and cats as defence.
+    a wall; dogs and cats as defence. (Updated 2026-12-02: the owner's second answer, item 18, settled the tower
+    warning and the home watchtower and, as the lead reads it, what "traps" covers; his separate message of the same
+    day allowed defenders' lava, piston gates and obsidian walls; item 18 lists the standing decisions they add and
+    what is still not decided.)
+18. **The second answer and a separate message: the tower warning, the trapper, lava, piston gates and obsidian
+    walls** (owner, 2026-12-02). The second answer replied to the three points item 17 left open, which the lead sent
+    the same day (the sent text is quoted verbatim in `docs/design/strategic_buildings.md` 12; " / " marks a line
+    break): "1 default / 2 someone has to be there to spot and alert the others of enemies / 3 there can be a trapper
+    specialist npc, that can make traps, as for tnt traps they can create and leave it at a distance at the base to
+    bait enemies, but they write in the base anotations where traps are / Also, everything is subject to more
+    automatic and advanced stuff with in mind of the future tech update". In a separate message the same day: "Lava
+    piston gates and obsidian walls is ok too". Docs only; nothing is built yet. The readings R1 to R5 are the lead's,
+    not the owner's words (`strategic_buildings.md` 12; `docs/design/trapper.md` 0.3 holds the same table). What each
+    settles:
+    - "1 default": the lead reading R1. The home watchtower counts as a tower: defence on the tower itself is allowed
+      now with no counter, and defence on the main base's walls, gates and ground needs its counter. This closes
+      `strategic_buildings.md` 13, reading 1, as the owner's decision.
+    - "2 someone has to be there to spot and alert the others of enemies": the lead reading R2. A tower never warns by
+      itself. Any member NPC on a tower's platform sweeps (its lookout, or a guard or free archer holding it), and one
+      who sees enemies calls out, naming the side; guards within hearing pass the call on once. The station bell
+      carries it farther: the nearest member who heard a call or was told of the alarm walks to it and rings it. A
+      ring is read from the world whoever rang it (a hand, an arrow, a wind charge), as a player at home hears one, and
+      alerts every member within 32 with no side. Nothing is wired to the home bell. A goat horn carries a call 256
+      blocks: a post's horn names the post's side, the home tower's horn names no side. Only members it reaches react
+      (workers come in, guards take the gate on the called side, nobody leaves the walls); the others learn later, as
+      news. No one at the tower, no warning; the same at outposts. This answers question 2 (`strategic_buildings.md`
+      5.2 and 5.3; the relay, who rings the bell and its reach, the unwired bell and the per-member alert are lead
+      defaults, the numbers PROPOSED).
+    - "3 there can be a trapper specialist npc, that can make traps, as for tnt traps they can create and leave it at a
+      distance at the base to bait enemies, but they write in the base anotations where traps are": the lead reading R3.
+      A new civilian role, the trapper, makes the trap kinds `trapper.md` 3.3 lets in (TK1 to TK7): covered pits, wire
+      and plate traps that fire dispensers, powder snow trenches, cobweb screens and dispenser lava; suffocation traps
+      and deep drop traps are out (TX1, TX2), and TNT under a plate or a wire is out everywhere (TX3), all lead
+      defaults. TNT only as bait: a trapped chest over TNT beyond 16 blocks of the walls box and inside the home area
+      (the distance a lead default), fired only by whoever opens it. Every trap goes into the faction's trap register
+      (the owner's "base anotations"), shown on its own map board and station screen. Traps outside a main base's walls:
+      within 16 blocks of the walls box a trap is main-base defence and waits for its counter; beyond that it is a field
+      trap, allowed now (lead default, `trapper.md` 3.1). The design is `docs/design/trapper.md` (tasks TP0 to TP9, its
+      questions in section 11); `breaching.md` 6.5 is amended for the bait. This settles `strategic_buildings.md` 13,
+      reading 3, with the lead defaults inside it.
+    - "Also, everything is subject to more automatic and advanced stuff with in mind of the future tech update": the
+      lead reading R4, a standing principle. Each thing is built now in a basic, player-like vanilla form and leaves
+      room for advanced versions from Phase 6's tech tree; nothing vanilla moves behind a tech level
+      (`strategic_buildings.md` 6.12, `trapper.md` 7, a standing line in `docs/ROADMAP.md`).
+    - "Lava piston gates and obsidian walls is ok too" (the separate message): the lead reading R5. Defenders' lava (a
+      guard's pour from the walls and the trapper's lava traps), piston gates, and obsidian walls with obsidian-faced
+      gates (faced gates a lead default) are allowed under item 17's rule for defence buildings: at outposts and towers
+      now, at the main base only together with an attack tool that counters each one. `trapper.md` 3.6 lists the
+      counters, and its combination check refuses a main-base defence that would leave raiders none. The designs are
+      `strategic_buildings.md` 2.3 (tasks ST8 and ST9) and `trapper.md` 3.4 and 3.5; `breaching.md` 7 gains a fifth
+      answer, lava from the walls.
+    Recorded in `strategic_buildings.md` (2.2, 2.3, 5.2, 5.3, 6.12, 11, 12, 13), `vanilla_coverage.md` (section 6, "The
+    second answer"; B16, trapped chests, moves to wave 3A as the bait, and 7.3 is recounted), `breaching.md` (3, 6.5,
+    7, and 13's second note), `docs/design/trapper.md`, `docs/design/README.md` and `docs/ROADMAP.md` (a new Phase 3
+    row, "Trapper and the trap register", and the standing line). The standing decisions this item adds to item 17's,
+    as the lead reads the answer and the separate message (R1 to R5): the home watchtower is a tower; a warning needs a
+    person who saw the enemy, and only those it reaches react; the trapper and its trap register; TNT at home only as
+    the trapper's bait; defenders' lava, piston gates and obsidian walls, each main-base one only together with its
+    counter; vanilla first, advanced versions later. Not decided by the owner:
+    - the lead defaults named above: the bait's 16 blocks; field traps beyond 16 blocks of the walls box, allowed now;
+      the trap kinds left out (suffocation and deep drop traps, TX1 and TX2; TNT under a plate or a wire, TX3, out
+      everywhere); faced gates; who pours; the relay rule, who rings the bell and its reach;
+    - a warning with nobody watching (lead default, the same text as `strategic_buildings.md` 13 and `trapper.md` 11,
+      question 5): no device warns. Nothing is wired to the home bell, and the trap sensor and the alarm line
+      (`trapper.md` 7) wait for the owner's word. A wire rings only a post's bell or note block; the post's staff who
+      hear it look that way and warn only on seeing enemies. The one exception is the home bell itself: a ring is read
+      from the world, so a ring by any hand, arrow or wind charge alerts every member within 32, with no side (a TNT
+      or creeper blast never rings a bell);
+    - the bait's safety (all PROPOSED): every cell within 8 of a bait carries a path cost for its own NPCs; its own
+      members run from their own bait's fuse even in melee, and never chase a fight into its 8 cells (`trapper.md`
+      4.5, 4.6, 5.4);
+    - an NPC never spots a trapped chest as a trap, so a player who knows the red marks can avoid a bait and an NPC
+      cannot (lead default, `trapper.md` 5.6 and 5.7);
+    - the bait's TNT (added 2026-12-03): while a bait is planned and unarmed, the TNT expert's target stock is
+      `war.tntStock` plus one per such bait, so a bait is not armed only from loot (lead default, PROPOSED, `trapper.md`
+      4.3, TP6);
+    - `trapper.md` 11's questions; archers from height (`strategic_buildings.md` 13, reading 4); every attack-side
+      tactic (a raider's lava pour, ender pearls thrown over a wall, scaling, TNT cannons); dogs and cats as defence.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
