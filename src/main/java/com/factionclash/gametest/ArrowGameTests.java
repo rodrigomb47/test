@@ -2609,6 +2609,38 @@ public final class ArrowGameTests {
 
     private static final int FLINT_TIMEOUT = 1600;
 
+    /** {@code BlacksmithJob.flintSpot} (package-private): where a blacksmith whose body is {@code body} digs flint. */
+    private static BlockPos flintSpotOf(ServerLevel level, BlockPos stand, AABB body) {
+        try {
+            java.lang.reflect.Method m = com.factionclash.work.BlacksmithJob.class.getDeclaredMethod("flintSpot", ServerLevel.class, BlockPos.class, AABB.class);
+            m.setAccessible(true);
+            return (BlockPos) m.invoke(null, level, stand, body);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Calls a private no-argument method of a blacksmith's job (its AI off), as one tick of that state would. */
+    private static Object smithCall(FactionNpc smith, String method) {
+        try {
+            java.lang.reflect.Method m = com.factionclash.work.BlacksmithJob.class.getDeclaredMethod(method);
+            m.setAccessible(true);
+            return m.invoke(smith.job());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static long smithLong(FactionNpc smith, String field) {
+        try {
+            java.lang.reflect.Field f = com.factionclash.work.BlacksmithJob.class.getDeclaredField(field);
+            f.setAccessible(true);
+            return f.getLong(smith.job());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /**
      * {@code theBlacksmithDigsFlintFromGravel} (arrows.md 5.1, 9.2, task T9). The shovel it takes: never a Silk Touch one
      * (gravel dug with it drops itself), the most Fortune first; a builder at home with no shovel takes the best one by
@@ -2671,6 +2703,45 @@ public final class ArrowGameTests {
             FactionStorage.insert(level, b, new ItemStack(Items.IRON_SHOVEL));
             t.assertTrue(pick.get().is(Items.IRON_SHOVEL) && com.factionclash.work.BlacksmithJob.fortune(pick.get()) == 0,
                     "the builder takes the Fortune III diamond shovel (the best), the blacksmith gets " + name.apply(pick.get()));
+
+            // the spot: a free floor cell beside the stand (never stone, never in its body), the one with the most solid
+            // blocks round it; with none free, the session ends and none starts for 2400 ticks
+            BlockPos eastOut = standRel.east(2);
+            t.onCleanup(() -> h.setBlock(eastOut, net.minecraft.world.level.block.Blocks.AIR));
+            for (BlockPos p : cells) {
+                if (p.getY() == standRel.getY() && !p.equals(standRel)) {
+                    h.setBlock(p, net.minecraft.world.level.block.Blocks.STONE);
+                }
+            }
+            AABB away = new AABB(stand.offset(10, 0, 10));
+            t.assertTrue(flintSpotOf(level, stand, away) == null, "a flint spot with every cell round the stand stone: " + flintSpotOf(level, stand, away));
+            h.setBlock(standRel.west(), net.minecraft.world.level.block.Blocks.AIR);
+            h.setBlock(standRel.east(), net.minecraft.world.level.block.Blocks.AIR);
+            h.setBlock(eastOut, net.minecraft.world.level.block.Blocks.STONE); // the east cell: 3 solid blocks round it, the west 2
+            t.assertTrue(stand.east().equals(flintSpotOf(level, stand, away)), "of two free cells the one with fewer solid blocks round it: "
+                    + flintSpotOf(level, stand, away) + ", not " + stand.east());
+            t.assertTrue(stand.west().equals(flintSpotOf(level, stand, new AABB(stand.east()))), "a flint spot in the blacksmith's body: "
+                    + flintSpotOf(level, stand, new AABB(stand.east())));
+            h.setBlock(standRel.west(), net.minecraft.world.level.block.Blocks.STONE);
+            h.setBlock(standRel.east(), net.minecraft.world.level.block.Blocks.STONE);
+            clearChests(level, b);
+            FactionStorage.insert(level, b, new ItemStack(Items.GRAVEL, 4));
+            FactionStorage.insert(level, b, new ItemStack(Items.FEATHER, 4));
+            FactionNpc boxedIn = t.npc(standRel.getX(), standRel.getZ(), NpcRole.BLACKSMITH);
+            boxedIn.setNoAi(true);
+            long before = level.getGameTime();
+            smithCall(boxedIn, "flint");
+            long retryAt = smithLong(boxedIn, "noFlintUntil");
+            t.assertTrue(retryAt == before + 2400, "with no free floor beside the stand the next session waits until " + retryAt
+                    + ", not " + (before + 2400) + ": " + boxedIn.status());
+            t.assertTrue(!(Boolean) smithCall(boxedIn, "startFlint") && stored(level, b, s -> s.is(Items.GRAVEL)) == 4
+                    && countIn(boxedIn.inventory(), s -> s.is(Items.GRAVEL)) == 0, "a flint session started within the retry wait");
+            t.data.faction(SIDE).roster.remove(boxedIn.getUUID());
+            boxedIn.discard();
+            for (BlockPos p : cells) {
+                h.setBlock(p, net.minecraft.world.level.block.Blocks.AIR);
+            }
+            h.setBlock(eastOut, net.minecraft.world.level.block.Blocks.AIR);
 
             // at work
             clearChests(level, b);

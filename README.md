@@ -700,7 +700,8 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   archer at home without one less the spare ones, a stored sword or an axe in the archer's backpack ending it; a live
   smith crafts 16 arrows and the sword, and the faction counts them; it digs flint out of gravel at its stand with the
   stored Fortune shovel, never a Silk Touch one nor one a builder at home is without, only the flint the feathers need,
-  and puts the shovel and the left gravel back), **the starting arrows** (a new
+  and puts the shovel and the left gravel back; its spot is a free floor cell beside the stand, the most enclosed and
+  never one it stands in, and with none free it waits 2400 ticks before it tries again), **the starting arrows** (a new
   campaign's storehouse holds its 512 in stacks of 64 and no later pass adds more; an older save's settlement gets
   them once on the director's pass, what does not fit owed across a save and delivered once there is room; a lair and
   a ruin get none; the base's arrows are the storehouse's and those in the backpacks of its members at home, not one

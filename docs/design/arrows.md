@@ -1369,7 +1369,11 @@ sidearm. Built as 5.1, 6.1 and 6.10 say, with these details and differences (the
   `arrows_flint`, the stand on the platform, the 3 x 3 x 2 cells round it cleared before and after): `flintShovel` gives
   nothing for a Silk Touch shovel alone, the Fortune I iron one of a stone, a diamond and a Fortune I iron, nothing with
   only a Fortune III iron one and a builder at home with none, that one once the builder holds a stone shovel, and the
-  plain iron one of a Fortune III diamond and a plain iron with the builder empty-handed. At work, with a Fortune III
+  plain iron one of a Fortune III diamond and a plain iron with the builder empty-handed. The spot (`flintSpot` and
+  the private `flint` and `startFlint`, by reflection, on a second blacksmith with its AI off, standing on the stand):
+  none with the 8 cells round the stand stone; of a free west cell (2 solid blocks round it) and a free east one (3),
+  the east, and the west with the blacksmith's body in the east; with no free cell a session ends at once and the next
+  waits 2400 ticks (`noFlintUntil`), no gravel taken while it waits. At work, with a Fortune III
   iron shovel and a plain diamond one (the best, kept for the builder, empty-handed again), 6 gravel, 5 feathers and 1
   flint stored and a gravel block left at the spot: it digs the left block before its first own (its first flint comes
   while it still carries 4 gravel), the stored flint never passes 6, and it ends with 6 flint, 2 gravel and the Fortune
@@ -1380,9 +1384,12 @@ sidearm. Built as 5.1, 6.1 and 6.10 say, with these details and differences (the
   ignoring a swordsman's need; `arrowStats.crafted` not counted; the shortage line without the clause; with it always;
   the gather per order (it left with 1 stick stored); the session ignoring the flint stored; a Silk Touch shovel taken;
   no Fortune preference; a builder's need ignored; the left gravel block not first; the shovel kept in hand; no flint
-  session; and in the unit test, the session ignoring the flint and ignoring the target. 9.3 lists no row for T9.
-- Not covered by a GameTest: digging by hand (the same loop, about 18 ticks a dig), a real base's workshop spot (the
-  test stand is on the flat platform), a mob on the spot (the stall), a reload mid-session, a crossbowman (the same
+  session; the spot on a stone cell (no floor check); a spot in its body; the spot without the solid-blocks score; no
+  retry wait after a spot was not found; the retry wait ignored; and in the unit test, the session ignoring the flint
+  and ignoring the target (24 in all). 9.3 lists no row for T9.
+- Not covered by a GameTest, so neither tested nor sabotaged: digging by hand (the same loop, about 18 ticks a dig),
+  the stall (a mob on the spot: the session ends after 1200 ticks without progress, then the 2400-tick wait), a real
+  base's workshop spot (the test stand is on the flat platform), a reload mid-session, a crossbowman (the same
   `keepsQuiver` rule), the plank and log fallback for the sticks, and the order and the flint over days in a campaign
   (T13's live check).
 - Left as it is: holding the shovel swaps it with the item in the blacksmith's hand, which then goes to the storehouse
