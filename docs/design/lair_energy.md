@@ -899,12 +899,12 @@ Order: strictly T1 to T9. T3 needs T2's test helper; T5 extends T4's interim cho
 
 ### 9.1 As built
 
-**T1 (2026-12-03): the pure rules.** Commit "Lair energy, task T1: the pure rules". New, with no Minecraft classes:
-`logic/campaign/LairRules` (gain and the clamp, the kill credit, costs, the reserve, the cap and a nest's working
-threshold, the range, the nearest settlement sensed, the next kind, the raid party, the threat, the quadrants on the
-ground's circle, the mouth, the site rules and the settlement clearance), `LairPlans` (the spire's and a nest's cells in
-growth order), `LairView` (what the choice reads, with a builder) and `LairPolicy` (`decide`: the rules of 4.3 with
-"can't act, can't pay"). Tests: `LairRulesTest` (28), `LairPlansTest` (4) and `LairPolicyTest` (16), 48 in all, for
+**T1 (2026-12-03): the pure rules.** Commit aff168d ("Lair energy, task T1: the pure rules"). New, with no Minecraft
+classes: `logic/campaign/LairRules` (gain and the clamp, the kill credit, costs, the reserve, the cap and a nest's
+working threshold, the range, the nearest settlement sensed, the next kind, the raid party, the threat, the quadrants on
+the ground's circle, the mouth, the site rules and the settlement clearance), `LairPlans` (the spire's and a nest's
+cells in growth order), `LairView` (what the choice reads, with a builder) and `LairPolicy` (`decide`: the rules of 4.3
+with "can't act, can't pay"). Tests: `LairRulesTest` (28), `LairPlansTest` (4) and `LairPolicyTest` (16), 48 in all, for
 7.1's items 1 to 12. Nothing calls these classes yet, so no behaviour changed, and no config key was added: the range
 keys come with T2, their defaults being `LairRules.DEFAULT_DETECT_BASE` (96) and `DEFAULT_DETECT_MAX` (256). The tests
 check the design's numbers as literals, so a changed rule or constant fails a test. Suites: 1247 unit tests (1199
@@ -939,6 +939,12 @@ What differs from the text above, or settles a point it leaves open:
   cannot pay, its building or kind the one waited for) beside `SPAWN`, `GROW` and `SAVE`.
 - **Rule 1** gives way like any rule when its spawn cannot act (peaceful, no free spawn cell): the threat holds growth
   back only while a defender can be bought. While it waits, only rule 4 may grow.
+- **The spawn tick is built as 4.3 says** ("a spawn on a period that is not a spawn tick (one in four) also waits"):
+  `LairView.spawnTick` is true one period in four, and on the others a spawn rule that could act waits, so nothing
+  below it runs. What that means, which 4.3 does not spell out: while the lair is under its cap and a spawn can act,
+  rules 6 and 7 never run on any period, so nests and the spire beyond rule 4 grow only once the lair is at its cap
+  (or cannot spawn); rules 3 and 4 run above it. T6's live run should check that lairs still reach their cap of 5 and
+  begin their nests.
 - **Rule 2** needs the lair under its cap too (every spawn does, 3.3): with `lairBaseCap` below 4 it stops at the cap.
 - **Rule 6** grows the begun, unfinished nest first; when that one cannot grow this period it begins the next at the
   quadrant's site, if fewer than two are begun (3.2: "the lair grows its other nest meanwhile").
@@ -998,17 +1004,18 @@ Where the code has moved since the design (the code is the truth; checked 2026-1
    design. It could come after the live check shows how the energy lairs hold up.
 
 **The owner's answer (2026-11-26): all three defaults.** The lead put the three questions to the owner as items 4 to 6
-of a list of nine (1 to 3 were the recon's, 7 to 9 the arrows'), in these words: "4. Lair detection grows with the
-spire, rather than monsters walking out to scout. 5. Lairs grow their own buildings like sculk, since they have no
-builders. 6. No outposts (second, smaller lairs) for now." Before them the lead had told the owner: "Buildings grow by
-themselves, one vanilla block every 5 seconds, with the particles and sound of vanilla's spreading sculk blocks, since
-the monsters have no builders. Anyone can break them at normal hardness. A watch spire of bone on the lair's roof:
-detection starts at 96 blocks and grows 5 blocks per spire block, up to 256, instead of today's free 300. Breaking the
-spire blinds the lair until it regrows. Up to two nests: each lets the lair keep 4 more monsters, and new monsters come
-out of them. Monsters cost energy (zombie 12, skeleton 16), instead of today's free +1 a day." The owner's whole reply
-was "1ok / 2 ok / 3 we can use the spyglass ... / 4 ok / 5 ok / 6 ok / 7 ok / 8 ok / 9 ok". So "4 ok / 5 ok / 6 ok"
-settles question 1 (the spire sense), question 2 (the lair grows its buildings like sculk, the Hollow-only growth the
-owner allows beside the sense) and question 3 (no outposts for now), each as its recommended default.
+of a list of nine (1 to 3 were the recon's, `recon.md` 16; 7 to 9 the arrows', `arrows.md` 10), in these words: "4. Lair
+detection grows with the spire, rather than monsters walking out to scout. 5. Lairs grow their own buildings like sculk,
+since they have no builders. 6. No outposts (second, smaller lairs) for now." Before them the lead had told the owner:
+"Buildings grow by themselves, one vanilla block every 5 seconds, with the particles and sound of vanilla's spreading
+sculk blocks, since the monsters have no builders. Anyone can break them at normal hardness. A watch spire of bone on
+the lair's roof: detection starts at 96 blocks and grows 5 blocks per spire block, up to 256, instead of today's free
+300. Breaking the spire blinds the lair until it regrows. Up to two nests: each lets the lair keep 4 more monsters, and
+new monsters come out of them. Monsters cost energy (zombie 12, skeleton 16), instead of today's free +1 a day." The
+owner's whole reply was "1ok / 2 ok / 3 we can use the spyglass ... / 4 ok / 5 ok / 6 ok / 7 ok / 8 ok / 9 ok". So "4 ok
+/ 5 ok / 6 ok" settles question 1 (the spire sense), question 2 (the lair grows its buildings like sculk, the
+Hollow-only growth the owner allows beside the sense) and question 3 (no outposts for now), each as its recommended
+default.
 
 ## 11. Critique (2026-11-25)
 

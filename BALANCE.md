@@ -1073,8 +1073,8 @@ the lair energy round. All values PROPOSED except the owner's 512.
   back for **600** ticks. The spire has **54** blocks (`LairPlans`: plinth 9, column 32, ribs 12, crown 1); a nest
   **53** (walls 26, roof 25, cobwebs 2). Nests stand in the four quadrants of the **28**-block ground, every cell at
   least **12** from both axes (`QUADRANT_MIN`, 34 possible places a quadrant), on ground with a spread of at most **2**
-  and within **6** of the hall's floor, at least the largest workplace radius plus **8** (**72** with the defaults) from
-  any settlement's centre; a quadrant with no site waits **24000** ticks.
+  and within **6** of the hall's floor, farther along x or z than the largest workplace radius plus **8** from any
+  settlement's centre (**72** with the defaults, so 73 is the nearest); a quadrant with no site waits **24000** ticks.
 * The base alarm: an intruder inside the walls box is handed to the guards only when one of the four nearest of the
   base's people within **24** blocks sees it, one stands within **3** blocks of it (PROPOSED `FactionDirector.HEARD`),
   one within 24 was hurt by it in the last **100** ticks (PROPOSED `HURT_MEMORY`), or it is within **4.5** blocks of the
