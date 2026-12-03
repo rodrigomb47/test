@@ -1341,9 +1341,11 @@ faction's own `FactionState.sightings`).
 * **Heroes on a raid.** `HeroRaid.choose` computes `homeHeroKnown` from a home hero within 64 blocks (an open item,
   `knowledge.md` 10). It should read "the recon this raid was launched on saw a hero" (R9, small). Built: 5.8.
 * **The Hollow.** It estimates no defence: it raids the nearest settlement whenever a lair has 4 monsters and its
-  interval passed, and the owner's rule is about estimating a defence. How it finds settlements (today a 300-block sense,
-  `knowledge.md` 9) and how far it reaches now belong to the lair-energy design (`docs/design/lair_energy.md`: lairs
-  gather energy and spend it on buildings nearby, more monsters or a larger detection range); nothing here changes it.
+  interval passed, and the owner's rule is about estimating a defence. How it finds settlements (a sense of 96 blocks
+  plus 5 for each block of its watch spire's column, at most 256, since lair_energy T5; `knowledge.md` 9) and how far it
+  reaches belong to the lair-energy design (`docs/design/lair_energy.md`: lairs gather energy and spend it on buildings
+  nearby, more monsters or a larger detection range); nothing here changes it. The spire stands on the hall's roof
+  over the heart, above every sight line of 3.7's vantage and grid, so the recon of a lair is unchanged.
   It files no sightings, and its monsters are in no faction's reserve (they cannot be told from wild ones, 3.7).
 * **Sightings and the roll call.** A scout's sightings travel home as its news does (`missing_npcs.md` 5): told at the
   station, lost with the scout if it dies, told late by one presumed dead that walks home (then aged by their own

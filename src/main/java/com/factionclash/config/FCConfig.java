@@ -207,16 +207,20 @@ public final class FCConfig {
                 .defineInRange("lairRaidIntervalTicks", 30000, 1200, 480000);
         LAIR_ENERGY = b.comment("Hollow lairs gather energy (1 every 400 ticks by day, 3 at night, 10 for a person's death on a lair's",
                         "ground or a kill its monster carries home) and pay it for new monsters (a zombie 12, a skeleton 16) and for",
-                        "the blocks of their nests (2 each; a working nest raises the cap by 4 and new monsters come out of it). A",
-                        "lair keeps its whole ground (28 blocks round its centre) force-loaded. docs/design/lair_energy.md.",
-                        "false: the lairs of before, for comparison runs (a lost monster is replaced for free, the cap grows +1 a",
-                        "day, nothing gathered or grown, only the hall's box force-loaded).")
+                        "the blocks of their buildings (2 each): a watch spire on the hall's roof (how far the lair senses",
+                        "settlements grows with its column, lairDetectBase to lairDetectMax) and nests (a working nest raises the",
+                        "cap by 4 and new monsters come out of it). A lair keeps its whole ground (28 blocks round its centre)",
+                        "force-loaded. docs/design/lair_energy.md. false: the lairs of before, for comparison runs (a lost monster is",
+                        "replaced for free, the cap grows +1 a day, settlements sensed within 300 blocks, nothing gathered or grown,",
+                        "only the hall's box force-loaded).")
                 .define("lairEnergy", true);
-        LAIR_DETECT_BASE = b.comment("How far a Hollow lair senses settlements with no watch spire, in blocks (lair_energy.md 3.4; not read",
-                        "yet: lairs still sense settlements within 300 blocks until the spire is built).")
+        LAIR_DETECT_BASE = b.comment("How far a Hollow lair senses settlements with no watch spire, in blocks, horizontally from its centre",
+                        "(lairEnergy true; lair_energy.md 3.4). Each standing bone block of its spire's column adds 5, up to",
+                        "lairDetectMax. With lairEnergy false lairs sense settlements within 300 blocks, as before.")
                 .defineInRange("lairDetectBase", com.factionclash.logic.campaign.LairRules.DEFAULT_DETECT_BASE, 32, 512);
-        LAIR_DETECT_MAX = b.comment("The most a lair's watch spire lets it sense, in blocks (lair_energy.md 3.4; raise it with the map on",
-                        "far-apart starts; not read yet).")
+        LAIR_DETECT_MAX = b.comment("The most a lair's watch spire lets it sense, in blocks (lairEnergy true; lair_energy.md 3.4: a full",
+                        "column of 32 reaches 96 + 160 = 256). A lair whose nearest settlement is farther never raids: raise it with",
+                        "the map on far-apart starts.")
                 .defineInRange("lairDetectMax", com.factionclash.logic.campaign.LairRules.DEFAULT_DETECT_MAX, 32, 1024);
         HERO_POWER_PERCENT = b.comment("How much a hero weighs in the war councils' odds, in percent of its war power (PROPOSED: 100;",
                         "a level-10 epic leader is worth about five iron soldiers). 0 counts a hero as one soldier by heads, as before.")

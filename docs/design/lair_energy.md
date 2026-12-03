@@ -1,9 +1,9 @@
 # The Hollow's energy: lairs that gather, grow, breed and watch
 
 Design, 2026-11-25, with a critique the same day (section 11); the owner accepted the three defaults of section 10 on
-2026-11-26. Being built: T1 (the pure rules, no game change), T2 (the energy in the game: gathering, kill energy,
-paid spawns), T3 (the growth engine) and T4 (nests in the campaign: sites, the cap by nests, the forced ground, an
-interim choice) on 2026-12-03, their notes in 9.1; tasks T1 to T9 (section 9;
+2026-11-26. Being built: T1 (the pure rules, no game change), T2 (the energy in the game: gathering, kill energy, paid
+spawns), T3 (the growth engine), T4 (nests in the campaign: sites, the cap by nests, the forced ground, an interim
+choice) and T5 (the watch spire and the sense it grows) on 2026-12-03, their notes in 9.1; tasks T1 to T9 (section 9;
 cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own) build it. It answers the
 open question about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of
 2026-11-25 already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now
@@ -1298,6 +1298,83 @@ What differs from the text above, or settles a point it leaves open:
 Where the code has moved since the design (checked 2026-12-03): no other GameTest steps a lair (the director runs only
 in a started campaign, and the two tests that set `CampaignData.started` set it back within one tick), so only the lair
 tests force a lair's ground. Nothing else in 3.2.3 to 3.3 differs from the code T1 to T3 left.
+
+**T5 (2026-12-03): the spire and the sense.** Commit T5_COMMIT ("Lair energy, task T5: the spire and the sense"). What
+it added:
+
+- **The sense** (`LairRuntime.senseRange` and `LairRuntime.sensed`). Under the energy rules the range is
+  `LairRules.range(war.lairDetectBase, war.lairDetectMax, column)`, the column being the standing bone blocks of the
+  spire's column (`LairGrowth.Survey.column`: the cells standing, not the unbroken run, 3.2.1); a lair with no spire
+  senses the base, 96. The range is read once a step, after the pulse and before anything grows, and the choice
+  (`LairView.range` and `sensed`) and the raid both read that one value, so a block grown this step widens the sense
+  from the next step. `sensed` is the nearest standing settlement whose centre lies within the range, measured
+  horizontally from the lair's centre with the edge included (`LairRules.nearestSensed`); a fallen one is skipped, so
+  it is never the target and counts for nothing in the choice. The raid takes its target from `sensed`, and the fixed
+  300 is gone from `raid`; the party and the raid's end are unchanged (T6 brings the party by kind). With
+  `war.lairEnergy` false both stay the lair of before: 300 (`LairRuntime.OLD_SENSE`), the nearest standing settlement
+  strictly closer than 300 in 3D, whatever spire stands.
+- **The spire in the campaign**: begun the first time the choice grows it (`LairRuntime.grow`: `LairBuildings.spire`,
+  on the hall's roof over the heart, a root in each roof hole under the plinth), then a block a period in plan order by
+  T3's `LairGrowth.step` (round someone else's block, never floating, regrown in place).
+- **The interim choice extended** (`LairPolicy.interim`): a repair takes the spire first while nothing is sensed (else
+  the nests first, as in T4); then rule 4, "seek": the spire while no settlement is sensed and it is unfinished, paid
+  with everything (no reserve); then T4's muster, brood and save. A seek that cannot act gives way; one that cannot pay
+  waits, and nothing below it runs. With a settlement sensed the choice is exactly T4's.
+- **Config**: no key added; the comments of `war.lairEnergy`, `war.lairDetectBase` and `war.lairDetectMax` say what they
+  do now, and `docs/factionclash-common.toml` is regenerated.
+- **Tests**: `LairSpireGameTests` (new, 3, all `skyAccess`): 7.2's test 2 (`aSpireGrowsBlockByBlockOnTheRoof`, batch
+  `lair_spire_grow`), 3 (`breakingTheSpireLowersTheRangeAndItRegrows`, `lair_spire_break`) and 4
+  (`detectionGatesTheRaidTarget`, `lair_spire_sense`); test 14 extended (and `skyAccess` now); three unit tests of the
+  interim choice in `LairPolicyTest` (the spire first while nothing is sensed; the repair's order either way; a seek
+  that cannot grow gives way and one that cannot pay waits), and T4's interim tests now say a settlement is sensed.
+  Suites: 1253 unit tests (1250 before) and 520 GameTests (517 before). The full GameTest run passed 519 of 520: the
+  one failure, `soldiersholdoutofreachofaplayertheycannotreach` (a known flake of the soldiers' hold, no lair in it),
+  passed two filtered reruns.
+
+Sabotages of 7.3 (T5's rows), each run on its own tests, seen to fail and restored (the file compared with its backup
+afterwards):
+
+- **The range counting all spire blocks instead of the column** (`senseRange` reading the survey's `standing`) fails
+  test 2 ("a column of 11 senses 216, not 151") and test 3 ("3 column blocks broken: ... sense 256 (241 expected)").
+- **The sense left at 300**, two ways: `senseRange` reading 300 under the energy rules fails test 4 at its
+  precondition (a lair with no spire senses 300); `sensed` reading the old 3D 300 while the range is reported honestly
+  fails test 4 on the behaviour ("with the sense at 96: raid target" the settlement at 150, and the lair, sensing it,
+  stopped growing its spire: its decision a save).
+
+What differs from the text above, or settles a point it leaves open:
+
+- **No rule 7 until T6.** The interim choice has no "watch farther" (4.3's rule 7, with the reserve, is the full
+  choice's), so until T6 a spire grows only while its lair senses nothing and stops at the first settlement its range
+  reaches: on the live map (3.4) lair 5's column would stop at 8 (136 against Tide at 132) and lair 6's at 16 (176
+  against Ember at 172). Such a spire is never `complete`, so its repair is the seek itself: a player who breaks the
+  column blinds the lair, which then grows the missing blocks back first (they come first in plan order).
+- **One range a step**, read before anything grows (the text does not say when): the choice and the raid agree, and a
+  block grown this step counts from the next. In test 4 the 24th block grows on a step that read 146, and the
+  settlement at 150 is first sensed, and raided, on the step after.
+- **The design names `lairRaid`**: T2 moved it to `LairRuntime.raid`, which reads the range now. `LairRules.range`,
+  `nearestSensed` and `LairView.range` were T1's and are used as they were.
+- **Horizontal with the edge included, 3D strict when off**: under the energy rules a settlement exactly at the range is
+  sensed (`dx² + dz² ≤ range²`); the lair of before keeps its strict `< 300` in 3D, so test 14 now also checks a
+  settlement 290 out and 80 up (300.8 away), not sensed with the key off.
+- **The lair tests share one way of stepping** (`LairGameTests.step`): every other base set aside for the call and,
+  under the energy rules, a record-only settlement 95 blocks west of the lair's centre (within the spire-less 96), so
+  the lairs of the tests of T2 to T4 sense something and choose as they did; none of their assertions changed. On a
+  test's own ground (nest cells at most 16 out on an axis) that settlement lies beyond the settlement clearance of every
+  nest cell; on the real ground (test 15, cells up to 25 out) it covers the outer cells of the two west quadrants, and
+  test 15 expects its site in the north-east. The same holds in a campaign: a settlement a spire-less lair senses
+  (96 or nearer) always covers part of that lair's ground (96 − 25 = 71, within 72), which only a settlement built
+  after the lair can do (lairs start 100 or more from every settlement, 3.2.1).
+- **Test 2** also checks the recon of a lair (6.1): a focused recon's sample (`BaseWatch.reconSample`) from the north
+  gap's axis 11 blocks out sees the same 25-point mask before and after 24 spire blocks, the spire standing on the roof
+  over the heart, above every ray from the ground to the grid at 1.5 above the floor. The recon of lairs
+  (`knowledge_lair_recon`, `recon_trip_lair`) and the councils' lair targets read no range and pass unchanged; a look
+  telling the spire and nests it sees is T7's.
+- **Test 3** grows the whole spire by the lair's own steps (54, the crown last; 256), has a mock player with an iron
+  pickaxe break column heights 4, 12 and 20 (three bone blocks dropped as items: bone blocks need a pickaxe to drop,
+  the critique's item 11), then steps on three spawn ticks with the lair under its cap and 100 energy: each grows one
+  back, the lowest first (rule 3, the spire first since it senses nothing), and none buys; the fourth buys a monster.
+- **Test 14** grows a spire's column to 11 with the key turned on for a moment (151 under the energy rules) and, with
+  the key off again, checks that the sense still reads 300 and that the settlement at 290 is raided.
 
 ## 10. Questions for the owner
 

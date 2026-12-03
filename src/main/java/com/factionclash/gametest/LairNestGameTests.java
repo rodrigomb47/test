@@ -55,21 +55,12 @@ public final class LairNestGameTests {
     }
 
     /**
-     * The lair's step at {@code tick} (by day) with no base in the campaign but the lair and {@code keep}: another test's
-     * base may still be registered, and the site rules read every base's plan, land and clearance. The records are put
-     * back, in the same order, before anything else runs.
+     * The lair's step at {@code tick} (by day) with no base in the campaign but the lair, {@code keep} and a sensed town
+     * ({@link LairGameTests#step}): another test's base may still be registered, and the site rules read every base's
+     * plan, land and clearance; with nothing sensed the lair would grow its spire first (task T5).
      */
     static void step(GameTestBases.Handle t, long tick, BaseState... keep) {
-        Map<Integer, BaseState> all = new LinkedHashMap<>(t.data.bases);
-        Set<BaseState> kept = new HashSet<>(List.of(keep));
-        kept.add(t.base);
-        t.data.bases.values().removeIf(b -> !kept.contains(b));
-        try {
-            LairRuntime.step(t.helper.getLevel(), t.data, t.base, tick, LairGameTests.DAY);
-        } finally {
-            t.data.bases.clear();
-            t.data.bases.putAll(all);
-        }
+        LairGameTests.step(t, tick, LairGameTests.DAY, true, keep);
     }
 
     /** The next period after {@code from} that is no pulse (and no spawn tick). */

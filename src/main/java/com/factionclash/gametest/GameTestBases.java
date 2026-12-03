@@ -179,21 +179,7 @@ public final class GameTestBases {
                 }
             }
             lair.lairMobs.clear();
-            // its buildings (task T3): every grown block removed, the top first so nothing it held up drops (a cell held
-            // by another block, the field's floor under a nest's roots, stays), then the records; the spire stands above
-            // a template, where the framework never clears
-            for (com.factionclash.campaign.LairBuilding b : List.copyOf(lair.lairBuildings)) {
-                List<com.factionclash.structure.LairBuildings.Placed> cells = com.factionclash.structure.LairBuildings.cells(b);
-                for (int i = cells.size() - 1; i >= 0; i--) {
-                    BlockPos p = cells.get(i).pos();
-                    if (level.isLoaded(p) && level.getBlockState(p).is(cells.get(i).state().getBlock())) {
-                        level.setBlock(p, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-                    }
-                }
-            }
-            lair.lairBuildings.clear();
-            lair.structures.removeIf(com.factionclash.structure.LairBuildings::lairRecord);
-            lair.invalidatePlanIndex();
+            unbuild(level, lair);
             // whatever its step forced (task T4), released: NeoForge's tickets are not the framework's to clear
             com.factionclash.util.ChunkLoading.forceBase(level, lair, false);
         });
@@ -201,6 +187,27 @@ public final class GameTestBases {
             h.runAtTickTime(timeoutTicks - 2, handle::cleanup);
         }
         return handle;
+    }
+
+    /**
+     * Removes a test lair's buildings (task T3): every grown block removed, the top first so nothing it held up drops (a
+     * cell held by another block, the field's floor under a nest's roots, stays), then the records. The spire stands above
+     * a template, where the framework never clears. The cleanup of {@link #registerLair} calls it, and a test that grows a
+     * building again from nothing (task T5's spire variants) calls it between its cases.
+     */
+    static void unbuild(net.minecraft.server.level.ServerLevel level, BaseState lair) {
+        for (com.factionclash.campaign.LairBuilding b : List.copyOf(lair.lairBuildings)) {
+            List<com.factionclash.structure.LairBuildings.Placed> cells = com.factionclash.structure.LairBuildings.cells(b);
+            for (int i = cells.size() - 1; i >= 0; i--) {
+                BlockPos p = cells.get(i).pos();
+                if (level.isLoaded(p) && level.getBlockState(p).is(cells.get(i).state().getBlock())) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        lair.lairBuildings.clear();
+        lair.structures.removeIf(com.factionclash.structure.LairBuildings::lairRecord);
+        lair.invalidatePlanIndex();
     }
 
     /**

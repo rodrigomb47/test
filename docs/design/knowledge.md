@@ -217,10 +217,13 @@ its limit.
   leaders, sworn the moment a faction was conquered. Now no faction is another's ally, and a faction whose last base
   falls dies with all its people (`CampaignManager.eliminate`); the "X has been eliminated!" line is told to everyone,
   as before, and is player-side presentation, never read by a council.
-* **The Hollow senses settlements within 300 blocks** of a lair (its raid target): its monsters never leave the lair to
-  scout, so without this sense lairs would never raid. Documented as an exception for the owner's decision; the owner's
-  answer of 2026-11-25 moves it to the lair-energy design (`docs/design/lair_energy.md`: a lair gathers energy and may
-  spend it on a larger detection range). The Hollow estimates no defence, so focused reconnaissance does not touch it.
+* **The Hollow senses settlements within its detection range** (its raid target): 96 blocks, plus 5 for each standing
+  block of its watch spire's column, at most 256 (`war.lairDetectBase`, `war.lairDetectMax`), measured horizontally from
+  the lair's centre (`LairRuntime.senseRange` and `sensed`, lair_energy T5, 2026-12-03; with `war.lairEnergy` false the
+  300 blocks of before, in 3D). It reads only where a settlement stands and whether it has fallen; its monsters never
+  leave the lair to look, so without this sense lairs would never raid. Documented as an exception for the owner's
+  decision; the owner's answer of 2026-11-25 moved it to the lair-energy design (`docs/design/lair_energy.md` 3.4 and
+  6.5). The Hollow estimates no defence, so focused reconnaissance does not touch it.
 * **A raid party's roll on the spot** (`FactionState.raiders`) and the raid's end on the spot read the truth (who is
   left to carry the raid on); the council at home hears of them only through its people (`missing_npcs.md` 6).
 * **The HeroState health and level snapshot** stays for the engine (revival) and operators; no council reads it.
@@ -319,8 +322,8 @@ Found and left open (not fixed here, low severity):
   estimate; a raid brings home only the ruins it saw, and the next judgement waits for a fresh recon.)
 * **Losses are kept as a count and the last one's time**: (moot since 2026-11-26: losses are gone, recon.md 7.)
 * **Two more reads of the truth, not listed in sections 9 and 10**: a Hollow raid ends the moment its target is destroyed,
-  whoever razed it (`LairRuntime.raid`, `FactionDirector.lairRaid` until lair_energy T2, with the Hollow's 300-block
-  sense); a raiding hero heading home reads its
+  whoever razed it (`LairRuntime.raid`, `FactionDirector.lairRaid` until lair_energy T2, with the Hollow's sense: 300
+  blocks until lair_energy T5, its detection range since); a raiding hero heading home reads its
   own base's fall from afar (`HeroRaid.home`), as an escaping hero's refuge does.
 * **"Never at 6" holds without a home hero**: the party still sizes off the garrison with its heroes by heads
   (`Intel.partySize(soldiers.size(), ...)`), the prior off the soldiers alone, so six soldiers and a hero at home send

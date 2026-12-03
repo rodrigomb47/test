@@ -1058,8 +1058,11 @@ the lair energy round. All values PROPOSED except the owner's 512.
   the defence in soldier units. With no hero on either side every decision is the same as before.
 * Hollow lairs: start with 5 monsters; the cap is `war.lairBaseCap` (**5**) plus **4** for each working nest, at most
   `war.lairMaxCap` (**12**): 5, 9, then 12 (lair_energy T4, 2026-12-03; with `war.lairEnergy` false it grows +1 per day
-  up to 12, as before); raid every 30000 ticks on the nearest settlement within 300 blocks
-  (an exception kept: the Hollow senses settlements in its territory). A missing monster is **bought** with the
+  up to 12, as before); raid every 30000 ticks on the nearest standing settlement the lair senses (an exception kept:
+  the Hollow senses settlements in its territory): one whose centre lies within its detection range, **96** blocks plus
+  **5** for each standing bone block of its watch spire's column, at most **256**, measured horizontally from the lair's
+  centre (lair_energy T5, 2026-12-03; with `war.lairEnergy` false within **300** blocks in 3D, as before). A missing
+  monster is **bought** with the
   lair's energy (below; `war.lairEnergy`, default true): on one director period in four (every **400** ticks) while the
   lair is under its cap, of the kind that keeps its mix, paid at its cost once it is in the world; it comes out of the
   first spawn point with a free cell, each working nest's inside (two nests take turns) and then the hall's; none while
@@ -1070,7 +1073,7 @@ the lair energy round. All values PROPOSED except the owner's 512.
   missed at once; one that falls further off after **6000** ticks away (knowledge review of 2026-11-19).
 * The Hollow's energy (`docs/design/lair_energy.md`; the pure rules in task T1, in the game since task T2, 2026-12-03:
   the pulse, the kill energy and the paid spawns; the growth engine since task T3; nests in a campaign since task T4,
-  the same day; the spire and its sense come with task T5, until then the sense of the "Hollow lairs" bullet above).
+  the same day; the watch spire and its sense since task T5, the same day).
   All PROPOSED, in `LairRules` unless named:
   energy **0** to **300**; a pulse every **400** ticks gives **1** by day and **3** at night (13000 to 23000), **110** a
   day; **+10** for a person's death (a faction NPC, a hero or a player) on the lair's ground, whoever killed them, or
@@ -1080,7 +1083,9 @@ the lair energy round. All values PROPOSED except the owner's 512.
   keeps **16** in reserve; below **4** monsters at home the lair rebuilds its garrison first. The cap: the base (**5**)
   plus **4** for each working nest (at most **2**, a nest working from **48** of its **53** blocks), held to the max
   (**12**). The sense: **96** blocks plus **5** per block of the spire's column (**32** blocks), at most **256**, by
-  horizontal distance, edge included (`war.lairDetectBase`, `war.lairDetectMax`, registered in T2 and read from T5). New
+  horizontal distance, edge included (`war.lairDetectBase`, `war.lairDetectMax`, read since T5; the range is read once
+  a step, before anything grows, and both the choice and the raid use it). The spire grows on the hall's roof over the
+  heart, begun the first time the lair grows it, with a root in each roof hole under its plinth. New
   monsters keep the mix at **7** zombies to **5** skeletons; a raid takes max(2, half) of them. A threat holds growth
   back for **600** ticks. The spire has **54** blocks (`LairPlans`: plinth 9, column 32, ribs 12, crown 1); a nest
   **53** (walls 26, roof 25, cobwebs 2). Nests stand in the four quadrants of the **28**-block ground, every cell at
@@ -1091,10 +1096,13 @@ the lair energy round. All values PROPOSED except the owner's 512.
   map (margin **8**), with every cell from the ground to the nest's roof open and no fluid on the ground; the site with
   the least spread, then the nearest the centre. The search reads one quadrant per director period (north-east,
   south-east, south-west, north-west, skipping one with a nest); a quadrant with no site waits **24000** ticks.
-  Until task T6 the lair chooses by task T4's interim rule: repair a finished building that lost blocks, else buy a
-  monster while under its cap, else grow a nest (the begun one first, else a new one at the site found), else save; a
-  rule that cannot act this period gives way, one that cannot pay (or a purchase off its spawn tick) waits and nothing
-  below it runs, so a lair under its cap grows no nest; no reserve, threat or garrison rule yet. A lair under the
+  Until task T6 the lair chooses by the interim rule of tasks T4 and T5: repair a finished building that lost blocks
+  (the spire first while it senses no settlement, else the nests first), else grow its spire while it senses no
+  settlement and the spire is unfinished ("seek", spending everything), else buy a monster while under its cap, else
+  grow a nest (the begun one first, else a new one at the site found), else save; a rule that cannot act this period
+  gives way, one that cannot pay (or a purchase off its spawn tick) waits and nothing below it runs, so a lair under its
+  cap grows no nest; no reserve, threat or garrison rule yet, and the spire grows no further than the first settlement
+  it senses (rule 7, "watch farther", comes with T6). A lair under the
   energy rules force-loads its whole ground, the chunks of the square **±28** round its centre (16 to 25 chunks,
   ticking), so a monster out of a nest walks with no player near; with `war.lairEnergy` false only its hall's box.
   Growth (`LairGrowth`, T3): a step grows at most **one** vanilla block, the first in plan order that is missing (air

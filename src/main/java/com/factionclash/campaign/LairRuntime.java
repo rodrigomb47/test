@@ -34,8 +34,15 @@ import java.util.UUID;
  * its whole ground, the square of 28 round its centre, so a monster out of a nest ticks with no player near; task T4); the
  * roll call of its monsters (a death on its ground is known at once, one far off after {@link #MISSED_AFTER} ticks
  * away); under the energy rules the pulse of gathering and the kills its monsters carry home ({@link LairEnergy}), then
- * the choice of what to spend on ({@link #spend}: task T4's interim choice, {@link LairPolicy#interim}); the monsters'
- * chunk areas; its raid ({@link #raid}, the 300-block sense kept until the spire is built, task T5).
+ * the choice of what to spend on ({@link #spend}: the interim choice of tasks T4 and T5, {@link LairPolicy#interim}); the
+ * monsters' chunk areas; its raid ({@link #raid}) on the nearest settlement it senses.
+ *
+ * <p><b>The sense</b> (task T5, lair_energy.md 3.4). Under the energy rules a lair senses every standing settlement whose
+ * centre lies within its {@link #senseRange range}, horizontally from its centre: {@code war.lairDetectBase} plus 5 for
+ * each standing bone block of its watch spire's column, at most {@code war.lairDetectMax}. It reads only where a
+ * settlement stands and whether it has fallen. The range is read once a step, before anything grows, and both the choice
+ * (a lair that senses nothing grows its spire first) and the raid read that one value. With {@code war.lairEnergy}
+ * false the sense of before: any standing settlement within 300 blocks, in 3D.</p>
  *
  * <p><b>Spawning.</b> Under the energy rules a monster is <b>bought</b>, on one period in four, while the lair is under
  * its cap (5, plus 4 for each working nest, at most 12): its kind keeps the lair's mix ({@link LairRules#nextKind}), it
@@ -87,9 +94,11 @@ public final class LairRuntime {
         if (energy && LairRules.onPulse(t)) {
             LairEnergy.pulse(data, lair, dayTime);
         }
+        // the sense, read once this step before anything grows: the choice and the raid read the same range
+        int range = senseRange(level, lair);
         if (energy) {
             LairEnergy.carryHome(data, lair, mobs);
-            spend(level, data, lair, mobs, t);
+            spend(level, data, lair, mobs, t, range);
         } else {
             // the lair of before: the cap grows by one a day, and a missing monster is replaced for free
             if (t - lair.lastLairGrowth >= 24000) {
@@ -108,20 +117,70 @@ public final class LairRuntime {
             ChunkLoading.updateTraveler(m, m.distanceToSqr(lair.center.getX(), m.getY(), lair.center.getZ())
                     > FactionDirector.LAIR_GROUND * FactionDirector.LAIR_GROUND);
         }
-        raid(level, data, lair, mobs, t);
+        raid(level, data, lair, mobs, t, range);
     }
 
-    // ------------------------------------------------------------------ the choice (task T4's interim one)
+    // ------------------------------------------------------------------ the sense (lair_energy.md 3.4, task T5)
+
+    /** The sense of before, with {@code war.lairEnergy} false: any standing settlement within this many blocks, in 3D. */
+    public static final int OLD_SENSE = 300;
 
     /**
-     * What the lair spends its energy on this period, under the energy rules (lair_energy.md 4, task T4's interim choice,
-     * {@link LairPolicy#interim}): its buildings are surveyed, its cap is {@code war.lairBaseCap} plus 4 for each working
-     * nest ({@link LairRules#cap}; the cap's daily growth is gone), the next nest's site is searched for one quadrant at a
-     * time ({@link LairSites}), and then it repairs a finished building, buys a monster up to its cap, or grows a nest,
-     * with "can't act, can't pay". A new nest is begun at its site (checked again first) when the choice first grows it.
-     * Returns the decision, also kept in {@link BaseState#lairDecision}.
+     * How far the lair senses settlements now: under the energy rules {@code war.lairDetectBase} plus
+     * {@link LairRules#DETECT_PER_BLOCK} for each standing bone block of its spire's column (the standing cells, not the
+     * unbroken run from the plinth), at most {@code war.lairDetectMax} ({@link LairRules#range}); a lair with no spire
+     * senses {@code war.lairDetectBase}. With {@code war.lairEnergy} false, {@link #OLD_SENSE}.
      */
-    static LairPolicy.Decision spend(ServerLevel level, CampaignData data, BaseState lair, List<Mob> mobs, long t) {
+    public static int senseRange(ServerLevel level, BaseState lair) {
+        if (!LairEnergy.enabled()) {
+            return OLD_SENSE;
+        }
+        LairBuilding spire = LairGrowth.building(lair, LairView.SPIRE);
+        int column = spire == null ? 0 : LairGrowth.survey(level, null, lair, spire).column();
+        return LairRules.range(FCConfig.LAIR_DETECT_BASE.get(), FCConfig.LAIR_DETECT_MAX.get(), column);
+    }
+
+    /**
+     * The settlement the lair senses nearest within {@code range}, or null: under the energy rules the nearest standing
+     * settlement whose centre lies within the range horizontally, the edge included ({@link LairRules#nearestSensed});
+     * with {@code war.lairEnergy} false the nearest standing one closer than {@link #OLD_SENSE} in 3D, as before. It
+     * reads only where each settlement stands and whether it has fallen.
+     */
+    public static BaseState sensed(CampaignData data, BaseState lair, int range) {
+        if (!LairEnergy.enabled()) {
+            BaseState target = null;
+            double best = (double) OLD_SENSE * OLD_SENSE;
+            for (BaseState b : data.bases.values()) {
+                if (b.isSettlement() && !b.destroyed && b.center.distSqr(lair.center) < best) {
+                    best = b.center.distSqr(lair.center);
+                    target = b;
+                }
+            }
+            return target;
+        }
+        List<LairRules.Place> places = new ArrayList<>();
+        for (BaseState b : data.bases.values()) {
+            if (b.isSettlement() && b.center != null) {
+                places.add(new LairRules.Place(b.id, b.center.getX(), b.center.getZ(), b.destroyed));
+            }
+        }
+        LairRules.Place p = LairRules.nearestSensed(lair.center.getX(), lair.center.getZ(), range, places);
+        return p == null ? null : data.base(p.id());
+    }
+
+    // ------------------------------------------------------------------ the choice (the interim one of tasks T4 and T5)
+
+    /**
+     * What the lair spends its energy on this period, under the energy rules (lair_energy.md 4, the interim choice of tasks
+     * T4 and T5, {@link LairPolicy#interim}): its buildings are surveyed, its cap is {@code war.lairBaseCap} plus 4 for each
+     * working nest ({@link LairRules#cap}; the cap's daily growth is gone), whether it senses a settlement within
+     * {@code range} is read ({@link #sensed}), the next nest's site is searched for one quadrant at a time
+     * ({@link LairSites}), and then it repairs a finished building (the spire first while it senses nothing), grows its
+     * spire while it senses nothing, buys a monster up to its cap, or grows a nest, with "can't act, can't pay". The spire
+     * is begun on the roof, and a new nest at its site (checked again first), when the choice first grows it. Returns the
+     * decision, also kept in {@link BaseState#lairDecision}.
+     */
+    static LairPolicy.Decision spend(ServerLevel level, CampaignData data, BaseState lair, List<Mob> mobs, long t, int range) {
         LairView.Building spire = LairView.Building.unbegun(LairView.SPIRE, LairPlans.SPIRE_BLOCKS);
         List<LairView.Building> nests = new ArrayList<>();
         List<LairBuilding> working = new ArrayList<>();
@@ -161,6 +220,8 @@ public final class LairRuntime {
                 .spawnTick(LairRules.onPulse(t))
                 .peaceful(level.getDifficulty() == Difficulty.PEACEFUL)
                 .freeSpawnCell(freeSpawnPoint(level, points) != null)
+                .range(range)
+                .sensed(sensed(data, lair, range) != null)
                 .spire(spire);
         nests.forEach(v::nest);
         if (lair.nestSite != null && nests.size() < LairRules.NEST_MAX) {
@@ -183,12 +244,19 @@ public final class LairRuntime {
     }
 
     /**
-     * Grows one block of the lair's building named {@code name}; a nest not begun yet is begun first at the site the search
-     * found, if that site is still valid (else the site is dropped and the search goes on next period).
+     * Grows one block of the lair's building named {@code name}. A spire not begun yet is begun first on the hall's roof
+     * over the heart, with a root in each roof hole under its plinth ({@link LairBuildings#spire}; task T5); a nest not begun
+     * yet at the site the search found, if that site is still valid (else the site is dropped and the search goes on next
+     * period).
      */
     static LairGrowth.Result grow(ServerLevel level, CampaignData data, BaseState lair, String name) {
         LairBuilding b = LairGrowth.building(lair, name);
-        if (b == null) {
+        if (b == null && LairView.SPIRE.equals(name)) {
+            b = LairBuildings.spire(level, lair);
+            if (!LairGrowth.begin(data, lair, b)) {
+                return LairGrowth.Result.CANT_ACT;
+            }
+        } else if (b == null) {
             LairSites.Found site = lair.nestSite;
             lair.nestSite = null;
             if (site == null || !site.name().equals(name)) {
@@ -355,14 +423,15 @@ public final class LairRuntime {
         return m;
     }
 
-    // ------------------------------------------------------------------ raids (unchanged until task T5)
+    // ------------------------------------------------------------------ raids
 
     /**
      * The lair's raid: once every {@code war.lairRaidIntervalTicks}, with at least 4 monsters, on the nearest standing
-     * settlement within 300 blocks, sending max(2, half) of its monsters to break its heart; the raid ends at the target's
-     * fall, when no raider is left, or after 24000 ticks.
+     * settlement it senses within {@code range} ({@link #sensed}; task T5: the spire's range under the energy rules, 300
+     * in 3D with them off), sending max(2, half) of its monsters to break its heart; the raid ends at the target's fall,
+     * when no raider is left, or after 24000 ticks. A raid under way keeps its target whatever the range does.
      */
-    static void raid(ServerLevel level, CampaignData data, BaseState lair, List<Mob> mobs, long t) {
+    static void raid(ServerLevel level, CampaignData data, BaseState lair, List<Mob> mobs, long t, int range) {
         if (lair.lairRaidTarget >= 0) {
             BaseState target = data.base(lair.lairRaidTarget);
             List<Mob> raiders = mobs.stream().filter(m -> m.getPersistentData().getInt("factionclash_raid") == lair.lairRaidTarget + 1).toList();
@@ -396,16 +465,9 @@ public final class LairRuntime {
         if (t - lair.lastLairRaid < FCConfig.LAIR_RAID_INTERVAL_TICKS.get() || mobs.size() < 4) {
             return;
         }
-        // The Hollow senses settlements within its territory (PROPOSED: 300 blocks): an explicit exception to "a faction
-        // knows only what its people saw" (docs/design/knowledge.md), its monsters never leave the lair to scout
-        BaseState target = null;
-        double best = 300 * 300;
-        for (BaseState b : data.bases.values()) {
-            if (b.isSettlement() && !b.destroyed && b.center.distSqr(lair.center) < best) {
-                best = b.center.distSqr(lair.center);
-                target = b;
-            }
-        }
+        // The Hollow senses settlements within its range: an explicit exception to "a faction knows only what its people
+        // saw" (docs/design/knowledge.md 9), kept by the owner; its monsters never leave the lair to scout
+        BaseState target = sensed(data, lair, range);
         if (target == null) {
             return;
         }

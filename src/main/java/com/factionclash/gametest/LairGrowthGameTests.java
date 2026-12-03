@@ -289,10 +289,7 @@ public final class LairGrowthGameTests {
             lair.lastLairRaid = Long.MAX_VALUE / 4;
             int before = lair.lairEnergy;
             long p = LairGameTests.pulseTick(level.getGameTime());
-            alone(t, () -> {
-                com.factionclash.campaign.LairRuntime.step(level, t.data, lair, p, LairGameTests.DAY);
-                return true;
-            });
+            LairGameTests.step(t, p, LairGameTests.DAY); // with a sensed town: the lair does not seek with its spire (task T5)
             int[] cell = LairPlans.spawnCell();
             BlockPos inside = origin.offset(cell[0], cell[1], cell[2]);
             net.minecraft.world.entity.Mob spawned = lair.lairMobs.isEmpty() ? null

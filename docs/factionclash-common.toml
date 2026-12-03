@@ -171,18 +171,22 @@
 	lairRaidIntervalTicks = 30000
 	#Hollow lairs gather energy (1 every 400 ticks by day, 3 at night, 10 for a person's death on a lair's
 	#ground or a kill its monster carries home) and pay it for new monsters (a zombie 12, a skeleton 16) and for
-	#the blocks of their nests (2 each; a working nest raises the cap by 4 and new monsters come out of it). A
-	#lair keeps its whole ground (28 blocks round its centre) force-loaded. docs/design/lair_energy.md.
-	#false: the lairs of before, for comparison runs (a lost monster is replaced for free, the cap grows +1 a
-	#day, nothing gathered or grown, only the hall's box force-loaded).
+	#the blocks of their buildings (2 each): a watch spire on the hall's roof (how far the lair senses
+	#settlements grows with its column, lairDetectBase to lairDetectMax) and nests (a working nest raises the
+	#cap by 4 and new monsters come out of it). A lair keeps its whole ground (28 blocks round its centre)
+	#force-loaded. docs/design/lair_energy.md. false: the lairs of before, for comparison runs (a lost monster is
+	#replaced for free, the cap grows +1 a day, settlements sensed within 300 blocks, nothing gathered or grown,
+	#only the hall's box force-loaded).
 	lairEnergy = true
-	#How far a Hollow lair senses settlements with no watch spire, in blocks (lair_energy.md 3.4; not read
-	#yet: lairs still sense settlements within 300 blocks until the spire is built).
+	#How far a Hollow lair senses settlements with no watch spire, in blocks, horizontally from its centre
+	#(lairEnergy true; lair_energy.md 3.4). Each standing bone block of its spire's column adds 5, up to
+	#lairDetectMax. With lairEnergy false lairs sense settlements within 300 blocks, as before.
 	# Default: 96
 	# Range: 32 ~ 512
 	lairDetectBase = 96
-	#The most a lair's watch spire lets it sense, in blocks (lair_energy.md 3.4; raise it with the map on
-	#far-apart starts; not read yet).
+	#The most a lair's watch spire lets it sense, in blocks (lairEnergy true; lair_energy.md 3.4: a full
+	#column of 32 reaches 96 + 160 = 256). A lair whose nearest settlement is farther never raids: raise it with
+	#the map on far-apart starts.
 	# Default: 256
 	# Range: 32 ~ 1024
 	lairDetectMax = 256

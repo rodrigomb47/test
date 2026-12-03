@@ -71,6 +71,63 @@ public final class LairGameTests {
     private LairGameTests() {
     }
 
+    /**
+     * How far west of the lair's centre the town of {@link #step} stands: within the sense of a lair with no spire
+     * ({@code war.lairDetectBase}, 96), and on a test's own ground (at most 16 from the centre on an axis) farther than the
+     * settlement clearance (72 with the defaults) from every cell a nest can have, so it changes no nest site there. On
+     * the real ground (inner edge 12, radius 28: cells up to 25 out) it covers the outer cells of the west quadrants: the
+     * one test there (15) expects its site in the north-east, which the town never touches.
+     */
+    static final int TOWN_WEST = 95;
+
+    /**
+     * The lair's step at {@code tick} and time of day {@code dayTime} in a campaign holding only the lair, {@code keep}
+     * and, with {@code town}, a record-only settlement (a centre and a heart, no blocks) {@link #TOWN_WEST} blocks west of
+     * the lair's centre as it is now. Another test's base may still be registered (platforms stand about 29 blocks apart,
+     * within any lair's sense, and the nest site rules read every base), so for this one call every other record is set
+     * aside, then put back in the same order before anything else runs. A lair that senses the town chooses as in task T4
+     * (it buys and broods); one with nothing to sense grows its spire first (task T5, {@code LairPolicy.interim}). With
+     * {@code war.lairEnergy} off no town is added.
+     */
+    static void step(GameTestBases.Handle t, long tick, long dayTime, boolean town, BaseState... keep) {
+        ServerLevel level = t.helper.getLevel();
+        BaseState lair = t.base;
+        java.util.Map<Integer, BaseState> all = new java.util.LinkedHashMap<>(t.data.bases);
+        Set<BaseState> kept = new HashSet<>(List.of(keep));
+        kept.add(lair);
+        t.data.bases.values().removeIf(b -> !kept.contains(b));
+        try {
+            if (town && LairEnergy.enabled()) { // with the key off the lair of before senses 300 blocks: no town needed
+                int clearance = com.factionclash.campaign.LairSites.clearance();
+                int inner = LairGrowth.quadrantMin(lair), radius = LairGrowth.groundRadius(lair);
+                // the farthest a nest cell lies from the centre on an axis (none when the ground holds no cell)
+                int nestReach = inner > radius ? 0 : (int) Math.floor(Math.sqrt((double) radius * radius - (double) inner * inner));
+                if (LairRuntime.senseRange(level, lair) < TOWN_WEST || (lair.testGround != null && TOWN_WEST - nestReach <= clearance)) {
+                    throw new net.minecraft.gametest.framework.GameTestAssertException("precondition: the test town "
+                            + TOWN_WEST + " west is not sensed (range " + LairRuntime.senseRange(level, lair)
+                            + ") or lies within a nest's settlement clearance (" + clearance + ")");
+                }
+                BaseState w = new BaseState();
+                w.id = GameTestBases.testId();
+                w.faction = ENEMY;
+                w.kind = BaseState.Kind.SETTLEMENT;
+                w.center = lair.center.offset(-TOWN_WEST, 0, 0);
+                w.points.put(BaseState.HEART, w.center);
+                w.name = "Lair test town";
+                t.data.bases.put(w.id, w);
+            }
+            LairRuntime.step(level, t.data, lair, tick, dayTime);
+        } finally {
+            t.data.bases.clear();
+            t.data.bases.putAll(all);
+        }
+    }
+
+    /** {@link #step} with the town, keeping nothing else. */
+    static void step(GameTestBases.Handle t, long tick, long dayTime) {
+        step(t, tick, dayTime, true);
+    }
+
     /** The first period at or after {@code from} that is a pulse (and a spawn tick): one period in four. */
     static long pulseTick(long from) {
         return (Math.floorDiv(from, LairRules.PULSE) + 1) * LairRules.PULSE;
@@ -158,11 +215,11 @@ public final class LairGameTests {
             // through the lair's step: a pulse at night, a period that is no pulse, a pulse by day (no monster is bought:
             // a zombie costs 12)
             long p = pulseTick(level.getGameTime());
-            LairRuntime.step(level, t.data, lair, p, NIGHT);
+            step(t, p, NIGHT);
             t.assertTrue(lair.lairEnergy == 3, "a pulse at night gave " + lair.lairEnergy + ", not 3");
-            LairRuntime.step(level, t.data, lair, p + LairRules.PERIOD, NIGHT);
+            step(t, p + LairRules.PERIOD, NIGHT);
             t.assertTrue(lair.lairEnergy == 3, "a period that is no pulse gave energy: " + lair.lairEnergy);
-            LairRuntime.step(level, t.data, lair, p + LairRules.PULSE, DAY);
+            step(t, p + LairRules.PULSE, DAY);
             t.assertTrue(lair.lairEnergy == 4, "a pulse by day gave " + (lair.lairEnergy - 3) + ", not 1");
             t.assertTrue(lair.lairMobs.isEmpty(), "a lair with 4 energy bought a monster");
             // ten pulses by day, ten at night
@@ -225,7 +282,7 @@ public final class LairGameTests {
             long p = pulseTick(level.getGameTime());
             // too poor: 5 pays for nothing (the pulse gives 1)
             lair.lairEnergy = 5;
-            LairRuntime.step(level, t.data, lair, p, DAY);
+            step(t, p, DAY);
             t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == 6, "a lair with 5 energy: " + lair.lairMobs.size()
                     + " monsters and " + lair.lairEnergy + " energy");
             // a blocked spawn cell: nothing is bought, nothing is paid
@@ -235,7 +292,7 @@ public final class LairGameTests {
             for (BlockPos cell : cells) {
                 h.setBlock(cell, Blocks.COBBLESTONE);
                 p += LairRules.PULSE;
-                LairRuntime.step(level, t.data, lair, p, DAY);
+                step(t, p, DAY);
                 expected++;
                 h.setBlock(cell, Blocks.AIR);
                 t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == expected, "with a block at " + cell.toShortString()
@@ -243,7 +300,7 @@ public final class LairGameTests {
             }
             h.setBlock(SPAWN, Blocks.WATER);
             p += LairRules.PULSE;
-            LairRuntime.step(level, t.data, lair, p, DAY);
+            step(t, p, DAY);
             expected++;
             h.setBlock(SPAWN, Blocks.AIR);
             t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == expected, "with water on the spawn point the lair has "
@@ -251,7 +308,7 @@ public final class LairGameTests {
             Zombie stander = t.track(h.spawn(EntityType.ZOMBIE, SPAWN));
             stander.setNoAi(true);
             p += LairRules.PULSE;
-            LairRuntime.step(level, t.data, lair, p, DAY);
+            step(t, p, DAY);
             expected++;
             stander.discard();
             t.assertTrue(lair.lairMobs.size() == 3 && lair.lairEnergy == expected, "with a zombie standing on the spawn point the lair has "
@@ -262,7 +319,7 @@ public final class LairGameTests {
             server.setDifficulty(Difficulty.PEACEFUL, true);
             try {
                 p += LairRules.PULSE;
-                LairRuntime.step(level, t.data, lair, p, DAY);
+                step(t, p, DAY);
                 expected++;
             } finally {
                 server.setDifficulty(was, true);
@@ -287,7 +344,7 @@ public final class LairGameTests {
                 if (LairRules.onPulse(now)) {
                     pulses[0]++;
                 }
-                LairRuntime.step(level, t.data, lair, now, DAY);
+                step(t, now, DAY);
                 for (Mob m : settleNew(t, known, places)) {
                     bought.add(LairRuntime.kindOf(m));
                     boughtMobs.add(m);
@@ -303,13 +360,13 @@ public final class LairGameTests {
                                 + (100 + pulses[0] - paid) + " expected)");
                 // full: the next spawn tick buys nothing
                 long q = pulseTick(level.getGameTime());
-                LairRuntime.step(level, t.data, lair, q, DAY);
+                step(t, q, DAY);
                 t.assertTrue(lair.lairMobs.size() == 5 && lair.lairEnergy == 100 + 3 - paid,
                         "a full lair: " + lair.lairMobs.size() + " monsters and " + lair.lairEnergy + " energy");
                 // no cap by days (task T4): a day after its last growth the cap is still 5
                 long quiet = q + LairRules.PERIOD;
                 lair.lastLairGrowth = quiet - 24000;
-                LairRuntime.step(level, t.data, lair, quiet, DAY);
+                step(t, quiet, DAY);
                 t.assertTrue(lair.lairCap == 5 && lair.lairMobs.size() == 5,
                         "a day on, the cap is " + lair.lairCap + " and the lair has " + lair.lairMobs.size() + " monsters");
                 // the cap by nests: a nest on the platform's north-west quadrant (inner edge 8, ground 17)
@@ -322,7 +379,7 @@ public final class LairGameTests {
                 h.setBlock(SPAWN, Blocks.COBBLESTONE);
                 int before = lair.lairEnergy;
                 long p2 = q + LairRules.PULSE;
-                LairRuntime.step(level, t.data, lair, p2, DAY);
+                step(t, p2, DAY);
                 h.setBlock(SPAWN, Blocks.AIR);
                 t.assertTrue(lair.lairMobs.size() == 4 && settleNew(t, known, places).isEmpty()
                                 && LairGrowth.survey(level, t.data, lair, nest).standing() == 1
@@ -334,12 +391,12 @@ public final class LairGameTests {
                 while (LairGrowth.survey(level, t.data, lair, nest).standing() < 48) {
                     t.assertTrue(LairGrowth.step(level, t.data, lair, nest) == LairGrowth.Result.GREW, "the nest stopped growing");
                 }
-                LairRuntime.step(level, t.data, lair, p2 + LairRules.PERIOD, DAY);
+                step(t, p2 + LairRules.PERIOD, DAY);
                 t.assertTrue(lair.lairCap == 9 && lair.lairMobs.size() == 4, "with a working nest the cap is " + lair.lairCap);
                 int[] cell = LairPlans.spawnCell();
                 BlockPos inside = nest.origin.offset(cell[0], cell[1], cell[2]);
                 int energy = lair.lairEnergy;
-                LairRuntime.step(level, t.data, lair, p2 + LairRules.PULSE, DAY);
+                step(t, p2 + LairRules.PULSE, DAY);
                 List<Mob> out = new ArrayList<>();
                 for (UUID u : List.copyOf(lair.lairMobs)) {
                     if (!known.contains(u) && level.getEntity(u) instanceof Mob m) {
@@ -383,7 +440,7 @@ public final class LairGameTests {
             killBy(a, level.damageSources().mobAttack(wild));
             t.assertTrue(!a.isAlive(), "precondition: the soldier did not die");
             t.assertTrue(lair.lairEnergy == LairRules.KILL_ENERGY, "a death 10 blocks from the centre gave " + lair.lairEnergy);
-            LairRuntime.step(level, t.data, lair, q, DAY);
+            step(t, q, DAY);
             t.assertTrue(lair.lairEnergy == LairRules.KILL_ENERGY, "the death on the ground was given again: " + lair.lairEnergy);
             // a player's death on the ground is a person's (the hook as FCEvents.onDeath calls it; equal treatment)
             ServerPlayer player = HeroAbilityGameTests.player(t, 20, 18, ENEMY, 20);
@@ -402,15 +459,15 @@ public final class LairGameTests {
             killBy(c, level.damageSources().mobAttack(z));
             t.assertTrue(!c.isAlive() && LairEnergy.carried(z) == LairRules.KILL_ENERGY && lair.lairEnergy == energy,
                     "a kill away: the monster carries " + LairEnergy.carried(z) + " and the lair has " + lair.lairEnergy);
-            LairRuntime.step(level, t.data, lair, q + LairRules.PULSE, DAY);
+            step(t, q + LairRules.PULSE, DAY);
             t.assertTrue(lair.lairEnergy == energy && LairEnergy.carried(z) == LairRules.KILL_ENERGY,
                     "the kill was given while the carrier was away: the lair has " + lair.lairEnergy + ", the monster carries "
                             + LairEnergy.carried(z));
             lair.center = home;
-            LairRuntime.step(level, t.data, lair, q + 2L * LairRules.PULSE, DAY);
+            step(t, q + 2L * LairRules.PULSE, DAY);
             t.assertTrue(lair.lairEnergy == energy + LairRules.KILL_ENERGY && LairEnergy.carried(z) == 0,
                     "the carrier came home: the lair has " + lair.lairEnergy + ", the monster carries " + LairEnergy.carried(z));
-            LairRuntime.step(level, t.data, lair, q + 3L * LairRules.PULSE, DAY);
+            step(t, q + 3L * LairRules.PULSE, DAY);
             t.assertTrue(lair.lairEnergy == energy + LairRules.KILL_ENERGY, "the carried kill was given twice: " + lair.lairEnergy);
             energy = lair.lairEnergy;
             // a carrier that dies away gives nothing
@@ -421,7 +478,7 @@ public final class LairGameTests {
             t.assertTrue(LairEnergy.carried(z2) == LairRules.KILL_ENERGY, "the second carrier carries " + LairEnergy.carried(z2));
             genericKill(z2);
             lair.center = home;
-            LairRuntime.step(level, t.data, lair, q + 4L * LairRules.PULSE, DAY);
+            step(t, q + 4L * LairRules.PULSE, DAY);
             t.assertTrue(!z2.isAlive() && lair.lairEnergy == energy, "a carrier that died away gave its kill: " + lair.lairEnergy);
             // arrows: a skeleton's shot is its kill; a dying shooter carries nothing; an NPC's shot is nobody's of the lair
             lair.center = away;
@@ -442,7 +499,7 @@ public final class LairGameTests {
             t.assertTrue(!g.isAlive() && LairEnergy.carried(archer) == 0 && lair.lairEnergy == energy,
                     "an NPC's shot fed the lair: it has " + lair.lairEnergy);
             lair.center = home;
-            LairRuntime.step(level, t.data, lair, q + 5L * LairRules.PULSE, DAY);
+            step(t, q + 5L * LairRules.PULSE, DAY);
             t.assertTrue(lair.lairEnergy == energy + LairRules.KILL_ENERGY && LairEnergy.carried(s) == 0,
                     "the skeleton came home: the lair has " + lair.lairEnergy);
             t.succeed();
@@ -553,9 +610,12 @@ public final class LairGameTests {
      * energy, nothing carried or given home), the cap grows by one a day, the raid senses a settlement within 300
      * blocks and none beyond (checked at the launch, then ended), and nothing grows (task T3: a begun spire stays bare
      * and costs nothing). Task T4: no nest site is searched for and no nest begun though its quadrants have room, and
-     * its step forces only its hall's box (the ground's ring released).
+     * its step forces only its hall's box (the ground's ring released). Task T5: the sense stays the 300 of before,
+     * measured in 3D (a settlement 290 blocks off but 80 above, 300.8 away, is not sensed), and no spire changes it: with
+     * a spire's column of 11 grown while the key was on for a moment (151 under the energy rules) the lair still raids the
+     * settlement at 290 ({@code skyAccess}: the column stands above the template).
      */
-    @GameTest(template = "platform", timeoutTicks = 40, batch = "lair_off")
+    @GameTest(template = "platform", timeoutTicks = 40, batch = "lair_off", skyAccess = true)
     public static void lairEnergyOffIsTodaysLair(GameTestHelper h) {
         boolean was = FCConfig.LAIR_ENERGY.get();
         GameTestBases.Handle t = GameTestBases.registerLair(h, CENTRE, 40);
@@ -629,6 +689,15 @@ public final class LairGameTests {
             lair.lastLairRaid = r2 - FCConfig.LAIR_RAID_INTERVAL_TICKS.get();
             stepAlone(t, town, r2);
             t.assertTrue(lair.lairRaidTarget == -1, "a settlement 310 blocks off was sensed: raid target " + lair.lairRaidTarget);
+            // in 3D, as before (task T5): 290 blocks off but 80 above is 300.8 away
+            town.center = home.offset(290, 80, 0);
+            town.points.put(BaseState.HEART, town.center);
+            long r3 = r2 + LairRules.PULSE + LairRules.PERIOD;
+            lair.lastLairRaid = r3 - FCConfig.LAIR_RAID_INTERVAL_TICKS.get();
+            stepAlone(t, town, r3);
+            t.assertTrue(lair.lairRaidTarget == -1 && LairRuntime.senseRange(level, lair) == LairRuntime.OLD_SENSE,
+                    "with war.lairEnergy false a settlement 290 blocks off and 80 above was sensed (raid target " + lair.lairRaidTarget
+                            + "), or the sense reads " + LairRuntime.senseRange(level, lair));
             // no growth (task T3): a spire begun with the key off grows nothing and costs nothing
             LairBuilding spire = LairBuildings.spire(level, lair);
             int energy = lair.lairEnergy;
@@ -639,6 +708,33 @@ public final class LairGameTests {
             t.assertTrue(lair.lairBuildings.size() == 1 && lair.nestSite == null && lair.barrenQuadrants.isEmpty() && lair.lairDecision == null,
                     "with war.lairEnergy false the lair looked for a nest's site or chose: " + lair.lairBuildings.size() + " buildings, site "
                             + lair.nestSite + ", barren " + lair.barrenQuadrants + ", decision " + lair.lairDecision);
+            // a spire with a column of 11, grown while the key was on for a moment (task T5): with the key off again the
+            // sense is still 300, and the settlement at 290 is raided
+            LairSpireGameTests.clearSky(level, home);
+            FCConfig.LAIR_ENERGY.set(true);
+            lair.lairEnergy = 100;
+            for (int i = 0; i < 24; i++) {
+                LairGrowth.step(level, t.data, lair, spire);
+            }
+            int column = LairGrowth.survey(level, t.data, lair, spire).column();
+            int onRange = LairRuntime.senseRange(level, lair);
+            FCConfig.LAIR_ENERGY.set(false);
+            town.center = home.offset(290, 0, 0);
+            town.points.put(BaseState.HEART, town.center);
+            long r4 = r3 + LairRules.PULSE + LairRules.PERIOD;
+            lair.lastLairRaid = r4 - FCConfig.LAIR_RAID_INTERVAL_TICKS.get();
+            stepAlone(t, town, r4);
+            List<Mob> again = new ArrayList<>();
+            for (UUID u : lair.lairMobs) {
+                if (level.getEntity(u) instanceof Mob m && m.getPersistentData().getInt("factionclash_raid") == town.id + 1) {
+                    again.add(m);
+                }
+            }
+            t.assertTrue(column == 11 && onRange == 151 && LairRuntime.senseRange(level, lair) == LairRuntime.OLD_SENSE
+                            && lair.lairRaidTarget == town.id && again.size() == 2,
+                    "with war.lairEnergy false and a spire's column of " + column + " (" + onRange + " with the key on): sense "
+                            + LairRuntime.senseRange(level, lair) + ", raid target " + lair.lairRaidTarget + " with " + again.size() + " raiders");
+            LairRuntime.endRaid(t.data, lair, again);
             t.succeed();
         } catch (RuntimeException | Error e) {
             t.cleanup();

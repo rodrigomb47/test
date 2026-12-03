@@ -31,7 +31,8 @@ import java.util.List;
  * {@link LairRules#growthNeed}: the block's price plus {@link LairRules#RESERVE} once a settlement is sensed; rule 4 and
  * spawning spend everything. Nothing here is said in chat; the decision and its reason are for the operators.</p>
  *
- * <p>Pure rules, no Minecraft classes (task T1); the game reads it from task T6.</p>
+ * <p>Pure rules, no Minecraft classes (task T1); the game reads {@link #decide} from task T6, and until then
+ * {@link #interim}, a shorter choice (tasks T4 and T5).</p>
  */
 public final class LairPolicy {
     private LairPolicy() {
@@ -129,26 +130,39 @@ public final class LairPolicy {
     }
 
     /**
-     * The interim choice of task T4, before the spire grows (T5) and the full choice is wired in (T6): <b>repair</b> a
-     * complete building that misses growable cells (the nests first; rule 3, "repair"), else <b>spawn</b> while under
-     * the cap (rule 5, "muster"), else <b>grow a nest</b>, the begun one first (rule 6, "brood"), else <b>save</b> (rule
-     * 8). "Can't act, can't pay" as in {@link #decide}: a rule that cannot act this period gives way to the next, one
-     * that could act but cannot pay (or a spawn off a spawn tick) waits and nothing below it runs. It keeps no reserve and
-     * reads no threat and no {@link LairRules#MIN_HOME} (task T6 brings them); since a spawn that can act waits off its
-     * spawn tick, a lair under its cap never broods.
+     * The interim choice of tasks T4 and T5, before the full choice is wired in (T6): <b>repair</b> a complete building
+     * that misses growable cells (the spire first while no settlement is sensed, else the nests first; rule 3, "repair"),
+     * else <b>grow the spire</b> while no settlement is sensed and it is unfinished (rule 4, "seek", spending everything;
+     * task T5), else <b>spawn</b> while under the cap (rule 5, "muster"), else <b>grow a nest</b>, the begun one first (rule
+     * 6, "brood"), else <b>save</b> (rule 8). "Can't act, can't pay" as in {@link #decide}: a rule that cannot act this
+     * period gives way to the next, one that could act but cannot pay (or a spawn off a spawn tick) waits and nothing below
+     * it runs. It keeps no reserve, reads no threat and no {@link LairRules#MIN_HOME}, and does not grow the spire past
+     * what it needs to sense a settlement (rule 7, "watch farther"; task T6 brings them all); since a spawn that can act
+     * waits off its spawn tick, a lair under its cap never broods.
      */
     public static Decision interim(LairView v) {
         boolean underCap = v.monsters() < v.cap();
         Kind kind = LairRules.nextKind(v.zombies(), v.skeletons());
         boolean spawnCanAct = underCap && !v.peaceful() && v.freeSpawnCell();
         boolean spawnCanPay = v.spawnTick() && LairRules.affords(v.energy(), LairRules.cost(kind));
-        // repair: the nests first, then the spire
-        List<Building> broken = new ArrayList<>(v.nests());
-        broken.add(v.spire());
+        // repair: the spire first while nothing is sensed (task T5), else the nests first
+        List<Building> broken = new ArrayList<>();
+        if (!v.sensed()) {
+            broken.add(v.spire());
+        }
+        broken.addAll(v.nests());
+        if (v.sensed()) {
+            broken.add(v.spire());
+        }
         for (Building b : broken) {
             if (b.complete() && b.growable()) {
                 return grow(v, 3, b, REPAIR, LairRules.BLOCK_COST);
             }
+        }
+        // seek: the spire while nothing is sensed (task T5)
+        Decision seek = seek(v);
+        if (seek != null) {
+            return seek;
         }
         // spawn to the cap
         if (spawnCanAct) {

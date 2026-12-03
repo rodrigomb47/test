@@ -453,7 +453,8 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   the news of an enemy hero's fall reach the faction when someone brings them home (or say them at home); experience
   picked up away is carried home and lost with its carrier; guards are sent at an intruder in the yard only when
   someone sees or hears it; a Hollow lair misses a monster that fell far off only when it stays away. Kept as an
-  exception: a lair senses settlements within 300 blocks.
+  exception: a lair senses settlements within its detection range (96 blocks, plus 5 for each block of its watch
+  spire's column, at most 256).
 * **Builders** queue houses (with straw bedrolls made from wheat) and storage expansions, carry materials to the
   staging chest, build bottom-up from saved plans with substitutes for unavailable styled blocks, and repair any
   damaged plan block.
@@ -492,9 +493,12 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   that has lost its monsters cannot buy them back at once, and none appears on a blocked spawn point or in peaceful.
   A lair also grows up to two nests of mossy stone and bone in its diagonal corners, by itself, one vanilla block every
   5 seconds with the particles and sound of spreading sculk (2 energy a block; anyone can break them and the lair grows
-  them back): a working nest lets the lair keep 4 more monsters (5, 9, then 12), and new monsters come out of it. A
-  lair keeps its whole ground loaded, so those monsters walk out with no player near (`war.lairEnergy`; false gives
-  the free respawn, the cap growing by one a day and no nests, as before).
+  them back): a working nest lets the lair keep 4 more monsters (5, 9, then 12), and new monsters come out of it.
+  While a lair senses no settlement it grows a watch spire of bone on its roof, topped by a soul lantern: it senses
+  settlements 96 blocks off, and 5 more for each block of the spire's column (up to 256), so a lair raids only what
+  its spire lets it sense; break the column and the lair is blind until it grows it back. A lair keeps its whole
+  ground loaded, so its monsters walk out with no player near (`war.lairEnergy`; false gives the free respawn, the cap
+  growing by one a day, no nests or spire and the 300-block sense, as before).
 * **Levels**: completed work earns XP for the NPC that did it; every level grants one capped affix (e.g. faster
   digging, instant sapling regrowth); reloads never re-stack bonuses. Affixes for the newer systems: **Thrifty**
   (gear wears less), **Hardy** (hunger drains slower), **Duelist** (stronger critical hits, melee soldiers),
@@ -597,7 +601,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1250 JUnit tests for the pure rules (the Hollow's energy, its buildings' plans and its choice of
+* `./gradlew test` — 1253 JUnit tests for the pure rules (the Hollow's energy, its buildings' plans and its choice of
   what to buy, written ahead of the game using them; a faction's fall: who has fallen, the stamp, a hero's fate (a hero
   presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
@@ -677,7 +681,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 517 GameTests on a real headless server, including **the Hollow's energy** (a lair
+* `./gradlew runGameTestServer` — 520 GameTests on a real headless server, including **the Hollow's energy** (a lair
   gathers 1 a pulse by day and 3 at night up to 300; a person's death on its ground gives 10 once, a generic kill
   nothing; its monster carries a kill made away home and gives it only there, a skeleton's arrow is its shooter's kill
   and a dying shooter carries nothing; a monster is bought at its kind's cost within the cap, a skeleton then a zombie
@@ -692,7 +696,12 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   turns and the hall is used when both are blocked; no site in a settlement's clearance, a corner with none left alone
   for a day; someone standing in a finished nest's only missing cell does not stop the spawns; the lair's whole ground
   force-loaded, so a monster out of a far nest walks with no player near, only the hall's box with
-  `war.lairEnergy` false and nothing after its fall),
+  `war.lairEnergy` false and nothing after its fall), **the lair's watch spire** (with nothing to sense, a lair grows
+  its spire on its roof a block a period, the plinth first, and senses 96 plus 5 for each column block, 151 at 11; a
+  roof hole gets a root first and someone's dirt in the column is grown round; three column blocks broken by a player
+  drop as items and cut the sense from 256 to 241, and the lair grows them back before it buys a monster; a settlement
+  150 blocks off is raided only once the column reaches 11, a fallen one never; a recon scout sees the lair's yard
+  the same with the spire up; with `war.lairEnergy` false the 300-block sense of before, in 3D, whatever spire stands),
   **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an

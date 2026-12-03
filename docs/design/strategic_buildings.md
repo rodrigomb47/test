@@ -1136,7 +1136,7 @@ in only with the owner's word. Nothing vanilla moves behind a tech level.
 The spire and the tower are both tall, breakable buildings whose height buys detection, with counterplay in the world.
 They differ on purpose, and stay consistent:
 
-| | The Hollow's watch spire (designed) | A faction's watchtower (this design) |
+| | The Hollow's watch spire (built: lair_energy T5) | A faction's watchtower (this design) |
 |---|---|---|
 | What it gives | a **sense**: settlements within 96 + 5 per standing column block, at most 256 | a **sight**: each look's range times the tower factor, at most 120 |
 | Line of sight | none (the kept exception, `knowledge.md` 9) | always (rays; the horizon profile where chunks are not loaded) |
