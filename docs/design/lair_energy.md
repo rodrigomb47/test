@@ -1526,7 +1526,7 @@ What differs from the text above, or settles a point it leaves open:
 - **T1's note on the spawn tick** ("T6's live run should check that lairs still reach their cap of 5 and begin their
   nests") goes to T9: T6's row has no campaign, and T9 (7.4) runs one on the full choice.
 
-**T7 (2026-12-03): presentation and tools.** Commit T7_COMMIT ("Lair energy, task T7: presentation and tools"). What it
+**T7 (2026-12-03): presentation and tools.** Commit d4c9023 ("Lair energy, task T7: presentation and tools"). What it
 added:
 
 - **The buildings in a look's text** (4.5): `BaseWatch.lairSeen` casts one ray from the looker's eyes to the spire's
