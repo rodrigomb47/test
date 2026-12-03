@@ -1383,7 +1383,7 @@ What differs from the text above, or settles a point it leaves open:
 - **Test 14** grows a spire's column to 11 with the key turned on for a moment (151 under the energy rules) and, with
   the key off again, checks that the sense still reads 300 and that the settlement at 290 is raided.
 
-**T6 (2026-12-03): the full choice.** Commit T6_COMMIT ("Lair energy, task T6: the full choice"). What it added:
+**T6 (2026-12-03): the full choice.** Commit 7ca4eae ("Lair energy, task T6: the full choice"). What it added:
 
 - **The full choice**: under the energy rules `LairRuntime.spend` reads `LairPolicy.decide` every period, the eight
   rules of 4.3 with "can't act, can't pay", `MIN_HOME` (4) and the reserve (16 once a settlement is sensed). The
