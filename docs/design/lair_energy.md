@@ -1186,7 +1186,7 @@ only, so the lair's plan could never have fed the builders' queue through the sc
 skip. `BaseState.contains` (the land `inForeignArea` reads) reaches 32 blocks further up and down than the box plus its
 margin, which is why the whole spire, crown included, lies in the lair's land.
 
-**T4 (2026-12-03): nests in the campaign.** Commit T4_COMMIT ("Lair energy, task T4: nests in the campaign"). What it
+**T4 (2026-12-03): nests in the campaign.** Commit b9626cd ("Lair energy, task T4: nests in the campaign"). What it
 added:
 
 - **The forced ground** (`ChunkLoading.forceBase(level, base, add, ground)`; the old three-argument form passes `ground`
@@ -1248,8 +1248,15 @@ afterwards):
   missing cell even when none can grow) fails test 9's last case ("cap 9, 0 monsters at -", the decision a repair with
   `canGrow=false`) and `LairPolicyTest.theInterimChoiceGivesWayWhenItCannotActAndWaitsWhenItCannotPay`.
 
-**The cost of the forced ground.** Measured after this commit, on a dedicated server: the number is added with the
-commit's hash.
+**The cost of the forced ground.** Measured after the commit on a dedicated server with its jar: seed 20261107,
+`fc start 256` (four factions and two lairs), no player. `war.lairEnergy` was turned off and on in the config file while
+the server ran (FML reloads it; each lair's next step releases or forces its ring again), and each side sprinted 3000
+ticks from nightfall (`time set 13000`), in alternating pairs. Over seven pairs: 14.1 ms a tick with the ground forced,
+13.2 without (the differences, on minus off: +6.3, +4.4, -1.4, -2.0, -1.9, -1.2 and +2.0 ms; the last four pairs alone
+13.3 against 14.1). The first three ran while the new campaign was still settling (42 ms a tick in its first 1200 ticks,
+20 down to 9 in those pairs) on a shared machine (load near 16 on 4 cores), so the forced ground costs less than this
+run could tell apart, about 3 ms a tick either way. With the key off the lairs also skip the pulse, the search and the
+growth, a few hundred block reads each 100 ticks. The live check (7.4, item 10; T9) measures the tick time over days.
 
 What differs from the text above, or settles a point it leaves open:
 
