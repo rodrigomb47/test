@@ -1079,7 +1079,7 @@ Where the code has moved since the design (the code is the truth; checked 2026-1
 spawn tick T2 keeps is the old lair's own, and `FCEvents.onDeath` already gave the roll call a lair monster's death on
 the ground, which T2 leaves as it was.
 
-**T3 (2026-12-03): the growth engine.** Commit T3_COMMIT ("Lair energy, task T3: the growth engine"). Additive: nothing
+**T3 (2026-12-03): the growth engine.** Commit 98ba467 ("Lair energy, task T3: the growth engine"). Additive: nothing
 in a campaign begins or grows a building yet (`LairGrowth.begin` and `step` are called only by GameTests; T4 and T5
 wire them in), so a campaign plays as after T2. What it added:
 
