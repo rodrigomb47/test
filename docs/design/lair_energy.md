@@ -1,8 +1,9 @@
 # The Hollow's energy: lairs that gather, grow, breed and watch
 
 Design, 2026-11-25, with a critique the same day (section 11); the owner accepted the three defaults of section 10 on
-2026-11-26. Being built: T1 (the pure rules, no game change) and T2 (the energy in the game: gathering, kill energy,
-paid spawns) on 2026-12-03, their notes in 9.1; tasks T1 to T9 (section 9;
+2026-11-26. Being built: T1 (the pure rules, no game change), T2 (the energy in the game: gathering, kill energy,
+paid spawns) and T3 (the growth engine, placed only by GameTests so far) on 2026-12-03, their notes in 9.1; tasks T1 to
+T9 (section 9;
 cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own) build it. It answers the
 open question about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of
 2026-11-25 already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now
@@ -1077,6 +1078,108 @@ What differs from the text above, or settles a point it leaves open:
 Where the code has moved since the design (the code is the truth; checked 2026-12-03): nothing beyond T1's notes. The
 spawn tick T2 keeps is the old lair's own, and `FCEvents.onDeath` already gave the roll call a lair monster's death on
 the ground, which T2 leaves as it was.
+
+**T3 (2026-12-03): the growth engine.** Commit T3_COMMIT ("Lair energy, task T3: the growth engine"). Additive: nothing
+in a campaign begins or grows a building yet (`LairGrowth.begin` and `step` are called only by GameTests; T4 and T5
+wire them in), so a campaign plays as after T2. What it added:
+
+- **`campaign/LairBuilding`** (new): a building as the lair saves it: its kind (spire or nest), a nest's quadrant and
+  mouth, its origin (the heart for the spire; for a nest the footprint's corner with the least x and z, at its floor),
+  its roots (the spire: 9 flags, one per roof cell under the plinth; a nest: 25 depths) and `complete`. Its plan is
+  `LairPlans`' cells from those fields. **`BaseState.lairBuildings`**, saved as the list `lairBuildings` (absent in an
+  old save: none), and the transient **`BaseState.testGround`** ({inner edge, ground radius}, never saved).
+- **`structure/LairBuildings`** (new): the vanilla block state of each plan block, a building's cells in growth order,
+  its `StructureRecord` (its positions kept in growth order), `restore` (run at load: a building's record that is
+  missing or differs is made again from the building, a `hollow_` record with no building is dropped), and the two
+  kinds read from the world when begun: the spire with a root in each open roof cell under its plinth, a nest with its
+  mouth from `LairRules.mouth` and, under each footprint column, as many roots as there are open cells below its floor
+  (at most `SITE_SPREAD`).
+- **`campaign/LairGrowth`** (new): `begin` (records the building and puts its plan in the lair's `structures`),
+  `survey` (planned, standing, missing, foreign, complete, the next cell that can grow, the spire's column; as
+  `LairView.Building` for the choice) and `step` (at most one block: `GREW`, `NOTHING_MISSING`, `CANT_ACT`, `CANT_PAY` or
+  `OFF`). A grown block is placed shaped to its neighbours (`Block.updateFromNeighbourShapes`, so a rib's wall connects),
+  with `UPDATE_ALL`, 6 `SCULK_SOUL` particles and `SCULK_BLOCK_SPREAD` at volume 1, and paid 2 once placed.
+- **The plan's side effects (3.2.4)** needed no change in `WorkSafety`, `Reach` or `DigOut`: they read every standing
+  base's plan, and a lair has one from its first building. `FCEvents.onExplosion` now queues a blown-up planned cell
+  only for a settlement (`FCEvents.blastRepairBase`), so a lair's cells are never queued; the director's repair scan
+  already ran for settlements only. `DigOut.isProtected` is public, for the test.
+- **Ruins at the fall** needed no code either: `CampaignManager.destroyBase` leaves the buildings standing, every check
+  skips a fallen base (`b.destroyed`), and `LairGrowth.step` returns `OFF` at a fallen lair or once the Hollow has fallen.
+- **`GameTestBases.registerLair`**'s cleanup removes every block the test's buildings grew (a cell holding its planned
+  block; the top first) and drops their records: the spire stands above a template, where the framework never clears.
+- **Tests**: `LairGrowthGameTests` (new, 4): `aNestGrowsBlockByBlockInPlanOrder` (the growth test on a test-placed nest,
+  batch `lair_grow`), `growthSkipsAForeignBlockAndNeverWallsSomeoneIn` (test 9's first two cases, `lair_foreign`),
+  `aBlockNeverGrowsFloating` (the support rule, `lair_support`) and `workersAndFightersLeaveTheLairsPlanAlone` (test 10,
+  `lair_plan`); `LairGameTests`' test 13 now saves and loads buildings, and test 14 checks that nothing grows with the
+  key off. Suites: 1247 unit tests (unchanged: T3 adds no pure rules) and 513 GameTests (509 before), all passing.
+
+Sabotages of 7.3 (T3's rows), each run on its own test, seen to fail and restored (the file compared with its backup
+afterwards): growth replacing a foreign block, as a step that picks a foreign cell to grow (the counts left right), fails
+test 9 ("the first step: GREW, cell 0 holds Block{minecraft:mossy_cobblestone}"), and as a foreign cell counted missing
+it fails there too, at the first survey; buildings left out of the plan (`begin` not adding the record) fail test 10
+("the lair's buildings are not planned").
+
+Every path that breaks blocks, checked from the breaking side for what it does to a lair's buildings now:
+
+- **Fighters** (`Pursuit`, the breach and the pillar's way through) break only what `Reach.mayBreak` allows: never a
+  planned block, never the hall's floor or the rock under it once the lair has a plan.
+- **Miners** (`MinerJob`, `CaveMinerJob`): every block they break or clear goes through `WorkSafety.mayDig` (a planned
+  cell, the lair's land and, with a plan, its under-base box are refused), or is a fluid in their own mine; `MineSites`
+  keeps mines 16 beyond a lair's walls.
+- **Woodcutters** fell only wood that `WorkSafety.planned` and `protectedWood` leave them, dig dirt through
+  `DirtDig.mayDigNow`, and otherwise break only their own scaffold, a crown's natural leaves, their own planting spot
+  and the flowers beside it. **Scouts' dirt digging** goes through `DirtDig.mayDigNow` too (planned above or below,
+  protected wood, `mayDig`).
+- **The arrows round**: the soldiers' sweep after a fight picks arrows up and breaks nothing; the blacksmith's flint
+  digging breaks only its own gravel at its spot beside the workshop.
+- **Stuck NPCs** (`DigOut`) dig only what `allDiggable` and `isProtected` allow: never a planned cell, never the hall's
+  box once the lair has a plan. **Climbers** (`PillarClimb`, the scaffold) break only their own pillar; **farmers** their
+  own crops; **builders** work their own settlement; `TerrainSurvival` picks up only the water it poured.
+- **Explosions** are the one NPC way through (3.2.4, as for a settlement's walls): a hero's explosive move
+  (`HeroBlasts`, gated by `mobGriefing` and `heroes.explosiveBlocks`) and a creeper's blast. `CampaignManager` breaks
+  only the heart at a fall.
+
+What differs from the text above, or settles a point it leaves open:
+
+- **A cell's state.** It stands when it holds its planned block (any state of it); it is missing when it is air or a
+  replaceable block with no fluid; anything else (a solid block, a fluid, a waterlogged plant) is someone else's block:
+  skipped, and not missing. An unloaded cell counts as missing but cannot grow. `complete` is set by the first survey or
+  step that finds nothing missing and is never cleared.
+- **Someone in a cell** is the builders' `BlockWork.obstructed` for a block with a collision shape; for one with none
+  (the cobweb) any living thing anywhere in the cell holds it, since `obstructed` sees nothing there and a cobweb would
+  otherwise grow onto someone.
+- **Support** is a loaded block with a collision shape below the cell or on one of its four sides (not above): "on or
+  beside". A wall's or a lantern's shape counts; a cobweb has none and holds nothing up (it grows last). So a roof hole
+  made after the spire was begun is no root: the plinth's middle over it waits until a plinth cell stands beside it
+  (`aBlockNeverGrowsFloating`).
+- **Can't act comes before can't pay**: with nothing that can grow this period a step is `CANT_ACT` whatever the energy;
+  with a cell that could grow and too little energy it is `CANT_PAY`, and nothing grows or is paid.
+- **`begin`** refuses a building on a settlement, a second building of a name (one spire, one nest a quadrant), a
+  spire away from the heart, a third nest, a nest with no quadrant or mouth, and a nest whose footprint is not wholly
+  in its quadrant on the lair's ground (`LairRules.fits` with the real 12 and 28, or `testGround`'s pair). The site rules
+  of 3.2.3 (spread, depth, clearances) are T4's `LairSites`. `begin` is not gated by `war.lairEnergy`; `step` is.
+- **`testGround`** changes only the nests' quadrants; the lair's ground (28: the roll call, kill energy, threat) is the
+  same in tests. The tests use 9 and 19 in the 32 x 32 `mobility_field`, and 8 and 17 on the platform (test 13).
+- **The records are kept in growth order** (`StructureRecord.of` with a `LinkedHashMap`), so a lair's plan reads in the
+  order it grows; at load each is checked against the plan regenerated from its building.
+- **Test 10's `mayDig`.** Every lair building cell already lies in the lair's land as `inForeignArea` reads it (the hall
+  box ±8 plus 8 plus the worker margin 8: ±24 across, and 32 more than that up and down), so a worker of another base
+  was refused there before T3 too. The test therefore also asks as one of the lair's own (`mayDig(cell, lair, null)`),
+  where only the plan refuses, and checks `WorkSafety.planned` (the woodcutters' and scouts' check), `Reach.mayBreak`
+  and `DigOut.isProtected`; after the fall all four let anyone at the ruins. The explosion is checked through
+  `FCEvents.blastRepairBase`, since `onExplosion` does nothing before a campaign starts (the GameTest world).
+- **A lair's plan turns on the under-base rule** (`WorkSafety`: within the walls box plus 2, from 16 below the floor up)
+  and the hall's floor as the base's ground (`Reach`) and box (`DigOut`) from its first building, as 3.2.4 says. Since
+  only tests begin buildings in T3, no campaign lair has a plan yet.
+- **Test 9's third case** (a lair spawning while someone stands in its only missing cell) is T4's, with the choice;
+  **test 13's barren quadrants** come with T4 too.
+- **A fourth test** beyond the row: the support rule (`aBlockNeverGrowsFloating`, on the platform).
+
+Where the code has moved since the design (the code is the truth; checked 2026-12-03): `FCEvents.onExplosion` queues
+repairs only in a started campaign, and the director's repair scan (`FactionDirector.repairScan`) runs for settlements
+only, so the lair's plan could never have fed the builders' queue through the scan; only the blast hook needed the
+skip. `BaseState.contains` (the land `inForeignArea` reads) reaches 32 blocks further up and down than the box plus its
+margin, which is why the whole spire, crown included, lies in the lair's land.
 
 ## 10. Questions for the owner
 

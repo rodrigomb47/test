@@ -3,14 +3,19 @@ package com.factionclash.gametest;
 import com.factionclash.FactionClash;
 import com.factionclash.campaign.BaseBuilder;
 import com.factionclash.campaign.BaseState;
+import com.factionclash.campaign.LairBuilding;
 import com.factionclash.campaign.LairEnergy;
+import com.factionclash.campaign.LairGrowth;
 import com.factionclash.campaign.LairRuntime;
 import com.factionclash.config.FCConfig;
 import com.factionclash.faction.FactionType;
+import com.factionclash.logic.campaign.LairPlans;
 import com.factionclash.logic.campaign.LairRules;
+import com.factionclash.logic.campaign.LairView;
 import com.factionclash.npc.FactionNpc;
 import com.factionclash.npc.NpcRole;
 import com.factionclash.registry.ModEntities;
+import com.factionclash.structure.LairBuildings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -42,8 +47,10 @@ import java.util.UUID;
 
 /**
  * The Hollow's energy in the game ({@code docs/design/lair_energy.md} 7.2, task T2): GameTests 1, 7, 11, 13 (its energy
- * part) and 14. Each test builds a real lair hall on the platform ({@link GameTestBases#registerLair}) and calls the lair's
- * step itself ({@link LairRuntime#step}): the director runs it only in a started campaign. The steps get the period's
+ * part, and its buildings' part from task T3) and 14 (with T3's "no growth"); the growth tests are in
+ * {@link LairGrowthGameTests}. Each test builds a real lair hall on the platform ({@link GameTestBases#registerLair})
+ * and calls the lair's step itself ({@link LairRuntime#step}): the director runs it only in a started campaign. The
+ * steps get the period's
  * {@code t} and the time of day, so no test changes the world's time; test 7 drives the real cadence over 800 ticks.
  * Monsters are held still (no AI) and nothing marches: a "far" case moves the lair record's centre 60 blocks away, and a
  * raid is checked at its launch and ended in the same tick.
@@ -409,9 +416,12 @@ public final class LairGameTests {
     // ------------------------------------------------------------------ GameTest 13 (its energy part)
 
     /**
-     * lair_energy.md 7.2 test 13, its T2 part: a save and load keeps the energy, when the lair was last threatened and its
-     * monsters; a lair saved before the energy (no such keys) loads with 0 energy, never threatened, and keeps its
-     * monsters and cap. What a monster carries home is in its own data and saved with it.
+     * lair_energy.md 7.2 test 13, its T2 and T3 parts: a save and load keeps the energy, when the lair was last threatened,
+     * its monsters and its buildings (the spire with a root in a roof hole, a finished nest with roots: each the same
+     * building, {@code complete} kept, each plan the same record and the same planned cells); a building's record lost
+     * from a save is made again from the building at load. A lair saved before the energy (no such keys) loads with 0
+     * energy, never threatened and no buildings (a {@code hollow_} record left with no building is dropped), and keeps
+     * its monsters and cap. What a monster carries home is in its own data and saved with it.
      */
     @GameTest(template = "platform", timeoutTicks = 20, batch = "lair_save")
     public static void lairEnergySavesAndOldSavesLoad(GameTestHelper h) {
@@ -424,20 +434,56 @@ public final class LairGameTests {
             lair.lairEnergy = 137;
             lair.lastThreatAt = 4242L;
             lair.lairCap = 7;
+            // its buildings (task T3): the spire with a root in a roof hole under its plinth, and a finished nest with roots
+            // (the platform's quadrants: inner edge 8, ground 17)
+            lair.testGround = new int[] {8, 17};
+            level.setBlock(lair.center.offset(1, LairPlans.ROOF_Y, 0), Blocks.AIR.defaultBlockState(), 3);
+            LairBuilding spire = LairBuildings.spire(level, lair);
+            int[] roots = new int[LairRules.NEST_SIZE * LairRules.NEST_SIZE];
+            roots[0] = 2;
+            roots[12] = 1;
+            LairBuilding nest = LairBuilding.nest(LairRules.Quadrant.NW, lair.center.offset(-12, 0, -12),
+                    LairRules.mouth(LairRules.Quadrant.NW, new LairRules.Origin(-12, -12)), roots);
+            t.assertTrue(spire.roots[2 * 3 + 1] == 1 && java.util.Arrays.stream(spire.roots).sum() == 1
+                            && LairGrowth.begin(t.data, lair, spire) && LairGrowth.begin(t.data, lair, nest),
+                    "the buildings were not begun: spire roots " + java.util.Arrays.toString(spire.roots));
+            nest.complete = true;
+            t.assertTrue(lair.planIndex().size() == LairPlans.SPIRE_BLOCKS + 1 + LairPlans.NEST_BLOCKS + 3,
+                    "the lair's plan has " + lair.planIndex().size() + " cells");
             CompoundTag saved = lair.save(level.registryAccess());
             BaseState back = BaseState.load(saved, level.registryAccess());
             t.assertTrue(back.lairEnergy == 137 && back.lastThreatAt == 4242L && back.lairCap == 7
                             && back.lairMobs.equals(lair.lairMobs) && back.kind == BaseState.Kind.LAIR,
                     "a save and load: energy " + back.lairEnergy + ", threatened at " + back.lastThreatAt + ", cap " + back.lairCap
                             + ", monsters " + back.lairMobs.size());
+            t.assertTrue(back.lairBuildings.size() == 2 && back.lairBuildings.get(0).same(spire) && back.lairBuildings.get(1).same(nest)
+                            && back.lairBuildings.get(1).complete && !back.lairBuildings.get(0).complete && back.testGround == null,
+                    "the buildings after a save and load: " + back.lairBuildings);
+            t.assertTrue(back.structures.size() == 2 && LairBuildings.matches(record(back, LairView.SPIRE), spire)
+                            && LairBuildings.matches(record(back, nest.name()), nest) && back.planIndex().equals(lair.planIndex()),
+                    "the plans after a save and load: " + back.structures.size() + " records, " + back.planIndex().size() + " cells");
+            // a building's record lost from the save is made again from the building
+            List<com.factionclash.campaign.StructureRecord> records = new ArrayList<>(lair.structures);
+            lair.structures.removeIf(r -> LairView.SPIRE.equals(r.name));
+            lair.invalidatePlanIndex();
+            BaseState mended = BaseState.load(lair.save(level.registryAccess()), level.registryAccess());
+            lair.structures.clear();
+            lair.structures.addAll(records);
+            lair.invalidatePlanIndex();
+            t.assertTrue(LairBuildings.matches(record(mended, LairView.SPIRE), spire) && mended.planIndex().equals(lair.planIndex()),
+                    "a lost spire record was not made again at load");
             CompoundTag old = saved.copy();
             old.remove("lairEnergy");
             old.remove("lastThreatAt");
+            old.remove("lairBuildings");
             BaseState before = BaseState.load(old, level.registryAccess());
             t.assertTrue(before.lairEnergy == 0 && before.lastThreatAt == 0 && before.lairCap == 7
                             && before.lairMobs.equals(lair.lairMobs) && before.lairMobs.contains(z.getUUID()) && before.lairMobs.contains(s.getUUID()),
                     "an old save: energy " + before.lairEnergy + ", threatened at " + before.lastThreatAt + ", cap " + before.lairCap
                             + ", monsters " + before.lairMobs.size());
+            t.assertTrue(before.lairBuildings.isEmpty() && before.structures.stream().noneMatch(LairBuildings::lairRecord)
+                            && before.planIndex().isEmpty(),
+                    "an old save: " + before.lairBuildings.size() + " buildings, " + before.structures.size() + " records");
             // what a monster carries is saved with it
             z.getPersistentData().putInt(LairEnergy.CARRIED_TAG, 20);
             CompoundTag mob = new CompoundTag();
@@ -457,8 +503,9 @@ public final class LairGameTests {
     /**
      * lair_energy.md 7.2 test 14 (written in T2; T4, T5 and T6 extend it): with {@code war.lairEnergy} false the lair is
      * the one of before. A missing monster is replaced for free on a spawn tick, nothing is gathered (no pulse, no kill
-     * energy, nothing carried or given home), the cap grows by one a day, and the raid senses a settlement within 300
-     * blocks and none beyond (checked at the launch, then ended).
+     * energy, nothing carried or given home), the cap grows by one a day, the raid senses a settlement within 300
+     * blocks and none beyond (checked at the launch, then ended), and nothing grows (task T3: a begun spire stays bare
+     * and costs nothing).
      */
     @GameTest(template = "platform", timeoutTicks = 40, batch = "lair_off")
     public static void lairEnergyOffIsTodaysLair(GameTestHelper h) {
@@ -529,11 +576,28 @@ public final class LairGameTests {
             lair.lastLairRaid = r2 - FCConfig.LAIR_RAID_INTERVAL_TICKS.get();
             stepAlone(t, town, r2);
             t.assertTrue(lair.lairRaidTarget == -1, "a settlement 310 blocks off was sensed: raid target " + lair.lairRaidTarget);
+            // no growth (task T3): a spire begun with the key off grows nothing and costs nothing
+            LairBuilding spire = LairBuildings.spire(level, lair);
+            int energy = lair.lairEnergy;
+            t.assertTrue(LairGrowth.begin(t.data, lair, spire), "the spire was not begun");
+            LairGrowth.Result grew = LairGrowth.step(level, t.data, lair, spire);
+            t.assertTrue(grew == LairGrowth.Result.OFF && level.getBlockState(lair.center.offset(0, LairPlans.PLINTH_Y, 0)).isAir()
+                    && lair.lairEnergy == energy, "with war.lairEnergy false the spire grew: " + grew + ", energy " + lair.lairEnergy);
             t.succeed();
         } catch (RuntimeException | Error e) {
             t.cleanup();
             throw e;
         }
+    }
+
+    /** The record named {@code name} in the base's plan, or null. */
+    static com.factionclash.campaign.StructureRecord record(BaseState b, String name) {
+        for (com.factionclash.campaign.StructureRecord r : b.structures) {
+            if (name.equals(r.name)) {
+                return r;
+            }
+        }
+        return null;
     }
 
     /**

@@ -1066,8 +1066,9 @@ the lair energy round. All values PROPOSED except the owner's 512.
   that falls within **28** blocks of its lair (PROPOSED `LairRules.GROUND`, read by `FactionDirector.LAIR_GROUND`) is
   missed at once; one that falls further off after **6000** ticks away (knowledge review of 2026-11-19).
 * The Hollow's energy (`docs/design/lair_energy.md`; the pure rules in task T1, in the game since task T2, 2026-12-03:
-  the pulse, the kill energy and the paid spawns; buildings, nests and the spire's sense come with its later tasks,
-  until then the cap and the sense of the "Hollow lairs" bullet above). All PROPOSED, in `LairRules` unless named:
+  the pulse, the kill energy and the paid spawns; the growth engine since task T3, the same day, with buildings placed
+  only by GameTests so far; nests and the spire's sense in a campaign come with its later tasks, until then the cap and
+  the sense of the "Hollow lairs" bullet above). All PROPOSED, in `LairRules` unless named:
   energy **0** to **300**; a pulse every **400** ticks gives **1** by day and **3** at night (13000 to 23000), **110** a
   day; **+10** for a person's death (a faction NPC, a hero or a player) on the lair's ground, whoever killed them, or
   away when its own living monster killed them, by blow or arrow (carried by that monster and given once it is back
@@ -1083,6 +1084,15 @@ the lair energy round. All values PROPOSED except the owner's 512.
   least **12** from both axes (`QUADRANT_MIN`, 34 possible places a quadrant), on ground with a spread of at most **2**
   and within **6** of the hall's floor, farther along x or z than the largest workplace radius plus **8** from any
   settlement's centre (**72** with the defaults, so 73 is the nearest); a quadrant with no site waits **24000** ticks.
+  Growth (`LairGrowth`, T3): a step grows at most **one** vanilla block, the first in plan order that is missing (air
+  or a replaceable cell with no fluid) and can grow now: loaded, with nobody standing in it (a cobweb's whole cell) and
+  resting on or beside a block with a collision shape; it is paid **2** once placed, with 6 soul particles and sculk's
+  spreading sound. A cell held by someone else's block is skipped and not missing; a broken block grows back in its
+  own place; nothing grows with `war.lairEnergy` false, at a fallen lair or once the Hollow has fallen. A building's
+  plan is the lair's plan, as a settlement's is: workers, fighters and stuck NPCs leave its cells alone, and from the
+  lair's first building no worker digs within its walls box plus 2 from **16** below its floor, no fighter breaks its
+  floor or the rock under it, and no stuck NPC digs out through its box; an explosion queues no repair at a lair. At
+  the lair's fall its buildings stay as ruins anyone may mine.
 * The base alarm: an intruder inside the walls box is handed to the guards only when one of the four nearest of the
   base's people within **24** blocks sees it, one stands within **3** blocks of it (PROPOSED `FactionDirector.HEARD`),
   one within 24 was hurt by it in the last **100** ticks (PROPOSED `HURT_MEMORY`), or it is within **4.5** blocks of the

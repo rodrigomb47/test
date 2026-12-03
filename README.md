@@ -673,12 +673,16 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 509 GameTests on a real headless server, including **the Hollow's energy** (a lair
+* `./gradlew runGameTestServer` — 513 GameTests on a real headless server, including **the Hollow's energy** (a lair
   gathers 1 a pulse by day and 3 at night up to 300; a person's death on its ground gives 10 once, a generic kill
   nothing; its monster carries a kill made away home and gives it only there, a skeleton's arrow is its shooter's kill
   and a dying shooter carries nothing; a monster is bought at its kind's cost within the cap, a skeleton then a zombie
   over 800 ticks of the real cadence, none while the lair is too poor, its spawn cell is blocked or the world is
-  peaceful; the energy saved, an old save loading with none; `war.lairEnergy` false keeps the lair of before),
+  peaceful; the energy saved, an old save loading with none; `war.lairEnergy` false keeps the lair of before), **the
+  lair's buildings** (a nest grows one block a step in plan order at 2 energy a block, round someone else's block,
+  never onto anyone standing in a cell and never floating, and grows a broken block back in its place; workers,
+  fighters, stuck NPCs and explosions leave a lair's plan alone, and a fallen lair's buildings are ruins anyone may
+  mine; buildings saved with the lair),
   **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an

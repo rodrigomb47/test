@@ -31,9 +31,9 @@
   2026-12-03, its findings and fixes in section 13; the live check, T13, comes with the lair energy round).
 
 - `lair_energy.md`: the Hollow's energy (designed 2026-11-25, the owner's answers of 2026-11-26 in section 10; being
-  built: T1, the pure rules, and T2, the energy in the game (gathering, kill energy, paid spawns), on 2026-12-03, their
-  as-built notes in 9.1): lairs that gather energy and spend it on nests, more monsters and a wider sense of
-  settlements; tasks T1 to T9.
+  built: T1, the pure rules, T2, the energy in the game (gathering, kill energy, paid spawns), and T3, the growth engine
+  (buildings placed only by GameTests so far), on 2026-12-03, their as-built notes in 9.1): lairs that gather energy and
+  spend it on nests, more monsters and a wider sense of settlements; tasks T1 to T9.
 
 - `strategic_buildings.md`: a design not built yet (2026-12-02, for the owner's request of 2026-11-26): strategic
   buildings beyond workstations, the home watchtower built from a template and its vision rule (more sight on an open

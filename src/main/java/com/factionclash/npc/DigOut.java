@@ -458,8 +458,11 @@ public final class DigOut {
         return true;
     }
 
-    /** Faction structures, a settlement's walls and floor band, and every mine's spiral stairs. */
-    private static boolean isProtected(ServerLevel level, BlockPos c) {
+    /**
+     * Faction structures, a settlement's walls and floor band, a lair's hall box once it has a plan (its buildings, task
+     * lair_energy T3), and every mine's spiral stairs: what a stuck NPC never digs out through.
+     */
+    public static boolean isProtected(ServerLevel level, BlockPos c) {
         CampaignData data = CampaignData.get(level.getServer());
         for (com.factionclash.campaign.WorkplaceState w : data.workplaces.values()) {
             if (w.type == com.factionclash.campaign.WorkplaceState.Type.MINE && com.factionclash.structure.MineLayout.nearStairs(w, c)) {

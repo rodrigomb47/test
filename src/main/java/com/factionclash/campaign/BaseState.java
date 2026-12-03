@@ -135,6 +135,16 @@ public final class BaseState {
      * Missing in old saves, which means never.
      */
     public long lastThreatAt;
+    /**
+     * The buildings this lair grows ({@code lair_energy.md} 3.2.4, task T3): the watch spire and up to two nests, each with
+     * its plan in {@link #structures} under the building's name. Missing in old saves, which means none.
+     */
+    public final List<LairBuilding> lairBuildings = new ArrayList<>();
+    /**
+     * GameTests only, never saved: a lair's nest quadrants as {inner edge, ground radius} (lair_energy.md 7.2: the real 12
+     * and 28 do not fit a test field); null = the real ones ({@code LairRules.QUADRANT_MIN}, {@code LairRules.GROUND}).
+     */
+    public transient int[] testGround;
 
     /** Transient index of planned blocks (rebuilt on demand, never saved). */
     private transient Map<Long, net.minecraft.world.level.block.state.BlockState> planIndex;
@@ -289,6 +299,13 @@ public final class BaseState {
         t.putInt("lairRaidProgress", lairRaidProgress);
         t.putInt("lairEnergy", lairEnergy);
         t.putLong("lastThreatAt", lastThreatAt);
+        if (!lairBuildings.isEmpty()) {
+            ListTag built = new ListTag();
+            for (LairBuilding lb : lairBuildings) {
+                built.add(lb.save());
+            }
+            t.put("lairBuildings", built);
+        }
         CompoundTag led = new CompoundTag();
         ledgers.forEach((k, l) -> {
             CompoundTag e = new CompoundTag();
@@ -380,6 +397,16 @@ public final class BaseState {
         b.lairRaidProgress = t.getInt("lairRaidProgress");
         b.lairEnergy = t.getInt("lairEnergy"); // (absent in an old save: 0, lair_energy.md 6.7)
         b.lastThreatAt = t.getLong("lastThreatAt");
+        ListTag built = t.getList("lairBuildings", Tag.TAG_COMPOUND); // (absent in an old save: no buildings, lair_energy.md 6.7)
+        for (int i = 0; i < built.size(); i++) {
+            LairBuilding lb = LairBuilding.load(built.getCompound(i));
+            if (lb != null) {
+                b.lairBuildings.add(lb);
+            }
+        }
+        if (b.kind == Kind.LAIR) {
+            com.factionclash.structure.LairBuildings.restore(b); // its plans agree with its buildings
+        }
         CompoundTag led = t.getCompound("ledgers");
         for (String k : led.getAllKeys()) {
             b.ledgers.put(k, com.factionclash.logic.Ledger.of(led.getCompound(k).getLongArray("t"), led.getCompound(k).getIntArray("v")));

@@ -114,8 +114,9 @@ public final class GameTestBases {
      * as a lair of the Hollow with an id from the test range, at the starting cap ({@code war.lairBaseCap}) and with no
      * monsters (a test spawns or buys its own), with the Hollow standing. Its chunks are not forced (the test's area is
      * loaded). Cleanup discards every monster of the lair (the entities in its {@code lairMobs}, and what
-     * {@link Handle#track} was given), releases the chunk areas the lair's step held for them, removes the record and
-     * gives the Hollow back its state as it was.
+     * {@link Handle#track} was given), releases the chunk areas the lair's step held for them, removes every block the
+     * buildings the test began have grown (task T3) and drops their plans, removes the record and gives the Hollow back its state as
+     * it was. A test that places nests sets {@link BaseState#testGround} to bring the quadrants onto its field.
      * In the {@code platform} template the centre (12, 2, 12) puts the hall's floor on the platform's floor and its
      * roof at relative y 6, within the template.
      */
@@ -163,6 +164,21 @@ public final class GameTestBases {
                 }
             }
             lair.lairMobs.clear();
+            // its buildings (task T3): every grown block removed, the top first so nothing it held up drops (a cell held
+            // by another block, the field's floor under a nest's roots, stays), then the records; the spire stands above
+            // a template, where the framework never clears
+            for (com.factionclash.campaign.LairBuilding b : List.copyOf(lair.lairBuildings)) {
+                List<com.factionclash.structure.LairBuildings.Placed> cells = com.factionclash.structure.LairBuildings.cells(b);
+                for (int i = cells.size() - 1; i >= 0; i--) {
+                    BlockPos p = cells.get(i).pos();
+                    if (level.isLoaded(p) && level.getBlockState(p).is(cells.get(i).state().getBlock())) {
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            lair.lairBuildings.clear();
+            lair.structures.removeIf(com.factionclash.structure.LairBuildings::lairRecord);
+            lair.invalidatePlanIndex();
         });
         if (timeoutTicks - 2 > h.getTick()) {
             h.runAtTickTime(timeoutTicks - 2, handle::cleanup);

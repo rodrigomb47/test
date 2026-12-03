@@ -229,12 +229,22 @@ public final class FCEvents {
             return;
         }
         for (BlockPos p : event.getAffectedBlocks()) {
-            BaseState b = baseAt(data, p);
-            if (b != null && b.planIndex().containsKey(p.asLong()) && !b.playerEdits.contains(p.asLong())) {
+            BaseState b = blastRepairBase(data, p);
+            if (b != null) {
                 b.pendingRepairs.add(p.asLong());
                 data.setDirty();
             }
         }
+    }
+
+    /**
+     * The settlement whose builders a planned block blown up at {@code p} is queued for, or null. A lair has no builders:
+     * it grows its own plan back (docs/design/lair_energy.md 3.2.4 and 3.2.5), so its cells are never queued (the queue
+     * would only grow).
+     */
+    public static BaseState blastRepairBase(CampaignData data, BlockPos p) {
+        BaseState b = baseAt(data, p);
+        return b != null && b.isSettlement() && b.planIndex().containsKey(p.asLong()) && !b.playerEdits.contains(p.asLong()) ? b : null;
     }
 
     /**
