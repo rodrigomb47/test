@@ -246,7 +246,13 @@ Players respawn at their faction's nearest surviving base when they have no bed.
   or a free shot, and only with room in its backpack. Soldiers keep them in their quiver; workers carry them to the
   storehouse. After a fight (within 1200 ticks of its last shot or blow, before its arrows despawn) a soldier on
   patrol sweeps: with no enemy in sight, not on a raid, and at night only inside its walls, it walks to the arrows it
-  can see within 12 blocks, nearest first, never one behind a wall, for at most 600 ticks, once a fight.
+  can see within 12 blocks, nearest first, never one behind a wall, for at most 600 ticks, once a fight. Out of
+  arrows in a fight, an archer within 32 blocks of its storehouse with no enemy within 4 blocks runs there for more
+  and back to its target (not when the storehouse was empty when it last looked, and not twice for a target its run
+  found nothing for). Otherwise it fights with a sidearm: a sword or an axe it takes from the storehouse when one is
+  spare (never one a swordsman, scout, woodcutter or other sword or axe user at home is without), drawn while it has
+  nothing to shoot and put away for its bow after the fight, or once it has arrows and no enemy within 6 blocks. A
+  raider with neither arrows nor a sidearm leaves the raid and goes home.
 * **Workers work like players.** Nothing is produced by a timer or a loot roll: every item comes from a block a
   worker really broke, an animal it really bred or killed, or a vanilla loot table a player would also roll.
   * Breaking uses the player formula (tool speed, Efficiency, Haste, underwater and in-air penalties, ×30 with the
@@ -558,7 +564,7 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
 
 ## Testing
 
-* `./gradlew test` — 1195 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
+* `./gradlew test` — 1196 JUnit tests for the pure rules (a faction's fall: who has fallen, the stamp, a hero's fate (a hero
   presumed lost dies with its faction too); what
   a faction knows of an enemy base: only a scout's focused recon, good (8 of the 25 yard points and its middle, half a
   minute's watch) and fresh (half a day), the faces counted with no extrapolation, the plan of half again the count
@@ -629,15 +635,16 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   escape routes and structure sightings, cave survey walk graph, vanilla experience levels, the vanilla food bar,
   the logistics ledger, food payment, affix caps, XP curve, stuck-recovery selection, scout rules; and the rules of
   arrows that are used up, which the game partly reads already (since tasks T2 and T3 the shortage line, the quiver's
-  size, the take, the restock trip and the draw order, since T6 the sweep's safety; `docs/design/arrows.md`: the take that keeps a raid
+  size, the take, the restock trip and the draw order, since T6 the sweep's safety, since T7 the run for arrows
+  mid-fight, spare sidearms and the spent raider; `docs/design/arrows.md`: the take that keeps a raid
   reserve, the restock trip, the draw order that never shoots an arrow that would help its target, the blacksmith's
-  crafts, the trader's budget, the target that cannot stall the ranged hire, the sweep's safety, spare sidearms, a
-  raid party's shares of the stock, the shortage line).
+  crafts, the trader's budget, the target that cannot stall the ranged hire, the sweep's safety, the run for arrows
+  mid-fight, spare sidearms, a raid party's shares of the stock, the shortage line).
 * `./gradlew verifyHeroAssets` — the hero asset checks alone (`HeroAssetsTest`, `BuiltinHeroesTest`) and, where
   python3 has NumPy and Pillow, the art generator's `herogen build --check --all` and `herogen check --all`.
 * `./gradlew checkHeroes` — the hero file checker over `src/main/resources/data/factionclash/heroes` (part of
   `check`; the test rig's, Natsuho's and Hinae's definitions ship, `-PheroDir=<folder>` checks another folder).
-* `./gradlew runGameTestServer` — 487 GameTests on a real headless server, including **carrying arrows** (an archer
+* `./gradlew runGameTestServer` — 490 GameTests on a real headless server, including **carrying arrows** (an archer
   with no arrow it would shoot at its target, none at all, only Healing arrows or only Harming arrows at a husk,
   fires nothing and fights in melee, and a mixed backpack draws plain at a husk and Harming at a living enemy; an
   archer restocks at the storehouse, special arrows first and never a Healing one, keeps 48 across every kind when it
@@ -654,7 +661,14 @@ the map legend has the village, pillager outpost and woodland mansion markers sc
   arrow when its backpack is full), **sweeping arrows** (after a real shot an archer on patrol fetches the arrows in
   its sight within 12 blocks of where its sweep began, and its own shot, but not one behind a wall nor one farther
   off; an archer that never fought and one whose fight was past the 1200-tick window fetch none, nor one with an enemy
-  in sight; one sweep a fight, so an arrow laid after it is left),
+  in sight; one sweep a fight, so an arrow laid after it is left), **running out of arrows** (an archer out of arrows
+  in a fight runs for its storehouse nearby and comes back to shoot, but not with an enemy within 4 blocks,
+  not from 58 blocks off, not to a storehouse it saw empty, and not again for a target its run brought back nothing
+  for; it takes a spare sword, never the one a swordsman at home is without, draws it with no arrow and lands a
+  sword's blow, takes its bow back after the fight, keeps the sword with arrows and an enemy within 6 blocks and
+  takes the bow once the enemy is 8 blocks off, keeps its sword at an unload while its cargo goes to the
+  storehouse, and a tick of its job in the fight leaves the sword in its hand; a raider with neither arrows nor a
+  sidearm leaves the raid after its fight and goes home, one with a sword marches on),
   **the starting arrows** (a new
   campaign's storehouse holds its 512 in stacks of 64 and no later pass adds more; an older save's settlement gets
   them once on the director's pass, what does not fit owed across a save and delivered once there is room; a lair and

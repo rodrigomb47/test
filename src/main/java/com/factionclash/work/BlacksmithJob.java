@@ -283,8 +283,9 @@ public class BlacksmithJob extends Job {
             iron -= n;
             sticksAvail -= n * 12;
         }
-        // 5. Bows for archers that lack one.
-        long bowless = members.stream().filter(n -> n.getRole() == NpcRole.ARCHER && !(n.tool().getItem() instanceof BowItem)).count()
+        // 5. Bows for archers that lack one (a bow in its backpack while it fights with its sidearm is its own: arrows.md 3.3)
+        long bowless = members.stream().filter(n -> n.getRole() == NpcRole.ARCHER && !(n.tool().getItem() instanceof BowItem)
+                        && Inv.first(n.inventory(), s -> s.getItem() instanceof BowItem).isEmpty()).count()
                 - FactionStorage.count(level, base, s -> s.getItem() instanceof BowItem);
         int string = FactionStorage.count(level, base, s -> s.is(Items.STRING));
         if (bowless > 0 && string >= 3 && sticksAvail >= 3) {

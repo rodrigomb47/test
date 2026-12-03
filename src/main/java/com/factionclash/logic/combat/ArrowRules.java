@@ -246,6 +246,21 @@ public final class ArrowRules {
     // ---- sidearms and running dry (arrows.md 3.3, 5.1) ----
 
     /**
+     * Whether a ranged soldier out of arrows breaks off its fight and runs to its storehouse stand for more (3.3, task
+     * T7): it has no arrow it can shoot at its target ({@code canShoot} false), it carries fewer arrows than its quiver
+     * target (with a full quiver of arrows it cannot shoot at this target, Harming at the undead say, the storehouse
+     * would give it nothing it can shoot), it stands within {@link #RESUPPLY_RANGE} of the stand ({@code toStand}) and in
+     * its home area, the storehouse had arrows when it last saw it ({@code lastSeen}: 0 none, -1 not seen since its job
+     * started: one run finds out, as for {@link #restockNow}), and no enemy stands within {@link #RESUPPLY_CLEAR}
+     * ({@code nearestEnemy}, {@code Double.POSITIVE_INFINITY} with none): it would be cut down turning its back.
+     */
+    public static boolean resupplyRun(boolean canShoot, int carried, int target, double toStand, boolean atHome, int lastSeen,
+                                      double nearestEnemy) {
+        return !canShoot && carried < target && toStand <= RESUPPLY_RANGE && atHome && lastSeen != 0
+                && !(nearestEnemy <= RESUPPLY_CLEAR);
+    }
+
+    /**
      * The swords and axes the storehouse can spare for archers (3.3): those stored, less the melee soldiers at home that
      * have no sword or axe of their own. One definition for the archer that takes one and for the blacksmith that makes
      * them ({@link #sidearmOrder}), so every sidearm the blacksmith makes for an archer is one an archer may take.

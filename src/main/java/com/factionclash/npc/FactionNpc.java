@@ -187,6 +187,8 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
         if (withdrawsToRecover()) {
             this.goalSelector.addGoal(2, new com.factionclash.combat.WithdrawGoal(this));
         }
+        // an archer out of arrows near its storehouse runs there for more (docs/design/arrows.md 3.3, task T7)
+        this.goalSelector.addGoal(2, new com.factionclash.combat.ResupplyGoal(this));
         this.goalSelector.addGoal(3, new NpcRangedAttackGoal(this));
         this.goalSelector.addGoal(3, new NpcMeleeAttackGoal(this));
         this.goalSelector.addGoal(4, new OpenDoorGoal(this, true));
@@ -1038,6 +1040,11 @@ public class FactionNpc extends PathfinderMob implements RangedAttackMob {
                 // gates until a while after the fight, however long the fight in the pen lasts, so it walks back out
                 gatesUntil = tickCount + com.factionclash.combat.OpenGateGoal.GATE_MEMORY;
             }
+        }
+        // out of arrows it draws its sidearm, and takes its bow back when it has arrows again or the fight is over
+        // (docs/design/arrows.md 3.3, task T7): here, not in its job, which is paused while it fights
+        if (Quiver.armForFight(this) && Quiver.sidearmDrawn(this)) {
+            setStatus("Out of arrows - fighting with its " + getMainHandItem().getHoverName().getString(), "Fighting");
         }
         if (++recordTimer >= 40) {
             recordTimer = 0;

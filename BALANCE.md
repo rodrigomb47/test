@@ -755,13 +755,14 @@ A faction knows only what its people saw (`docs/design/missing_npcs.md`). One ru
   ingots + 2 string are; every third melee recruit (beyond the 3 home swordsmen) is an axe fighter. A crossbow
   paid from materials costs 4 sticks, 2 string, 2 iron ingots and 1 plank (crossbow + tripwire hook).
 
-## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6 (2026-12-03)
+## Arrows (config `campaign.starterArrows`, `war.quiverArrows`, `war.raidQuiverArrows`, `war.arrowReserve`; `logic/combat/ArrowRules`, `npc/Quiver`; `docs/design/arrows.md`) — T1-T5 built (2026-12-02), T6 and T7 (2026-12-03)
 The owner's request of 2026-11-25 (archers use arrows up; starting storehouses hold plenty) is being built in tasks
 T1-T13. Built: the pure rules (T1), the starting stock with the base's arrows (T2), carry and restock (T3),
-consumption (T4), pickup by touch (T5) and the sweep after a fight (T6): archers and crossbowmen carry their arrows in
-the backpack, shoot only while they have one they would shoot at their target, and use one up with each shot; anyone
-may pick their shots up, every faction NPC picks up the arrows it touches as a player does, and soldiers fetch the
-arrows they can see round them after a fight. The values marked "to come" are not read yet. All
+consumption (T4), pickup by touch (T5), the sweep after a fight (T6) and running out (T7): archers and crossbowmen
+carry their arrows in the backpack, shoot only while they have one they would shoot at their target, and use one up
+with each shot; anyone may pick their shots up, every faction NPC picks up the arrows it touches as a player does,
+and soldiers fetch the arrows they can see round them after a fight. Out of arrows they run for the storehouse when
+it is near, or draw a sidearm, and a raider with neither goes home. The values marked "to come" are not read yet. All
 PROPOSED; each config key is added by the task that reads it.
 * Starting stock (T2): `campaign.starterArrows` **512** (0-4096; the owner's answer 1), put in each starting
   settlement's storehouse with its starter supplies, in stacks of 64, in place of the old 4 arrows. A standing
@@ -792,12 +793,33 @@ PROPOSED; each config key is added by the task that reads it.
   `/fc admin spawn` gives a ranged NPC a home quiver.
 * Config to come (default, range): `war.arrowTarget` **256** (0-2048), used as max(target, ranged places x quiver + 1),
   so 256 with quivers of 48 and 321 with 64.
-* Still to come: a mid-fight run to the storehouse within **32** blocks, not with an enemy within **4**.
+* A run for arrows mid-fight (T7; `combat/ResupplyGoal`, priority 2 as the withdrawal, so it takes over from the fight
+  goals): an archer or crossbowman (not a hero with a bound kit arrow) with a live target, no arrow it would shoot at
+  that target and fewer than its quiver, standing in its home area within **32** blocks of its storehouse stand, runs
+  there (pace **1.25**, to within **2.0** blocks) when the storehouse had arrows when it last looked (not 0) and no
+  enemy stands within **4** blocks (any it would fight, seen or not: it would be cut down turning its back). At the
+  stand it tops up as at a visit (the raid quiver above the reserve while drafted) and takes a sidearm if it has none,
+  then goes back to its target; its target stays its own while it runs. A run that brought back nothing it would
+  shoot at that target (the storehouse empty, or only arrows that would heal it) is not made again for that target.
+  PROPOSED: a run that has not reached the stand in **600** ticks, or finds no way there, is not tried again for
+  **200** ticks.
+* A sidearm (T7): an archer or crossbowman (not a hero with a kit arrow) with no sword or axe takes one at its
+  storehouse visits (patrol visits, the raid's stock stop, the stop home from a raid, a mid-fight run) when one is
+  spare: the swords stored beyond one for each member at home whose role uses a sword (swordsman, scout, butcher, cave
+  explorer) and has none in hand or backpack, and the same for axes (woodcutter, axe fighter). Those members keep the
+  best ones; it takes the best of the rest (by tier, enchantments and wear). It keeps its best sidearm at its unloads; any
+  other goes to the storehouse. In a fight, with no arrow it would shoot at its target, it puts the sidearm in its hand
+  and the bow in its backpack, from its own tick (not its job, which the fight pauses), and takes the bow back when the
+  fight is over or when it has an arrow it would shoot at its target and no enemy stands within its kite distance
+  (**6**). With no sidearm it fights with its bow in hand. The blacksmith counts a bow in its backpack as its own.
+* A spent raider (T7): a drafted archer or crossbowman on the march with no arrow it would shoot and no sidearm leaves
+  the raid and goes home. One with a sidearm marches on.
 * Blacksmith: at most **16** crafts (64 arrows) a plan, flint sessions of **16** gravel. Trader: at most **128** arrows
   a trip. Ranged hire: a quiver plus the recruit's 1 arrow in store (**49**).
 * Draw order (read since T3): special arrows (spectral; tipped with only harmful or neutral effects) before plain;
   never a tipped arrow with a beneficial effect; never Harming at the undead, and a Poison-only arrow after plain ones
-  there. With no arrow it would shoot at its target an archer does not shoot; it fights in melee with its bow in hand.
+  there. With no arrow it would shoot at its target an archer does not shoot; it draws a sidearm (T7), or with none
+  fights in melee with its bow in hand.
 * One arrow a shot (T4): a bow's shot takes its arrow at the release, a crossbow's when its charge completes (it fires
   on that tick). What a shot costs is vanilla's rule for any shooter (`ProjectileWeaponItem.useAmmo`:
   `EnchantmentHelper.processAmmoUse`, NeoForge's `ArrowItem.isInfinite`), so Infinity spares plain arrows only. A

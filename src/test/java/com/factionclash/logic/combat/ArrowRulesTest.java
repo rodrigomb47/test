@@ -250,6 +250,24 @@ class ArrowRulesTest {
     }
 
     @Test
+    void aRunToTheStorehouseMidFight() {
+        double none = Double.POSITIVE_INFINITY;
+        assertTrue(ArrowRules.resupplyRun(false, 0, 48, 20, true, 100, none), "dry, close, at home, the stock seen, no enemy near");
+        assertTrue(ArrowRules.resupplyRun(false, 0, 48, 20, true, -1, none), "the stock not seen since its job started: one run finds out");
+        assertTrue(ArrowRules.resupplyRun(false, 0, 48, ArrowRules.RESUPPLY_RANGE, true, 100, ArrowRules.RESUPPLY_CLEAR + 0.01),
+                "the range and the clearance are both 'within'");
+        assertFalse(ArrowRules.resupplyRun(true, 0, 48, 20, true, 100, none), "it can still shoot its target");
+        assertFalse(ArrowRules.resupplyRun(false, 48, 48, 20, true, 100, none),
+                "a full quiver of arrows it cannot shoot at this target: the storehouse would give it none it can");
+        assertFalse(ArrowRules.resupplyRun(false, 0, 48, ArrowRules.RESUPPLY_RANGE + 0.01, true, 100, none), "the stand too far");
+        assertFalse(ArrowRules.resupplyRun(false, 0, 48, 20, false, 100, none), "out of its home area");
+        assertFalse(ArrowRules.resupplyRun(false, 0, 48, 20, true, 0, none), "the storehouse was empty when it last looked");
+        assertFalse(ArrowRules.resupplyRun(false, 0, 48, 20, true, 100, ArrowRules.RESUPPLY_CLEAR),
+                "an enemy within 4 blocks: it would be cut down turning its back");
+        assertFalse(ArrowRules.resupplyRun(false, 0, 0, 20, true, 100, none), "no quiver (a hero's kit arrow, a melee soldier)");
+    }
+
+    @Test
     void aSpentRaider() {
         assertTrue(ArrowRules.spent(true, true, false, false), "a ranged raider with no arrow and no sidearm");
         assertFalse(ArrowRules.spent(true, true, true, false), "an arrow left");

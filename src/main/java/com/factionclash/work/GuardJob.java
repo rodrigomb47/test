@@ -28,6 +28,12 @@ import java.util.List;
  * low and the storehouse had arrows when it last looked, and a ranged raider stops at the storehouse for a raid quiver
  * before it marches ({@link State#RAID_STOCK}), leaving the reserve for the archers at home. After a fight, a soldier on
  * patrol sweeps up the arrows it can see round it before they despawn ({@link #sweep}, arrows.md 2.4, task T6).
+ *
+ * <p>Out of arrows (arrows.md 3.3, task T7): near its storehouse it runs there mid-fight
+ * ({@code combat.ResupplyGoal}, which calls {@link #wantsResupply} and {@link #resupplyAtStand}); a ranged soldier carries
+ * a sidearm, the best sword or axe its storehouse can spare ({@link #sidearms}), taken at its storehouse stops and kept
+ * when it unloads ({@link #keep}), drawn by {@code Quiver.armForFight}; and a ranged raider with neither an arrow nor a
+ * sidearm leaves its raid ({@link #raidTravel}).
  */
 public class GuardJob extends Job {
     /** {@code RAID_STOCK} is appended (saved by name): an older save never holds it. */
@@ -79,6 +85,9 @@ public class GuardJob extends Job {
             waitFor(400);
             return;
         }
+        // its bow back in its hand if the fight that made it draw its sidearm is over (FactionNpc's tick does this every
+        // tick; here too, so its job never runs a tick with the bow put away)
+        com.factionclash.npc.Quiver.armForFight(npc);
         pickUpLoot();
         FactionState f = data().faction(npc.getFaction());
         if (isRaider(f) && state != State.RAID_STOCK && state != State.RAID_TRAVEL && state != State.RAID_ASSAULT
@@ -104,6 +113,7 @@ public class GuardJob extends Job {
                 unloadNow();
                 upgradeEquipment();
                 topUpQuiver(homeQuiver(), 0);
+                takeSidearm();
                 restockTrip = false;
                 if (Inv.count(npc.inventory(), x -> x.is(net.minecraft.world.item.Items.GOLDEN_APPLE)) == 0) {
                     takeFromStorage(x -> x.is(net.minecraft.world.item.Items.GOLDEN_APPLE), 1); // for a bad fight
@@ -127,6 +137,7 @@ public class GuardJob extends Job {
                 f.leaveRaid(npc.getUUID()); // the last one home saw the raid end (FactionState.raidLast)
                 data().setDirty();
                 topUpQuiver(homeQuiver(), 0); // the stop of its march home fills its home quiver (arrows.md 3.2)
+                takeSidearm();
                 lastStorage = now();
                 state = State.PATROL;
             }
@@ -236,17 +247,213 @@ public class GuardJob extends Job {
             return;
         }
         int took = topUpQuiver(quiverTarget(true), com.factionclash.config.FCConfig.ARROW_RESERVE.get());
+        takeSidearm();
         status("Took " + took + " arrows for the raid (" + carriedArrows() + " carried)", "Raiding");
         stockSince = -1;
         state = State.RAID_TRAVEL;
     }
 
+    /**
+     * What it keeps when it unloads: its climbing blocks, a golden apple, and for a ranged soldier its sidearm (the best
+     * sword or axe in its backpack, unless it holds its sidearm already; arrows.md 3.3, task T7) and its bow or crossbow
+     * while that waits in its backpack (only while it fights with its sidearm). A second sword, axe or bow is cargo.
+     */
     @Override
     protected int keep(net.minecraft.world.item.ItemStack stack) {
         if (CLIMBING_BLOCKS.contains(stack.getItem())) {
             return CARRIED_BLOCKS;
         }
-        return stack.is(net.minecraft.world.item.Items.GOLDEN_APPLE) ? 1 : 0;
+        if (stack.is(net.minecraft.world.item.Items.GOLDEN_APPLE)) {
+            return 1;
+        }
+        if (keepsQuiver()) {
+            // (the very stack: Job counts what it keeps per item, so the other swords of that item are cargo)
+            if (com.factionclash.npc.Quiver.isSidearm(stack) && !com.factionclash.npc.Quiver.isSidearm(npc.getMainHandItem())) {
+                int slot = com.factionclash.npc.Quiver.sidearmSlot(npc);
+                return slot >= 0 && npc.inventory().getItem(slot) == stack ? 1 : 0;
+            }
+            if (!npc.getRole().tool.matches(npc.getMainHandItem())) {
+                int slot = com.factionclash.npc.Quiver.stowedWeaponSlot(npc);
+                return slot >= 0 && npc.inventory().getItem(slot) == stack ? 1 : 0;
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * While it fights with its sidearm, out of arrows, its bow waits in its backpack: {@code Job.survival} does not put
+     * the bow back in its hand meanwhile ({@code Quiver.armForFight} does, once it has arrows again).
+     */
+    @Override
+    protected boolean usesOtherTool() {
+        return keepsQuiver() && com.factionclash.npc.Quiver.sidearmDrawn(npc)
+                && !com.factionclash.npc.Quiver.has(npc, npc.getTarget());
+    }
+
+    // ---------------------------------------------------------------- sidearms (docs/design/arrows.md 3.3, task T7)
+
+    /**
+     * A storehouse's swords and axes and the members at home that need one of their own (arrows.md 3.3). The members
+     * counted are those its faction sees at home ({@code FactionDirector.seenAtHome}) whose role's tool is a sword
+     * (swordsmen, scouts, butchers, cave explorers) or an axe (axe fighters, woodcutters) and that have none of that
+     * kind in hand or backpack: their upgrade at the storehouse takes the best of their kind first.
+     */
+    public record Sidearms(int swords, int swordsNeeded, int axes, int axesNeeded) {
+        /** The swords the storehouse can spare for archers ({@code ArrowRules.spareSidearms}). */
+        public int spareSwords() {
+            return com.factionclash.logic.combat.ArrowRules.spareSidearms(swords, swordsNeeded);
+        }
+
+        /** The axes the storehouse can spare for archers. */
+        public int spareAxes() {
+            return com.factionclash.logic.combat.ArrowRules.spareSidearms(axes, axesNeeded);
+        }
+
+        /** Every sidearm it can spare, both kinds: the one count for the archer that takes one and the blacksmith (T9). */
+        public int spare() {
+            return spareSwords() + spareAxes();
+        }
+    }
+
+    /**
+     * The sidearms of {@code b}'s storehouse ({@link Sidearms}), counted kind by kind: a sword spare for an archer is one
+     * no swordsman at home is waiting for, an axe one no axe fighter or woodcutter is. One definition for the archer that
+     * takes a sidearm ({@link #takeSidearm}) and the blacksmith that makes them (arrows.md 5.1, task T9).
+     */
+    public static Sidearms sidearms(net.minecraft.server.level.ServerLevel level, com.factionclash.campaign.CampaignData data, BaseState b) {
+        int swords = FactionStorage.count(level, b, com.factionclash.npc.ToolKind.SWORD::matches);
+        int axes = FactionStorage.count(level, b, com.factionclash.npc.ToolKind.AXE::matches);
+        int swordsNeeded = 0, axesNeeded = 0;
+        FactionState f = data.factions.get(b.faction);
+        if (f != null) {
+            for (com.factionclash.campaign.NpcRecord r : f.roster.values()) {
+                if (!r.alive || r.baseId != b.id || !com.factionclash.campaign.FactionDirector.seenAtHome(level, data, f, r)
+                        || !(level.getEntity(r.uuid) instanceof FactionNpc n) || n.rangedFighter() || !n.needsRoleTool()) {
+                    continue;
+                }
+                com.factionclash.npc.ToolKind k = n.getRole().tool;
+                if ((k == com.factionclash.npc.ToolKind.SWORD || k == com.factionclash.npc.ToolKind.AXE) && !k.matches(n.tool())
+                        && Inv.first(n.inventory(), k::matches).isEmpty()) {
+                    if (k == com.factionclash.npc.ToolKind.SWORD) {
+                        swordsNeeded++;
+                    } else {
+                        axesNeeded++;
+                    }
+                }
+            }
+        }
+        return new Sidearms(swords, swordsNeeded, axes, axesNeeded);
+    }
+
+    /**
+     * At the storehouse stand, a ranged soldier with no sidearm takes one (arrows.md 3.3): the best sword or axe the
+     * storehouse can spare ({@link #sidearms}). The members at home waiting for one of that kind will take the best ones,
+     * so of each kind it may take the one after theirs (by {@code gearScore}: material, then enchantments), and of those
+     * the better. With none to spare it takes none. Returns whether it took one.
+     */
+    private boolean takeSidearm() {
+        if (!keepsQuiver() || com.factionclash.npc.Quiver.hasSidearm(npc)) {
+            return false;
+        }
+        BaseState b = base();
+        Sidearms arms = sidearms(level(), data(), b);
+        ItemStack pick = ItemStack.EMPTY;
+        int pickScore = Integer.MIN_VALUE;
+        for (com.factionclash.npc.ToolKind k : List.of(com.factionclash.npc.ToolKind.SWORD, com.factionclash.npc.ToolKind.AXE)) {
+            boolean swords = k == com.factionclash.npc.ToolKind.SWORD;
+            if ((swords ? arms.spareSwords() : arms.spareAxes()) < 1) {
+                continue;
+            }
+            List<ItemStack> stock = new ArrayList<>();
+            for (net.minecraft.world.Container c : FactionStorage.all(level(), b)) {
+                for (int i = 0; i < c.getContainerSize(); i++) {
+                    ItemStack s = c.getItem(i);
+                    if (k.matches(s) && com.factionclash.npc.Quiver.isSidearm(s)) {
+                        for (int n = 0; n < s.getCount(); n++) {
+                            stock.add(s);
+                        }
+                    }
+                }
+            }
+            stock.sort(java.util.Comparator.comparingInt((ItemStack s) -> -gearScore(s, com.factionclash.npc.ToolKind.tierOf(s))));
+            int needed = swords ? arms.swordsNeeded() : arms.axesNeeded();
+            if (needed < stock.size()) {
+                ItemStack c = stock.get(needed);
+                int score = gearScore(c, com.factionclash.npc.ToolKind.tierOf(c));
+                if (score > pickScore) {
+                    pick = c;
+                    pickScore = score;
+                }
+            }
+        }
+        if (pick.isEmpty()) {
+            return false;
+        }
+        ItemStack got = FactionStorage.extractExact(level(), b, pick);
+        if (got.isEmpty()) {
+            return false;
+        }
+        ItemStack rest = Crafting.addAll(npc.inventory(), got);
+        if (!rest.isEmpty()) {
+            FactionStorage.insert(level(), b, rest); // no room in its backpack
+            return false;
+        }
+        npc.inventory().setChanged();
+        return true;
+    }
+
+    // ---------------------------------------------------------------- out of arrows mid-fight (arrows.md 3.3, task T7)
+
+    /**
+     * Whether it runs to its storehouse stand for arrows now, mid-fight ({@code ArrowRules.resupplyRun}, read by
+     * {@code combat.ResupplyGoal}): no arrow it can shoot at {@code target}, fewer than its quiver, within
+     * {@code RESUPPLY_RANGE} of the stand in its home area, the storehouse had arrows when it last looked, and no enemy
+     * within {@code RESUPPLY_CLEAR}.
+     */
+    public boolean wantsResupply(LivingEntity target) {
+        BaseState b = base();
+        BlockPos stand = b == null ? null : b.point(BaseState.STORAGE_STAND);
+        if (stand == null || !keepsQuiver()) {
+            return false;
+        }
+        boolean canShoot = com.factionclash.npc.Quiver.has(npc, target);
+        int qt = quiverTarget(raidingNow());
+        if (canShoot || carriedArrows() >= qt || arrowsSeen == 0) {
+            return false; // (the cheap checks first: this runs every other tick of a fight)
+        }
+        double toStand = Math.sqrt(npc.distanceToSqr(Vec3.atBottomCenterOf(stand)));
+        boolean atHome = com.factionclash.campaign.RollCall.inHomeArea(data(), npc.getFaction(), level(), npc.blockPosition());
+        return com.factionclash.logic.combat.ArrowRules.resupplyRun(false, carriedArrows(), qt, toStand, atHome, arrowsSeen,
+                nearestEnemy(com.factionclash.logic.combat.ArrowRules.RESUPPLY_CLEAR));
+    }
+
+    /** The storehouse stand it runs to ({@link #wantsResupply}), or null. */
+    public BlockPos resupplyStand() {
+        BaseState b = base();
+        return b == null ? null : b.point(BaseState.STORAGE_STAND);
+    }
+
+    /**
+     * At the storehouse stand mid-fight ({@code combat.ResupplyGoal}): fills its quiver as a storehouse visit does, by the
+     * same target and reserve as its keep rule and its raid stop (a raider leaves {@code war.arrowReserve}), and takes a
+     * sidearm if it has none. A visit that finds no arrows records 0, so it does not run there again until its next
+     * regular visit looks. Returns the arrows taken.
+     */
+    public int resupplyAtStand() {
+        boolean raiding = raidingNow();
+        int took = topUpQuiver(quiverTarget(raiding), raiding ? com.factionclash.config.FCConfig.ARROW_RESERVE.get() : 0);
+        takeSidearm();
+        return took;
+    }
+
+    /** How far off the nearest enemy within {@code dist} stands ({@code Double.POSITIVE_INFINITY} with none). */
+    private double nearestEnemy(double dist) {
+        double best = Double.POSITIVE_INFINITY;
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, npc.getBoundingBox().inflate(dist),
+                e -> e != npc && e.isAlive() && !e.isSpectator() && npc.isEnemy(e))) {
+            best = Math.min(best, npc.distanceTo(e));
+        }
+        return best;
     }
 
     /** PROPOSED: blocks a soldier carries to build itself up to an enemy standing out of reach (as a player carries a stack). */
@@ -512,6 +719,16 @@ public class GuardJob extends Job {
         }
         if (npc.getHealth() < npc.getMaxHealth() * 0.35F) {
             f.leaveRaid(npc.getUUID());
+            state = State.RAID_RETURN;
+            return;
+        }
+        if (com.factionclash.logic.combat.ArrowRules.spent(keepsQuiver(), true, com.factionclash.npc.Quiver.has(npc, null),
+                com.factionclash.npc.Quiver.hasSidearm(npc))) {
+            // spent: no arrow left and no sidearm, so its fists are all it has (arrows.md 3.3); it walks home like a
+            // wounded raider, its fight over (its job runs only between fights)
+            status("Out of arrows - leaving the raid", "Returning");
+            f.leaveRaid(npc.getUUID());
+            data().setDirty();
             state = State.RAID_RETURN;
             return;
         }

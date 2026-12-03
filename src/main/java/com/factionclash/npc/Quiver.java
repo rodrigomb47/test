@@ -4,9 +4,11 @@ import com.factionclash.hero.HeroKit;
 import com.factionclash.logic.combat.ArrowRules;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ArrowItem;
@@ -36,6 +38,9 @@ import java.util.List;
  * is then marked intangible, as vanilla marks it. A hero's bound kit arrow is never used up and its shots are free.
  *
  * <p>Since task T5 every faction NPC picks up the arrows it touches ({@link #touch}), by a survival player's rule.
+ *
+ * <p>Since task T7 a ranged soldier whose arrows run out draws its sidearm, a sword or an axe from its backpack, and
+ * takes its bow back when it has arrows again ({@link #armForFight}).
  */
 public final class Quiver {
     private Quiver() {
@@ -247,14 +252,128 @@ public final class Quiver {
 
     /**
      * Whether its weapon spares plain arrows: a plain arrow's shot costs nothing ({@link #cost}, vanilla's rule for a
-     * player's shot: Infinity). Such an archer keeps 1 plain arrow, not a quiver (arrows.md 3.1).
+     * player's shot: Infinity). Such an archer keeps 1 plain arrow, not a quiver (arrows.md 3.1). Its weapon is the one
+     * in its hand, or its bow waiting in its backpack while it fights with its sidearm (task T7).
      */
     public static boolean freePlain(FactionNpc npc) {
         ItemStack weapon = npc.getMainHandItem();
+        if (isSidearm(weapon)) {
+            int slot = stowedWeaponSlot(npc);
+            weapon = slot < 0 ? weapon : npc.inventory().getItem(slot);
+        }
         if (weapon.isEmpty() || !(npc.level() instanceof ServerLevel)) {
             return false;
         }
         return cost(npc, weapon, new ItemStack(Items.ARROW)) == 0;
+    }
+
+    // ---------------------------------------------------------------- sidearms (arrows.md 3.3, task T7)
+
+    /**
+     * A sidearm: a sword or an axe (vanilla's {@code swords} and {@code axes} tags), the melee weapon a ranged soldier
+     * carries for when its arrows run out. Never a hero's kit item.
+     */
+    public static boolean isSidearm(ItemStack s) {
+        return !s.isEmpty() && (s.is(ItemTags.SWORDS) || s.is(ItemTags.AXES)) && !HeroKit.isKit(s);
+    }
+
+    /** Its best sidearm in its backpack (material, then enchantments: {@code Job.gearScore}), its slot, or -1 with none. */
+    public static int sidearmSlot(FactionNpc npc) {
+        int best = -1, bestScore = Integer.MIN_VALUE;
+        for (int i = 0; i < npc.inventory().getContainerSize(); i++) {
+            ItemStack s = npc.inventory().getItem(i);
+            if (isSidearm(s)) {
+                int score = com.factionclash.work.Job.gearScore(s, ToolKind.tierOf(s));
+                if (score > bestScore) {
+                    best = i;
+                    bestScore = score;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Whether it has a sidearm, in its hand or in its backpack. */
+    public static boolean hasSidearm(FactionNpc npc) {
+        return isSidearm(npc.getMainHandItem()) || sidearmSlot(npc) >= 0;
+    }
+
+    /** The backpack slot of its role's weapon (an archer's bow, a crossbowman's crossbow) waiting there, or -1. */
+    public static int stowedWeaponSlot(FactionNpc npc) {
+        ToolKind kind = npc.getRole().tool;
+        if (kind != ToolKind.BOW && kind != ToolKind.CROSSBOW) {
+            return -1;
+        }
+        for (int i = 0; i < npc.inventory().getContainerSize(); i++) {
+            if (kind.matches(npc.inventory().getItem(i))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Whether it holds its sidearm while its bow or crossbow waits in its backpack: it drew it when its arrows ran out. */
+    public static boolean sidearmDrawn(FactionNpc npc) {
+        return isSidearm(npc.getMainHandItem()) && stowedWeaponSlot(npc) >= 0;
+    }
+
+    /**
+     * Its sidearm and its bow change hands as its arrows run out and come back (arrows.md 3.3, task T7), as a player
+     * switches hotbar slots. Run from {@code FactionNpc}'s tick, since its job is paused while it fights. A ranged
+     * soldier (not a hero with its bound kit arrow, which never runs out) with a live target, its bow or crossbow in hand
+     * (or nothing: its bow broke) and no arrow it can shoot at that target ({@link #has}) takes its best sidearm from its
+     * backpack into its hand, the bow going into that slot; the melee goal then fights. It takes the bow back when the
+     * fight is over (no live target), or when it has an arrow it can shoot at its target again and no enemy stands
+     * within its kite distance. With no sidearm it keeps its bow in hand and fights with its fists, as before. Returns
+     * whether it swapped.
+     */
+    public static boolean armForFight(FactionNpc npc) {
+        if (!npc.rangedFighter() || hasKitArrow(npc)) {
+            return false;
+        }
+        LivingEntity t = npc.getTarget();
+        boolean fighting = t != null && t.isAlive();
+        ItemStack hand = npc.getMainHandItem();
+        if (fighting && (hand.isEmpty() || npc.getRole().tool.matches(hand)) && !has(npc, t)) {
+            int slot = sidearmSlot(npc);
+            if (slot < 0) {
+                return false;
+            }
+            swapHand(npc, slot);
+            return true;
+        }
+        if (isSidearm(hand)) {
+            int slot = stowedWeaponSlot(npc);
+            if (slot >= 0 && (!fighting || has(npc, t) && !enemyWithin(npc, npc.kiteDistance()))) {
+                swapHand(npc, slot);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether an enemy ({@code FactionNpc.isEnemy}) stands within {@code dist} of it. */
+    private static boolean enemyWithin(FactionNpc npc, double dist) {
+        for (LivingEntity e : npc.level().getEntitiesOfClass(LivingEntity.class, npc.getBoundingBox().inflate(dist))) {
+            if (e != npc && e.isAlive() && !e.isSpectator() && npc.isEnemy(e) && npc.distanceTo(e) <= dist) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Its hand and this backpack slot change places (nothing is made or lost); a draw under way is let go. */
+    private static void swapHand(FactionNpc npc, int slot) {
+        ItemStack hand = npc.getMainHandItem().copy();
+        ItemStack from = npc.inventory().getItem(slot).copy();
+        if (npc.isUsingItem()) {
+            npc.stopUsingItem();
+        }
+        npc.setAiming(false);
+        npc.inventory().setItem(slot, hand);
+        npc.setItemSlot(EquipmentSlot.MAINHAND, from);
+        npc.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
+        npc.inventory().setChanged();
     }
 
     /**

@@ -55,7 +55,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * the target; a hero's kit arrow is never used up and its shots cannot be picked up); T5, pickup by touch (a player
  * picks up an NPC's shot, and every faction NPC picks up the arrows it touches by a survival player's rule); T6, the
  * sweep (after a fight a soldier fetches the arrows it can see round it, never one behind a wall, and only within the
- * window after its last shot or blow and with no enemy in sight). Every shooting test has a wall behind its targets and
+ * window after its last shot or blow and with no enemy in sight); T7, out of arrows (a run to the storehouse mid-fight,
+ * the sidearm drawn and put away, a spent raider leaving its raid). Every shooting test has a wall behind its targets and
  * counts the arrows by their shooter.
  */
 @GameTestHolder(FactionClash.MODID)
@@ -585,7 +586,7 @@ public final class ArrowGameTests {
      * {@code aRaiderTakesAFullQuiverButLeavesTheReserve} (arrows.md 3.2, 9.2, task T3): two archers with no arrows are
      * drafted before their job's first run, the storehouse holding 100. Each stops at the storehouse before it marches:
      * between them they take 36 (a raid quiver is 64, and the reserve of 64 stays for the archers at home), and both then
-     * march.
+     * march: each carries a stone sword, so the one left with no arrow is not a spent raider (task T7).
      */
     @GameTest(template = "platform", timeoutTicks = 600, batch = "arrows_raidstock")
     public static void aRaiderTakesAFullQuiverButLeavesTheReserve(GameTestHelper h) {
@@ -606,6 +607,9 @@ public final class ArrowGameTests {
             FactionNpc r1 = t.npc(12, 12, NpcRole.ARCHER), r2 = t.npc(14, 12, NpcRole.ARCHER);
             for (FactionNpc r : new FactionNpc[]{r1, r2}) {
                 r.equip(new ItemStack(Items.BOW));
+                // a sidearm each (task T7): the one the reserve leaves with no arrow is not spent, so it marches too
+                com.factionclash.work.Crafting.addAll(r.inventory(), new ItemStack(Items.STONE_SWORD));
+                r.inventory().setChanged();
             }
             HeroRaidGameTests.raid(t, target, r1, r2); // drafted before their jobs ever ran
             boolean[] stocked = {false, false};
@@ -1498,6 +1502,548 @@ public final class ArrowGameTests {
                             t.assertTrue(guardState(veteran).equals("PATROL"), "precondition: it is not on patrol: " + guardState(veteran));
                             t.assertTrue(com.factionclash.work.Inv.fits(veteran.inventory(), new ItemStack(Items.ARROW)),
                                     "precondition: its backpack has no room for an arrow");
+                            t.succeed();
+                        }
+                    }
+                    default -> {
+                    }
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    // ---------------------------------------------------------------- task T7: out of arrows
+
+    /** Sets one of a soldier's guard job fields (private), as a campaign would leave it. */
+    private static void guardSet(FactionNpc n, String name, Object value) {
+        try {
+            var f = com.factionclash.work.GuardJob.class.getDeclaredField(name);
+            f.setAccessible(true);
+            f.set(n.job(), value);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Its job waits this many ticks (a tick of it then stops after its errands). */
+    private static void jobWait(FactionNpc n, int ticks) {
+        try {
+            var f = com.factionclash.work.Job.class.getDeclaredField("waitTicks");
+            f.setAccessible(true);
+            f.setInt(n.job(), ticks);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Its run-to-the-storehouse goal. */
+    private static com.factionclash.combat.ResupplyGoal resupply(FactionNpc n) {
+        for (var g : n.goalSelector.getAvailableGoals()) {
+            if (g.getGoal() instanceof com.factionclash.combat.ResupplyGoal r) {
+                return r;
+            }
+        }
+        throw new IllegalStateException("no ResupplyGoal");
+    }
+
+    private static boolean resupplying(FactionNpc n) {
+        return n.goalSelector.getAvailableGoals().stream().anyMatch(g -> g.isRunning() && g.getGoal() instanceof com.factionclash.combat.ResupplyGoal);
+    }
+
+    /** Holds a test's enemy at {@code at} (absolute): no drift from the blows and shots it takes; {@code heal}: never killed by them. */
+    private static void hold(LivingEntity e, net.minecraft.world.phys.Vec3 at, boolean heal) {
+        e.teleportTo(at.x, at.y, at.z);
+        e.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        if (heal) {
+            e.setHealth(e.getMaxHealth());
+        }
+    }
+
+    /** Puts an NPC at {@code at} (absolute), its walk stopped. */
+    private static void place(FactionNpc n, net.minecraft.world.phys.Vec3 at) {
+        n.teleportTo(at.x, at.y, at.z);
+        n.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        n.getNavigation().stop();
+        n.navigator().reset();
+    }
+
+    /** Every arrow taken out of the base's chests and out of an NPC's backpack. */
+    private static void stripArrows(ServerLevel level, BaseState b, FactionNpc n) {
+        for (Container c : FactionStorage.all(level, b)) {
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                if (Logistics.isArrow(c.getItem(i))) {
+                    c.setItem(i, ItemStack.EMPTY);
+                }
+            }
+            c.setChanged();
+        }
+        for (int i = 0; i < n.inventory().getContainerSize(); i++) {
+            if (Quiver.isArrow(n.inventory().getItem(i))) {
+                n.inventory().setItem(i, ItemStack.EMPTY);
+            }
+        }
+        n.inventory().setChanged();
+    }
+
+    private static int arrowsSeen(FactionNpc n) {
+        return (Integer) guardField(n, "arrowsSeen");
+    }
+
+    private static String blocks(double d) {
+        return String.format("%.1f", d);
+    }
+
+    /**
+     * {@code anArcherOutOfArrowsRunsToTheStorehouse} (arrows.md 3.3, 9.2, task T7). An archer with a bow and no arrows
+     * fights a husk (no AI, held in place) 22.6 blocks from its storehouse stand, inside its home area; the storehouse
+     * holds 100 arrows and it saw them there. With the husk 1 block off it does not run in 60 ticks (an enemy within 4
+     * would cut it down as it turned its back). With the stand moved 50 blocks off it does not run while the husk is more
+     * than 4 blocks off. With the stand back and the husk 10 blocks off it runs at once, takes a quiver (48: 52 are left,
+     * and it notes them) and shoots the husk again (an arrow of its own, by UUID, into a wall behind it). With the
+     * storehouse emptied and its arrows gone it runs once more (it saw 52 there), finds none and notes 0, and for a new
+     * enemy it then does not run. And a run that brings back nothing it can shoot at its target is not made again: 100
+     * Strong Harming arrows in the storehouse, its backpack full but for a stack of 20 Harming arrows (Harming heals the
+     * undead, and the stronger kind does not fit that stack), it runs once, takes none, still sees 100 there, and does not
+     * run again for that husk. Every "no run" stretch checks each tick that the rest of the rule held: dry, its target
+     * alive, the stand within 32 and it at home, the stock seen, and no enemy within 4 where that is not the point.
+     */
+    @GameTest(template = "platform", timeoutTicks = 1400, batch = "arrows_resupply")
+    public static void anArcherOutOfArrowsRunsToTheStorehouse(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 16, 1400);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 64));
+            FactionStorage.insert(level, b, new ItemStack(Items.ARROW, 36));
+            backstop(h, 17, 12); // behind the husk's far spot (14, 12) as the archer sees it from the stand (4, 4)
+            BlockPos stand = b.point(BaseState.STORAGE_STAND);
+            FactionNpc a = t.npc(20, 20, NpcRole.ARCHER);
+            a.equip(new ItemStack(Items.BOW));
+            guardState(a, "PATROL");
+            guardSet(a, "lastStorage", level.getGameTime());
+            guardSet(a, "arrowsSeen", 100);
+            Husk[] foe = {t.track(husk(h, 21, 20))};
+            a.setTarget(foe[0]);
+            net.minecraft.world.phys.Vec3 home = h.absoluteVec(new net.minecraft.world.phys.Vec3(20.5, 2, 20.5));
+            net.minecraft.world.phys.Vec3 near = h.absoluteVec(new net.minecraft.world.phys.Vec3(21.5, 2, 20.5));
+            net.minecraft.world.phys.Vec3 far = h.absoluteVec(new net.minecraft.world.phys.Vec3(14.5, 2, 12.5));
+            net.minecraft.world.phys.Vec3[] pinAt = {near};
+            int[] phase = {0};
+            int[] at = {0};
+            java.util.Set<java.util.UUID> shots = new java.util.HashSet<>();
+            t.onEachTick(() -> {
+                int now = (int) h.getTick();
+                Husk z = foe[0];
+                hold(z, pinAt[0], true);
+                int runs = resupply(a).runs();
+                boolean dry = !Quiver.has(a, z);
+                BlockPos standNow = b.point(BaseState.STORAGE_STAND);
+                double toStand = Math.sqrt(a.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(standNow)));
+                boolean atHome = com.factionclash.campaign.RollCall.inHomeArea(t.data, SIDE, level, a.blockPosition());
+                double d = a.distanceTo(z);
+                String why = " (dry " + dry + ", target " + (a.getTarget() == z) + ", " + blocks(toStand) + " blocks from the stand, at home "
+                        + atHome + ", saw " + arrowsSeen(a) + ", the husk " + blocks(d) + " blocks off, carries " + Quiver.count(a) + ")";
+                switch (phase[0]) {
+                    case 0 -> {
+                        t.assertTrue(runs == 0, "it ran for the storehouse with an enemy " + blocks(d) + " blocks off");
+                        t.assertTrue(dry && a.getTarget() == z && toStand <= 32 && atHome && arrowsSeen(a) == 100
+                                && d <= com.factionclash.logic.combat.ArrowRules.RESUPPLY_CLEAR, "precondition broken" + why);
+                        if (now >= 60) {
+                            b.points.put(BaseState.STORAGE_STAND, h.absolutePos(new BlockPos(12, 2, -38))); // about 50 blocks off
+                            place(a, home);
+                            pinAt[0] = far;
+                            hold(z, far, true);
+                            phase[0] = 1;
+                            at[0] = now;
+                        }
+                    }
+                    case 1 -> {
+                        t.assertTrue(runs == 0, "it ran for a storehouse " + blocks(toStand) + " blocks off");
+                        t.assertTrue(dry && a.getTarget() == z && toStand > com.factionclash.logic.combat.ArrowRules.RESUPPLY_RANGE && atHome
+                                && arrowsSeen(a) == 100 && d > com.factionclash.logic.combat.ArrowRules.RESUPPLY_CLEAR, "precondition broken" + why);
+                        if (now - at[0] >= 20 || d <= 5) {
+                            t.assertTrue(now - at[0] >= 10, "precondition: the husk was within 5 blocks of it after " + (now - at[0]) + " ticks");
+                            b.points.put(BaseState.STORAGE_STAND, stand);
+                            place(a, home);
+                            shots.addAll(shotsOf(h, a).keySet());
+                            phase[0] = 2;
+                            at[0] = now;
+                        }
+                    }
+                    case 2 -> {
+                        if (runs == 0) {
+                            t.assertTrue(now - at[0] < 10, "it did not run for its storehouse" + why);
+                            return;
+                        }
+                        t.assertTrue(runs == 1, "it ran " + runs + " times for one storehouse visit");
+                        boolean shotAgain = shotsOf(h, a).keySet().stream().anyMatch(u -> !shots.contains(u));
+                        if (!shotAgain) {
+                            t.assertTrue(now - at[0] < 400, "it did not shoot again within 400 ticks: " + a.status() + why);
+                            return;
+                        }
+                        int stored = Logistics.storedArrows(level, b), carried = Quiver.count(a);
+                        t.assertTrue(stored == 52, "the storehouse holds " + stored + " arrows, not 52 after a quiver of 48");
+                        t.assertTrue(carried > 0 && carried < 48, "it carries " + carried + " after shooting");
+                        t.assertTrue(arrowsSeen(a) == 52, "it saw " + arrowsSeen(a) + " left, not 52");
+                        // the storehouse emptied behind its back, and its own arrows gone: it saw 52 there
+                        stripArrows(level, b, a);
+                        place(a, home);
+                        phase[0] = 3;
+                        at[0] = now;
+                    }
+                    case 3 -> {
+                        if (runs == 1) {
+                            t.assertTrue(now - at[0] < 10, "it did not run for the 52 arrows it saw" + why);
+                            return;
+                        }
+                        if (resupplying(a)) {
+                            t.assertTrue(now - at[0] < 300, "its run took 300 ticks: " + a.status());
+                            return;
+                        }
+                        t.assertTrue(runs == 2, "it ran " + runs + " times, not twice");
+                        t.assertTrue(arrowsSeen(a) == 0, "an empty storehouse was seen as " + arrowsSeen(a));
+                        // a new enemy 12.8 blocks off: it does not run to a storehouse it saw empty
+                        z.discard();
+                        foe[0] = t.track(husk(h, 14, 12));
+                        a.setTarget(foe[0]);
+                        phase[0] = 4;
+                        at[0] = now;
+                    }
+                    case 4 -> {
+                        t.assertTrue(runs == 2, "it ran for a storehouse it saw empty (" + (now - at[0]) + " ticks after its new fight began)");
+                        t.assertTrue(dry && a.getTarget() == z && toStand <= 32 && atHome && Quiver.count(a) < 48
+                                && d > com.factionclash.logic.combat.ArrowRules.RESUPPLY_CLEAR, "precondition broken" + why);
+                        if (now - at[0] >= 40 || d <= 5) {
+                            t.assertTrue(now - at[0] >= 10, "precondition: the husk was within 5 blocks of it after " + (now - at[0]) + " ticks");
+                            // nothing it can shoot at the husk: Strong Harming in the storehouse, and its backpack full but for
+                            // a stack of 20 Harming arrows, into which the stronger kind does not go
+                            FactionStorage.insert(level, b, tipped(Potions.STRONG_HARMING, 64));
+                            FactionStorage.insert(level, b, tipped(Potions.STRONG_HARMING, 36));
+                            a.inventory().clearContent();
+                            for (int i = 0; i < a.inventory().getContainerSize() - 1; i++) {
+                                a.inventory().setItem(i, new ItemStack(Items.STONE_BRICKS, 64));
+                            }
+                            a.inventory().setItem(a.inventory().getContainerSize() - 1, tipped(Potions.HARMING, 20));
+                            a.inventory().setChanged();
+                            guardSet(a, "arrowsSeen", 100);
+                            place(a, home);
+                            phase[0] = 5;
+                            at[0] = now;
+                        }
+                    }
+                    case 5 -> {
+                        if (runs == 2) {
+                            t.assertTrue(now - at[0] < 10, "it did not run for the 100 arrows it saw" + why);
+                            return;
+                        }
+                        t.assertTrue(runs == 3, "it ran " + (runs - 2) + " times for that husk, each run bringing back nothing it can shoot at it");
+                        if (resupplying(a)) {
+                            t.assertTrue(now - at[0] < 300, "its run took 300 ticks: " + a.status());
+                            return;
+                        }
+                        t.assertTrue(runs == 3, "it ran " + runs + " times, not 3");
+                        t.assertTrue(Quiver.count(a) == 20 && arrowsSeen(a) == 100 && dry && Logistics.storedArrows(level, b) == 100,
+                                "precondition: it should have taken none and still see 100" + why);
+                        phase[0] = 6;
+                        at[0] = now;
+                    }
+                    case 6 -> {
+                        t.assertTrue(runs == 3, "it ran again for that husk " + (now - at[0])
+                                + " ticks after a run that brought back nothing it can shoot at it");
+                        t.assertTrue(dry && a.getTarget() == z && toStand <= 32 && atHome && arrowsSeen(a) == 100 && Quiver.count(a) < 48
+                                && d > com.factionclash.logic.combat.ArrowRules.RESUPPLY_CLEAR, "precondition broken" + why);
+                        if (now - at[0] >= 40 || d <= 5) {
+                            t.assertTrue(now - at[0] >= 10, "precondition: the husk was within 5 blocks of it after " + (now - at[0]) + " ticks");
+                            t.succeed();
+                        }
+                    }
+                    default -> {
+                    }
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code anArcherDrawsItsSidearm} (arrows.md 3.3, 9.2, 9.3, task T7). An archer with a bow, no arrows and some cargo,
+     * and a swordsman at home with no sword (no AI: it waits for one). The storehouse holds an iron sword: at its first
+     * visit the archer takes none (that one is the swordsman's: none to spare). With a stone sword added, its next visit
+     * takes the stone one and leaves the iron one (the swordsman gets the best). Out of arrows and fighting a husk (no AI),
+     * it has the sword in hand within 20 ticks and the bow in its backpack (ticks of its job meanwhile leave them so), and
+     * its first blow is a sword's, not a fist's; once the husk is dead its bow is back in its hand. In a second fight it draws the sword again; given 16 arrows with
+     * the husk within its kite distance (6) it keeps the sword (30 ticks); with the husk moved 8 blocks off the bow comes
+     * back and it shoots (an arrow of its own, by UUID, into a wall behind the husk). At its next unload, with a second
+     * swordsman now waiting for a sword (so the storehouse could not spare one again), it keeps its one sidearm, the stone
+     * sword, and leaves its cargo and a wooden axe it carried in the storehouse.
+     */
+    @GameTest(template = "platform", timeoutTicks = 1200, batch = "arrows_sidearm")
+    public static void anArcherDrawsItsSidearm(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 16, 1200);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            FactionStorage.insert(level, b, new ItemStack(Items.IRON_SWORD));
+            backstop(h, 21, 12);
+            FactionNpc swordsman = t.npc(8, 18, NpcRole.SWORDSMAN);
+            swordsman.setNoAi(true); // it waits at home for a sword of its own
+            FactionNpc a = t.npc(12, 12, NpcRole.ARCHER);
+            a.equip(new ItemStack(Items.BOW));
+            com.factionclash.work.Crafting.addAll(a.inventory(), new ItemStack(Items.STONE_BRICKS, 20));
+            a.inventory().setChanged();
+            net.minecraft.world.phys.Vec3 spot = h.absoluteVec(new net.minecraft.world.phys.Vec3(9.5, 2, 12.5));
+            net.minecraft.world.phys.Vec3 away = h.absoluteVec(new net.minecraft.world.phys.Vec3(18.5, 2, 12.5));
+            Husk[] foe = {null};
+            int[] phase = {0};
+            int[] at = {0};
+            double[] fist = {0};
+            float[] hp = {0};
+            boolean[] stray = {false};
+            String[] last = {""};
+            java.util.Set<java.util.UUID> shots = new java.util.HashSet<>();
+            java.util.function.Predicate<ItemStack> sidearm = Quiver::isSidearm;
+            t.onEachTick(() -> {
+                int now = (int) h.getTick();
+                String st = guardState(a);
+                boolean backOnPatrol = st.equals("PATROL") && !last[0].equals("PATROL");
+                last[0] = st;
+                ItemStack hand = a.getMainHandItem();
+                switch (phase[0]) {
+                    case 0 -> {
+                        if (backOnPatrol && now > 2) {
+                            t.assertTrue(swordsman.getMainHandItem().isEmpty() && countIn(swordsman.inventory(), sidearm) == 0
+                                    && com.factionclash.campaign.RollCall.inHomeArea(t.data, SIDE, level, swordsman.blockPosition()),
+                                    "precondition: the swordsman holds " + swordsman.getMainHandItem() + " or is not at home");
+                            t.assertTrue(!Quiver.hasSidearm(a), "it took a sword the swordsman at home has none of: " + a.inventory());
+                            t.assertTrue(com.factionclash.work.GuardJob.sidearms(level, t.data, b).spare() == 0, "the storehouse counts "
+                                    + com.factionclash.work.GuardJob.sidearms(level, t.data, b) + " with the swordsman waiting for its sword");
+                            t.assertTrue(stored(level, b, x -> x.is(Items.IRON_SWORD)) == 1 && stored(level, b, x -> x.is(Items.STONE_BRICKS)) == 20,
+                                    "the storehouse lost its iron sword or did not get the cargo");
+                            FactionStorage.insert(level, b, new ItemStack(Items.STONE_SWORD));
+                            guardState(a, "STORAGE");
+                            last[0] = "STORAGE";
+                            phase[0] = 1;
+                        }
+                    }
+                    case 1 -> {
+                        if (backOnPatrol) {
+                            int arms = countIn(a.inventory(), sidearm);
+                            t.assertTrue(arms == 1 && countIn(a.inventory(), x -> x.is(Items.STONE_SWORD)) == 1,
+                                    "with one sword to spare it carries " + arms + " sidearms (stone " + countIn(a.inventory(), x -> x.is(Items.STONE_SWORD)) + ")");
+                            t.assertTrue(stored(level, b, x -> x.is(Items.IRON_SWORD)) == 1 && stored(level, b, x -> x.is(Items.STONE_SWORD)) == 0,
+                                    "it did not leave the iron sword for the swordsman");
+                            t.assertTrue(arrowsSeen(a) == 0, "precondition: it saw " + arrowsSeen(a) + " arrows in an empty storehouse");
+                            foe[0] = t.track(husk(h, 9, 12));
+                            fist[0] = a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+                            hp[0] = foe[0].getHealth();
+                            a.setTarget(foe[0]);
+                            phase[0] = 2;
+                            at[0] = now;
+                        }
+                    }
+                    case 2 -> {
+                        Husk z = foe[0];
+                        hold(z, spot, false);
+                        if (!stray[0] && hand.is(Items.STONE_SWORD)) {
+                            // ticks of its job in the fight (the work goal can run once more after a target is set): its
+                            // job must not put the bow back in its hand while it has nothing to shoot, neither in its
+                            // errands (a tick that stops there, its job waiting) nor in its run
+                            stray[0] = true;
+                            jobWait(a, 1);
+                            a.job().tick();
+                            t.assertTrue(a.getMainHandItem().is(Items.STONE_SWORD) && countIn(a.inventory(), x -> x.is(Items.BOW)) == 1,
+                                    "a waiting tick of its job in the fight put " + a.getMainHandItem() + " in its hand");
+                            a.job().tick();
+                            t.assertTrue(a.getMainHandItem().is(Items.STONE_SWORD) && countIn(a.inventory(), x -> x.is(Items.BOW)) == 1,
+                                    "a tick of its job in the fight put " + a.getMainHandItem() + " in its hand");
+                        }
+                        if (now - at[0] >= 20) {
+                            t.assertTrue(hand.is(Items.STONE_SWORD) && countIn(a.inventory(), x -> x.is(Items.BOW)) == 1,
+                                    "20 ticks into a fight with no arrows it holds " + hand + " (bow in its backpack: "
+                                            + countIn(a.inventory(), x -> x.is(Items.BOW)) + ")");
+                        }
+                        if (z.getHealth() < hp[0]) {
+                            float drop = hp[0] - z.getHealth();
+                            t.assertTrue(hand.is(Items.STONE_SWORD) && stray[0], "its first blow came with " + hand + " in hand");
+                            t.assertTrue(drop > fist[0] + 2.0, "its first blow took " + drop + " health, a fist's (" + fist[0] + "), not a sword's");
+                            z.kill();
+                            phase[0] = 3;
+                            at[0] = now;
+                        } else {
+                            t.assertTrue(now - at[0] < 300, "it landed no blow in 300 ticks, holding " + hand);
+                        }
+                    }
+                    case 3 -> {
+                        if (hand.getItem() instanceof net.minecraft.world.item.BowItem) {
+                            t.assertTrue(countIn(a.inventory(), x -> x.is(Items.STONE_SWORD)) == 1, "the sword is not back in its backpack");
+                            foe[0] = t.track(husk(h, 9, 12));
+                            a.setTarget(foe[0]);
+                            phase[0] = 4;
+                            at[0] = now;
+                        } else {
+                            t.assertTrue(now - at[0] < 5, "its fight over, it still holds " + hand);
+                        }
+                    }
+                    case 4 -> {
+                        Husk z = foe[0];
+                        hold(z, spot, true);
+                        if (hand.is(Items.STONE_SWORD) && a.distanceTo(z) <= 3) {
+                            GameTestBases.quiver(a, 16);
+                            phase[0] = 5;
+                            at[0] = now;
+                        } else {
+                            t.assertTrue(now - at[0] < 200, "in its second fight it holds " + hand + ", " + blocks(a.distanceTo(z)) + " blocks off");
+                        }
+                    }
+                    case 5 -> {
+                        Husk z = foe[0];
+                        hold(z, spot, true);
+                        t.assertTrue(a.distanceTo(z) <= 5.5 && Quiver.has(a, z), "precondition: the husk is " + blocks(a.distanceTo(z))
+                                + " blocks off, arrows " + Quiver.count(a));
+                        t.assertTrue(hand.is(Items.STONE_SWORD), "with an enemy " + blocks(a.distanceTo(z)) + " blocks off it put its sword away for "
+                                + hand);
+                        if (now - at[0] >= 30) {
+                            hold(z, away, true);
+                            shots.addAll(shotsOf(h, a).keySet());
+                            phase[0] = 6;
+                            at[0] = now;
+                        }
+                    }
+                    case 6 -> {
+                        Husk z = foe[0];
+                        hold(z, away, true);
+                        if (now - at[0] >= 5) {
+                            t.assertTrue(hand.getItem() instanceof net.minecraft.world.item.BowItem, "with arrows and the husk "
+                                    + blocks(a.distanceTo(z)) + " blocks off it still holds " + hand);
+                        }
+                        if (shotsOf(h, a).keySet().stream().anyMatch(u -> !shots.contains(u))) {
+                            z.kill();
+                            // a second swordsman waiting for a sword: were the archer to leave its sword at the unload, the
+                            // storehouse could not spare it again
+                            t.npc(10, 18, NpcRole.SWORDSMAN).setNoAi(true);
+                            com.factionclash.work.Crafting.addAll(a.inventory(), new ItemStack(Items.STONE_BRICKS, 20));
+                            com.factionclash.work.Crafting.addAll(a.inventory(), new ItemStack(Items.WOODEN_AXE));
+                            a.inventory().setChanged();
+                            guardState(a, "STORAGE");
+                            last[0] = "STORAGE";
+                            phase[0] = 7;
+                            at[0] = now;
+                        } else {
+                            t.assertTrue(now - at[0] < 200, "it did not shoot the husk 8 blocks off within 200 ticks, holding " + hand);
+                        }
+                    }
+                    case 7 -> {
+                        if (backOnPatrol) {
+                            t.assertTrue(countIn(a.inventory(), sidearm) == 1 && countIn(a.inventory(), x -> x.is(Items.STONE_SWORD)) == 1,
+                                    "after an unload it carries " + countIn(a.inventory(), sidearm) + " sidearms (stone sword "
+                                            + countIn(a.inventory(), x -> x.is(Items.STONE_SWORD)) + "), not its one stone sword");
+                            t.assertTrue(countIn(a.inventory(), x -> x.is(Items.STONE_BRICKS) || x.is(Items.WOODEN_AXE)) == 0
+                                    && stored(level, b, x -> x.is(Items.WOODEN_AXE)) == 1 && stored(level, b, x -> x.is(Items.STONE_BRICKS)) == 40,
+                                    "it did not leave its cargo and the wooden axe in the storehouse");
+                            t.assertTrue(stored(level, b, x -> x.is(Items.STONE_SWORD)) == 0 && stored(level, b, x -> x.is(Items.IRON_SWORD)) == 1,
+                                    "the storehouse's swords changed at its unload");
+                            t.assertTrue(hand.getItem() instanceof net.minecraft.world.item.BowItem, "it went to the storehouse holding " + hand);
+                            t.succeed();
+                        } else {
+                            t.assertTrue(now - at[0] < 400, "it did not unload within 400 ticks: " + a.status());
+                        }
+                    }
+                    default -> {
+                    }
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            t.cleanup();
+            throw e;
+        }
+    }
+
+    /**
+     * {@code aSpentRaiderLeavesTheRaid} (arrows.md 3.3, 9.2, task T7). Two archers drafted into a raid on a far base and
+     * marching, neither with an arrow (and each having seen the storehouse empty): one has no sidearm, the other a stone
+     * sword in its backpack. Each fights a husk (no AI): while they fight both stay in the party (40 ticks). Once the
+     * husks are dead the one with neither an arrow nor a sidearm leaves the raid at its job's next run and heads home,
+     * while the one with its sword marches on with the party (40 ticks more). Neither is wounded.
+     */
+    @GameTest(template = "platform", timeoutTicks = 400, batch = "arrows_spent")
+    public static void aSpentRaiderLeavesTheRaid(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        GameTestBases.Handle t = GameTestBases.register(h, SIDE, 4, 8, 400);
+        try {
+            BaseState b = t.base;
+            clearChests(level, b);
+            BaseState target = new BaseState();
+            target.faction = FactionType.STONEGUARD;
+            target.name = "Spent raider test target";
+            target.center = h.absolutePos(new BlockPos(12, 2, 400)); // far: they only set out
+            target.points.put(BaseState.HEART, target.center);
+            t.data.addBase(target);
+            t.onCleanup(() -> t.data.bases.remove(target.id));
+            FactionNpc spent = t.npc(8, 12, NpcRole.ARCHER), armed = t.npc(16, 12, NpcRole.ARCHER);
+            for (FactionNpc r : new FactionNpc[]{spent, armed}) {
+                r.equip(new ItemStack(Items.BOW));
+            }
+            com.factionclash.work.Crafting.addAll(armed.inventory(), new ItemStack(Items.STONE_SWORD));
+            armed.inventory().setChanged();
+            FactionState f = HeroRaidGameTests.raid(t, target, spent, armed);
+            for (FactionNpc r : new FactionNpc[]{spent, armed}) {
+                guardState(r, "RAID_TRAVEL");
+                guardSet(r, "arrowsSeen", 0);
+            }
+            net.minecraft.world.phys.Vec3 p1 = h.absoluteVec(new net.minecraft.world.phys.Vec3(6.5, 2, 12.5));
+            net.minecraft.world.phys.Vec3 p2 = h.absoluteVec(new net.minecraft.world.phys.Vec3(18.5, 2, 12.5));
+            Husk z1 = t.track(husk(h, 6, 12)), z2 = t.track(husk(h, 18, 12));
+            spent.setTarget(z1);
+            armed.setTarget(z2);
+            int[] phase = {0};
+            int[] at = {0};
+            t.onEachTick(() -> {
+                int now = (int) h.getTick();
+                t.assertTrue(spent.getHealth() > spent.getMaxHealth() * 0.35F && armed.getHealth() > armed.getMaxHealth() * 0.35F,
+                        "precondition: a raider is wounded");
+                t.assertTrue(!Quiver.has(spent, null) && !Quiver.has(armed, null) && !Quiver.hasSidearm(spent) && Quiver.hasSidearm(armed),
+                        "precondition: an arrow appeared, or the sidearms changed");
+                switch (phase[0]) {
+                    case 0 -> {
+                        if (z1.isAlive()) {
+                            hold(z1, p1, true);
+                        }
+                        if (z2.isAlive()) {
+                            hold(z2, p2, true);
+                        }
+                        t.assertTrue(f.raiders.contains(spent.getUUID()) && f.raiders.contains(armed.getUUID()),
+                                "a raider left the party in the middle of its fight");
+                        t.assertTrue(spent.getTarget() == z1 && armed.getTarget() == z2, "precondition: a raider lost its target");
+                        if (now >= 40) {
+                            z1.kill();
+                            z2.kill();
+                            phase[0] = 1;
+                            at[0] = now;
+                        }
+                    }
+                    case 1 -> {
+                        if (!f.raiders.contains(spent.getUUID())) {
+                            t.assertTrue(guardState(spent).equals("RAID_RETURN"), "the spent raider left the party but is " + guardState(spent));
+                            t.assertTrue(f.raiders.contains(armed.getUUID()), "the raider with a sword left the party too");
+                            phase[0] = 2;
+                            at[0] = now;
+                        } else {
+                            t.assertTrue(now - at[0] < 100, "the spent raider is still in the party 100 ticks after its fight: "
+                                    + guardState(spent) + ", " + spent.status());
+                        }
+                    }
+                    case 2 -> {
+                        t.assertTrue(f.raiders.contains(armed.getUUID()) && !guardState(armed).equals("RAID_RETURN"),
+                                "the raider with a sword left the raid: " + guardState(armed) + ", " + armed.status());
+                        if (now - at[0] >= 40) {
+                            t.assertTrue(guardState(armed).equals("RAID_TRAVEL"), "the raider with a sword is " + guardState(armed));
                             t.succeed();
                         }
                     }

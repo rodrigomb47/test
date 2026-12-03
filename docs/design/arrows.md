@@ -2,8 +2,8 @@
 
 Design of 2026-11-25. Status: **designed, critiqued and answered by the owner (section 10); T1, the pure rules, T2,
 the starting stock and the base's arrows, T3, carry and restock, T4, consumption (each shot uses its arrow up), and
-T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, built 2026-12-03 (section 11.1); T7-T13 not
-built.**
+T5, pickup by touch, built 2026-12-02, and T6, the sweep after a fight, and T7, out of arrows, built 2026-12-03
+(section 11.1); T8-T13 not built.**
 
 The owner's request (2026-11-25, verbatim): "archers should consume arrows normally, starting faction bases start with a
 large amount of arrows in their storage".
@@ -599,6 +599,9 @@ another player's. No rule here is for NPCs only or players only.
 | `ArrowRules.RESTOCK_AT` | 16 | constant | under a third of a quiver: fetch more now, not at the next visit (only if the storehouse had arrows when last seen) |
 | `ArrowRules.RESUPPLY_RANGE` | 32 blocks | constant | a mid-fight run to the storehouse only when it is close |
 | `ArrowRules.RESUPPLY_CLEAR` | 4 blocks | constant | no run while an enemy is this close |
+| `ResupplyGoal.MAX_TICKS` | 600 | constant | added in T7: a run that has not reached the stand by then is given up (32 blocks take well under 200 ticks) |
+| `ResupplyGoal.RETRY_TICKS` | 200 | constant | added in T7: after a run it gave up, or one that found no way to the stand, no other run for this long |
+| `ResupplyGoal.SPEED`, `REACH` | 1.25, 2.0 blocks | constant | added in T7: the `WithdrawGoal`'s pace, and the job's storehouse reach |
 | `ArrowRules.SWEEP_RADIUS` | 12 blocks | constant | where most misses land around a fighter at range 16 |
 | `ArrowRules.SWEEP_TICKS` | 600 | constant | a sweep is short; arrows despawn 1200 ticks after landing |
 | `ArrowRules.SWEEP_WINDOW` | 1200 | constant | after the last shot or blow; vanilla's arrow lifetime in the ground |
@@ -747,7 +750,7 @@ Existing GameTests that change (section 1's list):
 | reserve ignored | `aRaiderTakesAFullQuiverButLeavesTheReserve` |
 | starter grant skipped for old saves, or its overflow dropped | `aStartingBaseHasItsArrows` |
 | `FcAmmo` dropped at load, or added twice on a double load | `anOldSavesArrowMovesToTheBackpack` |
-| the sidearm swap left to the job (paused in the fight) | `anArcherDrawsItsSidearm` |
+| the sidearm swap left to the job (paused in the fight) | `anArcherDrawsItsSidearm` (as built in T7, at the bow's return: the job still runs one tick as a fight begins, which draws the sword) |
 | the sweep ignores its 1200-tick window | `soldiersSweepTheirArrowsAfterAFight` |
 | the sweep fetches arrows it cannot see | `soldiersSweepTheirArrowsAfterAFight` |
 | the sweep ignores enemies in sight | `ArrowRulesTest.sweepSafe`, and since T6 `soldiersSweepTheirArrowsAfterAFight` |
@@ -1157,6 +1160,86 @@ truth):
   give-up timers, and a reload. The live check (T13) counts what NPCs pick up (`arrowStats`).
 - No config key (no toml change), and no access transformer or reflection outside the tests, so no dedicated-server
   check was needed beyond T5's (the touch, which reads `inGround` through T5's access transformer).
+
+**T7 (2026-12-03): out of arrows.** An archer or crossbowman out of arrows runs for the storehouse when it is near,
+otherwise fights with a sidearm, and a raider with neither goes home. Built as 3.3 says, with these details and
+differences (the code is the truth):
+
+- The run: `combat/ResupplyGoal`, priority 2 (the `WithdrawGoal`'s), flags MOVE and LOOK, so it takes over from the
+  fight goals at 3. It asks `GuardJob.wantsResupply`, which reads a new pure rule, `ArrowRules.resupplyRun(canShoot,
+  carried, target, toStand, atHome, lastSeen, nearestEnemy)` (unit test `aRunToTheStorehouseMidFight`). It walks at
+  the withdrawal's pace (1.25) to within 2.0 blocks of the stand, takes its quiver there (`resupplyAtStand`: the home
+  quiver, or while drafted the raid quiver above the reserve, as `RAID_STOCK` does) and a sidearm if it has none, and
+  goes back to its target. A hero with a bound kit arrow never runs (`keepsQuiver`).
+- Difference: a run also needs fewer arrows carried than its quiver. With a full quiver of arrows it may not shoot at
+  this target (only Healing, or Harming at a husk) the top-up, which counts every kind toward the quiver, takes
+  nothing, so the run would be for nothing.
+- Addition: a run that brought back nothing it would shoot at its target (the storehouse empty, or holding only
+  arrows that would help this target) is not made again for that target (`dryAt`). An empty storehouse also sets the
+  stock seen to 0, as 3.3 says, but a storehouse holding only Harming arrows keeps its stock seen above 0 when the
+  target is a husk, and the archer ran to it again and again (found by the test).
+- Addition: the run counts as engaging its target (`Pursuit.engagedAt`), so the stale-target check (200 ticks with no
+  blow) does not drop the target on the way. A run that has not reached the stand in 600 ticks, or whose path fails,
+  is not tried again for 200 ticks (section 7, PROPOSED).
+- The enemy within 4: any `FactionNpc.isEnemy` entity (a monster, another faction's NPC, an enemy player), seen or
+  not: one round a corner still cuts it down as it turns its back.
+- Spare sidearms: `GuardJob.sidearms(level, data, base)` (public, for T9's blacksmith order). Difference: counted per
+  kind, and against every role whose tool is that kind, not swords and axes together against swordsmen and axe
+  fighters: the swords stored beyond one for each member at home (the roll call's, `FactionDirector.seenAtHome`,
+  alive and loaded) whose role tool is a sword (swordsman, scout, butcher, cave explorer) and that has none in hand or
+  backpack, and the same for axes (woodcutter, axe fighter). Otherwise a spare sword would let an archer take the only
+  axe a woodcutter is waiting for. Each kind goes through `ArrowRules.spareSidearms`. Those members keep the best ones:
+  the archer skips as many of the best (by `Job.gearScore`: tier, enchantments, wear) as are needed and takes the next,
+  the better of the two kinds.
+- When it takes one: only with none of its own, after the top-up at a `STORAGE` visit, at the `RAID_STOCK` stop, at the
+  `RAID_RETURN` stop and on a mid-fight run.
+- The keep: `GuardJob.keep` keeps its best sidearm when none is in its hand (a second one goes to the storehouse), and,
+  while a sidearm is in its hand, its bow in the backpack (a safeguard: the bow is back in its hand before its job
+  runs again).
+- The swap: `Quiver.armForFight`, from `FactionNpc.tick` every tick, and (addition) at the top of `GuardJob.run`: the
+  work goal, which updates every tick, runs the job once more after a target is set (the goal selector checks
+  `canContinueToUse` every other tick), and that tick must not run with the bow put away. It draws when it has a live
+  target, no arrow it would shoot at it, and its hand empty or holding its bow or crossbow (addition: an empty hand
+  draws too). The sidearm and the bow change places (the bow goes into the sidearm's backpack slot); a draw under way
+  is let go. It takes the bow back when the fight is over, or when it has an arrow it would shoot at its target and no
+  enemy within its kite distance (6). `GuardJob.usesOtherTool` as 3.3. `Quiver.freePlain` (Infinity) reads the bow in
+  the backpack while the sidearm is in hand, so its keep does not change mid-fight.
+- The blacksmith (addition): an archer counts as bowless only with no bow in hand or backpack, so one fighting with its
+  sidearm does not get a bow made for it.
+- A spent raider: in `raidTravel`, beside the wounded check, with `ArrowRules.spent(ranged, raiding, hasArrow,
+  hasSidearm)` (any arrow it would shoot, and a sidearm in hand or backpack): `f.leaveRaid`, `RAID_RETURN`, "Out of
+  arrows - leaving the raid". The assault at the heart needs no arrows; a raider pulled away from the heart by a fight
+  goes back to `RAID_TRAVEL`, where the check runs. A drafted archer that the reserve left with no arrow and no
+  sidearm leaves before it marches.
+- Changed test: in `aRaiderTakesAFullQuiverButLeavesTheReserve` each raider carries a stone sword, since a raider the
+  reserve leaves without arrows would otherwise go home.
+- Tests (in `ArrowGameTests`): `anArcherOutOfArrowsRunsToTheStorehouse` (batch `arrows_resupply`): an archer with no
+  arrows fights a husk (no AI) with 100 arrows stored. It does not run with the husk 1 block off, nor with its
+  storehouse stand moved 58 blocks off; at home with the stand back it runs at once, takes 48 (the store at 52, the
+  stock seen 52) and shoots the husk again (a new arrow of its own, by UUID). With the store and its backpack emptied
+  its next run finds none and sets the stock seen to 0, and it does not run again for a new husk. With 100 Strong
+  Harming arrows stored (and Harming in its backpack) it runs once for the husk, brings back none it would shoot, and
+  runs no more. `anArcherDrawsItsSidearm` (batch `arrows_sidearm`): a swordsman with no sword waits at home (no AI)
+  and the storehouse holds an iron sword: the archer takes none; with a stone sword added it takes that one and leaves
+  the iron. Out of arrows against a husk it holds the sword within 20 ticks with the bow in its backpack, a waiting
+  tick and a full tick of its job leave them so, and its first blow is a sword's; the husk dead, the bow is back. In a
+  second fight, given 16 arrows with the husk within 3 blocks, it keeps the sword (30 ticks); with the husk 8 blocks off
+  the bow comes back and it shoots. At its next unload, a second sword-less swordsman now at home, it keeps the stone
+  sword and leaves its cargo and a wooden axe. `aSpentRaiderLeavesTheRaid` (batch `arrows_spent`): two drafted archers
+  on the march with no arrows, one with a stone sword in its backpack, each fight a husk; the husks dead, the one with
+  no sidearm leaves the raid and walks home within 100 ticks, the other marches on.
+- Sabotaged, each failing its test: the swap left to the job (caught at the bow's return, 9.3); the stock seen ignored
+  (it ran to a storehouse it saw empty); the 4-block clearance ignored; the 32 blocks ignored (it ran 58.5 blocks); the
+  `dryAt` memory dropped (it ran twice for the husk); the sidearm not kept (after an unload it carried the wooden axe,
+  not its stone sword); the need of the members at home ignored (it took the sword the swordsman was waiting for); the
+  spent check removed (the spent raider stayed in the party); a sidearm ignored by the spent check (the armed raider
+  left); the bow never taken back; the kite-distance check dropped (it put its sword away with the husk 0.5 blocks
+  off); `usesOtherTool` false (a waiting tick of its job put the bow in its hand).
+- Not covered by a GameTest: a crossbowman (the same code paths), a run while drafted (the raid quiver and reserve at
+  the stand), the 600-tick give-up and the 200-tick retry, an axe as a sidearm in a fight, and a reload mid-run (the
+  run is not saved; the sidearm and the bow are items in its hand and backpack, which are). The live check (T13)
+  watches the runs and the sidearms in a campaign.
+- No config key (no toml change), and no reflection outside the tests.
 
 ## 12. Critique (2026-11-25)
 
