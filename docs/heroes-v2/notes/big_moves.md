@@ -15,12 +15,14 @@
   base; out on the road through an open gate it covers less the farther it stands (97% from 8 blocks out, 82% from 16,
   66% from 24). From outside a shut wall it sees nothing of the yard, so it can only aim at the foot of the wall, and
   the circle then covers about two thirds of the base (question 7 in section 14).
-- **The warning is a magic circle and a rising sound, never text.** When the hero starts, a large magic circle of rings,
-  stars and glyphs appears over the area. One ring of glyphs lights each second; the circle turns faster and glows
-  brighter; the last second flares; then the strike lands. Each second a pulse sounds, louder, higher and fuller than
-  the one before, over a rising drone. A small circle under the caster's feet and a thread of light to the big circle
-  show everyone who is casting; the hero itself says nothing until the strike lands. If the hero is stopped, the
-  circle shatters with a falling note. Sketches, a short video and the sound: section 7.
+- **The warning is a magic circle and a gathering sound, never text.** When the hero starts, a large magic circle of
+  rings, stars and glyphs appears over the area. One ring of glyphs lights each second; the circle turns faster and
+  glows brighter; the last second flares; then the strike lands. Under it runs one continuous sound of magic being
+  drawn in, with no beat: it swells, brightens and thickens from the cast to the strike and surges into the hit. Each
+  hero has a sound of its own, built from its element and numbers drawn from its id. A small circle under the
+  caster's feet and a thread of light to the big circle show everyone who is casting; the hero itself says nothing
+  until the strike lands. If the hero is stopped, the circle shatters and the sound collapses. Sketches, a short video
+  and four example sounds: section 7 (what changed after your note on the sound: 15.4).
 - **From the sky or from the ground.** A strike from the sky falls from a circle hanging over the area: anyone under a
   roof takes nothing. A strike from the ground rises from a circle on the ground: a roof does not help, but anyone
   standing higher than the spell level, shown by a fainter ring floating 2-4 blocks over the circle (3 in E6), takes
@@ -98,9 +100,9 @@ words, not the owner's):
 
 - The permission sits next to item 21's (weapons, skins and animations) and covers heroes designed from now on.
 - The standing rules hold at every size: equal treatment, the own-side check, the hero physically present, a readable
-  warning, terrain only through `docs/design/breaching.md`, and the hard defence as the owner left it (item 14: "as more
-  tools and hero presence are introduced things will change"), so a hero this strong is priced by the war council, not
-  capped back down.
+  warning, terrain only through `docs/design/breaching.md`, and no mercy (item 24, whose last bullet also ends item
+  14's hard defence: defenders build their defences and traps at once with what they have, attackers may use any tool
+  to invade), so a hero this strong is priced by the war council, not capped back down.
 - Bigger costs go through the 1/16/64 render measurement and the scaling leg (HANDOFF section 6).
 - "Kits" means bolder moves within the hero format (more or bigger moves, phases, summons), not a new kit system.
 - The made heroes keep their kits, as they keep their art and weapons.
@@ -161,7 +163,7 @@ made hero's file, and every rule here is opt-in through the new `tier` key (2.1)
 | No limit on how many heroes press one target | H2 6.14 rule 4 (:1334) | B8 |
 | A faction knows only what its people saw; a hero aims at what it sees | `knowledge.md` (:8-19); `recon.md` | B9 |
 | The kill feed shows hero deaths only | HANDOFF item 13 | B11 |
-| The hard defence stays; heroes are priced, not capped | HANDOFF items 14 and 22 | B12, 10 |
+| Item 14's hard defence has ended; heroes are priced, not capped | HANDOFF items 14, 22 and 24 | B12, 10 |
 | No mercy: nothing held back for the targets' state | HANDOFF item 24 | 0.1, 15.3 |
 
 Fire and blocks are settled and not asked again: a big move breaks no block and starts no fire unless it is an explosive
@@ -250,8 +252,10 @@ lead (0.1, 10.2, 14).
 ## 1. Today's limits
 
 Every limit on a move's size, count, effects and kit, what it is for, and what this design does with it. **For**:
-P performance, F fairness, R readability, D the hard defence, T terrain. **Here**: "kept" (for today's tiers and the
-made heroes), "tier" (a yard or base move has its own value, section 2), or a section. Paths are under S, shortened:
+P performance, F fairness, R readability, D the hard defence (HANDOFF item 14, which item 24's last bullet ended on
+2026-12-10, so a D limit now stands on its other reasons or goes with the build order of B13), T terrain. **Here**:
+"kept" (for today's tiers and the made heroes), "tier" (a yard or base move has its own value, section 2), or a
+section. Paths are under S, shortened:
 `Catalogue` is `logic/hero/HeroCatalogue.java`, `Balance` `logic/hero/HeroBalance.java`, `Combat`
 `hero/HeroCombat.java`.
 
@@ -298,7 +302,7 @@ made heroes), "tier" (a yard or base move has its own value, section 2), or a se
 | "48 decals a level" | prose only; its test name does not exist either | H2:1955 | - | doc fix |
 | Decal height | one per shape, from its centre | Telegraphs:181-200 | - | tier per piece |
 | Boss bars | 3, within 32 of the hero | `BossRules.java:967-969` | R | kept |
-| Warning cues | area 24 blocks, ultimate 48 | `hero_sfx.json`:1834-1906 | R | tier pulses 96 (7.4) |
+| Warning cues | area 24 blocks, ultimate 48 | `hero_sfx.json`:1834-1906 | R | tier gathering sound, 96 (7.4) |
 | Particles | unforced, seen within 32 | MC `ServerLevel.java:1277-1289` | P | tier payload (7.1) |
 | `look.lightning` | ultimates; one vanilla bolt at the target | Combat:1779-1787 | - | kept (4.6) |
 | Knockback | away from the hero | `HeroEffects.java:401-422` | - | tier origin (8.6) |
@@ -470,7 +474,7 @@ L2):
   authored `frames` are a floor that `herogen` builds the clip to, the one exception to H2 12.7's rule that `frames` are
   authored only with `animations.source: manual` (H2:2074; a change for the lead, 15.2).
 - **Why 8 seconds.** 8.0 s is the tier's fixed least time from the circle's first light to the first damage: eight rings
-  of the circle and eight pulses of the rising sound (7.3, 7.4). It is the same whatever the targets do: no rule raises
+  of the circle and 8 s of the gathering sound (7.3, 7.4). It is the same whatever the targets do: no rule raises
   it because a body is far from cover, a disc is wide or a ground strike has no reachable height (L7). The base
   wind-up's 6.0 s leaves a storm its mark delay and an expanse its final tell inside those 8 s. The number came from the
   first draft's shelter walk, kept here as what 8 s lets a body do, not as a rule: a starting settlement's worst open
@@ -495,16 +499,16 @@ L2):
 
 Who is warned, by tier (the channels are in B4):
 
-| Tier | The circle, the caster's mark and the marks | The pulses and the drone | NPCs that perceive it |
+| Tier | The circle, the caster's mark and the marks | The gathering sound | NPCs that perceive it |
 |---|---|---|---|
 | yard | players in the area + 64 | to the payload's edge (the area + 64) | in it, or within 64 seeing the circle |
 | base | players in the area + 64 | the same | the same; and the alarm of a base it covers |
 
 Perception is continuous through the wind-up and the active part: a player or NPC that comes within reach later gets the
 circle's current state and perceives the strike on entry (B1, 7.1). The sound's range is 96 for both tiers, with
-vanilla's linear falloff from the circle's nearest point to the listener (7.4): a sky circle's pulses are still -10.6 dB
-at the payload's edge, where at 64 they would fall silent about 5 blocks before it (`tools/bigmoves/falloff.py`).
-Nobody past the payload's edge hears them, since each client plays them from the payload. Any base whose walls box the
+vanilla's linear falloff from the circle's nearest point to the listener (7.4): a sky circle's sound is still -10.6 dB
+at the payload's edge, where at 64 it would fall silent about 5 blocks before it (`tools/bigmoves/falloff.py`).
+Nobody past the payload's edge hears it, since each client plays it from the payload. Any base whose walls box the
 disc covers in part rings its alarm for its own people (B4).
 
 ### 2.5 Cost and damage shape
@@ -580,7 +584,7 @@ scripts are `tools/bigmoves/` (15.2).
 | Sound range | 96 for both tiers, from the circle's nearest point | `falloff.py`; the owner's play session |
 | Sky circle height | plane + 24 | `visibility.py`; seen inside and outside, day and night (BM5) |
 | Circle contrast | 3:1 or better on snow, sand and day sky | `magic_circle.py` readability; BM5 screenshots |
-| Pulses | one a second, +1.5 dB and a whole tone each | `warning_sound.py`; the owner's listening |
+| Gathering sound | no 1 s beat; rises 10-14 dB; heroes 1.5 dB apart (7.4) | `gather_sound.py`; the owner's listening |
 | Thunder cracks a volley | 6 | the cue scheduler's unit test; F3's sound count (9.2); the owner's listening |
 | Gate-post share (a model) | each guard at a given gate's post with odds 1/5 | `numbers.py` F; GameTest 5 on posts |
 | Late arrival of the payload | within 2 s | GameTest 12 |
@@ -703,7 +707,7 @@ saved today, so a strike cut by a save and reload is lost; its day cooldown stay
 | The hero's body, cast pose and the caster's mark | as far as the client draws them | nothing |
 | The wind-up's length | everyone | nothing |
 | The magic circle over or on the area | players the area payload reaches (the area + 64) | nothing |
-| Pulses, drone and swell, captioned | to the payload's edge (2.4) | `heroes.soundVolume` 0; Hostile slider |
+| The gathering and its collapse, captioned | to the payload's edge (2.4) | `heroes.soundVolume` 0; Hostile slider |
 | The marks of a storm's bolts | players within the area + 32 | `boss.telegraphDecals` |
 | The alarm of a base the disc covers (its NPCs take cover) | the base's own people (B1) | nothing |
 | Boss bar and darkening | within 32 of the hero, 3 bars | `boss.bossBars` |
@@ -732,14 +736,15 @@ saved today, so a strike cut by a save and reload is lost; its day cooldown stay
 - **With everything off.** With every server option off (S/config/FCConfig.java:305-312, :340-345) and every client
   slider down, three channels remain: the hero's body and mark, the wind-up's length and the magic circle. With all
   sound off, the circle alone still counts every second down (7.3).
-- **The subtitle.** The pulses and the drone carry one caption ("Spell circle charges"), the break another ("Spell
-  circle breaks"): vanilla's subtitles, an accessibility setting the player turns on, not warning text. The drone, every
-  pulse and the swell set `canStartSilent` (7.4), so each starts even at volume 0 and refreshes the caption, which
-  vanilla keeps for 3 s after its last refresh (MC `client/gui/components/SubtitleOverlay.java:66`); the subtitle
-  listeners are told before the master volume is checked, so the caption stays through the countdown with the Hostile
-  or Master slider, or `heroes.soundVolume`, at 0 (MC `client/sounds/SoundEngine.java:355-367`). Without that on the
-  pulses, a Hostile slider at 0 would skip them before the listeners hear of them, and the caption would go 3 s after
-  the drone started.
+- **The subtitle.** The gathering carries one caption ("Spell circle gathers"), its collapse another ("Spell circle
+  breaks"): vanilla's subtitles, an accessibility setting the player turns on, not warning text. Vanilla tells the
+  subtitle listeners once, when a sound starts, before the master volume is checked (MC
+  `client/sounds/SoundEngine.java:355-365`), and drops a caption 3 s times the notification display time (0.5-10, MC
+  `client/Options.java:353-362`) after its last refresh (`client/gui/components/SubtitleOverlay.java:61-66`). One long
+  stream would lose its caption after 1.5-3 s, so the client refreshes it at the start and with each ring, once a
+  second: a silent captioned sound that sets `canStartSilent` (7.4), merged into the same caption
+  (SubtitleOverlay.java:120-133). So the caption stays through the countdown with the Hostile or Master slider or
+  `heroes.soundVolume` at 0, and when no streaming channel is free.
 - **At night.** The circle is drawn full-bright and additive over a dark underlay, so it reads on a night sky and on
   bright snow by day (7.3: contrast 3.6-12.7 in the sketch); the marks are full-bright, as today's decals are (H2:1018;
   `HeroDecalRenderer`).
@@ -943,8 +948,10 @@ an enemy yard, and GameTests 3 and 20 measure them.
 
 ### B12. Priced, not capped
 
-- The hard defence stays as the owner left it. A hero with a base move is priced by the war council and recon (section
-  10), never by lowering its numbers once it exists.
+- Item 14's hard defence has ended: the owner's answer 1 of 2026-12-10, "1 they can still build the defenses  and
+  traps with what they have, and the attackers may use any tool to invade the base" (HANDOFF item 24, last bullet).
+  A hero with a base move is still priced by the war council and recon (section 10), never by lowering its numbers
+  once it exists.
 
 ### B13. The operator command first
 
@@ -958,8 +965,9 @@ an enemy yard, and GameTests 3 and 20 measure them.
 - **Batch smokes.** H2 14.4 gate 5 wants every move cast at least once in a batch's 3-day smoke (H2:2961-2962); until
   BM12 a tier move counts when the command fires it in the smoke, by its `[BigMove]` line (a change for the lead, 15.2).
 - **Then both sides at once.** BM12 lifts the gate for heroes at home and heroes on raids in the same step, with the
-  leaders' raids (L4 of HANDOFF's plan), so the hard defence and the attack change together (10.2). That is a choice of
-  build order, not a rule a strike checks.
+  leaders' raids (L4 of HANDOFF's plan), so defending and raiding heroes get the move together (10.2). That is a
+  choice of build order, not a rule a strike checks. It was made while item 14's hard defence stood; with that defence
+  ended (B12), whether the pairing still earns its wait is for the lead (15.2).
 
 ### B14. Loaded ground only
 
@@ -1103,13 +1111,13 @@ of the aim (B3), inside the disc or outside it. A base move is one of three form
 ### 5.2 A strike from start to end (E1, aimed at a settlement's centre)
 
 - **0.0 s.** The wind-up starts. At once: the magic circle appears 24 over the plane with its first ring lit, the
-  caster's small circle and thread, the first pulse and the drone (96 blocks), and the alarm of the base under the disc.
+  caster's small circle and thread, the gathering sound (96 blocks), and the alarm of the base under the disc.
   The channel starts counting, and every guard that perceives the circle, and so sees the thread, is sent at the caster
   (B6).
 - **1.0 s.** Every other NPC of the base that perceived it starts for cover at a sprint (B1, 8.9); most are under a roof
-  by about 3 s, the farthest by 5.3 s (5.4). A second ring lights with the second pulse, and one more each second.
-- **7.0 s.** The wind-up ends; the last second flares. Volley 1 is called: 32 marks appear, the aimed ones under exposed
-  enemies. From here a stop saves only what is not called yet.
+  by about 3 s, the farthest by 5.3 s (5.4). A second ring lights, and one more each second, as the sound swells.
+- **7.0 s.** The wind-up ends; the last second flares and the sound surges. Volley 1 is called: 32 marks appear, the
+  aimed ones under exposed enemies. From here a stop saves only what is not called yet.
 - **8.0 s.** Volley 1 lands: the time to first damage. The hero's day cooldown is spent and it speaks its line, the
   first text of the strike (B4). Volley 2 is called.
 - **9.0 and 10.0 s.** Volleys 2 and 3 land; volleys 3 and 4 are called.
@@ -1327,7 +1335,10 @@ moves, phases and summons, not a new kit system.
 - **The payload.** A new `BigMovePayload` carries a tier move to the clients:
   - at the wind-up's start: the area (its centre, radius, plane, height band, origin and rise), the caster's entity id
     (for its mark), the circle's look (the element's colours, the star, the seal and a glyph seed) and the timings (the
-    time to first damage and the call ticks); under 24 bytes more than the draft's payload;
+    time to first damage and the call ticks); under 24 bytes more than the draft's payload; and the gathering's
+    inputs (7.4): the hero's id, its family, its salt and any `gather` override, at most 96 bytes (PROPOSED), since a
+    hero file lives on the server only (`config/factionclash/heroes`, HERO_FORMAT.md:43-44) and no client asset can
+    hold its sound;
   - for each volley or pulse: its marks (each an offset from the centre in quarter blocks, a height, aimed or pattern,
     and for an aimed mark the receiver's entity id so the ring follows it);
   - at a stop or the end: which marks still land and what clears, and whether the circle shatters at once or after the
@@ -1369,8 +1380,9 @@ concentric rings, star polygons and glyphs made by a seeded generator, never a c
 anime, game or manga. Sketches (`tools/bigmoves/magic_circle.py`, rerun 2026-12-10; each image says "sketch, not the
 in-game effect"): `docs/heroes-v2/previews/big_moves/circle_strip.png` (the countdown, sky and ground, second by
 second), `circle_shatter.png` (an interrupt), `circle_world.png` (both origins in the world at 6.5 s), `circle_sky.gif`
-(10 s, looping), `circle_preview.mp4` (the full countdown, then an interrupted one, with the sound) and
-`circle_readability.png`. In every sketch the caster stands in the south yard, 20 blocks from the aim at the centre.
+(10 s, looping), `circle_preview.mp4` (the sky countdown of four example heroes, each with its own gathering sound,
+then one interrupted; made by `gather_sound.py`, 7.4) and `circle_readability.png`. In every sketch the caster stands
+in the south yard, 20 blocks from the aim at the centre.
 
 - **Layout** (units are fractions of the radius R): a double rim line with 144 tick marks; four outer glyph rings at
   0.93, 0.865, 0.80 and 0.735 R, each 0.05 R wide; a star polygon inscribed at 0.69 R with its inner polygon, a small
@@ -1393,7 +1405,8 @@ second), `circle_shatter.png` (an interrupt), `circle_world.png` (both origins i
   ring always lights exactly 1 s before the hit, and a wind-up that is not whole seconds lights its first rings together
   at the start. A ring "writes on" round the circle in 0.45 s from the caster's side, overshoots to 1.7 brightness and
   settles at 1.0; unlit rings sit at 0.07. The rim turns at 1.2 blocks a second, rising to 7.2 at the hit; the glow
-  breathes with each pulse (7.4); the star lights once the first group of rings is done. **The last second flares**: the
+  breathes as each ring lights, while the sound swells with no beat (7.4); the star lights once the first group of
+  rings is done. **The last second flares**: the
   glow rises to 2.8 times, the colour moves halfway to white, the seal blazes. **At the hit** a white flash and a column
   of light between the circle and the ground (sky) or up to the spell level (ground), then the circle fades over 1.2 s.
   The move's own hit look (bolts, a downburst) replaces the sketch's column.
@@ -1444,54 +1457,155 @@ second), `circle_shatter.png` (an interrupt), `circle_world.png` (both origins i
 - **The world's weather does not change**: no rain or thunder starts, the sky light is untouched. The draft's fog tint
   (`bigMoveTint`) is dropped: the circle's dark disc does its work.
 
-### 7.4 Sound
+### 7.4 Sound: one gathering, its own for each hero
 
-The second half of the warning (the owner's answer 4): one pulse a second through the countdown, each louder, higher and
-with one more layer, over a rising drone, ending in a swell; built from per-second pulses so a wind-up of any length and
-an interrupt work (L5). Sketch and pieces (`tools/bigmoves/warning_sound.py`, rerun 2026-12-10):
-`docs/heroes-v2/previews/big_moves/warning_full.wav` (9 s), `warning_interrupted.wav` (interrupted at 5 s) and
-`warning_spectrogram.png`.
+The second half of the warning. The owner asked for a sound "that gete intenser by the second" (answer 4) and, after
+hearing the first sketch's pulses, for "a constsnt  magic gathering sound" instead of "a music note playing each
+second", with "their own unique sound" for each hero (15.4). So the warning sound is one continuous sound of energy
+being drawn in, from the cast to the first hit, with no beat; each hero's is built from its element's family and
+numbers drawn from its id; an interrupt makes it collapse. The circle still lights one ring a second (7.3); the sound
+swells with the gathering, not with the rings, and never ticks. Sketch: `tools/bigmoves/gather_sound.py` (numpy only,
+deterministic, run 2026-12-10): `docs/heroes-v2/previews/big_moves/gather_a.wav` to `gather_d.wav` (example A shock,
+B fire, C frost, D venom: an 8 s countdown, then a placeholder hit), `gather_a_interrupted.wav` (A stopped at 5 s),
+`gather_spectrogram.png` (the four side by side, log frequency, with their loudness), `circle_preview.mp4` (7.3) and
+the measures, `gather_measure.txt`. Each is a "sketch, not the in-game sound". The pulse sketch (`warning_sound.py` and
+its four files) is removed; git history keeps it (commit 85971cf).
 
-- **Pulses** (PROPOSED, `sound_measure.txt`): pulse 1 to pulse 8 rise from -27.0 to -16.5 dBFS over their first 0.4 s
-  (+1.5 dB a pulse) and step up a whole tone each (330, 370, 416, 467, 524, 588, 660, 741 Hz), each with one more layer
-  (a bell, a fifth, a falling thump, an octave shimmer, a noise tick, a low pluck, a metallic ring, a gong partial). The
-  full sequence rises every second: -24.9, -23.3, -21.9, -20.9, -19.4, -17.9, -17.3 and -13.7 dBFS. A build sets the
-  last pulse near sfxgen's ultimate telegraph loudness (-14 LUFS, SOUND.md:405-432) and the first about 10 dB under,
-  measured with sfxgen's meter.
-- **Any length.** Pulse k plays at max(0, T - (N - k + 1)) s with file 8 - (N - k), so the last pulse is always pulse 8;
-  extra early pulses (a wind-up over 8 s) replay pulse 1 a whole tone lower each. Pitch is clamped to 0.5-2.0 and volume
-  to 1 (MC `client/sounds/SoundEngine.java:437-446`), so the rise is baked into the files, not pushed through volume.
-- **Scheduled on the client** from the payload, as `HeroDecalRenderer` counts from the payload's arrival in the client
-  level's game time (`ClientTickEvent.Post`, NF `ClientTickEvent.java:33`): no sound packet a second (9.1's rule), a
-  paused game pauses the countdown, and each pulse plays at the circle's nearest point to the listener (overhead for
-  sky, at the listener's own column on the plane for ground), which a server sound could not do. With vanilla's
-  directional audio on, that too tells sky from ground.
-- **The drone**: one looping `AbstractTickableSoundInstance` a circle (MC
-  `client/resources/sounds/AbstractTickableSoundInstance.java:10-22`), pitch 1.0 to 1.5 and volume 0.3 to 0.9 through
-  the countdown, moved each tick to the circle's nearest point (ticking sounds update every tick,
-  SoundEngine.java:236-257). It sets `canStartSilent()` true (the default is false, MC
-  `client/resources/sounds/SoundInstance.java:41`), so it starts at volume 0 and its caption still shows (B4). The
-  pulses, the swell and the break are one small `SoundInstance` subclass that sets it too, so each pulse refreshes the
-  caption with the Hostile slider at 0; without it a pulse at volume 0 is skipped before the subtitle listeners hear of
-  it (MC `client/sounds/SoundEngine.java:355-367`).
-- **The swell**: a 1 s riser played 1 s before the hit, cut 40 ms before it. **The break**: on a stop the drone's pitch
-  falls and it fades over 0.4 s and a falling note plays; if something is already called, after the last called hit. No
-  pulse after the first hit: each hit has its own sound.
-- **Ranges and category**: `attenuation_distance` 96 in `sounds.json` for both tiers (default 16, MC
-  `client/resources/sounds/SoundEventRegistrationSerializer.java:62`; at 64 a sky circle's pulses would fall silent
-  before the payload's edge, 2.4); the range is max(volume, 1) x that (SoundEngine.java:348-349), falling linearly to
-  zero. No client past the payload's edge plays them. Category Hostile, as today's telegraph cues
-  (HeroSounds.java:168-177), scaled by `heroes.soundVolume` (FCConfig.java:305-307). Captions: "Spell circle charges"
-  for the pulses, drone and swell (equal captions merge and refresh, MC
-  `client/gui/components/SubtitleOverlay.java:120-133`), "Spell circle breaks" for the break.
-- **Synthesised, the mod's own**: sines and noise only, no samples and no vanilla audio copied; shipped as sfxgen
-  recipes in Ogg Vorbis (the pieces encode with sfxgen's flags, `tools/sfxgen/codec.py:14`, :41-46). The eleven pieces
-  without the strike weigh 64,163 bytes; the cue set is at 318 of its 320 KB budget (SOUND.md:497-515), so they get
-  their own set, `hero.bigmove.*`, with its own budget (15.2). Vanilla sounds that could be layered by id are listed for
-  BM5 (`block.beacon.ambient`, `block.respawn_anchor.charge`, `block.trial_spawner.ominous_activate`,
-  `block.beacon.deactivate` and others, study).
-- **Thunder** as 4.4: one roll and at most 6 cracks a volley, in the Weather category. An expanse: one gust (sky) or
-  rumble (ground) from the centre and at most 6 thuds near the listener.
+- **What it is made of** (PROPOSED; every range is in the script's `signature`):
+  - *the bed*: noise through 2-3 inharmonic resonances (kept off the simple ratios a listener hears as a chord) that
+    start at the family's base, 85-700 Hz, glide up 1.0-2.2 octaves and narrow (Q 2.5-4.5 to 7-14) as the energy
+    focuses, swinging 120-320 cents round a swirl that speeds up from 0.35-0.9 to 3-7 turns a second;
+  - *the family's texture*: physical, a grinding low band and a scrape; fire, a roar with a little hiss; frost, icy
+    wind with two wandering whistles; shock, a sizzle over a rising resonance; venom, a gurgling band; blight, a dark
+    whisper of two drifting formants; arcane, a phasing comb that turns with the swirl; radiant, airy shine and two
+    rising formants;
+  - *grains* of the family's kind (knocks, crackles, glassy pings, buzzing arcs and snaps, bubbles, dry rustles, FM
+    sparkles, soft chimes), a random stream whose rate rises from 5-12 a second to 16-24 times that, their band
+    rising with the gathering;
+  - *a faint body* of 3-5 inharmonic partials that glide with the resonances and jitter, so nothing holds a pitch.
+
+  Over it all the band above 1.2 kHz rises 8-12 dB more than the rest (it brightens), and the level rises by the
+  family's 10.5-13 dB (more for the darker families, so the heard rise lands near 12 dB). A slow leveller (0.15 s
+  against 2 s) keeps clusters of grains from denting that rise. **The surge**: over the last 0.6-1.1 s the level
+  climbs 3-5 dB more, a riser sweeps up from 900 Hz into the hit and, for about two heroes in three, an inhale
+  follows; the sound ends 40 ms before the first hit, so the hit lands clean. **The collapse**: from an interrupt the
+  same machinery runs down: the gathering's progress falls back (0.22 s), the resonances spread and drop 1.5-2.2
+  octaves, the swirl slows and the level dies away (0.26 s). No note plays.
+- **The targets** (PROPOSED), measured by the script on renders set to sfxgen's ultimate telegraph loudness (-14,
+  SOUND.md 8), from 0.5 s to the surge's start: the four examples at T = 8 s and example A also at 11, 13, 16 and 24
+  s (a long wind-up, or Slowness at playback 0.5, 2.4); 32 probe heroes, four per element, at 8, 11 and 13 s; and the
+  pulse sketch over the same span. All 96 probe renders pass every target.
+
+| Target | Measured as | Limit | Examples | Probes' worst | Pulses |
+|---|---|---|---|---|---|
+| No 1 s beat | the onset envelope's autocorrelation at 1 s | at most 0.20 | 0.015-0.072 | 0.13 | 0.81 |
+| No onset stands out | the largest onset over the median | at most 3.0 | 1.18-1.36 | 1.54 | 15.5 |
+| It rises | loudness, 75-85% of T against 5-15% | 10-14 dB | 10.5-12.6 | 10.59 | 9.55 |
+| It never dips | a window's fall under the loudest before it | at most 1.5 dB | 0.00-0.95 | 0.83 | 5.79 |
+| No gap | a 50 ms window under its second's median | at most 6 dB | 1.38-2.28 | 3.60 | 3.54 |
+| It brightens | the centroid, 75-85% of T against 5-15% | at least 0.7 octave | 1.08-1.52 | 0.78 | 1.49 |
+| ... all along | the centroid's rank correlation with time | at least 0.85 | 0.959-0.990 | 0.93 | 0.31 |
+| It thickens | the grains' density index, 65-85% of T over 5-25% | at least 3 | 4.4-11.0 | 3.44 | - |
+| No held pitch | share of peaks held within 25 cents for 150 ms | at most 0.05 | 0.000 | 0.00 | 0.60 |
+| It surges | the last 0.4 s against the 1 s before the surge | at least 2 dB | 3.9-7.5 | 3.16 | - |
+| It collapses | loudness 0.25 s before a stop against 0.75-1.0 s after | at least 20 dB | 29.2-43.6 | - | - |
+| ... falling | the centroid's fall in that second | at least 0.8 octave | 1.09-2.39 | - | - |
+| ... not a note | held-pitch share in the 1.2 s after the stop | at most 0.05 | 0.000 | - | - |
+
+  The onset envelope is the spectral flux (hop 11.6 ms), its slow trend removed, and an onset is its 46 ms mean;
+  loudness is K-weighted over 0.25 s windows, as is the centroid; the cut is 40 ms before the hit. The collapse rows
+  are example A stopped at 2, 5 and 7.5 s. The density index (mean squared over variance of the grain layer's 2 ms
+  power envelope, its slow level removed) is read on the grains alone, since in the mix overlapping grains hide each
+  other. The swirl's speed is designed, not measured: read off the mix it erred by up to 7 turns a second. The pulse
+  sketch fails six of the eight targets it can be measured on.
+- **Any length, any moment.** T is fixed when the move starts (its plan is built once, HeroCombat.java:441-463, :495),
+  so the gathering is rendered for that T from its first sample, its progress the elapsed time over T. Every layer is
+  counted from the cast (counter-based SplitMix64 numbers for the noise frames and the grains), and each layer's level
+  is a constant of the signature, taken once from its reference countdown at T = 8 s. Any stretch therefore renders the
+  same whenever it starts: renders stopped at 2, 5 and 7.5 s differ from the unstopped one by -178 dB or less (rounding
+  only) up to 1.2 s before the stop (the leveller looks 1 s ahead). A tier move under 8 s (a harmless yard move, 2.4)
+  renders the same way but is not measured.
+- **Its own for each hero.** A hero's signature is its family (its `element`, or the override's) and 41 numbers drawn
+  from SHA-256 of `gather/v1/<hero id>/<salt>` in the ranges above. An author may set some of them (the `gather` key,
+  15.2); the rest stay drawn. One signature a hero, for all its tier moves.
+  - **The distance** between two signatures is measured on their renders at T = 8 s. S is the spectral shape in 21
+    third-octave bands from 99 Hz to 10 kHz at three stages (10-30%, 40-60% and 62-82% of T), each less its mean. M is
+    the motion: for three bands (60-500 Hz, 0.5-2.5 kHz and 2.5-10 kHz), the fluctuation spectrum of the band's
+    envelope over 20-82% of T (1 s pieces, detrended) in five octave bands from 1 to 32 Hz. The distance is the root
+    mean square of the two groups' RMS differences, in dB.
+  - **The threshold** θ is 1.5 dB (PROPOSED): 1.25 times the largest distance between renders of one signature
+    (another countdown, T = 11 s, 0.59; through Ogg q 2, 0.71; other random numbers, 1.20), rounded up. Closer than θ
+    is the same sound by this measure. A near copy, every number 3% off, measures 0.82 and is refused.
+  - **36 signatures** (four per element and the examples): before the lint, the same element's pairs are 1.48 dB apart
+    at least and 2.85 at the median, different elements' 1.81 and 5.40; one pair is under θ.
+  - **The lint** (PROPOSED, `sfxgen check`, SOUND.md 9): heroes in order, the made ones first, each rendered by the
+    reference at T = 8 s; a hero within θ of an earlier one is refused with both ids and the distance, and the fix is
+    its next salt or an override. Run so over the 36: one re-rolled (`probe_shock_4`, salt 1), and the smallest of all
+    630 pairs is then 1.66 dB. A hero in a server's own folder is never linted, so its sound may sit near another's.
+- **The engine**: three ways to play it, compared on 2026-12-10 (`gather_measure.txt` part 3).
+
+| | (a) a file baked per hero | (b) loops steered each tick | (c) synthesis on the client |
+|---|---|---|---|
+| In the jar | about 60 KB a hero | a few loops a family | 3,443 bytes in all |
+| Any length | loops past 8 s | yes | exact |
+| A beat | the loop repeats | yes: 0.64 at a 2 s loop's period | none (0.06) |
+| Own per hero | yes | shared loops, pitch held to 0.5-2.0 | yes |
+| A late joiner | hears it from its start | yes | exact |
+| An interrupt | one baked collapse | volume and pitch fall | the collapse from that moment |
+| A server's own heroes | nothing to play | their family's loops | yes |
+| What it costs | a new sfxgen kind | 3-4 static channels a circle | a streaming channel a circle; CPU |
+
+  (a) A hero's files are the 8 s climb, a 2 s loop for a longer wind-up and the collapse: 58.6-63.0 KB for the four
+  examples, so 0.58 MB for 10 heroes, 2.9 MB for 50 and 11.6 MB for 200 (SOUND.md 11 plans about 24 KB of a batch
+  hero's own files). sfxgen's kinds stop at 4 s (`tools/sfxgen/recipe.py`:32-48, telegraph 2.0 s), and a static
+  buffer always plays from its start (MC SoundEngine.java:398-405), so a late joiner needs a stream that decodes and
+  drops. (b) A 2 s loop of example A repeated at one pitch has an onset autocorrelation of 0.64 at its period, against
+  0.06 for the gathering; a rising pitch only shortens the period, and pitch is clamped to 0.5-2.0
+  (SoundEngine.java:437-439), two octaves in all. (c) One placeholder serves every hero, and a hero's inputs come with
+  the payload (7.1).
+
+  **Chosen: (c).** It is the only one that gives every hero, a server's own included, its own sound at no jar cost;
+  any length and any interrupt are exact, and a late joiner hears the right moment. Its costs (PROPOSED, checked in
+  BM5): the Java port (`GatherSynth`, 8.4) held to the script by a golden test (13.1); one streaming channel a circle
+  from a pool of 5-8 that every other streamed sound shares (9.2); and the synthesis, which the numpy sketch does in
+  35 ms a second of sound, with a Java budget of 20 ms a second of sound a circle on a background thread.
+- **How the game plays it** (BM5, PROPOSED):
+  - **The events.** `hero.bigmove.gather` and `hero.bigmove.break` name one silent placeholder Ogg with `"stream":
+    true` (a sound's file must exist, MC `client/sounds/SoundManager.java:141-144`; the stream flag sends a play
+    through `getStream`, SoundEngine.java:371-373, :406-413). `GatherSound`, an `AbstractTickableSoundInstance`,
+    overrides NeoForge's `getStream` (MC `client/resources/sounds/SoundInstance.java:59-62`) to return an
+    `AudioStream` of 16-bit mono at 22050 Hz (mono, so OpenAL places it) over `GatherSynth`, prepared off the sound
+    thread as vanilla prepares its streams (`Util.nonCriticalIoPool`, `client/sounds/SoundBufferLibrary.java:47-56`).
+  - **The signature** comes with the payload (7.1: id, family, salt, override). The client draws it and takes its
+    level constants once a hero (one 8 s reference render, off-thread) and keeps them for the session.
+  - **Where it sounds**: moved each tick to the circle's nearest point to the listener, overhead for sky, at the
+    listener's own column on the plane for ground (tickable sounds move each tick, SoundEngine.java:236-257); with
+    vanilla's directional audio on, that too tells sky from ground. Category Hostile, as today's telegraph cues
+    (HeroSounds.java:168-177), scaled by `heroes.soundVolume` (FCConfig.java:305-307). `attenuation_distance` 96 in
+    `sounds.json` for both tiers (default 16, MC `client/resources/sounds/SoundEventRegistrationSerializer.java:62`;
+    at 64 a sky circle would fall silent before the payload's edge, 2.4); the range is max(volume, 1) x that
+    (SoundEngine.java:348-349), falling linearly to zero. No client past the payload's edge plays it.
+  - **In step with the circle.** A stream runs on the audio clock with four buffers queued
+    (`com/mojang/blaze3d/audio/Channel.java`:19-20, :128-133), but the hit lands on game time. So `read` returns
+    0.5 s buffers (the channel queues what `read` returns, :139-154, so 2 s wait at most), takes its start from the
+    circle's clock at the first `read`, not at `play`, and renders each buffer for the stretch of game time the
+    circle's clock projects for it at the client's measured tick rate: a server at 15 ticks a second stretches the
+    gathering as it stretches the circle, within 2 s. If the first hit comes late, the last 0.2 s before the cut
+    hold, at most 1 s; if it comes early, it stops the stream. A paused game pauses both.
+  - **The caption** "Spell circle gathers": the instance sets `canStartSilent` (default false,
+    SoundInstance.java:41), and `hero.bigmove.caption`, a silent static sound with the same caption, plays at the
+    start and once a second, so the caption holds with every slider at 0 (B4). The break's caption is "Spell circle
+    breaks".
+  - **At most 2 gathering streams a listener**, the nearest circles'; a farther circle keeps its caption and its
+    rings. If no streaming channel is free, the play is dropped without a word (9.2); a tick later the client sees the
+    instance is not playing and tries again once a second from the elapsed time.
+  - **The collapse**: on a stop before the first hit the gathering fades out over 0.1 s while the break stream
+    renders the collapse from the state at the stop, 1.6 s long. A stop after the first hit, when the circle shatters
+    after the last called hit (7.1), plays the same collapse from the full state.
+- **Thunder and the hits are unchanged** (4.4): one roll and at most 6 cracks a volley, in the Weather category; an
+  expanse, one gust (sky) or rumble (ground) from the centre and at most 6 thuds near the listener.
+- **Original**: shaped noise, gliding partials and grains made by the mod's own code; no samples, nothing taken from
+  vanilla or from any game, anime or manga. The vanilla sounds the first sketch listed for layering are dropped.
 - **With all sound off**, the circle still counts every second down (B4).
 
 ### 7.5 Detail by distance
@@ -1625,8 +1739,13 @@ today.
 - **New `logic/hero/BigMoveRules.java`** (pure): the origin's tests from heightmap and height values (covered for sky;
   above the level for ground, with the airborne rule of 0.5); B1's aimed order; the pattern marks and their turn from
   volley to volley; the volley schedule; the receivers' ceiling; falloff; the day cooldown as arithmetic over game time
-  (24000 ticks); the circle's ring count and lighting times, the pulses' times and the cues a listener plays (7.3,
-  7.4, 9.2); a column's floor for a ground origin from block values (0.5).
+  (24000 ticks); the circle's ring count and lighting times, the gathering's clock (its progress, surge and collapse
+  from the payload's times) and the cues a listener plays (7.3, 7.4, 9.2); a column's floor for a ground origin from
+  block values (0.5).
+- **New `logic/sound/GatherSynth.java`** (pure, no Minecraft class): a hero's gathering signature drawn from its id,
+  family, salt and override, its level constants, and the samples of 7.4 rendered block by block from any time: the
+  Java port of `tools/bigmoves/gather_sound.py`'s `signature`, `constants` and `render`, held to it by 13.1's golden
+  test.
 - `hero/HeroForms.java`: a new `inArea` query that tests the shape and the origin first and cuts to the ceiling after
   (2.3). Today's `near` (:103-108) stays for the other forms. Its cut to the 16 nearest before the shape test also
   starves today's waves and cones in a crowd (a wave's front asks `enemiesNear` for the whole disc,
@@ -1721,9 +1840,11 @@ BM4 is split in two, each with its own GameTests (12.1).
   for the glow; uploaded by a small `AbstractTexture` that builds 4 mip levels with `MipmapGenerator.generateMipLevels`
   (MC `client/renderer/texture/MipmapGenerator.java:20`), since `SimpleTexture` uploads level 0 only
   (`SimpleTexture.java:52`). About 486 KB for both in the jar.
-- **The sound** (7.4): the pulses, drone, swell and break scheduled by the client from the payload
-  (`ClientTickEvent.Post`); `hero/HeroSounds.java`, `assets/factionclash/sounds/hero_sfx.json`, `sounds.json` and the
-  lang file: the `hero.bigmove.*` events, their captions, the thunder, gust and rumble sounds.
+- **The sound** (7.4): new `hero/client/GatherSound.java`, the tickable gathering instance whose `getStream` returns
+  an `AudioStream` over `GatherSynth`, the collapse stream and the silent caption refresh, run from the payload on the
+  circle's clock (`ClientTickEvent.Post`); `hero/HeroSounds.java`, `assets/factionclash/sounds/hero_sfx.json`,
+  `sounds.json` and the lang file: the events `hero.bigmove.gather` (`"stream": true`) and `hero.bigmove.caption` on
+  one silent placeholder Ogg, their captions, the thunder, gust and rumble sounds.
 - `config/FCConfig.java`: `heroes.bigMoves` (7.6). **New `config/FCClientConfig.java`**: `bigMoveDetail`, registered
   beside the COMMON config in `FactionClash.java:32`.
 - `client/hero/HeroRenderer.java`: the effect line of `heroRenderStats` (7.7).
@@ -1841,22 +1962,25 @@ The budgets of 2.6 (server, the move's own time: 0.5 ms a yard move's busiest ti
 
 - one area query per volley or pulse, shape and cover first (2.3), at most 64 or 128 receivers;
 - heightmap reads only, one per bolt and one per receiver, in loaded chunks only (B14);
-- one payload per volley; no entity per bolt; no sound packet per bolt (4.4) or per pulse (7.4);
+- one payload per volley; no entity per bolt; no sound packet per bolt (4.4) or for the gathering (7.4);
 - no block change at all.
 
 ### 9.2 Sounds and particles on the client
 
 - A volley plays one roll and at most 6 cracks a listener (4.4). The client mixes a fixed number of sounds at once:
-  `com/mojang/blaze3d/audio/Library.init` (in the merged NeoForge jar, not under `net/minecraft`) takes the device's
-  mono sources (30 when the device does not say), subtracts a clamp of their square root to 2-8 and clamps the
-  result to 8-255. This round saw those constants and calls in the bytecode, not the order of the arithmetic; read in
-  that order it gives 247 at OpenAL Soft's 255 sources and 25 at the fallback of 30. Six cracks and a roll fit
-  either. BM0 confirms the order. A GameTest cannot count them: a headless server has no sound engine, and each client
+  `com/mojang/blaze3d/audio/Library.java` (NeoForge 21.1.209 sources, not under `net/minecraft`) takes the device's
+  mono sources (30 when the device does not say), makes the streaming pool their square root clamped to 2-8 and the
+  static pool the rest clamped to 8-255 (:92-96, read in source this round): 8 streaming and 247 static at OpenAL
+  Soft's 255 sources, 5 and 25 at the fallback of 30. A full pool drops a new sound without a word outside the IDE
+  (`CountingChannelPool.acquire`, :286-293; SoundEngine.java:374-378). Six cracks and a roll fit either static pool.
+  A GameTest cannot count them: a headless server has no sound engine, and each client
   schedules its cues from the payload. So the count is held by a unit test of the cue schedule in `BigMoveRules` (8.4:
-  from a payload and a listener's position, one roll and at most the 6 nearest cracks a volley, one pulse a second)
+  from a payload and a listener's position, one roll and at most the 6 nearest cracks a volley, one gathering stream
+  a circle and at most 2 a listener)
   and measured by the F3 count of sounds playing on the Xvfb client in the 1/16/64 extension (7.7, 9.3).
-- The countdown adds one pulse a second and one looping drone a circle (7.4), and no pulse after the first hit, so
-  it never competes with a volley's cracks.
+- The countdown adds one gathering stream a circle on the streaming pool, at most 2 a listener (the nearest
+  circles), and a silent caption refresh a second on the static pool (7.4); the gathering ends 40 ms before the first
+  hit, so it never competes with a volley's cracks.
 - Warnings are quads, not particles (7.1), so a full particle buffer never hides one.
 
 ### 9.3 Instruments
@@ -1946,10 +2070,13 @@ where none does (B6).
 
 So this design ships the two halves together (B13): BM12 lets heroes at home and heroes on raids choose tier moves in
 the same step, with the leaders' raids (task L4), and no home hero strikes on its own before raiding heroes can. That is
-this design's choice of build order, so the big moves do not make the hard defence harder on their own; it is not a rule
-any strike checks. The owner kept the hard defence for now and said only that "as more tools and hero presence are
-introduced things will change" (HANDOFF item 14); reading that as "the change comes with heroes on both sides" is the
-lead's and this design's reading, not the owner's words. Two things price it, and none caps it (B12):
+this design's choice of build order, so the big moves do not tilt the war toward the defender on their own; it is not a
+rule any strike checks. It was chosen while item 14's hard defence stood ("Its fine to keep a hard defence, i believe
+as more tools and hero presence are introduced things will change"); the owner has since ended it: "1 they can still
+build the defenses  and traps with what they have, and the attackers may use any tool to invade the base" (HANDOFF
+item 24, last bullet, 2026-12-10). Keeping the two halves together is now the lead's and this design's choice for
+equal timing, not a reading of the owner's words, and whether to keep it is for the lead (15.2). Two things price it,
+and none caps it (B12):
 
 - **The campaign's measure** (PROPOSED): in BM12's campaign, settlement raids launched per day and won per day are
   reported beside the last campaign's (1-2 of 11-15 taken, `knowledge.md`:362-370; HANDOFF:1909-1910). The draft's gate,
@@ -2287,16 +2414,17 @@ verifyHeroAssets`), so it also waits for BM1.
 
 ### 12.2 What each task must show
 
-- **BM0**: every file:line of this draft still holds, or the draft is corrected first; the sound pool's formula read in
-  order (9.2); the walk and sight models of 2.4, B3 and B6 rerun (`leave.py`, `sight.py`, `numbers.py`), the door
-  cells and the guards' posts checked against BaseLayout and GuardJob.
+- **BM0**: every file:line of this draft still holds, or the draft is corrected first; the sound pool's formula, read in
+  source this round (9.2), checked again on the build's version; the walk and sight models of 2.4, B3 and B6 rerun
+  (`leave.py`, `sight.py`, `numbers.py`), the door cells and the guards' posts checked against BaseLayout and GuardJob.
 - **BM1-BM3**: the unit tests of 13.1 for their files; every made hero's file loads with exactly today's numbers
   (`HeroBalanceV2Test` and `BuiltinHeroesTest` unchanged); the schema golden file rewritten; BM1 adds the look colour
   words the examples use (`pale_violet`, `slate`, `ice_white`, `gold`, `teal`) to the palette the reader checks, so
   13.3's "no report" holds.
 - **BM4a-BM7**: the GameTests of 13.2 for their parts, in their own batches.
 - **BM5**: the circle readable by day and night in real screenshots (3:1 or better on snow, sand and day sky), the
-  render route settled under Fast, Fancy and Fabulous with rain and clouds (8.7), the countdown and the pulses in step,
+  render route settled under Fast, Fancy and Fabulous with rain and clouds (8.7), the circle and its gathering sound
+  in step at 20 ticks a second and on a server held at 15 (7.4), the owner's listening to four heroes' sounds,
   a ground circle seen on a house's floor under its roof and not on the roof, and the glyph set frozen as one committed
   atlas and list after an owner and reviewer look at `circle_atlas_sheet.png` (7.3).
 - **BM9**: the smoke, the 1/16/64 extension, the scaling leg's big-move pass and a campaign of at least three in-game
@@ -2344,9 +2472,15 @@ verifyHeroAssets`), so it also waits for BM1.
 - **Falloff**: the floor of 40% at the far side; the centre at full strength.
 - **The day cooldown**: 24000 ticks of game time, not the calendar day; kept when nothing landed; nothing per base (two
   heroes strike one base the same day).
-- **The circle and the pulses**: ring count and lighting times for T = 8.0 (8 rings, the last at 7.0 s), 6.5 and 10
-  (extra early pulses a tone lower); the pulse files for each; the cues a listener plays (one roll and at most the 6
-  nearest cracks a volley, one pulse a second, none after the first hit; 9.2).
+- **The circle and the sound**: ring count and lighting times for T = 8.0 (8 rings, the last at 7.0 s), 6.5 and 10;
+  the gathering's clock for each (its progress, surge and cut 40 ms before the first hit, also projected at 15 ticks a
+  second) and its collapse from a stop at any time; the cues a listener plays (one roll and at most the 6 nearest
+  cracks a volley, one gathering stream a circle and at most 2 a listener, none after the first hit; 9.2).
+- **The gathering's port** (`GatherSynth`, 7.4): the signature drawn from an id matches the script's, number for
+  number; Java renders of examples A-D at T = 8 s and of A stopped at 5 s are within θ / 4 (0.37 dB) of the script's
+  by 7.4's distance and pass every target of 7.4; a render started at 3.0 s matches one from the cast; two renders are
+  the same. The lint's own test (a refusal names both ids and the distance; a salt moves a hero out) runs with
+  sfxgen's tests in `tools/sfxgen`.
 - **The aim function** (BM12): a seen enemy beyond 24 gives the seen top face within 24 nearest it; a known base behind
   a shut wall, with no enemy seen, gives its wall's foot; a candidate is always a seen top face within 24; nothing is
   scored by cover, health or readiness.
@@ -2495,10 +2629,11 @@ off?** *(Default sent: yes.)*
   the caster sends no other text before it (B4; the lead's choice in the critique).
 - **L5 (the lead's)**: the warning is the magic circle (7.3): one mesh from the payload, drawn for every player within
   the area + 64, never hidden by an option; one ring of glyphs lights each second, it turns faster and glows brighter,
-  the last second flares, then the strike; an interrupt shatters it with a falling note. A sky circle hangs 24 over the
-  area with a thin rim on the ground; a ground circle lies on the plane with a faint ring at the safe height. The sound
-  (7.4) is one pulse a second, each louder, higher and fuller, over a rising drone, ending in a swell, built from
-  per-second pieces so any wind-up and any interrupt work; it follows the player's sliders and keeps a vanilla subtitle.
+  the last second flares, then the strike; an interrupt shatters it and its sound collapses. A sky circle hangs 24 over
+  the area with a thin rim on the ground; a ground circle lies on the plane with a faint ring at the safe height. The
+  sound (7.4), first one pulse a second over a rising drone, is since the owner's note of 15.4 one continuous gathering
+  sound with no beat, its own for each hero, that swells, brightens and thickens into a surge at the hit, made on the
+  client so any wind-up and any interrupt work; it follows the player's sliders and keeps a vanilla subtitle.
   With sound off, the circle is the warning. NPCs react when they perceive the circle, as players do (B1). The design is
   generic and original (7.3).
 
@@ -2622,17 +2757,37 @@ build.
   gains `storm` and `expanse`, and a tier move's warning is the magic circle in the element's colour, not an ultimate's
   red decal (HeroTelegraphs.java:204-222); 6.5 the two forms and the `tier`, `origin` and `rise` keys; 6.9 the base
   channel's range of 30-80 and the unblockable expanse; 6.11 a tiered pack of 6 and its gap; 6.14 rule 1's readable
-  warning, for tier moves the circle and the pulses; 6.18 no `explosive` at the base tier; 8.1 rule 1 (:1806) the plan
-  term's exception; 10.2 and 10.4 (:1945) the big-move payload of up to 2 KB a volley against "under 100 bytes/s per
-  hero"; 11 (:1954) a volley's 2 ms against 0.05 ms a hero; 12.1 the `strike` command with its aim; 12.7 (:2074) the
-  tier `frames` exception and 12.8 the 45 and 120 s gaps beside "20-60 s"; 14.1, 14.4 gate 5 (:2961-2962, the command
-  counts until BM12) and 14.5; :1531 "Heaven Split is a harmless flash" is not true of the visual bolt's rod and copper
-  side effects (4.6); 6.18 (:1514) "a hero's moves run only in fights" gains the exception that a yard or base move
-  needs no fight and no enemy in sight, cast on what the hero sees or a target its faction knows (8.8, 8.10); 6.13's
-  intro title and every line of a tier caster wait for, or are dropped until, its first hit (B4). (BM11)
+  warning, for tier moves the circle and its gathering sound; 6.18 no `explosive` at the base tier; 8.1 rule 1 (:1806)
+  the plan term's exception; 10.2 and 10.4 (:1945) the big-move payload of up to 2 KB a volley against "under 100
+  bytes/s per hero"; 11 (:1954) a volley's 2 ms against 0.05 ms a hero; 12.1 the `strike` command with its aim; 12.7
+  (:2074) the tier `frames` exception and 12.8 the 45 and 120 s gaps beside "20-60 s"; 14.1, 14.4 gate 5 (:2961-2962,
+  the command counts until BM12) and 14.5; :1531 "Heaven Split is a harmless flash" is not true of the visual bolt's rod
+  and copper side effects (4.6); 6.18 (:1514) "a hero's moves run only in fights" gains the exception that a yard or
+  base move needs no fight and no enemy in sight, cast on what the hero sees or a target its faction knows (8.8, 8.10);
+  6.13's intro title and every line of a tier caster wait for, or are dropped until, its first hit (B4). (BM11)
 - **`docs/heroes/HERO_FORMAT.md`** (:973-989): a yard or base move's `line`, and the `ultimate` default when it has
   none, is spoken when its first hit or pulse lands, never at its start; the caster's other lines in that span are
   dropped (B4). (BM11)
+- **The `gather` key** (PROPOSED; a new top-level field in `HEROES_V2.md` 12.3 and `HERO_FORMAT.md` 4, and in
+  `hero2.schema.json` and `hero.schema.json`; BM1): the hero's gathering signature (7.4). A field given replaces one
+  drawn number; the rest stay drawn from the id. One signature a hero, for all its tier moves; a hero with no yard or
+  base move ignores the key. The reader reports a value outside its range with `TIER_RULE` and clamps it. The script's
+  `signature` takes the same numbers under its own names.
+
+| Field | Req. | Default | Meaning |
+|---|---|---|---|
+| `gather.family` | no | the hero's `element` | one of the eight elements: the texture and the grain kind (7.4) |
+| `gather.salt` | no | `0` | a new draw of every number not given; the lint names the next free salt |
+| `gather.base` | no | drawn | Hz, the lowest resonance at the cast, within the family's range (85-700 in all) |
+| `gather.glide` | no | drawn, 1.0-2.2 | octaves the resonances rise through the countdown |
+| `gather.swirl` | no | drawn | `[start, end]`, turns a second: 0.35-0.9 at the cast, 3-7 at the hit |
+| `gather.grains` | no | drawn | `[start, times]`: 5-12 grains a second at the cast, 16-24 times that at the hit |
+| `gather.texture` | no | drawn, 0.40-0.75 | the texture's level against the bed |
+| `gather.bright` | no | drawn, 8-12 | dB the band above 1.2 kHz rises more than the rest |
+| `gather.surge` | no | drawn | `{"length": 0.6-1.1 s, "rise": 3-5 dB, "inhale": 0-1}` |
+
+  An example: `"gather": {"family": "frost", "glide": 1.8, "surge": {"inhale": 0}}`. The payload carries the id, the
+  family, the salt and the fields given (7.1), so a hero in a server's own folder sounds the same on every client.
 - **`MOBILITY_AND_WORK.md`** 5.1: rules 5 and 6 (:700-706) and rule 15 (:727-735) do not apply to tier moves; 5.2: a
   tier caster outside the walls is announced to the guards by its thread (B6), and guards sent at it are not held by the
   leash; the NPC climb reaction (BM14) and its own-yard pillar beside `PillarClimb`'s other uses. (BM11)
@@ -2641,9 +2796,13 @@ build.
   kit mod never takes a tier move past its tier's ranges.
 - **`BOSS_HEROES.md`**:1740 "4.6 s of warning, the longest of any ultimate" is not true once base moves exist (8.0 s);
   its perch rule (:1969-1972) is the stance rule B3 uses.
-- **`SOUND.md`** 3 and 11: a `hero.bigmove.*` set (pulses 1-8, drone, swell, break; 64,163 bytes as Ogg) with its own
-  budget, since the cue set is at 318 of its 320 KB (:497-515); the captions "Spell circle charges" and "Spell circle
-  breaks".
+- **`SOUND.md`** 3, 7, 9, 11 and 13: no baked big-move set (the first design's pulses, drone, swell and break, 64,163
+  bytes, are dropped). Instead the events `hero.bigmove.gather` and `hero.bigmove.break` (`"stream": true`) and
+  `hero.bigmove.caption` (static) name one silent placeholder Ogg of 3,443 bytes, in a small set of their own (budget
+  8 KB), since the cue set is at 318 of its 320 KB (:497-515); 7: the client plays the gathering from the payload,
+  never the server; 9: `sfxgen check` gains 7.4's lint (θ = 1.5 dB at T = 8 s), with the reference renderer moved
+  from `tools/bigmoves/gather_sound.py` into `tools/sfxgen`; 13: the captions "Spell circle gathers" and "Spell circle
+  breaks". (BM5)
 - **`docs/design/recon.md`** 5.5 (:798, :857-880): the plan term added after the backbone, each flagged hero counted,
   and `Sightings.Known`'s new field; :1257-1261 a perceived strike records `struckBy`; 5.8: a hero aims only at a
   surface it sees, and a base's known position is not sight of its centre, but a base or lair its scouts reported is a
@@ -2659,6 +2818,10 @@ build.
   of the code; a new item if the owner answers questions 6 and 7.
 - **`docs/ROADMAP.md`**: rows for BM0-BM15 with their status: BM13 split into BM13a (tier waves) and BM13b (the NPC jump
   reaction), BM14 the NPC climb reaction (new), BM15 lair monsters take cover (new, split from BM0).
+- **B13 and 10.2, for the lead**: both halves ship together (BM12 with task L4), a pairing chosen while item 14's
+  hard defence stood. With that defence ended (HANDOFF item 24, last bullet), the pairing no longer keeps the big
+  moves from hardening the defence; it still gives both sides the move at once. Keep it, or let heroes at home cast
+  from BM12 without waiting for L4? This design keeps it until the lead decides.
 - **A defender-side build, for the lead to weigh** (not designed here): a wall walk with stairs, or ladders to the roofs
   (a worst of 7.4 s from the yard, `leave.py` part C), would let archers see out over the walls (B3) and give NPCs
   height against a ground strike (5.4).
@@ -2691,8 +2854,11 @@ build.
   - `magic_circle.py OUT_DIR WORK_DIR [FONT_REF_DIR]`: the circle's sketches, GIF, video frames, readability check,
     atlas and glyph check (7.3); the glyph rejection reads the game's two alternate-font images from FONT_REF_DIR, kept
     out of the repository, so the committed `circle_atlas.png` and `glyph_check.txt` are the frozen set.
-  - `warning_sound.py OUT_DIR WORK_DIR`: the WAVs, the pieces as Ogg, their measures and the spectrogram (7.4), and the
-    video with sound when the circle's frames are in WORK_DIR.
+  - `gather_sound.py OUT_DIR WORK_DIR [--old OLD_WAV] [--video]`: the gathering sound's reference renderer and its
+    measures (7.4): `gather_a.wav` to `gather_d.wav`, `gather_a_interrupted.wav`, `gather_spectrogram.png`,
+    `gather_measure.txt` (every target, the probes, the distance with its anchors and the lint, the engine options'
+    costs) and, with `--video`, `circle_preview.mp4`, its frames drawn by `magic_circle.py`'s renderer from the
+    committed atlas; OLD_WAV is the pulse sketch from git history (85971cf), measured beside it. About 2.5 minutes.
   - `visibility.py` (the sky circle's height, 7.3), `cost.py` (the client cost, 7.7), `falloff.py` (the sound's reach,
     2.4, 7.4).
 
@@ -2701,9 +2867,9 @@ build.
 What changed, in short: the base area became a disc of 35 aimed where the hero chooses and sees, within 24 of where it
 stands (answer 1; L1, L2); strikes name an origin, sky (a roof shelters) or ground (height shelters, rise 2-4) (answer
 2; L3); the hero's day cooldown stays and the per-base lock is gone (answer 3; L4); the text line is gone and the
-warning is the magic circle and the rising pulses (answer 4; L5); base moves stay rare as the lead chooses (answer 5;
-L6); and no rule spares the targets (item 24; L7). The examples aim their discs (E1, E2), E6 strikes from the ground,
-and the tests and scripts follow.
+warning is the magic circle and the rising pulses (answer 4; L5; the sound superseded by 15.4); base moves stay rare as
+the lead chooses (answer 5; L6); and no rule spares the targets (item 24; L7). The examples aim their discs (E1, E2), E6
+strikes from the ground, and the tests and scripts follow.
 
 **Where this revision departs from the lead's decisions, and why.**
 
@@ -2729,11 +2895,11 @@ and the tests and scripts follow.
   surface below its feet unless it flies, glides, hovers or levitates, so no jump of any height dodges (a plain hop
   reaches 1.25, Jump Boost II 2.52): a fixed rule, where the critique proposed a 20-tick timer, since a body in the air
   lands where it lands.
-- **Added to L5.** The sky circle hangs 24 over the plane (measured; the draft's wheel at 40 is not seen from the
-  area's centre); the draft's fog tint and its client option are dropped; the pulses, the swell and the break start
-  silent so the caption holds with the Hostile slider at 0; the sound carries to the payload's edge (96 for both
-  tiers); NPCs perceive the circle as far as the payload reaches (the area + 64), and an enemy of the caster that sees
-  it from outside keeps out, as a player would (B1).
+- **Added to L5.** The sky circle hangs 24 over the plane (measured; the draft's wheel at 40 is not seen from the area's
+  centre); the draft's fog tint and its client option are dropped; the pulses, the swell and the break start silent so
+  the caption holds with the Hostile slider at 0 (superseded by 15.4: a silent refresh a second); the sound carries to
+  the payload's edge (96 for both tiers); NPCs perceive the circle as far as the payload reaches (the area + 64), and an
+  enemy of the caster that sees it from outside keeps out, as a player would (B1).
 - **For the lead to confirm**: the day cooldown spent only when a strike lands (B8); the yard tier's sound range of 96
   (2.4, 7.4); the column's floor (0.5); NPCs keeping out of a circle they see from outside (B1).
 
@@ -2798,7 +2964,7 @@ seen enemy, and no text of any kind goes out before a yard or base move's first 
 | N: 86% and 39% are of health; B3's 14 s is not arrival | accepted | B6, B3 |
 | N: "at most 20% from outside" | accepted | 25% against the wall (2.1, E3, 15.3) |
 | N: a Jump Boost II hop clears a rise of 2 | accepted, other fix | no jump counts (0.5, B5, 13.1, 14) |
-| N: the caption lasts 3 s with the Hostile slider at 0 | accepted | pulses, swell and break start silent (B4, 7.4) |
+| N: the caption lasts 3 s with the Hostile slider at 0 | accepted | silent start; now a refresh a second (B4, 15.4) |
 | N: no GameTest counts client sounds; 96 past the payload | accepted | cue unit test, F3 (9.2); 96 to payload's edge |
 | N: test plan gaps | accepted | `skyAccess` list, 11.3 not 12.0, tests 21-26, tests by task |
 | N: the aim function drops enemies beyond 24 | accepted | the seen face nearest each far enemy (8.10, 13.1) |
@@ -2818,3 +2984,35 @@ under it that stays, while players can pillar out (5.4). Two base heroes on one 
 hero's standing display, its boss bar's ready mark and its name tag's energy, changes at a tier move's start as for any
 ultimate: whether that counts as text is for the lead (B4). The render route of 8.7 is unverified in game. The glyphs
 were checked coarsely and upright only, and some kept glyphs read as letters by eye (7.3).
+
+### 15.4 The owner on the sound (2026-12-10)
+
+After the revised design's previews, the owner wrote (verbatim, typos and spacing kept; HANDOFF item 22):
+
+> "One thing i would like you to change is the magic circle sound, instead of a music note playing each second (thats
+> whats sounds to me) it should be a constsnt  magic gathering sound, i dont know how to explain very well, and each
+> hero that has it should have their own unique sound"
+
+What changed:
+
+- The pulses, the drone and the swell are gone, with their eleven baked pieces (64,163 bytes). The warning sound is
+  one continuous gathering a hero, rendered by the client from the circle's payload (7.4, engine option (c)). The
+  circle (7.3) is unchanged and still lights one ring a second; thunder and the hit sounds are unchanged.
+- The lead's reading of "a constsnt  magic gathering sound" (the lead's words, not the owner's): energy being drawn
+  in, with no beat, that grows all the way (louder, brighter, denser), never dips, holds no pitch and surges into the
+  hit; a stop collapses it instead of playing a note.
+- The lead's reading of "their own unique sound": a hero's sound is its element's family and numbers drawn from its
+  id; an author may set some of them (`gather`, 15.2); and a lint keeps any two made heroes at least 1.5 dB apart by a
+  distance measured on the audio. A server's own heroes get their sound the same way but are not linted.
+- Measured (`gather_measure.txt`; every target PROPOSED): no 1 s beat (autocorrelation at 1 s 0.015-0.072, limit
+  0.20; the pulse sketch 0.81); no onset over 1.36 times the median (the pulses 15.5); a rise of 10.5-12.6 dB with no
+  dip over 0.95 dB (the pulses 9.55 and 5.79); the centroid up 1.08-1.52 octaves; the grains 4.4-11 times denser; no
+  held pitch (the pulses 0.60); a surge of 3.9-7.5 dB; a collapse of 29-44 dB within a second. The four examples,
+  example A at 8 to 24 s and 32 probe heroes at 8, 11 and 13 s pass every target. After the lint, the smallest
+  distance among 36 heroes is 1.66 dB.
+- Nobody has heard it yet: the four example WAVs and `circle_preview.mp4` are for the owner's ear, and BM5 adds a
+  listening in game (12.2).
+- In the same pass this file follows HANDOFF item 24's last bullet: item 14's hard defence has ended (0.1, 0.4, 1,
+  B12, B13, 10.2; the pairing's question is in 15.2).
+- Touched for the sound: In short, 2.4, 2.7, B4, 5.2, 7.1, 7.3, 7.4, 8.4, 8.7, 9.1, 9.2, 12.2, 13.1, 14 (L5), 15.2,
+  and 15.3, whose rows on the sound are marked as superseded.
