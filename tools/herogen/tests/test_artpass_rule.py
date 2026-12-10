@@ -1,8 +1,9 @@
 """Art pass A-E, step 0b (docs/heroes-v2/notes/artpass-ae.md 1.1, 1.6, 4 and 5.3): the art.artpass block, the
 new-hero rule, the write guards and the off twin.
 
-Negative tests 1, 4 and 6-10 of section 4 (step 2 adds 3, 5 and 11, step 3 adds 2, once the parts they need exist),
-`test_every_source` (the rule on every source, so it holds where nobody runs the CLI) and the block's parse errors.
+Negative tests 1, 3-11 of section 4 (3, 5 and 11, C's thresholds and the helmet waiver, from step 2; step 3 adds 2,
+once the parts it needs exist), `test_every_source` (the rule on every source, so it holds where nobody runs the CLI)
+and the block's parse errors.
 The heroes here are in-memory copies of the style fixtures (artpass_fixtures.py), assembled (0.2 s each), never
 files. The write guards run with `build.write_files` and `icons.write` patched to raise, so nothing is written even
 when a guard regresses.
@@ -185,6 +186,10 @@ class ParseTest(unittest.TestCase):
         turn_on = {"A": [("block", block(tones={}))], "C": [("block", block(hair={})), ("part", "hair_mass/x")],
                    "D": [("part", "trims/x"), ("part", "props/x")], "E": [("block", block(torso={}))]}
         self.assertTrue(set(artpass.NOT_BUILT) <= set(turn_on))
+        self.assertNotIn("C", artpass.NOT_BUILT)         # built in step 2: the block and a hair_mass part build
+        self.assertIsNotNone(build.assemble(fx.make_hero("adult_m", block=block(hair={}))).artpass.hair)
+        self.assertIn("hair_mass/side_swell",
+                      build.assemble(fx.c_hero("adult_m", mass=("hair_mass/side_swell",))).parts_used)
         for opt, step in sorted(artpass.NOT_BUILT.items()):
             for how, what in turn_on[opt]:
                 with self.subTest(option=opt, by=what):
@@ -224,7 +229,8 @@ class RuleTest(unittest.TestCase):
         model = build.assemble(hero)
         errors, notes = artpass.problems("style_newcomer", hero, model)
         self.assertEqual(1, len(errors))
-        self.assertEqual([], notes)
+        self.assertEqual(1, len(notes))                     # the hair NOTE (step 2): a new hero's numbers too
+        self.assertTrue(notes[0].startswith("art pass: hair mass 1.43, rot 1.60, body 1.46, lod 1.15"), notes)
         self.assertTrue(errors[0].startswith("style_newcomer: " + NEW_HERO), errors[0])
         for opt in ("A:", "C:", "D:", "E:"):
             self.assertIn(opt, errors[0])
@@ -294,7 +300,7 @@ class RuleTest(unittest.TestCase):
         gaps = letters(artpass.missing("style_newcomer", hero, model))
         self.assertNotIn("A", gaps)
         self.assertNotIn("E", gaps)
-        self.assertIn("C", gaps)        # C fails closed until step 2 measures it
+        self.assertIn("C", gaps)        # style_garrick's hair, measured (step 2): mass 1.43, body 1.46, lod 1.15
         self.assertIn("C", letters(artpass.missing("style_newcomer", hero, model)))
 
     def test_budgets_and_D_credit(self):
@@ -327,6 +333,102 @@ class RuleTest(unittest.TestCase):
         fx.add_cubes(model, "trims/test", 3, fine=True)
         fx.add_cubes(model, "trims/test", 1)
         self.assertEqual({"C": (0, 0), "D": (4, 1), "E": (2, 2)}, artpass.counts(model))
+
+
+class CTest(unittest.TestCase):
+    """C's thresholds (2.2) and the helmet waiver (section 4): negative tests 3, 5 and 11, built in step 2."""
+
+    def c_gaps(self, hero, model=None):
+        model = model if model is not None else build.assemble(hero)
+        return [t for opt, t in artpass.missing(hero["id"], hero, model) if opt == "C"]
+
+    def test_3_no_volume_and_no_hair_mass(self):
+        hero = fx.c_hero("adult_f", mass=(), block=fx.c_block(0.0, "normal", tones={}))
+        errors, notes = artpass.problems(hero["id"], hero, build.build(hero))
+        self.assertEqual(1, len(errors))
+        self.assertIn("C: hair mass 1.35 < 1.8 (study measure); body 1.29 < 1.6; lod 1.15 < 1.4", errors[0])
+        self.assertEqual(1, len(notes))
+        self.assertIn("hair mass 1.35, rot 1.46, body 1.29, lod 1.15, bangs 0.00", notes[0])
+
+    def test_5_fine_add_ons_only(self):
+        """The hair_mass parts without their LOD slabs (removed from the model): mass and body still pass, lod does
+        not."""
+        hero = fx.c_hero("adult_f", block=fx.c_block(1.0, "heavy", tones={}))
+        model = build.assemble(hero)
+        self.assertEqual([], self.c_gaps(hero, model))
+        fine = artpass._fine_bones(model)
+        slabs = [c for c in model.cubes if c.part.startswith("hair_mass/") and c.bone not in fine]
+        self.assertEqual(4, len(slabs))
+        model.cubes = [c for c in model.cubes if c not in slabs]
+        gaps = self.c_gaps(hero, model)
+        self.assertEqual(1, len(gaps), gaps)
+        self.assertTrue(gaps[0].startswith("C: lod 1.15 < 1.4"), gaps)
+
+    def test_meets_C(self):
+        """The three hair_mass parts at volume 1 with heavy bangs meet C on every base (no C error, the hair NOTE)."""
+        for base in fx.BASES:
+            hero = fx.c_hero(base, block=fx.c_block(1.0, "heavy", tones={}))
+            with self.subTest(base=base):
+                self.assertEqual([], self.c_gaps(hero))
+
+    def test_11_the_helmet_waiver(self):
+        waived = "the hair thresholds are waived (owner, 2026-12-03: 'There can be helmet')"
+        # a helmet in every look: no C error, one waiver NOTE (after the hair NOTE)
+        for helmet in ("headwear/visored_helm", "headwear/kabuto", fx.inline_helmet()):
+            hero = fx.helmet_hero(helmet)
+            errors, notes = artpass.problems(hero["id"], hero, build.build(hero))
+            with self.subTest(helmet=helmet if isinstance(helmet, str) else "inline"):
+                self.assertEqual(1, len(errors))
+                self.assertNotIn("C:", errors[0])
+                self.assertNotIn("C (", errors[0])
+                self.assertEqual(2, len(notes), notes)
+                self.assertIn("C: wears a helmet (%s): %s" % (helmet if isinstance(helmet, str) else "inline/test_helm",
+                                                              waived), notes[1])
+                # A, D and E still apply to a helmeted hero
+                for opt in ("D:", "E:"):
+                    self.assertIn(opt, errors[0])
+        no_tones = fx.helmet_hero(block=fx.c_block(0.0, "normal"))
+        errors, _ = artpass.problems(no_tones["id"], no_tones, build.assemble(no_tones))
+        self.assertIn("A: art.artpass has no tones", errors[0])
+        # no helmet, or an inline part without "helmet": true: the C error
+        for helmet in (None, fx.inline_helmet(False)):
+            hero = fx.helmet_hero(helmet)
+            errors, notes = artpass.problems(hero["id"], hero, build.assemble(hero))
+            with self.subTest(helmet="none" if helmet is None else "inline without the key"):
+                self.assertIn("C: hair mass 1.35 < 1.8", errors[0])
+                self.assertFalse(any(waived in n for n in notes), notes)
+        # a helmet worn from phase 2 (as Kagenori and Ilsabet wear theirs): the phase 1 look meets C on its own
+        hero = fx.helmet_hero(phase=2)
+        errors, notes = artpass.problems(hero["id"], hero, build.assemble(hero))
+        self.assertIn("C (phase 1 look): hair mass 1.35 < 1.8", errors[0])
+        self.assertIn("C: phase 2 look: wears a helmet (headwear/visored_helm): " + waived, notes)
+        # a part file is a helmet by HELMETS or by declaring it; the helmets' own files may not change (1.4)
+        self.assertEqual({"headwear/kabuto", "headwear/visored_helm"}, set(artpass.HELMETS))
+        self.assertEqual(set(), artpass.helmet_parts({"parts": [{"part": "headwear/witch_hat"}, {"part": "hair/bob"},
+                                                                {"part": "hair_mass/test"}]}))
+        import json
+        import parts
+        with tempfile.TemporaryDirectory() as tmp:
+            files = {}
+            for name, extra in (("test_helm", {"helmet": True}), ("test_cap", {})):
+                files["headwear/" + name] = os.path.join(tmp, name + ".json")
+                with open(files["headwear/" + name], "w") as f:
+                    json.dump(dict({"id": "headwear/" + name, "category": "headwear"}, **extra), f)
+            real = parts.part_path
+            with mock.patch.object(parts, "part_path", lambda pid: files.get(pid) or real(pid)):
+                self.assertEqual({"headwear/test_helm"}, artpass.helmet_parts(
+                    {"parts": [{"part": "headwear/test_helm"}, {"part": "headwear/test_cap"}]}))
+
+    def test_bangs_threshold_once_set(self):
+        """BANGS_MIN is None (bangs only in the NOTE) until the lead accepts a number; then it is an error like the
+        others, measured on the phase 1 look of the build (it needs the texture)."""
+        hero = fx.c_hero("adult_f", block=fx.c_block(1.0, "heavy", tones={}))
+        b = build.build(hero)
+        self.assertEqual([], artpass.c_missing(hero, b))
+        with mock.patch.object(artpass, "BANGS_MIN", 0.99):
+            gaps = artpass.c_missing(hero, b)
+            self.assertEqual(1, len(gaps))
+            self.assertRegex(gaps[0], r"^C: bangs 0\.\d\d < 0\.99$")
 
 
 class EverySourceTest(unittest.TestCase):

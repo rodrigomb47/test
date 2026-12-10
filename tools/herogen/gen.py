@@ -154,13 +154,149 @@ def _corners(o, s):
     return [(o[0] + a, o[1] + b, o[2] + c) for a in (0, s[0]) for b in (0, s[1]) for c in (0, s[2])]
 
 
+RING_MIN_RADIUS = 5.0     # C (artpass-ae.md 2.2): an arc with no centre and radii of at least this is a head ring
+SIDE_BONES = ("hair_r", "hair_l")
+FLARE_PER_VOLUME = 6.0    # C: degrees added to a moved group's positive flare per px of volume
+HEAVY_EXTRA_STRANDS = 2   # C, bangs "heavy": strands added to each `fringe` group
+HEAVY_EXTRA_LENGTH = 1.0  # C, bangs "heavy": px the fringe's tips hang lower
+
+
+def hair_c(ctx):
+    """Art pass C's hair knobs for this part (artpass-ae.md 2.2): the hero's `art.artpass.hair` spec when C is on and
+    the part is a hair part file (category `hair`); None otherwise, and then `strands` runs the old code unchanged."""
+    spec = getattr(ctx.model, "artpass", None)
+    if spec is None or spec.hair is None or ctx.pid.split("/")[0] != "hair":
+        return None
+    return spec.hair
+
+
+def tail_shifts(ctx):
+    """{bone: (dx, 0, dz)}: C moves a hair part's tails out by the volume its rings grow by (artpass-ae.md 2.2: at
+    volume 1.5 the rings buried the roots of hair/half_up_long's knot tail and the ties of hair/twin_tails, measured in
+    step 2).
+    Every bone the part declares (`bones`: a ponytail's chain, a twin tail) moves by `volume` along the level
+    direction from the head axis to the pivot of its chain's first bone, and everything on it moves with it (its
+    cubes, its tail strands, its bow), so the tail keeps its place against the rings. Empty on the old path (C off)
+    and for a part that declares no bone."""
+    hair = hair_c(ctx)
+    if hair is None or not ctx.part.get("bones"):
+        return {}
+    declared = {b["name"]: b for b in ctx.part["bones"]}
+    out = {}
+    for name in declared:
+        root = name
+        while declared[root]["parent"] in declared:
+            root = declared[root]["parent"]
+        x, _, z = ctx.ev(declared[root]["pivot"])
+        ln = math.hypot(x, z)
+        if ln < 1e-6:
+            raise HerogenError("%s: bone %s sits on the head axis: art pass C cannot tell which way its tail moves"
+                               % (ctx.where, root))
+        v = float(hair.volume)
+        out[name] = (x / ln * v, 0.0, z / ln * v)
+    return out
+
+
+def hair_class(ctx, g):
+    """What C's `hair.volume` does to a strand group, by what the group is, not by its name (2.2): "ring" (an arc
+    with no centre and radii of at least 5 px: it grows outward), "side" (a line on a side bone, hair_r or hair_l:
+    it grows outward along its `out`), "tail" (a group with a centre, and a line on the bone of such a group: its bow; moved
+    whole with its tail, `tail_shifts`), or "fixed" (not moved: an arc under 5 px on the crown (crown, spikes), a line
+    on the crown (the part line), and a `fringe`, which the bangs knob shapes). A group that is none of these raises:
+    C never guesses."""
+    path = g.get("path", "line")
+    bone = g["bone"]
+    if path == "arc":
+        if "center" in g:
+            return "tail"
+        r = ctx.ev(g["radius"])
+        rx, rz = (r, r) if not isinstance(r, list) else r
+        if min(float(rx), float(rz)) >= RING_MIN_RADIUS - 1e-9:
+            return "ring"
+        if bone == "hair_top":
+            return "fixed"
+    elif path == "line":
+        if bone in SIDE_BONES:
+            return "side"
+        if bone == "hair_top" or g.get("name") == "fringe":
+            return "fixed"
+        tail_bones = {t["bone"] for t in ctx.part.get("strands", []) if t.get("path") == "arc" and "center" in t}
+        if bone in tail_bones:
+            return "tail"
+    raise HerogenError("%s: strands group %r (%s on %s) fits no class of art pass C's hair volume (a head ring, a "
+                       "side line, a tail, or not moved: artpass-ae.md 2.2)" % (ctx.where, g.get("name"), path, bone))
+
+
+def _flared(ctx, flare, volume):
+    """A moved group's flare: +6 degrees per px of volume where it is positive; a negative flare (a curl tucked in)
+    and a zero flare keep their value. A list stays a list (cycled)."""
+    v = _num_list(ctx, flare)
+    grow = FLARE_PER_VOLUME * volume
+    if isinstance(v, list):
+        return [f + grow if f > 0 else f for f in v]
+    return v + grow if v > 0 else v
+
+
+def _thicker(ctx, depth, volume):
+    """A moved group's strand depth (its radial thickness) + volume; a list stays a list (cycled)."""
+    d = _num_list(ctx, depth)
+    if isinstance(d, list):
+        return [x + volume for x in d]
+    return d + volume
+
+
+def hair_group(ctx, g, hair):
+    """A copy of strand group `g` with C's knobs applied (`hair`: artpass.Hair). A head ring and a side line grow
+    outward by `volume` px: their strands' depth (the radial thickness) + volume and their anchors out by half of it
+    (a ring's radii + volume / 2; a side line's `from` and `to` along its normalised `out`), so each strand's outer
+    face moves out by volume and its inner face stays where the part put it, on the cap (step 2: moving the anchors by
+    the whole volume opened a gap to the cap, 10 px2 on top of hair/braid_crown at 1.5); the flare of both + 6 degrees
+    per px where positive. A tail's groups (its strands and bow) move with its bone (`tail_shifts`, kept in
+    `ctx.shift`); a `fringe` with bangs "heavy" gets 2 more strands and its tips 1 px lower (still clipped by the clear
+    face). Everything else is the group as written."""
+    kind = hair_class(ctx, g)
+    g = dict(g)
+    v = float(hair.volume)
+    if kind == "ring":
+        r = ctx.ev(g["radius"])
+        rx, rz = (r, r) if not isinstance(r, list) else r
+        g["radius"] = [float(rx) + v / 2.0, float(rz) + v / 2.0]
+        g["depth"] = _thicker(ctx, g.get("depth", 1), v)
+        g["flare"] = _flared(ctx, g.get("flare", 0), v)
+    elif kind == "side":
+        o = np.array(ctx.ev(g.get("out", [0, 0, -1])), dtype=float)
+        o = o / (np.linalg.norm(o) or 1.0)
+        g["from"] = [float(a) for a in np.array(ctx.ev(g["from"]), dtype=float) + o * v / 2.0]
+        g["to"] = [float(a) for a in np.array(ctx.ev(g["to"]), dtype=float) + o * v / 2.0]
+        g["depth"] = _thicker(ctx, g.get("depth", 1), v)
+        g["flare"] = _flared(ctx, g.get("flare", 0), v)
+    elif kind == "tail" and g["bone"] in getattr(ctx, "shift", {}):
+        dx, _, dz = ctx.shift[g["bone"]]
+        if g.get("path") == "arc":
+            cx, cz = ctx.ev(g["center"])
+            g["center"] = [float(cx) + dx, float(cz) + dz]
+        else:
+            g["from"] = [float(a) for a in np.array(ctx.ev(g["from"]), dtype=float) + (dx, 0.0, dz)]
+            g["to"] = [float(a) for a in np.array(ctx.ev(g["to"]), dtype=float) + (dx, 0.0, dz)]
+    if g.get("name") == "fringe" and hair.bangs == "heavy":
+        g["count"] = int(ctx.ev(g.get("count", 1))) + HEAVY_EXTRA_STRANDS
+        length = _num_list(ctx, g.get("length", 3))
+        g["length"] = ([L + HEAVY_EXTRA_LENGTH for L in length] if isinstance(length, list)
+                       else length + HEAVY_EXTRA_LENGTH)
+    return g
+
+
 def strands(ctx, add_cube):
     """Expand the part's `strands` groups into cube specs and pass them to add_cube(spec, origin, size, rotation,
-    pivot, bone, name_suffix, mirror_of)."""
+    pivot, bone, name_suffix, mirror_of). Art pass C (artpass-ae.md 2.2): with the hero's `art.artpass.hair` on, a
+    hair part's groups are moved first (`hair_group`); without it nothing here changes."""
     seed = seed_of(ctx.pid) ^ int(ctx.entry.get("seed", 0))
+    hair = hair_c(ctx)
     for gi, g in enumerate(ctx.part.get("strands", [])):
         if not _wanted(ctx, g):
             continue
+        if hair is not None:
+            g = hair_group(ctx, g, hair)
         anchors = _anchors(ctx, g)
         n = len(anchors)
         up = g.get("dir", "down") == "up"

@@ -129,6 +129,9 @@ class _Ctx:
         self.density = int(part.get("density", 1))
         if self.density not in (1, 2):
             raise HerogenError("%s: density must be 1 or 2" % self.where)
+        # art pass C (artpass-ae.md 2.2): {bone: (dx, 0, dz)}, the tails of a hair part moved out with its rings;
+        # empty on the old path, where nothing below adds to a coordinate
+        self.shift = gen.tail_shifts(self)
 
     def slot(self, name):
         name = (self.left_slots if self.side == "l" else self.slots).get(name, name)
@@ -248,7 +251,14 @@ def _declare_one(ctx, name, parent, pivot):
 
 def _declare_bones(ctx):
     for b in ctx.part.get("bones", []):
-        _declare_one(ctx, b["name"], b["parent"], ctx.at(b["pivot"]))
+        pivot = ctx.at(b["pivot"])
+        if b["name"] in ctx.shift:              # art pass C: a tail moved out with the rings (gen.tail_shifts)
+            pivot = _shifted(pivot, ctx.shift[b["name"]])
+        _declare_one(ctx, b["name"], b["parent"], pivot)
+
+
+def _shifted(p, d):
+    return (p[0] + d[0], p[1] + d[1], p[2] + d[2])
 
 
 def _target_bone(ctx, bone, fine):
@@ -373,6 +383,9 @@ def _add_cubes(ctx):
         if rotation is not None and pivot is None:
             raise HerogenError("%s: a rotated cube needs a pivot" % ctx.where)
         name = "%s#%s" % (ctx.pid, spec["name"]) if "name" in spec else "%s#%d" % (ctx.pid, n)
+        if spec["bone"] in ctx.shift:           # art pass C: a tail moved out with the rings (gen.tail_shifts)
+            origin = _shifted(origin, ctx.shift[spec["bone"]])
+            pivot = _shifted(pivot, ctx.shift[spec["bone"]]) if pivot is not None else None
         _place(ctx, spec, name, spec["bone"], origin, size, rotation, pivot, bool(spec.get("mirror")))
 
     def add(spec, origin, size, rotation, pivot, bone, name, mirror):

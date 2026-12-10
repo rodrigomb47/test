@@ -1,8 +1,9 @@
 # Art pass A-E: the build plan
 
 Designer round, 2026-12-03; revised the same day after a critic's review (section 9 lists every finding and what
-was done with it). **This file is a plan. Built so far: steps 0a, 0b and 1 (2026-12-03), and the A look check of
-step 1r (2026-12-10: outcome (b), `root_light: true` by default); a section that is built says so at its top.**
+was done with it). **This file is a plan. Built so far: steps 0a, 0b and 1 (2026-12-03), the A look check of
+step 1r (2026-12-10: outcome (b), `root_light: true` by default) and step 2, C (2026-12-10); a section that is built
+says so at its top.**
 Baseline: the art tree of commit `c4f62b1` on
 `claude/minecraft-mod-build-9amjyg`. HEAD was `5b428cd` when this was written (two Java-round commits later);
 `git diff c4f62b1 5b428cd -- herosrc tools/herogen docs/heroes-v2/previews` is empty, so both name the same art tree.
@@ -43,32 +44,35 @@ agent re-implements the metric in `tools/herogen/hairmass.py` (2.2) and pins thi
   axis-aligned box (rotation ignored), divided by 10. The "1.45-1.80" of `reference-study-2.md` section 2 only
   reproduces this way (Yugen 1.45, Hinae 1.45, Ambrose 1.43, Benika 1.49, Natsuho 1.80, Wren 1.45).
 - **rot**: the same with each cube's rotation applied (6x6x6 sample points per cube).
-- **body**: median, over 0.5 px slices from `head_y+2` to `head_y+10`, of the rotated slice width, divided by 10.
-  One spike or ahoge does not move it.
+- **body**: median, over the 17 planes `head_y+2`, `+2.5`, ..., `+10`, of the hair's exact cross-section width
+  (the x extent where each rotated cube meets the plane), divided by 10. One spike or ahoge does not move it. *Step 2
+  (2026-12-10): the first body column came from a lost scratch script whose slicing no variant could reproduce on all
+  18 ids; the column below now holds `hairmass.py`'s exact values (the first ones are in `artgen.md`, step 2). The
+  body numbers of points 6 and 7 are the first script's.*
 - **lod**: rotated width of the hair cubes outside `fine_` bones (what is drawn beyond 20 blocks), at or above the
   chin, divided by 10.
 - Cubes, LOD cubes (outside `fine_`), bones: from the assembled model. Caps: 300 cubes, 130 LOD cubes, 100 bones.
 
 | id | base | cubes | LOD | fine | bones | hair (LOD) | mass | rot | body | lod |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `_fallback` | adult_m | 85 | 27 | 58 | 43 | 63 (6) | 1.35 | 1.46 | 1.35 | 1.15 |
-| `ambrose_nettlewick` | adult_m | 217 | 122 | 95 | 73 | 77 (8) | 1.43 | 1.85 | 1.63 | 1.25 |
-| `benika_akagane` | adult_f | 217 | 95 | 122 | 61 | 89 (8) | 1.49 | 2.47 | 1.92 | 1.25 |
-| `hinae_shirasuzu` | adult_f | 213 | 107 | 106 | 66 | 92 (10) | 1.45 | 1.51 | 1.39 | 1.25 |
-| `ilsabet_frostmere` | adult_f | 237 | 125 | 112 | 66 | 105 (6) | 1.51 | 1.56 | 1.32 | 1.15 |
-| `kagenori_tsurumine` | adult_m | 217 | 127 | 90 | 72 | 77 (8) | 1.37 | 1.64 | 1.42 | 1.15 |
-| `natsuho_komezaki` | adult_f | 195 | 102 | 93 | 72 | 72 (10) | 1.80 | 1.86 | 1.71 | 1.25 |
-| `test_rig` | adult_f | 187 | 108 | 79 | 67 | 77 (8) | 1.37 | 1.64 | 1.42 | 1.15 |
-| `the_ender_dragon` | adult_f | 234 | 115 | 119 | 98 | 84 (8) | 1.45 | 1.61 | 1.46 | 1.25 |
-| `the_wither` | adult_f | 286 | 127 | 159 | 88 | 92 (10) | 1.45 | 1.51 | 1.40 | 1.25 |
-| `tobimaru_usugumo` | adult_m | 173 | 82 | 91 | 65 | 77 (8) | 1.37 | 1.64 | 1.38 | 1.15 |
-| `yugen_kagaribi` | adult_m | 298 | 127 | 171 | 95 | 86 (10) | 1.45 | 1.72 | 1.49 | 1.25 |
-| `style_garrick` | adult_m | 168 | 76 | 92 | 57 | 73 (8) | 1.43 | 1.60 | 1.45 | 1.15 |
+| `_fallback` | adult_m | 85 | 27 | 58 | 43 | 63 (6) | 1.35 | 1.46 | 1.29 | 1.15 |
+| `ambrose_nettlewick` | adult_m | 217 | 122 | 95 | 73 | 77 (8) | 1.43 | 1.85 | 1.62 | 1.25 |
+| `benika_akagane` | adult_f | 217 | 95 | 122 | 61 | 89 (8) | 1.49 | 2.47 | 1.93 | 1.25 |
+| `hinae_shirasuzu` | adult_f | 213 | 107 | 106 | 66 | 92 (10) | 1.45 | 1.51 | 1.42 | 1.25 |
+| `ilsabet_frostmere` | adult_f | 237 | 125 | 112 | 66 | 105 (6) | 1.51 | 1.56 | 1.33 | 1.15 |
+| `kagenori_tsurumine` | adult_m | 217 | 127 | 90 | 72 | 77 (8) | 1.37 | 1.64 | 1.41 | 1.15 |
+| `natsuho_komezaki` | adult_f | 195 | 102 | 93 | 72 | 72 (10) | 1.80 | 1.86 | 1.62 | 1.25 |
+| `test_rig` | adult_f | 187 | 108 | 79 | 67 | 77 (8) | 1.37 | 1.64 | 1.41 | 1.15 |
+| `the_ender_dragon` | adult_f | 234 | 115 | 119 | 98 | 84 (8) | 1.45 | 1.61 | 1.49 | 1.25 |
+| `the_wither` | adult_f | 286 | 127 | 159 | 88 | 92 (10) | 1.45 | 1.51 | 1.42 | 1.25 |
+| `tobimaru_usugumo` | adult_m | 173 | 82 | 91 | 65 | 77 (8) | 1.37 | 1.64 | 1.37 | 1.15 |
+| `yugen_kagaribi` | adult_m | 298 | 127 | 171 | 95 | 86 (10) | 1.45 | 1.72 | 1.54 | 1.25 |
+| `style_garrick` | adult_m | 168 | 76 | 92 | 57 | 73 (8) | 1.43 | 1.60 | 1.46 | 1.15 |
 | `style_maren` | adult_f | 173 | 88 | 85 | 59 | 77 (8) | 1.37 | 1.64 | 1.42 | 1.15 |
-| `style_rowan` | teen_m | 131 | 54 | 77 | 51 | 76 (6) | 1.34 | 1.65 | 1.38 | 1.15 |
-| `style_tansy` | chibi_f | 225 | 92 | 133 | 75 | 90 (12) | 1.99 | 2.23 | 1.91 | 1.72 |
+| `style_rowan` | teen_m | 131 | 54 | 77 | 51 | 76 (6) | 1.34 | 1.65 | 1.35 | 1.15 |
+| `style_tansy` | chibi_f | 225 | 92 | 133 | 75 | 90 (12) | 1.99 | 2.23 | 2.07 | 1.72 |
 | `style_tobin` | chibi_m | 174 | 79 | 95 | 64 | 68 (8) | 1.80 | 1.81 | 1.62 | 1.25 |
-| `style_wren` | teen_f | 163 | 77 | 86 | 55 | 86 (10) | 1.45 | 1.61 | 1.47 | 1.25 |
+| `style_wren` | teen_f | 163 | 77 | 86 | 55 | 86 (10) | 1.45 | 1.61 | 1.49 | 1.25 |
 
 What the numbers say:
 
@@ -412,6 +416,14 @@ a cloth top and a fur trim), each front three-quarter and back at 4x, A off | A 
 
 ### 2.2 C: fuller hair
 
+*Built in step 2 (2026-12-10); as built: `artgen.md`, "Art pass A-E", step 2. The text below now says what is built
+where it changed: head rings and side lines grow outward (their strands' depth + `volume`, their anchors out by half
+of it, so the inner face stays on the cap; moving them by the whole volume opened a gap to the cap, about 10 px2 on top
+of `hair/braid_crown` at 1.5, which test 5 catches); the tails move out whole with the rings (at 1.5 the rings buried
+`hair/half_up_long`'s knot tail and `hair/twin_tails`'s ties); `body` is the exact cross-section (section 0's column
+re-measured); tests 4 and 5 are stated as built. Bangs measured: median 0.43 on the made set; step 2 proposes
+`BANGS_MIN = 0.6` (question 16). Every hero checked with its build gets the hair NOTE.*
+
 **What.** A new hero's hair reaches 1.8 times the head width by the study's own measure, with heavier bangs, and
 keeps a real mass beyond 20 blocks.
 
@@ -443,18 +455,21 @@ thresholds; section 4, "Waivers", gives the rule and negative test 11.
   `sideburn`, `tuft` and `wisp` exist besides the common ones; step 2 first lists every group of the 12 hair parts with
   its class, section 6):
   - **head rings**: every `arc` group with no `center` and a radius of at least 5 px (`inner`, `mid`, `curl`,
-    `side`, `back`, `nape`, `under`, `braid_a`, `braid_b`): both radii + `volume`. The same amount on every ring, so
-    the rings keep their order from the inside out (on `bob`, `curl` stays outside `mid`; on `messy_short`, `nape`
-    stays outside `mid`).
+    `side`, `back`, `nape`, `under`, `braid_a`, `braid_b`): they grow outward by `volume`: the strands' `depth` (their
+    radial thickness) + `volume` and both radii + `volume / 2`, so each strand's outer face moves out by `volume` and its
+    inner face stays on the cap. The same amount on every ring, so the rings keep their order from the inside out (on
+    `bob`, `curl` stays outside `mid`; on `messy_short`, `nape` stays outside `mid`).
   - **side lines**: every `line` group on the side bones `hair_r` / `hair_l` (`lock`, `sidelock`, `sideburn`,
-    `tuft`, `wisp`): `from` and `to` moved by `volume` along the group's normalised `out` direction, so they stay
-    over the rings they hang beside.
+    `tuft`, `wisp`): the same along the group's normalised `out` direction (`depth` + `volume`, `from` and `to` out by
+    `volume / 2`), so they stay over the rings they hang beside.
   - **flare**: + `6 * volume` degrees on the moved groups whose flare is positive; a negative flare (a curl tucked
     in) keeps its value.
   - **not moved**: `crown` and `spikes` (arcs under 5 px on the crown), the `part` line on top, the `fringe` (C's
-    `bangs` knob shapes it), and groups with a `center` (ponytails, buns, twin tails) with their `bow`. The tail bones'
-    pivots stay; the C agent checks the tail roots still show at volume 1.5 on the five tail parts and, if one is
-    buried, moves that tail bone's pivot out by `volume` in the art-pass branch.
+    `bangs` knob shapes it).
+  - **tails**: groups with a `center` (ponytails, buns, twin tails) with their `bow` keep their shape and move whole
+    with their bones: every bone the part declares, its cubes and its strands move out by `volume`, level, along the
+    direction from the head axis to its chain root's pivot (`gen.tail_shifts`; step 2 found the knot tail of
+    `half_up_long` and the ties of `twin_tails` buried at 1.5 with the bones left in place).
 - `hair.bangs: "heavy"`: groups named `fringe` get 2 more strands and tips 1 px lower, still clipped by the
   existing `gen._clip(..., clear_face)`.
 
@@ -463,9 +478,9 @@ categories by name), so no sheet changes.
 
 | part | LOD cubes | fine cubes | what |
 |---|---|---|---|
-| `hair_mass/side_swell` | 2 | 8-10 | two mirrored side slabs over the cap, a strand layer on them |
-| `hair_mass/back_swell` | 1 | 5-7 | a back slab and strands |
-| `hair_mass/heavy_bangs` | 1 | 3-6 | a fringe block and strands, clear of the eyes |
+| `hair_mass/side_swell` | 2 | 8-10 (built: 10) | two mirrored side slabs over the cap, a strand layer on them |
+| `hair_mass/back_swell` | 1 | 5-7 (built: 6) | a back slab and strands |
+| `hair_mass/heavy_bangs` | 1 | 3-6 (built: 4) | a fringe block and strands, clear of the eyes |
 
 Each declares an `occupies` tag (`hair_mass_side`, `hair_mass_back`, `hair_mass_bangs`; `lint.static_check` errors on
 a part without one) and `"requires": ["hair/short_crop"]`, so lint, the sheets and `test_style`'s every-part-on-every-
@@ -474,7 +489,10 @@ base test build it over a hair part, not floating alone. Slabs sit 0.05 px off t
 head-local place on every form.
 
 **Cost (budget).** At most 30 cubes per hero, of which at most 6 LOD. The same on every form, because the head is
-10 px on all three. The LOD slabs are what lifts `lod` from 1.15-1.25 to at least 1.4.
+10 px on all three. The LOD slabs are what lifts `lod` from 1.15-1.25 to at least 1.4. *Measured in step 2: the three
+parts are 24 cubes, 4 LOD; with them every hair part at volume 1 and heavy bangs reaches mass 1.84-2.18, body
+1.85-2.26 and lod 1.45-1.91 on `adult_f` (the same numbers on every form); `hair/short_crop` with `side_swell` alone
+reaches lod 1.45.*
 
 | form | C cubes | of which LOD | hair today (made set) |
 |---|---|---|---|
@@ -498,11 +516,15 @@ head-local place on every form.
 2. Pinned table: the 18 made ids give the mass, body and lod of section 0 within ±0.01.
 3. Volume is monotonic, on **every** hair part (not one test hero): `body` strictly rises over volume 0, 0.5, 1.0,
    1.5.
-4. Layer order, on every hair part at volume 0 and 1.5: each head ring's outer radius rises by exactly `volume`
-   (±0.01), each side line's anchors move by `volume` along `out`, every unmoved group is unchanged, and the rank order
-   of the groups' outer radial extents (from the head axis) is the same at both volumes.
-5. No holes: in front, side and top orthographic renders of each hair part on `adult_f`, the transparent pixels fully
-   enclosed by hair do not increase from volume 0 to 1.5 (the moved rings do not open a gap to the cap).
+4. Layer order, on every hair part at volume 0 and 1.5: each head ring's strands have their outer face (at the anchor,
+   from the head axis) exactly `volume` further out (±0.01) and their inner face where it was, each side line's the
+   same along `out`, a tail's cubes move whole by `volume`, every other cube is unchanged, and the rank order of the
+   moved groups' outer extents is the same at both volumes. The classes are 2.2's rule written out in the test, not
+   read from `gen`.
+5. No holes: in front, side and top orthographic renders (4 screen pixels per model pixel) of each hair part alone on
+   `adult_f`, the enclosed transparent area in regions of at least one model pixel does not increase from volume 0 to
+   1.5 (the rings do not open a gap to the cap). Smaller regions are raster cracks between strands (up to 7 screen
+   pixels at volume 0).
 6. Add-ons count: a test hero with `hair/short_crop` and `hair_mass/side_swell` reaches lod ≥ 1.4.
 7. The `hair_mass` parts are form-independent (the check `test_style.test_head_parts_are_form_independent` makes for
    `hair/`, here in `test_hairmass.py`).
@@ -905,10 +927,11 @@ fails; (7) `p2_` bones counted in phase 1 → test 4 fails.
 
 ## 4. The enforcement rule
 
-*Built in step 0b (2026-12-03, `6f3055c`), except what later steps add: C's thresholds (until step 2 any new hero gets
-"C: not measurable before step 2", so the rule fails closed, and a made hero's NOTE carries no hair numbers yet), the
-helmet waiver and negative tests 3, 5 and 11 (step 2), and negative test 2 (step 3). As built: `artgen.md`, "Art pass
-A-E", step 0b.*
+*Built in step 0b (2026-12-03, `6f3055c`), except what later steps add: C's thresholds, the hair NOTE (every hero
+checked with its build, made ones too), the helmet waiver and negative tests 3, 5 and 11 were built in step 2
+(2026-12-10), and negative test 2 comes with step 3. As built: `artgen.md`, "Art pass A-E", steps 0b and 2. C is
+checked per look as written below: each phase look's visible cubes (the bones it hides, as the game hides them); a
+look that shows a helmet is waived, with one NOTE.*
 
 **Where**: new `tools/herogen/artpass.py`.
 
@@ -1401,6 +1424,10 @@ git push -u origin claude/minecraft-mod-build-9amjyg        # 7. on a network er
 - **Docs**: artgen "Step 2: C" (the group table, the bangs table); reference-study-2 "C: built in the tool (date, step
   2); measurement owed"; the APC row; 2.2 marked built.
 
+*Done 2026-12-10: built as 2.2 now says (rings and side lines grow outward, tails move whole, body exact); the group
+table, the bangs table and the numbers are in `artgen.md`, "Art pass A-E", step 2. `BANGS_MIN` stays None; the
+proposal is 0.6 (question 16).*
+
 ### Step 3: D, fringes and props (agent 3)
 
 - **Goal**: option D of 2.3: the `fringes` generator and the kit of eight parts.
@@ -1574,7 +1601,9 @@ README, BALANCE and the config toml stay as they are.
     flustered come from operators and states. Default: B ships the mapping as it is and adds no triggers; a later
     round may set those moods on events (a won duel, a lost ally, a surprise attack).
 16. **Bangs threshold.** Default: a NOTE until step 2 measures the made set from a front render and the lead accepts
-    a `BANGS_MIN`; then an error for new heroes.
+    a `BANGS_MIN`; then an error for new heroes. *Step 2 (2026-12-10): the made set's bangs run 0-0.88, median 0.43;
+    the proposal is `BANGS_MIN = 0.6` (the median plus one row of the band, 0.125, rounded up; the three hair_mass
+    parts with heavy bangs give 0.64-0.84 over the 12 hair parts). `BANGS_MIN` stays None until the lead accepts it.*
 17. **Symbols during wind-ups.** A HORN or SPYGLASS wind-up plays `emote.cheer` or `emote.think` under the same action
     code as the emote (3.5). Default: the symbol shows then too (sparkle, "?"); the Java round may hide symbols in a
     fight wind-up later if play shows noise.

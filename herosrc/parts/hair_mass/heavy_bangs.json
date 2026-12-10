@@ -1,0 +1,37 @@
+{
+  "_comment": "Art pass C (docs/heroes-v2/notes/artpass-ae.md 2.2): heavier bangs over any hairstyle. A fringe block under the hairstyle's own fringe base (LOD) and a row of strands in front of it (fine_), down over the brows and never in front of the eyes: every strand is clipped by the clear-face rule (gen._clip), and the block stops at the brow line. Head-local (offset head_y: y 0 is the chin, the face is at z -5, the head spans x and z -5..5, y 0..10 on every form), 1 texel per px. Lint and the sheets wear it over hair/short_crop (`requires`).",
+  "id": "hair_mass/heavy_bangs",
+  "category": "hair_mass",
+  "slots": {"main": "hair"},
+  "occupies": ["hair_mass_bangs"],
+  "requires": ["hair/short_crop"],
+  "offset": [0, "head_y", 0],
+  "cubes": [
+    {
+      "name": "block",
+      "bone": "bangs",
+      "origin": [-4.25, 6.25, -6.55],
+      "size": [8.5, 2.25, 1.1],
+      "material": "hair",
+      "cutout": "bangs_jagged_5"
+    }
+  ],
+  "strands": [
+    {
+      "name": "strand",
+      "bone": "bangs",
+      "path": "line",
+      "from": [-3.6, 9.75, -6.6],
+      "to": [3.6, 9.75, -6.6],
+      "count": 4,
+      "width": 1.75,
+      "depth": 0.9,
+      "length": [4.25, 4.0, 4.0, 4.25],
+      "flare": 6,
+      "zigzag": 4,
+      "layers": [0, 0.15],
+      "clear_face": true,
+      "tone": [0, -1]
+    }
+  ]
+}

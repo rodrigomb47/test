@@ -6293,3 +6293,291 @@ jitter-2 hair numbers to answer 2 and the open items.
   faces). Remedies: `tones.no_jitter` for that part (exists), or a painter change that keeps a face's tone span
   inside the ramp; for step 7 to judge on the demo (jitter 1 by default, where nothing merged).
 - If the owner wants `false` for long hair at step 7: a design change is owed (above), with its own look check.
+
+### Step 2: C, fuller hair (agent 2, 2026-12-10)
+
+**What exists.** A hero whose `art.artpass` has a `hair` block, or who wears a part of the new category `hair_mass/`,
+has option C (the plan's 2.2). `hair.volume` (0-1.5 px) makes every hair part's head rings and side lines grow outward
+and moves its tails out with them; `hair.bangs: "heavy"` gives each `fringe` 2 more strands and tips 1 px lower, still
+clipped by the clear face. Three new parts, `hair_mass/side_swell`, `back_swell` and `heavy_bangs` (24 cubes, 4 LOD
+together), add the mass that volume alone cannot reach. `hairmass.py` measures the hair (mass, rot, body, lod, bangs),
+and the rule now holds C's three hard thresholds, checked per look, with the helmet waiver of section 4. `herogen
+check` gives every hero, made ones too, the hair NOTE. Without the block and the parts nothing changes: the made set
+builds byte for byte (`herogen frozen` passes) and every committed preview checks.
+
+**The groups of the 12 hair parts** (the brief's first item, before anything else; from the part files at volume 0).
+The class is 2.2's rule: an `arc` with no `center` and both radii at least 5 px is a head ring; a `line` on `hair_r` or
+`hair_l` is a side line; an arc under 5 px on the crown, the part line on top and a `fringe` are not moved; a group
+with a `center` is a tail, and a line on its bone is its bow (2.2 left both in place; step 2 moves them whole, below).
+Every group fits a class, so no stop. 95 groups: 40 head rings, 11 side lines, 13 crown arcs under 5 px, 12 part
+lines, 12 fringes, 6 tails, 1 bow. (`hime_long` and `long_layered` list some names twice: two groups of one name.
+`bob`'s `tuft` builds no cube at its default params. `wild_mane` has its own param named `volume`, unrelated to C's.)
+
+| part | group | kind | bone | radii | center | out | class |
+|---|---|---|---|---|---|---|---|
+| `bob` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `bob` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `bob` | `mid` | arc | `hair_top` | [6, 6] | - | (arc normal) | head ring |
+| `bob` | `curl` | arc | `hair_top` | [7.6, 7.6] | - | (arc normal) | head ring |
+| `bob` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `bob` | `tuft` | line | `hair_r` | - | - | [-1, 0, -0.35] | side line |
+| `braid_crown` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `braid_crown` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `braid_crown` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `braid_crown` | `mid` | arc | `hair_top` | [5.55, 5.55] | - | (arc normal) | head ring |
+| `braid_crown` | `braid_a` | arc | `hair_top` | [6.35, 6.4] | - | (arc normal) | head ring |
+| `braid_crown` | `braid_b` | arc | `hair_top` | [6.35, 6.4] | - | (arc normal) | head ring |
+| `braid_crown` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `braid_crown` | `wisp` | line | `hair_r` | - | - | [-1, 0, -0.3] | side line |
+| `braid_crown` | `back` | arc | `hair_back` | [6.3, 6.4] | - | (arc normal) | head ring |
+| `braid_crown` | `nape` | arc | `hair_back` | [6.55, 6.65] | - | (arc normal) | head ring |
+| `half_up_long` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `half_up_long` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `half_up_long` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `half_up_long` | `mid` | arc | `hair_top` | [5.75, 5.75] | - | (arc normal) | head ring |
+| `half_up_long` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `half_up_long` | `lock` | line | `hair_r` | - | - | [-1, 0, -0.35] | side line |
+| `half_up_long` | `back` | arc | `hair_back` | [6, 6.1] | - | (arc normal) | head ring |
+| `half_up_long` | `knot_tail` | arc | `tail_hair_1` | [1.0, 0.9] | [0, 7.2] | (arc normal) | tail (centre): moved whole with its bone |
+| `high_ponytail_long` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `high_ponytail_long` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `high_ponytail_long` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `high_ponytail_long` | `mid` | arc | `hair_top` | [5.55, 5.55] | - | (arc normal) | head ring |
+| `high_ponytail_long` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `high_ponytail_long` | `lock` | line | `hair_r` | - | - | [-1, 0, -0.3] | side line |
+| `high_ponytail_long` | `tail` | arc | `tail_hair_2` | [1.6, 1.4] | [0, 7.6] | (arc normal) | tail (centre): moved whole with its bone |
+| `hime_long` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `hime_long` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `hime_long` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `hime_long` | `mid` | arc | `hair_top` | [5.7, 5.7] | - | (arc normal) | head ring |
+| `hime_long` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `hime_long` | `sidelock` | line | `hair_r` | - | - | [-1, 0, -0.4] | side line |
+| `hime_long` | `back` | arc | `hair_back` | [6, 6.1] | - | (arc normal) | head ring |
+| `hime_long` | `tail` | arc | `tail_hair_2` | [1.35, 1.2] | [0, 6.7] | (arc normal) | tail (centre): moved whole with its bone |
+| `hime_long` | `sidelock` | line | `hair_r` | - | - | [-1, 0, -0.4] | side line |
+| `hime_long` | `back` | arc | `hair_back` | [6, 6.1] | - | (arc normal) | head ring |
+| `hime_long` | `tail` | arc | `tail_hair_2` | [1.35, 1.2] | [0, 6.7] | (arc normal) | tail (centre): moved whole with its bone |
+| `long_layered` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `long_layered` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `long_layered` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `long_layered` | `mid` | arc | `hair_top` | [5.75, 5.75] | - | (arc normal) | head ring |
+| `long_layered` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `long_layered` | `lock` | line | `hair_r` | - | - | [-1, 0, -0.35] | side line |
+| `long_layered` | `side` | arc | `hair_r` | [5.9, 5.9] | - | (arc normal) | head ring |
+| `long_layered` | `back` | arc | `hair_back` | [6, 6.1] | - | (arc normal) | head ring |
+| `long_layered` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `low_ponytail` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `low_ponytail` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `low_ponytail` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `low_ponytail` | `mid` | arc | `hair_top` | [5.7, 5.7] | - | (arc normal) | head ring |
+| `low_ponytail` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `low_ponytail` | `lock` | line | `hair_r` | - | - | [-1, 0, -0.3] | side line |
+| `low_ponytail` | `tail` | arc | `tail_hair_2` | [1.3, 1.2] | [0, 6.75] | (arc normal) | tail (centre): moved whole with its bone |
+| `messy_medium` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `messy_medium` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `messy_medium` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `messy_medium` | `mid` | arc | `hair_top` | [5.7, 5.7] | - | (arc normal) | head ring |
+| `messy_medium` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `messy_medium` | `side` | arc | `hair_r` | [5.9, 5.9] | - | (arc normal) | head ring |
+| `messy_medium` | `nape` | arc | `hair_back` | [5.9, 6] | - | (arc normal) | head ring |
+| `messy_short` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `messy_short` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `messy_short` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `messy_short` | `spikes` | arc | `hair_top` | [2.5, 2.75] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `messy_short` | `mid` | arc | `hair_top` | [5.6, 5.6] | - | (arc normal) | head ring |
+| `messy_short` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `messy_short` | `sideburn` | line | `hair_r` | - | - | [-1, 0, -0.2] | side line |
+| `messy_short` | `nape` | arc | `hair_back` | [5.9, 6] | - | (arc normal) | head ring |
+| `short_crop` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `short_crop` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `short_crop` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `short_crop` | `mid` | arc | `hair_top` | [5.6, 5.6] | - | (arc normal) | head ring |
+| `short_crop` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `short_crop` | `sideburn` | line | `hair_r` | - | - | [-1, 0, 0] | side line |
+| `twin_tails` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `twin_tails` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `twin_tails` | `mid` | arc | `hair_top` | [5.7, 5.7] | - | (arc normal) | head ring |
+| `twin_tails` | `nape` | arc | `hair_back` | [6.05, 6.15] | - | (arc normal) | head ring |
+| `twin_tails` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `twin_tails` | `lock` | line | `hair_r` | - | - | [-1, 0, -0.3] | side line |
+| `twin_tails` | `tail` | arc | `twin_r` | [1.5, 1.35] | [-7.6, 3.0] | (arc normal) | tail (centre): moved whole with its bone |
+| `twin_tails` | `bow` | line | `twin_r` | - | - | [-1, 0, 0] | tail's bow: moved with its bone |
+| `wild_mane` | `crown` | arc | `hair_top` | [3.4, 3.7] | - | (arc normal) | not moved (crown arc < 5 px) |
+| `wild_mane` | `part` | line | `hair_top` | - | - | [1, 0, 0] | not moved (the part line on top) |
+| `wild_mane` | `inner` | arc | `hair_top` | [5.45, 5.45] | - | (arc normal) | head ring |
+| `wild_mane` | `mid` | arc | `hair_top` | [5.8, 5.8] | - | (arc normal) | head ring |
+| `wild_mane` | `fringe` | line | `bangs` | - | - | [0, 0, -1] (default) | not moved (fringe: the bangs knob) |
+| `wild_mane` | `side` | arc | `hair_r` | [5.95, 5.95] | - | (arc normal) | head ring |
+| `wild_mane` | `back` | arc | `hair_back` | [6, 6.1] | - | (arc normal) | head ring |
+| `wild_mane` | `under` | arc | `hair_back` | [5.9, 6] | - | (arc normal) | head ring |
+
+**Files**:
+
+- `tools/herogen/hairmass.py` (new; imported lazily by `artpass`, `cli` never imports it at its top): `measure(model,
+  cubes=None)` -> `HairMass(cubes, lod_cubes, mass, rot, body, lod)`; `bangs(model, image, hidden)` on a front
+  orthographic render (8 screen pixels per model pixel) of the geometry as written and its texture; `looks(hero,
+  model)`, `look_hidden(hero, model, phase)` and `visible_cubes(model, hidden)`, the phase looks as `HeroAssets.hidden`
+  draws them; `brow_band(rig)` (head_y + 5.5 to + 6.5 on rig v3: the brow rows of the eyes plane).
+- `tools/herogen/gen.py`: `hair_c`, `hair_class`, `hair_group`, `tail_shifts`, `_flared`, `_thicker` and five
+  constants; `strands` calls `hair_group` only when `hair_c` returns the hero's hair spec (C on and a part of category
+  `hair`), so the old path is the old code.
+- `tools/herogen/parts.py`: `_Ctx.shift` (`gen.tail_shifts`, empty when C is off); a shifted bone's pivot and its
+  cubes' origins and pivots move by it.
+- `tools/herogen/artpass.py`: "C" out of `NOT_BUILT`; `BANGS_MIN = None`; `HELMETS`, `WAIVER_RULE`, `helmet_parts`,
+  `hair_looks`, `hair_note` and `c_missing(hero, built, notes)` in place of the step 0b placeholder; `missing(...,
+  notes=None)`; `problems` adds the hair NOTE (with its build) and the waiver NOTE.
+- `tools/herogen/cli.py`: the docstring and the `lint --artpass` help; `check` already passed the build to the rule.
+- `tools/herogen/lint.py`: `ARTPASS_HAIR_BLOCK` (A's default tones, volume 1.5, heavy bangs), `hair_mass_hero`, the
+  `artpass_hair` job; `artpass_jobs` adds each `hair_mass` part over each `hair` part on the six bases, and the three
+  together over each hair part (288 jobs).
+- `herosrc/parts/hair_mass/side_swell.json` (2 LOD slabs on `hair_r`, mirrored, and 10 fine strands), `back_swell.json`
+  (1 LOD slab on `hair_back`, 6 fine strands), `heavy_bangs.json` (1 LOD block on `bangs`, 4 fine strands with
+  `clear_face`): each `occupies` its tag (`hair_mass_side`, `hair_mass_back`, `hair_mass_bangs`) and `"requires":
+  ["hair/short_crop"]`; head-anchored (`offset [0, "head_y", 0]`), the slabs 0.05 px or more off the cap.
+- `tools/herogen/tests/test_hairmass.py` (new, 17 tests): tests 1-10 of 2.2, the parts' tags and counts, the heavy
+  bangs knob, the tail roots, a hero that meets C on every base, the made heroes' NOTE, and the looks of Ilsabet and
+  Kagenori.
+- `tools/herogen/tests/test_artpass_rule.py`: negative tests 3, 5 and 11, the bangs threshold once set (patched), C
+  no longer refused; test 1 expects the hair NOTE.
+- `tools/herogen/tests/artpass_fixtures.py`: `hair_entry`, `c_block`, `c_hero`, `helmet_hero`, `inline_helmet`.
+
+**Where the code and the plan differ** (2.2 and section 4 now say what is built):
+
+- **Rings and side lines grow outward instead of moving.** 2.2 said both radii + `volume`. Built that way, test 5
+  failed: on a hair-only render the rings floated off the cap (top of `hair/braid_crown` at 1.5: enclosed regions of
+  71, 61 and 14 screen pixels at 4 per model pixel, 0 at volume 0; enclosed areas of 17-28 on `half_up_long` and
+  `twin_tails`). As built,
+  a ring's strands get `depth` + `volume` and its radii + `volume / 2`, and a side line's `depth` + `volume` and its
+  `from`/`to` + `volume / 2` along `out`: the outer face moves out by exactly `volume` (what test 4 checks), the inner
+  face stays on the cap. Body still rises strictly on all 12 parts (test 3).
+- **Tails move whole.** 2.2 kept the tail bones and asked to move a pivot if a root was buried. At 1.5 the rings
+  buried `half_up_long`'s knot tail (669 -> 0 pixels from the side) and `twin_tails`'s ties (178 -> 7 from behind);
+  moving a pivot alone would not move the cubes. Every bone a hair part declares now moves out by `volume`, level,
+  along the direction from the head axis to its chain root's pivot, with its cubes, strands and bow (the mirrored
+  copy mirrored), for all five tail parts alike. At 1.5 the ties show from behind: 21-216 pixels at 8 per model pixel.
+- **`body` is the exact cross-section.** Section 0's first body column came from a lost scratch script. I tried
+  sample counts 4-21, five slab binnings, inflate on and off, `2 * max|x|` and three overlap rules: none reproduced
+  all 18 ids (mass, rot and lod reproduce within 0.01 on all 18). `hairmass.body` is the median over the 17 planes
+  head_y + 2 to + 10 of the exact x extent where each rotated cube meets the plane; test 2 pins those values and
+  section 0's column now holds them (the first values are in the table below). `BODY_MIN` stays 1.6.
+- **Test 4** checks, on the built cubes, each ring and side-line strand's outer face (at the anchor) 1.5 px further
+  out and its inner face unchanged, the tails' cubes moved whole by 1.5, every other cube unchanged, and the rank of
+  the moved groups by outer extent; the classes are written out in the test from 2.2, not read from `gen`. By whole
+  cube extents the rank changed (the fringe and the unmoved groups get passed), which is what C means to do.
+- **Test 5** counts, per view (front, side, top) of the hair alone (every other cube's texels transparent) on
+  `adult_f`, the enclosed transparent area in regions of at least one model pixel (16 screen pixels): it must not grow
+  from volume 0 to 1.5. Smaller regions are raster cracks between strands: up to 7 screen pixels at volume 0, up to 4
+  at 1.5, appearing and vanishing with the scale. The literal "do not increase" on every pixel fails on noise.
+- **The hair NOTE goes to new heroes too** (2.2: "for every hero, made ones too"), so `problems` returns it with the
+  error; a made hero's NOTE carries the numbers only when the caller passes its build (`check` does; the rule's
+  source-only call says "hair numbers with its build").
+- **Looks** are measured apart: each phase look's visible cubes (the bones it hides, children included). A look whose
+  visible cubes include a helmet is waived. Helmets are found in the source's `art.parts` (an id in `HELMETS`, a part
+  file with `"helmet": true`, an inline part with it), never by loading `parts_used`.
+- **Bangs** is measured on the phase 1 look with the build's phase 1 texture; when `BANGS_MIN` is set it is an error
+  for that look only.
+
+**Numbers**.
+
+The made set (tests 2 and 10 pin mass, rot, body, lod and bangs within 0.01; hair cubes from the assembled model):
+
+| id | hair (LOD) | mass | rot | body (exact) | body (first script) | lod | bangs |
+|---|---|---|---|---|---|---|---|
+| `_fallback` | 63 (6) | 1.35 | 1.46 | 1.291 | 1.35 | 1.15 | 0.000 |
+| `ambrose_nettlewick` | 77 (8) | 1.43 | 1.85 | 1.624 | 1.63 | 1.25 | 0.500 |
+| `benika_akagane` | 89 (8) | 1.49 | 2.47 | 1.927 | 1.92 | 1.25 | 0.393 |
+| `hinae_shirasuzu` | 92 (10) | 1.45 | 1.51 | 1.418 | 1.39 | 1.25 | 0.750 |
+| `ilsabet_frostmere` | 105 (6) | 1.51 | 1.56 | 1.326 | 1.32 | 1.15 | 0.494 |
+| `kagenori_tsurumine` | 77 (8) | 1.37 | 1.64 | 1.413 | 1.42 | 1.15 | 0.000 |
+| `natsuho_komezaki` | 72 (10) | 1.80 | 1.86 | 1.620 | 1.71 | 1.25 | 0.584 |
+| `style_garrick` | 73 (8) | 1.43 | 1.60 | 1.459 | 1.45 | 1.15 | 0.557 |
+| `style_maren` | 77 (8) | 1.37 | 1.64 | 1.420 | 1.42 | 1.15 | 0.000 |
+| `style_rowan` | 76 (6) | 1.34 | 1.65 | 1.346 | 1.38 | 1.15 | 0.318 |
+| `style_tansy` | 90 (12) | 1.99 | 2.23 | 2.075 | 1.91 | 1.72 | 0.240 |
+| `style_tobin` | 68 (8) | 1.80 | 1.81 | 1.617 | 1.62 | 1.25 | 0.607 |
+| `style_wren` | 86 (10) | 1.45 | 1.61 | 1.491 | 1.47 | 1.25 | 0.480 |
+| `test_rig` | 77 (8) | 1.37 | 1.64 | 1.413 | 1.42 | 1.15 | 0.004 |
+| `the_ender_dragon` | 84 (8) | 1.45 | 1.61 | 1.491 | 1.46 | 1.25 | 0.475 |
+| `the_wither` | 92 (10) | 1.45 | 1.51 | 1.418 | 1.40 | 1.25 | 0.875 |
+| `tobimaru_usugumo` | 77 (8) | 1.37 | 1.64 | 1.370 | 1.38 | 1.15 | 0.000 |
+| `yugen_kagaribi` | 86 (10) | 1.45 | 1.72 | 1.540 | 1.49 | 1.25 | 0.072 |
+
+Bangs: median 0.434, mean 0.353, range 0-0.875 (six ids at 0.00-0.07: no hair over the brow band in the front view).
+**Proposed `BANGS_MIN` = 0.6**: one row of the band (1 / 8 at the render's 8 rows) above the median, 0.559, rounded
+up. The literal "one face row" (+0.5) gives 0.93, which no made hero reaches (the Wither 0.875). With heavy bangs and
+the three parts every hair part gives 0.64-0.84 on `adult_f`; heavy bangs alone 0.21-0.75. `BANGS_MIN` stays None.
+
+Test heroes (style fixtures copied under new ids, in memory). Each hair part on `adult_f` at volume 1 with heavy bangs
+and the three `hair_mass` parts: mass 1.84-2.18, rot 1.97-3.03, body 1.85-2.26, lod 1.45-1.91, C 24 cubes and 4 LOD:
+every part clears 1.8 / 1.6 / 1.4. Volume alone (1.0, no parts) raises mass by about 0.1 per px (only `bob` 1.90 and
+`twin_tails` 2.18 pass 1.8) and lod not at all. `hair/short_crop` with `side_swell` only: mass 1.84, body 1.85, lod
+1.45 (test 6). The same numbers on `chibi_m`, `teen_f` and `adult_m` (the parts are head-anchored). The demo-like hero
+(`messy_short`, volume 1.25, heavy, the three parts, `adult_m`): mass 1.84, body 1.87, lod 1.45, bangs 0.69, 197
+cubes.
+
+Test 5's areas (enclosed regions of at least 16 screen pixels, front / side / top, volume 0 -> 1.5): 0 everywhere
+as built; with the rings moved by the whole volume, `braid_crown`'s top 0 -> 132.
+
+**Tests**: 670 -> 692 (`test_hairmass.py` 17, `test_artpass_rule.py` +5).
+
+**Sabotage** (a throwaway worktree at HEAD with the step's files copied in, each change undone after):
+
+1. Count only `hair/` (forget `hair_mass/`): test 6 fails (lod 1.15 < 1.4).
+2. Measure mass on rotated cubes: test 2 fails on all 18 ids (Benika 3.33 for 1.49).
+3. Drop the LOD floor: negative test 5 fails (no C error).
+4. Volume applied without the opt-in (`hair_c` gives every hair part the default hair spec): test 8 fails on every
+   hair part, and `herogen frozen` exits 1 (93 s; FROZEN on every made geometry).
+5. Heavy bangs not clipped (the fringe's `clear_face` off): test 9 fails on 22 of 24 cases (fringes down to 3.1 px
+   above the chin). The first version of test 9 checked a model without UVs, which the clear-face rule skips, and
+   passed under this sabotage; it now checks the packed model and the fringe's lowest point.
+6. Volume by the old name list (`crown, inner, mid, back, side, lock, sidelock`): test 4 fails on all 12 parts (the
+   crown arcs move; on `bob` at 1.5, `curl` reaches 8.10 px and `mid` 8.48, so `curl` is no longer outside).
+7. Side lines left in place: test 4 fails on the 9 parts whose side lines build cubes (`short_crop`'s `sideburn`).
+8. The helmet waiver given per hero (a look without the helmet waived when another look wears one): negative test 11
+   fails (the phase 1 look gets no C error).
+9. Rings moved by the whole volume, not grown outward: test 5 fails on `braid_crown` (top 0 -> 132).
+
+**Checks** (2026-12-10, all on the step's final files; the check set ran in four parallel streams, so the times
+include waiting for each other and for the plain lint running beside them):
+
+- `python3 -m unittest discover tools/herogen/tests`: 692 tests OK (2847 s); HEAD had 670.
+- `herogen frozen`: OK, the 18 made ids, their sources, outputs and previews and the libraries match the golden
+  (343 s).
+- `herogen build --check --all`: every committed file matches a fresh build (308 s).
+- `herogen check --all --style`: exit 0 (1070 s); the hair NOTE on all 18 ids (`_fallback` "hair mass 1.35, rot 1.46,
+  body 1.29, lod 1.15, bangs 0.00" ... `style_wren` "1.45, 1.61, 1.49, 1.25, 0.48"), the made-hero NOTE unchanged
+  before it.
+- `herogen render-previews --check` (482 s), `icons --check` (0 s), `icons sheet --check` (4 s),
+  `parts-previews --check` (2294 s), `anim-previews --core/--styles/--locomotion --check` (544, 881, 270 s),
+  `artpass-previews --a --check` (47 s): all match a fresh render.
+- `herogen previews --out <scratch>` then `diff -r` against `previews/style`: no difference (107 s, 0 s).
+- `herogen hero-previews <id> --check` for the ten made heroes with previews (213-1149 s each) and `--lineup --check`
+  (115 s): all match.
+- `herogen lint --artpass`: "OK: 1098 builds and checks, 0 problems" (1429 s; 288 of them the new hair jobs). One
+  line of `hairmass.py` changed while it ran (`_mass` returns `float(...)`); lint never imports `hairmass`, so the
+  run stands.
+- `herogen lint`: "OK: 2774 builds and checks, 0 problems" (1928 s), started after that change.
+- The tool files' hashes were the same at the start and the end of the check set. The save check printed
+  `problems 0` after every save under `tools/herogen`; the tripwire printed nothing before the work and before
+  the commit.
+
+**Decisions**:
+
+1. `body` is the exact cross-section and section 0's column is re-measured (above); every other number of section 0
+   reproduces.
+2. Rings and side lines grow outward (depth + volume, anchors + volume / 2) rather than move, so the hair never
+   floats off the cap (test 5).
+3. Tails move whole with their bones on all five tail parts, not only where a root was found buried.
+4. The hair NOTE for every hero checked with its build; the rule without a build (the write rules,
+   `test_every_source`) gets no bangs.
+5. `lint --artpass` runs the hair jobs at volume 1.5 with heavy bangs (the widest), plus all three parts together.
+   Volume 0.3 and 1.25 on four dense parts with the three parts on two bases passed the same full check.
+6. `BANGS_MIN` proposed 0.6, left None.
+
+**Open items**:
+
+- The lead: accept `BANGS_MIN` (default 0.6) or name another number; question 16.
+- `BANGS_MIN`, once set, needs the texture: where the rule runs on a bare model (the write rules of 1.6,
+  `test_every_source`) bangs is not checked; `herogen check` checks it.
+- The look of C (thicker rings, the swells and the heavy bangs) is for step 7 and the owner; nothing here judges it.
+- The in-game cost of C's cubes is the Java round's 1/16/64-hero render measurement (section 7).

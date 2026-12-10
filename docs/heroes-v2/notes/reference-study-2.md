@@ -130,3 +130,7 @@ as a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
   - A: built in the tool (2026-12-03, step 1); step 1r look check passed (2026-12-10) with `tones.root_light: true`
     as the default, which keeps the in-face root light and lower band and adds the per-cube tones; look check owed
     (step 7, owner).
+  - C: built in the tool (2026-12-10, step 2); measurement owed (the Java round's 1/16/64-hero render measurement,
+    HEROES_V2 14.7). By the study's own measure the three `hair_mass` parts take a hero's hair to at least 1.84 head
+    widths and its far silhouette to 1.45 (the made heroes: 1.34-1.99, 15 of 18 under 1.8, and 1.15-1.72); helmets
+    are waived (owner, 2026-12-03).

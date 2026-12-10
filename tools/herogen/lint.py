@@ -22,7 +22,9 @@ Problems are returned as lines "<what>: <problem>"; `herogen lint` prints them a
 on the six bases, painted with A on (`ARTPASS_BLOCK`, the default tones), with the whole build, the asset checks, the
 ground rule, the hand poses and the coplanar-face rule. A gives each cube its own tone, so this is where a coplanar
 pair the tone groups miss would show. The build and param extremes and the static checks do not depend on the paint
-and are left to the plain `herogen lint`.
+and are left to the plain `herogen lint`. Art pass C (step 2, 2.2) adds each `hair_mass` part over each `hair` part on
+the six bases, and all the `hair_mass` parts together over each `hair` part, with C on at its widest
+(`ARTPASS_HAIR_BLOCK`: A's default tones, hair volume 1.5, heavy bangs), the same checks.
 """
 import copy
 import fnmatch
@@ -63,6 +65,9 @@ LINT_PARAMS = {"markings/crest": {"back": 1, "chest": 1, "sleeves": 1}}
 SHEET_PART_SLOTS = {"markings/crest": {"color": "primary"}}
 # `lint --artpass`: the block the mannequins and outfits wear (A with its default tones, artpass-ae.md 1.1 and 2.1)
 ARTPASS_BLOCK = {"version": 1, "tones": {}}
+# `lint --artpass`, art pass C (2.2): the block the hair_mass jobs wear, C's volume at its maximum (the rings and side
+# lines at their thickest, the tails moved farthest) with heavy bangs
+ARTPASS_HAIR_BLOCK = {"version": 1, "tones": {}, "hair": {"volume": 1.5, "bangs": "heavy"}}
 
 
 def with_artpass(hero, block=None):
@@ -163,6 +168,20 @@ def lint_hero(pid, base_id, params=None, sheet=False):
         anims["style"] = style
     return {"format": 2, "id": "lint_%s_%s" % (safe, base_id), "name": "%s on %s" % (pid, base_id),
             "gender": family, "art": art, "animations": anims}
+
+
+def hair_mass_hero(mass_ids, hair_id, base_id):
+    """Art pass C: the mannequin on `base_id` wearing the hair part `hair_id` with the `hair_mass` parts `mass_ids`
+    over it (in place of the hair/short_crop they require), in the lint colours."""
+    hero = lint_hero(mass_ids[0], base_id)
+    parts = hero["art"]["parts"]
+    parts[0] = dict(parts[0], part=hair_id)
+    for mid in mass_ids[1:]:
+        parts.append(dict(parts[-1], part=mid))
+    names = "+".join(m.split("/")[1] for m in mass_ids)
+    hero["id"] = "lint_%s_over_%s_%s" % (names, hair_id.replace("/", "_"), base_id)
+    hero["name"] = "%s over %s on %s" % (", ".join(mass_ids), hair_id, base_id)
+    return hero
 
 
 def outfit_hero(outfit, base_id):
@@ -313,6 +332,10 @@ def _job(job):
         else:
             label, hero = "%s on %s" % (what, base_id), lint_hero(what, base_id)
         return label + " (A)", full_check(with_artpass(hero), ties)
+    if kind == "artpass_hair":
+        _, mass_ids, hair_id, base_id, ties = job
+        label = "%s over %s on %s (A, C)" % (", ".join(mass_ids), hair_id, base_id)
+        return label, full_check(with_artpass(hair_mass_hero(mass_ids, hair_id, base_id), ARTPASS_HAIR_BLOCK), ties)
     if kind == "geometry":
         _, pid, base_id, build_name, params = job
         what = "%s on %s %s%s" % (pid, base_id, build_name,
@@ -350,8 +373,14 @@ def jobs(ids, ties=True, outfits=True, builds=True, params=True):
 
 
 def artpass_jobs(ids, ties=True, outfits=True):
-    """`lint --artpass`: each part's mannequin and each sample outfit on the six bases, painted with A on."""
+    """`lint --artpass`: each part's mannequin and each sample outfit on the six bases, painted with A on; C (2.2):
+    each `hair_mass` part among `ids` over each `hair` part on the six bases, and those parts together (when there are
+    several) over each `hair` part, with C on (`ARTPASS_HAIR_BLOCK`)."""
     out = [("artpass", pid, base_id, ties) for pid in ids for base_id in BASE_IDS]
+    masses = [pid for pid in ids if pid.split("/")[0] == "hair_mass"]
+    combos = [(m,) for m in masses] + ([tuple(masses)] if len(masses) > 1 else [])
+    out += [("artpass_hair", combo, hair_id, base_id, ties) for combo in combos for hair_id in part_ids(["hair/*"])
+            for base_id in BASE_IDS]
     if outfits:
         out += [("artpass", o, base_id, ties) for o in load_outfits() for base_id in BASE_IDS]
     return out

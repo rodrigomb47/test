@@ -21,12 +21,17 @@ What this module holds (step 0b):
 - The rule (section 4): `problems(hero_id, hero, built)` -> (errors, notes). The 18 made ids (`GRANDFATHERED`) keep
   their art and may not carry the block; any other id must use the pass: A (`tones`), C (the hair thresholds), D (at
   least 8 cubes of worn `trims/`/`props/` parts) and E (`torso` on a teen or adult base), within the budgets.
+  Every hero checked with its build gets the hair NOTE (mass, rot, body, lod and bangs, `hairmass.py`, step 2).
+- C (step 2, 2.2): `MASS_MIN`, `BODY_MIN` and `LOD_MIN` are hard errors, checked per look (each phase look's visible
+  hair); `BANGS_MIN` is None until the lead accepts a number (bangs is in the NOTE only). The helmet waiver (section
+  4, owner 2026-12-03: "There can be helmet"): a look whose visible cubes include a helmet (`HELMETS`, or a part that
+  declares `"helmet": true`) is exempt from C's thresholds, with one NOTE naming the waiver.
 - `off_twin` (5.3): the same hero with the pass taken off, built in memory for the before/after previews.
 
 Options are parsed before they are built: until the step that builds an option is done, a build of a hero that
 turns it on raises "art pass option <X> is not built yet (step <N>)" (`refuse_unbuilt`), so nothing half-built is
-ever produced. Each step removes its letter from `NOT_BUILT`. C's hair thresholds are a placeholder until step 2: a
-new hero gets "C: not measurable before step 2", so the rule fails closed.
+ever produced. Each step removes its letter from `NOT_BUILT`. Without a build (a source alone) C, D and the budgets
+are "not measured" and the rule fails closed.
 
 At its top this module imports only `madeset` and the standard library: `build` imports it, and the Java unit suite
 loads that chain (artpass-ae.md 1.2 and 6.0). `util.HerogenError` is imported where an error is raised.
@@ -85,12 +90,21 @@ TORSO_PART = "artpass/torso"
 TORSO_REPLACES = ("chest", "waist")
 
 # Options not built yet: letter -> the step of artpass-ae.md 6 that builds it. Each step removes its letter.
-NOT_BUILT = {"C": 2, "D": 3, "E": 4}      # A: built in step 1 (2.1, flat tones)
+NOT_BUILT = {"D": 3, "E": 4}      # A: built in step 1 (2.1, flat tones); C: built in step 2 (2.2, fuller hair)
 
-# C's hair thresholds (2.2), checked from step 2 (hairmass.py measures them); a constant, not per hero.
+# C's hair thresholds (2.2, measured by hairmass.py from step 2); constants, not per hero, so a hero cannot lower them.
 MASS_MIN = 1.8
 BODY_MIN = 1.6
 LOD_MIN = 1.4
+# Bangs is provisional (2.2): None until the lead accepts a number, and then a hard error like the three above. Step 2
+# measured the made set (median 0.43) and proposed 0.6, one band row (1/8 at the bangs render's scale) above it,
+# rounded up (artgen.md, "Art pass A-E", step 2). Until then bangs is in the hair NOTE only.
+BANGS_MIN = None
+# The helmet waiver (section 4; owner, 2026-12-03: "There can be helmet"): a look whose visible cubes include a helmet
+# is exempt from C's thresholds. Listed by id because these files may not change (1.4); a new part file declares
+# "helmet": true instead (an inline part too).
+HELMETS = frozenset({"headwear/kabuto", "headwear/visored_helm"})
+WAIVER_RULE = "owner, 2026-12-03: 'There can be helmet'"
 # The budgets of section 4: cubes and LOD cubes (outside fine_ bones) per option.
 C_MAX_CUBES, C_MAX_LOD = 30, 6
 D_MAX_CUBES, D_MAX_LOD = 40, 2
@@ -302,17 +316,113 @@ def counts(model):
     return {k: tuple(v) for k, v in out.items()}
 
 
-def c_missing(model):
-    """C's hair thresholds (MASS_MIN, BODY_MIN, LOD_MIN) on a new hero. A placeholder until step 2 builds the measure
-    (hairmass.py): it fails closed."""
-    return ["C: not measurable before step 2 (hair mass >= %g, body >= %g, lod >= %g from then on)"
-            % (MASS_MIN, BODY_MIN, LOD_MIN)]
+def _declares_helmet(part_id):
+    """True when the part file `part_id` exists and declares "helmet": true."""
+    import parts
+    try:
+        path = parts.part_path(part_id)
+    except Exception:           # not a <category>/<name> id: no file, so no helmet
+        return False
+    return os.path.isfile(path) and parts.load_part(part_id).get("helmet") is True
 
 
-def missing(hero_id, hero, built=None):
+def helmet_parts(art):
+    """The part ids (as the model's cubes carry them) of the helmets a hero wears in art.parts: an id in HELMETS, a
+    part file that declares "helmet": true, or an inline part that does (its id, "inline/<index>" by default)."""
+    out = set()
+    for i, entry in enumerate(art.get("parts", []) or []):
+        part = entry.get("part") if isinstance(entry, dict) else None
+        if isinstance(part, dict):
+            if part.get("helmet") is True:
+                out.add(part.get("id", "inline/%d" % i))
+        elif isinstance(part, str) and (part in HELMETS or _declares_helmet(part)):
+            out.add(part)
+    return out
+
+
+def hair_looks(hero, model):
+    """[(phase, hairmass.HairMass of the hair visible in that look, sorted helmet ids visible in it)] for each look of
+    the hero (phase 1 and each phase look: hairmass.looks)."""
+    import hairmass
+    helmets = helmet_parts(hero.get("art") or {})
+    out = []
+    for phase in hairmass.looks(hero, model):
+        visible = hairmass.visible_cubes(model, hairmass.look_hidden(hero, model, phase))
+        out.append((phase, hairmass.measure(model, visible), sorted({c.part for c in visible if c.part in helmets})))
+    return out
+
+
+def _image_of(built):
+    """The phase 1 texture of a build.Built (an RGBA array); None for a bare model or a stand-in."""
+    image = getattr(built, "image", None)
+    return image if hasattr(image, "shape") and not callable(image) else None
+
+
+def _phases(phases):
+    return "phase %s look%s" % (" and ".join(str(p) for p in phases), "s" if len(phases) > 1 else "")
+
+
+def hair_note(hero, built):
+    """The hair NOTE of a hero as built (2.2): mass, rot, body and lod of all its hair cubes (section 0's numbers for
+    the made set) and bangs on the front render of its phase 1 look (when `built` has its texture: a build.Built;
+    "n/a" for a bare model)."""
+    import hairmass
+    model = _model_of(built)
+    m = hairmass.measure(model)
+    image = _image_of(built)
+    if image is not None:
+        bangs = "%.2f" % hairmass.bangs(model, image, hairmass.look_hidden(hero, model, 1))
+    else:
+        bangs = "n/a (no texture)"
+    return ("hair mass %.2f, rot %.2f, body %.2f, lod %.2f, bangs %s (%s)" % (
+        m.mass, m.rot, m.body, m.lod, bangs, "art pass C, 2.2: bangs has no threshold yet" if BANGS_MIN is None
+        else "art pass C, 2.2"))
+
+
+def c_missing(hero, built, notes=None):
+    """C's hair thresholds on a new hero as built (MASS_MIN, BODY_MIN, LOD_MIN; BANGS_MIN once the lead sets it),
+    checked per look: [what is missing], one entry per distinct shortfall, labelled with its looks when the hero
+    has more than one and they differ. A look that shows a helmet is waived (section 4) and adds one NOTE to
+    `notes`. Bangs (when BANGS_MIN is set) is measured on the phase 1 look, with the texture of a build.Built."""
+    import hairmass
+    model = _model_of(built)
+    looks = hair_looks(hero, model)
+    short, waived = {}, {}
+    for phase, m, helmets in looks:
+        if helmets:
+            waived.setdefault(tuple(helmets), []).append(phase)
+            continue
+        miss = []
+        if m.mass < MASS_MIN:
+            miss.append("hair mass %.2f < %g (study measure)" % (m.mass, MASS_MIN))
+        if m.body < BODY_MIN:
+            miss.append("body %.2f < %g" % (m.body, BODY_MIN))
+        if m.lod < LOD_MIN:
+            miss.append("lod %.2f < %g" % (m.lod, LOD_MIN))
+        image = _image_of(built)
+        if BANGS_MIN is not None and phase == 1 and image is not None:
+            b = hairmass.bangs(model, image, hairmass.look_hidden(hero, model, 1))
+            if b < BANGS_MIN:
+                miss.append("bangs %.2f < %g" % (b, BANGS_MIN))
+        if miss:
+            short.setdefault("; ".join(miss), []).append(phase)
+    out = []
+    for text, phases in short.items():
+        label = "" if len(phases) == len(looks) else " (%s)" % _phases(phases)
+        out.append("C%s: %s" % (label, text))
+    if notes is not None:
+        for helmets, phases in waived.items():
+            where = "wears" if len(phases) == len(looks) else "%s: wears" % _phases(phases)
+            notes.append("C: %s a helmet (%s): the hair thresholds are waived (%s)" % (where, ", ".join(helmets),
+                                                                                       WAIVER_RULE))
+    return out
+
+
+def missing(hero_id, hero, built=None, notes=None):
     """[(option, what is missing)] for a hero outside GRANDFATHERED: the source-only rules first (the block, A's
     tones, E's torso), then those that need the hero as built (C, D and the budgets). Empty when it uses the pass.
-    `built` is a build.Built or the assembled rig.Model; without it the build rules fail closed."""
+    `built` is a build.Built or the assembled rig.Model; without it the build rules fail closed. C's helmet waiver
+    NOTEs go to `notes` when it is a list."""
     from util import HerogenError
     art = hero.get("art") or {}
     out = []
@@ -333,7 +443,7 @@ def missing(hero_id, hero, built=None):
     if model is None:
         out.append(("build", "C, D and the budgets: not measured (the rule needs the hero as built)"))
         return _in_order(out)
-    out += [("C", m) for m in c_missing(model)]
+    out += [("C", m) for m in c_missing(hero, built, notes)]
     have = counts(model)
     worn = sorted(p for p in model.parts_used if p.split("/")[0] in ("trims", "props"))
     if not worn:
@@ -358,20 +468,32 @@ def _in_order(gaps):
     return sorted(gaps, key=lambda g: _ORDER.index(g[0]))
 
 
+def _measurable(built):
+    """True when `built` is a build.Built or an assembled model (it has cubes), not None or a stand-in."""
+    return hasattr(_model_of(built), "cubes")
+
+
 def problems(hero_id, hero, built=None):
     """(errors, notes) of the art-pass rule (artpass-ae.md 4) for one hero source. A made id (GRANDFATHERED) is checked
-    from its source alone and never built or parsed here: with art.artpass it is an error, without it one NOTE. Any
-    other id gets one error listing what it is missing (`missing`). `herogen check` prints these after the file rules;
-    they never go into assets.check_committed (HeroAssetsTest compares its messages with the Java checker's)."""
+    from its source and never built or parsed here: with art.artpass it is an error, without it one NOTE, which
+    carries its hair numbers when the caller passes its build (`hair_note`). Any other id gets one error listing what
+    it is missing (`missing`), and with its build the hair NOTE and any helmet waiver NOTE. `herogen check` prints
+    these after the file rules; they never go into assets.check_committed (HeroAssetsTest compares its messages with
+    the Java checker's)."""
     art = hero.get("art") or {}
     if hero_id in GRANDFATHERED:
         if "artpass" in art:
             return (["%s is a made hero (%s); it keeps its art: remove art.artpass" % (hero_id, MADE_RULE)], [])
-        return ([], ["art pass: a made hero, keeps its art (%s); hair numbers from step 2" % MADE_RULE])
-    gaps = missing(hero_id, hero, built)
+        numbers = hair_note(hero, built) if _measurable(built) else "hair numbers with its build (herogen check)"
+        return ([], ["art pass: a made hero, keeps its art (%s); %s" % (MADE_RULE, numbers)])
+    notes = []
+    gaps = missing(hero_id, hero, built, notes)
+    if _measurable(built):
+        notes.insert(0, "art pass: " + hair_note(hero, built))
     if not gaps:
-        return ([], [])
-    return (["%s: new heroes use the art pass (%s): %s" % (hero_id, OWNER_RULE, "; ".join(t for _, t in gaps))], [])
+        return ([], notes)
+    return (["%s: new heroes use the art pass (%s): %s" % (hero_id, OWNER_RULE, "; ".join(t for _, t in gaps))],
+            notes)
 
 
 def check_grandfathered(ids=None):

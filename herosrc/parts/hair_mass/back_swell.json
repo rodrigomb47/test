@@ -1,0 +1,36 @@
+{
+  "_comment": "Art pass C (docs/heroes-v2/notes/artpass-ae.md 2.2): a fuller back of the head over any hairstyle. One back slab behind the back base (LOD: the far silhouette from the side and the back) and a strand layer over it (fine_). The slab sits 0.05 px off the back base's back plane (z 6.25). Head-local (offset head_y: y 0 is the chin, the face is at z -5, the head spans x and z -5..5, y 0..10 on every form), 1 texel per px. Lint and the sheets wear it over hair/short_crop (`requires`).",
+  "id": "hair_mass/back_swell",
+  "category": "hair_mass",
+  "slots": {"main": "hair"},
+  "occupies": ["hair_mass_back"],
+  "requires": ["hair/short_crop"],
+  "offset": [0, "head_y", 0],
+  "cubes": [
+    {
+      "name": "slab",
+      "bone": "hair_back",
+      "origin": [-5.5, 2.0, 6.3],
+      "size": [11.0, 8.25, 1.35],
+      "material": "hair",
+      "cutout": "jagged_6"
+    }
+  ],
+  "strands": [
+    {
+      "name": "swell",
+      "bone": "hair_back",
+      "path": "arc",
+      "y": 10.0,
+      "radius": [6.6, 8.0],
+      "angles": [140, 220],
+      "count": 6,
+      "width": 2.25,
+      "depth": 1.0,
+      "length": [8.0, 8.75, 7.5],
+      "flare": 10,
+      "jitter": 0.25,
+      "tone": [0, -1, 1]
+    }
+  ]
+}

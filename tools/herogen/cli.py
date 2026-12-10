@@ -13,7 +13,9 @@ artifact and boss token item textures, icons.py, and their contact sheet, render
 covers the icons too. The art pass A-E (docs/heroes-v2/notes/artpass-ae.md, step 0b) adds the write rules of its 1.6
 to `build` and `icons` (the art-round lock, fixtures never in src/, new heroes need the pass), its rule to `check`
 (`--artpass` adds the demo fixtures) and `frozen` (the golden of the made set, frozen.py); step 1 adds `lint --artpass`
-(the mannequins and outfits painted with option A) and `artpass-previews --a` (render/artpass_sheets.py)."""
+(the mannequins and outfits painted with option A) and `artpass-previews --a` (render/artpass_sheets.py); step 2 adds
+C: the hair NOTE of `check` (hairmass.py, through artpass.problems: mass, rot, body, lod and bangs of every hero), C's
+thresholds with the helmet waiver, and the hair_mass parts over each hair part in `lint --artpass`."""
 import argparse
 import json
 import os
@@ -236,8 +238,9 @@ def cmd_check(args):
             shipped.update(animlib.core().files())
             shipped.update(animlib.style(animlib.style_of(b.hero)).files())
             problems, notes = assets.check_files(hid, shipped, definition, table)
-        # the art pass rule (artpass-ae.md 4): a NOTE per made hero, an error for a new hero without the pass; never
-        # in assets.check_committed, whose messages the Java HeroAssetsTest compares with its own
+        # the art pass rule (artpass-ae.md 4): a NOTE per made hero, an error for a new hero without the pass, and the
+        # hair NOTE of every hero (C, 2.2: mass, rot, body, lod, bangs from the build b); never in
+        # assets.check_committed, whose messages the Java HeroAssetsTest compares with its own
         ap_errors, ap_notes = artpass.problems(hid, b.hero, b)
         problems += ap_errors
         notes += ap_notes
@@ -748,8 +751,9 @@ def main(argv=None):
     li.add_argument("--no-outfits", action="store_true", help="skip the sample outfits")
     li.add_argument("--jobs", type=int, default=None, help="worker processes (default: up to 4)")
     li.add_argument("-v", "--verbose", action="store_true", help="list every build, not only the failing ones")
-    li.add_argument("--artpass", action="store_true", help="art pass A: the mannequins and outfits painted with "
-                                                           "option A on (builds, checks, coplanar faces)")
+    li.add_argument("--artpass", action="store_true", help="art pass A and C: the mannequins and outfits painted with "
+                                                           "option A on, and each hair_mass part over each hair part "
+                                                           "with C on (builds, checks, coplanar faces)")
     li.set_defaults(fn=cmd_lint)
     apv = sub.add_parser("artpass-previews", help="art pass A-E: write the before/after sheets to "
                                                   "docs/heroes-v2/previews/artpass")

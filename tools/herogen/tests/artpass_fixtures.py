@@ -7,6 +7,9 @@ Later steps add their own makers here (step 1's A heroes, step 2's hair, step 3'
 Step 1 (A, 2.1): `a_block`, `a_hero`, `golden_hero` and `sheet_hero` (the three heroes of a_before_after.png, made by
 render/artpass_sheets.py). Every A hero writes `root_light` out, both values, so the default that step 1r settles
 (question 18) never re-records a golden.
+
+Step 2 (C, 2.2): `hair_entry`, `c_block`, `c_hero` (a hair part with C's hair_mass parts over it), `helmet_hero` (the
+helmet waiver of section 4, negative test 11) and `inline_helmet`.
 """
 import copy
 import dataclasses
@@ -89,3 +92,59 @@ def sheet_hero(index, root_light):
     `root_light` is None."""
     from render import artpass_sheets
     return artpass_sheets.sheet_hero(index, root_light)
+
+
+# ------------------------------------------------------------------ step 2: C (fuller hair, 2.2)
+
+HAIR_MASS = ("hair_mass/side_swell", "hair_mass/back_swell", "hair_mass/heavy_bangs")
+HAIR_SLOTS = {"color": "hair", "trim": "trim", "alt": "secondary", "detail": "accent"}
+
+
+def hair_entry(pid, **extra):
+    """An art.parts entry of a hair or hair_mass part in the hair colours (the lint mannequin's slots)."""
+    return dict(HAIR_SLOTS, part=pid, **extra)
+
+
+def c_block(volume=1.0, bangs="heavy", **subs):
+    """An art.artpass block with C on (`hair`) and any other sub-block given (tones={}, torso={})."""
+    b = {"version": 1, "hair": {"volume": volume, "bangs": bangs}}
+    b.update(subs)
+    return b
+
+
+def c_hero(base="adult_m", hero_id=None, hair="hair/short_crop", mass=HAIR_MASS, block=None, extra=()):
+    """The test hero on `base` wearing the hair part `hair` (in place of its own), the hair_mass parts `mass` over it
+    and the parts `extra` (entries) after them, with the art.artpass `block` (default: C at volume 1, heavy bangs)."""
+    others = [p for p in make_hero(base)["art"]["parts"]
+              if not (isinstance(p["part"], str) and p["part"].split("/")[0] in ("hair", "hair_mass"))]
+    parts = [hair_entry(hair)] + others + [hair_entry(m) for m in mass] + [copy.deepcopy(e) for e in extra]
+    return make_hero(base, hero_id or "artpass_c_" + base, block=c_block() if block is None else block, parts=parts)
+
+
+def helmet_hero(helmet="headwear/visored_helm", phase=None, base="adult_f", block=None):
+    """Negative test 11's hero: the test hero with `hair.volume` 0 and no hair_mass part, wearing `helmet` (a part
+    id, an inline part, or None for no helmet) from `phase` (None: in every look)."""
+    extra = []
+    if helmet is not None:
+        entry = {"part": copy.deepcopy(helmet), "color": "primary", "trim": "trim", "alt": "secondary",
+                 "detail": "accent"}
+        if phase is not None:
+            entry["phase"] = phase
+        extra.append(entry)
+    hero = c_hero(base, "artpass_helmet_" + base, hair="hair/short_crop", mass=(),
+                  block=c_block(0.0, "normal", tones={}) if block is None else block, extra=extra)
+    if phase is not None:
+        hero["art"]["phases"] = [{"phase": phase, "show": ["p%d_hat" % phase]}]
+    return hero
+
+
+def inline_helmet(helmet=True):
+    """An in-memory headwear part, a plain metal shell over the cap: with "helmet": true when `helmet` (no key
+    otherwise)."""
+    part = {"id": "inline/test_helm", "category": "headwear", "occupies": ["head_top"], "offset": [0, "head_y", 0],
+            "slots": {"main": "metal"},
+            "cubes": [{"name": "shell", "bone": "head", "origin": [-5.6, 5.0, -5.6], "size": [11.2, 5.9, 11.2],
+                       "slot": "main", "material": "metal"}]}
+    if helmet:
+        part["helmet"] = True
+    return part
