@@ -349,7 +349,7 @@ commits, language and testing are in `/CLAUDE.md`.
     warn only if they then see enemies, and anyone who hears the home bell ring is alerted, whoever rang it. Not
     decided by the owner: the lead defaults and PROPOSED rules above; archers from height (`strategic_buildings.md`
     13, reading 4); every attack-side tactic; dogs and cats as defence.
-    Superseded in part by item 24 (2026-12-10): closer traps and a full ring no longer wait (`no_mercy.md` NM11).
+    Superseded in part by item 24 (2026-12-10): closer traps, a full ring, TX2 and TX3 are in (`no_mercy.md` NM11-NM15).
 20. **Archers use arrows up; starting storehouses hold plenty** (owner, 2026-11-25, asked before items 15 to 19 and
     numbered here when it was built): "archers should consune arrows normally, stsrting faction bases stsrt with a large
     amount of arrow in their storage". Designed in `docs/design/arrows.md` (critiqued in its section 12). The owner's

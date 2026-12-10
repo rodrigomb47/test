@@ -360,8 +360,11 @@ Four zones (the field line at 16 blocks: owner, 2026-12-03, 11, question 1; the 
 
 Wherever it stands, a trap never sits on a work site or within `trapper.workSiteGap` (8) of one (mines, tree plots,
 farms, pens, fisheries, caves), never on a gate lane (the 5-wide strip from a gate straight out to the home area's
-edge) unless it leaves a free cell for its own people (3.3), and a lethal trap (lava, bait) never on a lane at all. It
-uses no cell of any base's plan (`BaseState.planIndex`): repairs would refill a planned cell (1.3, item 5).
+edge) unless it leaves a free cell for its own people (3.3), and a lethal trap (lava, bait, the drop pit TX2) never on
+a lane at all. It uses no cell of any base's plan (`BaseState.planIndex`): repairs would refill a planned cell (1.3,
+item 5). No trap stands within `trapper.baitGap` (8) of a village, since villagers read no register (PROPOSED since
+2026-12-10: the people rule `no_mercy.md` NM11 keeps; measured Chebyshev from the trap's nearest cell to the nearest
+bed or bell of the village).
 
 Why 16: the TNT rule of `breaching.md` 6.5 already draws the line between "at its own base" and "away" at 16 blocks
 from the walls box. One line for both keeps the bait (4) and the field traps simple. The home area (64,
@@ -489,8 +492,11 @@ falling blocks.
 
 **TX2. Drop trap: in** (since 2026-12-10; `no_mercy.md` NM15, the lead's reading of the owner's "traps with what they
 have"). TK1 dug to `trapper.dropDepth` (24, PROPOSED: fall damage is the fall minus 3, so 21 points, more than a full
-20; measured by `trapDropPitKills`). Lethal, so never on a lane, never within 8 of a work site, and written in the
-register from PLANNED so its own NPCs walk round it (5.4). Every zone.
+20; measured by `trapDropPitKills`). Lethal, so never on a lane, never within 8 of a work site, a path its own members
+walk daily (4.2) or a village (3.1), and written in the register from PLANNED so its own NPCs walk round it (5.4). The
+8 from a path is `trapper.baitGap` reused (PROPOSED; Chebyshev from the pit's nearest cell to the path): a member or
+a villager who strays a few steps off its way stays clear. Unlike the bait it keeps no gap from buildings, which the
+bait keeps for its blast (4.2, 1.2): a pit hurts only whoever steps into it. Every zone.
 
 **TX3. TNT under a stone plate or a wire: in where a bait may stand** (since 2026-12-10; `no_mercy.md` NM15): the field
 band of 4.2 only, with its gaps (8 from lanes, roads, daily paths, work sites, buildings, villages and planned blocks;
@@ -571,7 +577,7 @@ status).
   PROPOSED, the **pickaxe breach**: a breacher with a diamond pickaxe mines one wall block at player speed (9.4 s an
   obsidian block, 1.2) under its party's cover. It needs `Reach.mayBreak` to open a hostile base's planned blocks
   (`no_mercy.md` NM12). A full ring is allowed at a main base at once since 2026-12-10 (owner; NM11 ends question 4's
-  wait); the pickaxe breach comes forward (TP8, `no_mercy.md` NM-T11).
+  wait); the pickaxe breach comes forward (TP8, `no_mercy.md` NM-T11, part b).
 - **A moat of lava** (lead reading of R5's "lava"): allowed at outposts and towers now; allowed at a main base too since
   2026-12-10 (`no_mercy.md` NM8, NM11); raiders' water buckets (TP7) answer it.
 
@@ -587,7 +593,7 @@ status).
 | Lava moat | raiders' water buckets | PROPOSED (TP7) | with TP7 |
 | Piston gate | TNT breach | settled | Phase 2 TNT expert |
 | Obsidian-faced gate | TNT breach through the wall beside it | settled | Phase 2 TNT expert and 3E (casting) |
-| Obsidian ring | pickaxe breach (brought forward: `no_mercy.md` NM-T11) | PROPOSED (TP8) | with TP8 |
+| Obsidian ring | pickaxe breach (brought forward: `no_mercy.md` NM-T11, part b) | PROPOSED (TP8) | with TP8 |
 | TK7 TNT bait | none: never at a main base | — | — |
 | TX2 drop pit | spotting the hooks | PROPOSED (TP3) | with TP3 |
 | TX3 plate or wire mine | spotting the plate or wire and shears on a wire | PROPOSED (TP3) | with TP3 |
@@ -1055,7 +1061,7 @@ With `tools/setup_server.sh`, `tools/days.sh` and `tools/sim.py`, at least 6 in-
 | **TP5** | Powder snow, webs and their counters: TK4, TK5, leather boots for raiders who know, fighters cutting webs, a burning NPC melting powder snow as a player does (1.3, item 8) | M | wave 3A, after TP2 |
 | **TP6** | TNT bait: the opener port (B16), raiders opening lone chests, running from a fuse, TK7, the 6.5 amendment in code; the expert's bait stock (`war.tntStock` plus one per planned, unarmed bait, 4.3; lead default, shown to the owner on 2026-12-03 and not overruled) | M | after the Phase 2 TNT expert (wave 2B) and TP4 |
 | **TP7** | Lava: gathering lava, TK6, the guards' hand pour, raiders' water buckets, the breach planner reading lava traps | M | wave 3A, after the gatehouse or wall walk of `strategic_buildings.md` for the pour |
-| **TP8** | The pickaxe breach of any hostile wall, obsidian included (`Reach.mayBreak` opens a hostile base's planned blocks, `no_mercy.md` NM12; breacher behaviour) | M | brought forward: `no_mercy.md` NM-T11, before the TNT expert |
+| **TP8** | The pickaxe breach of any hostile wall, obsidian included (`Reach.mayBreak` opens a hostile base's planned blocks, `no_mercy.md` NM12; breacher behaviour) | M | brought forward: `no_mercy.md` NM-T11, part b, with `breaching.md` X1's planner and X3's muster, before the TNT expert's X2 |
 | **TP9** | Live acceptance (9.4), fixes, docs (README roles, BALANCE "Traps", the regenerated config file, the jar) | M | after TP4 to TP7 |
 
 Piston gates and obsidian-faced gates are the builder's templates in `strategic_buildings.md`'s tasks; this list only

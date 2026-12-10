@@ -9,8 +9,9 @@ in 9.1. The live check, T9 (7.4), comes with the combined round, beside `arrows.
 (cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own). It answers the
 open question about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of
 2026-11-25 already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now
-grows with a building (section 3.4). Since 2026-12-10 (`no_mercy.md` NM2, NM13, LC2) a lair's first raid comes at its
-first sensing, it buys spiders and creepers beside zombies and skeletons, and its undead deal full damage to NPCs.
+grows with a building (section 3.4). Since 2026-12-10 (`no_mercy.md` NM2, NM13, LC2; built with NM-T3 and NM-T12) a
+lair's first raid comes at its first sensing, it buys spiders and creepers beside zombies and skeletons (the lead's
+reading of the owner's answer 1), and its undead deal full damage to NPCs.
 
 ## 0. The request, and the design in brief
 
@@ -49,7 +50,7 @@ on extra buildings nearby, more monsters or increasing detection range".
    has 2 monsters (today 3), the next two 3 to 5. Lairs hold 7 to 9 monsters on day 3 and 10 to 12 on day 5 (today 8 and
    10), and send 5 or 6 from the fourth raid (today 4 to 5). Monsters killed at a lair now cost it energy to replace
    (today they come back within 400 ticks). Since 2026-12-10 lairs buy spiders and creepers too (`no_mercy.md` NM13: the
-   owner ended the hard defence).
+   owner ended the hard defence; the kinds are the lead's reading of their answer 1).
 
 Added beyond the three things asked for (the owner welcomes additions when told): deaths on a lair's ground and kills
 its monsters carry home also give energy (2.2); the lair answers a fight at home first (4.3, rule 1); a raid party keeps
@@ -57,7 +58,8 @@ the lair's mix of kinds (4.4); a `war.lairEnergy` switch gives today's lair back
 
 Considered and left out: a bone wall round the lair (it would blind a recon watching from the ground, `recon.md` 3.7),
 outposts (a second, smaller lair; question 3) and monsters that build (section 3.2.7). Spiders and creepers, left out at
-first for the hard defence, are in since 2026-12-10 (`no_mercy.md` NM13; 3.1, 3.3).
+first for the hard defence, are in since 2026-12-10 (`no_mercy.md` NM13, the lead's reading of the owner's answer 1;
+3.1, 3.3).
 
 ## 1. Today (what the code does)
 
@@ -67,9 +69,9 @@ first for the hard defence, are in since 2026-12-10 (`no_mercy.md` NM13; 3.1, 3.
 | Monsters | vanilla zombies (60%) and skeletons, `finalizeSpawn(EVENT)`, a leather helmet with drop chance 0 when they spawned without one, persistent, marked `factionclash_lair` = lair id, leashed 10 blocks from the centre (`restrictTo` + `MoveTowardsRestrictionGoal`) | `BaseBuilder.spawnLairMob`, `FCEvents.onJoin` |
 | How many | 5 at the start (`lairBaseCap`), +1 every 24000 ticks to 12 (`lairMaxCap`); a missing one is replaced **for free**, one every 400 ticks | `FactionDirector.lair` |
 | Losses | a monster that falls within 28 blocks (`LAIR_GROUND`) is missed at once; one that falls further off after 6000 ticks away | `FCEvents.onDeath`, `FactionDirector.lair` |
-| Raids | every 30000 ticks (`lairRaidIntervalTicks`), the first at its first sensing (the build stamp set back one interval, `no_mercy.md` NM2), with at least 4 monsters, on the nearest standing settlement within **300 blocks** (3D distance), sending max(2, half) of them; raiders walk to the heart (`restrictTo(heart, 4)`), each one within 4.5 of it adds 100 a period, 3000 breaks it; the raid ends at the target's fall, with no raider left, or after 24000 ticks | `FactionDirector.lairRaid` |
+| Raids | every 30000 ticks (`lairRaidIntervalTicks`) from its building, with at least 4 monsters, on the nearest standing settlement within **300 blocks** (3D distance), sending max(2, half) of them; raiders walk to the heart (`restrictTo(heart, 4)`), each one within 4.5 of it adds 100 a period, 3000 breaks it; the raid ends at the target's fall, with no raider left, or after 24000 ticks (changes with NM-T3: `no_mercy.md` NM2) | `FactionDirector.lairRaid` |
 | The sense | "The Hollow senses settlements within its territory": an exception to "a faction knows only what its people saw", kept for the owner's word | `knowledge.md` 9, `recon.md` 8 |
-| Damage | full damage to NPCs and players alike (`no_mercy.md` LC2) | `CombatRules.isUndeadHalfDamageSource` |
+| Damage | zombies and skeletons deal half damage to NPCs (spec 14); spiders full (changes with NM-T3: `no_mercy.md` LC2) | `CombatRules.isUndeadHalfDamageSource` |
 | Chunks | the chunks of the hall's MIN/MAX box (±8) are force-loaded, ticking (`ChunkLoading.forceBase`); a monster more than 28 blocks out carries a 3 x 3 ticking area. Chunks one or two away from forced ones are loaded but tick no entities (vanilla ticks entities only at ticket level 31, `ChunkLevel`) | `ChunkLoading` |
 | The director | the lair's step runs every 100 ticks only while a campaign is started (`CampaignManager.tick`), so GameTests call it themselves | `FactionDirector.tick` |
 
@@ -295,15 +297,15 @@ Making the lair's plan non-empty has side effects. These are deliberate, and the
 * **Workers** never dig or fell a planned cell (`WorkSafety.mayDig`). The `planIndex().isEmpty()` guard there now lets
   the "under a base" rule cover the hall: no worker digs within the hall's walls box plus 2, from 16 below its floor up.
   `MineSites` already keeps mines 16 from a lair, so nothing changes in practice.
-* **Fighters** of a hostile faction break a planned block at player speed since 2026-12-10 (`no_mercy.md` NM12), and
-  every faction is hostile to the Hollow; the "base's ground" branch is `no_mercy.md` LC29. Unplanned blocks inside the
-  hall stay breakable to anyone.
+* **Fighters** of a hostile faction break a planned block at player speed once `no_mercy.md` NM-T11 is built (NM12,
+  decided 2026-12-10; until then no fighter breaks one), and every faction is hostile to the Hollow; the "base's
+  ground" branch is `no_mercy.md` LC29. Unplanned blocks inside the hall stay breakable to anyone.
 * **Stuck NPCs** never dig out through a planned cell, nor through the hall's box (±8, from its floor to 8 above):
   `DigOut`'s guard turns on for the lair as for a settlement. The hall's 3-wide gaps keep a way out.
 * **Explosions** queue a planned cell inside a base's box for its builders (`FCEvents.onExplosion` ->
   `pendingRepairs`). A lair has no builders and repairs from its own plan (3.2.5), so `onExplosion` skips lairs; else
   the queue would only grow.
-* **Explosions and enemy fighters break the Hollow's buildings** (enemy fighters at player speed since 2026-12-10,
+* **Explosions and enemy fighters break the Hollow's buildings** (enemy fighters at player speed once NM-T11 is built,
   `no_mercy.md` NM12), as they do a settlement's planned walls. **Players** break them by hand like any block.
 * **The lair's land stays the hall's box** (MIN/MAX ±8). It is not widened to cover the nests, so `inForeignArea` (a
   lair's box plus margin plus 8) does not push into a nearby settlement's work square. Rule 4 already keeps nests clear
@@ -601,7 +603,8 @@ measures it.
 
 * **The early Hollow is today's.** The first raid comes at the first sensing (`no_mercy.md` NM2), parties have 2 to 5
   monsters for the first three raids, and there are 7 to 9 monsters on day 3. Since 2026-12-10 spiders and creepers take
-  raids over and through walls (`no_mercy.md` NM13); the live check measures it.
+  raids over and through walls (`no_mercy.md` NM13, the lead's reading; built with NM-T12); the live check measures
+  it.
 * **The mid-game Hollow is a little stronger.** It holds 10 to 12 monsters on day 5 (today 10; 12 only on day 7) and
   sends parties of 5 or 6 from its fourth raid. At the live launch on lair 5 (day 3.94: 3 soldiers, party power 5.6,
   against "about 7"; the lair counted 8, 3 of them away on its own raid of 3.78) the model's lair would count 9, 4 of
@@ -667,7 +670,8 @@ knows of at once as it already knows of its own monsters' deaths there (the roll
 * Growth is the faction's way of building (3.2), and nobody else is denied it, because no one else can be of the Hollow
   (`/fc join` takes human factions only). It is still a second Hollow-only rule beside the sense, so question 2 puts it
   to the owner.
-* The leftover asymmetry ended on 2026-12-10: undead deal full damage to NPCs and players alike (`no_mercy.md` LC2).
+* The leftover asymmetry ends with `no_mercy.md` NM-T3 (LC2, decided 2026-12-10): undead then deal full damage to NPCs
+  and players alike. Until then zombies and skeletons deal half damage to NPCs, not to players (spec 14).
 
 ### 6.7 Saves
 
@@ -712,8 +716,10 @@ time (7.4, item 10). A spawn is one per 400 ticks, as today. No long rays: the s
 
 * Vanilla things stay available: the Hollow locks nothing, and only uses vanilla blocks and mobs.
 * There are no pacts.
-* The hard defence ended on 2026-12-10: a lair buys any kind its energy pays for, spiders and creepers included
-  (`no_mercy.md` NM13).
+* The hard defence ended on 2026-12-10: a lair may buy any kind its energy pays for (the lead's reading of the
+  owner's answer 1, `no_mercy.md` D3). NM13 prices spiders and creepers beside zombies and skeletons (3.1); another
+  vanilla kind joins once it has a price and a share of the mix (3.3), a balance matter and never a gate. How a
+  creeper's blast meets the lair's own side is `no_mercy.md` LC35.
 * Single-player only: the sound and particles are server-sent vanilla effects.
 
 ## 7. Tests
@@ -853,10 +859,10 @@ For each lair, `sim.py`'s lair line once every quarter day. Check that:
    quadrants, every cell within 28 of the lair's centre, none in a base's plan or land, none within the settlement
    clearance (72 with the defaults); every monster spawned at a nest reaches the leash within 600 ticks (none frozen);
    spires on the roofs, crowns lit at night;
-6. no worker digs or fells a lair block; no NPC breaks one except by an explosion or, since 2026-12-10, an enemy
-   fighter's hand at player speed (`no_mercy.md` NM12) (log any lair block broken, with what broke it);
+6. no worker digs or fells a lair block; no NPC breaks one except by an explosion or, once `no_mercy.md` NM-T11 is
+   built, an enemy fighter's hand at player speed (NM12) (log any lair block broken, with what broke it);
 7. **settlements razed by the Hollow**: reported, not a pass mark, since lairs buy spiders and creepers too
-   (`no_mercy.md` NM13, NM-T9);
+   (`no_mercy.md` NM13, the lead's reading; NM-T9);
 8. council raids on lairs still happen (by day 7), and their outcome and losses are recorded against the lair's count at
    the launch;
 9. passing looks at lairs list the buildings; any recon (when built) counts within its rule;

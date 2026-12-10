@@ -6,13 +6,15 @@
 the same day for the owner's answers to its three questions** (0.5, 0.6): the hard defence ends (NM11 to NM15), no
 faction attacks without a scout's knowledge (LC3) and a leader keeps weighing its chances (LC14 to LC18). Code lines
 are those of commit 833ab53; the source has not changed since (HEAD b513257 changed only docs). Doc lines are those
-of b513257. `S` is `src/main/java/com/factionclash` (the GameTests live in `S/gametest`), `T` is
+of b513257; the apply step (49c8fde) and the critique pass (8.6) have since moved lines in the docs they edited, so
+`git show b513257:<file>` or 7.1's quotes find a cited line (8.6 alone cites lines at 49c8fde). `S` is
+`src/main/java/com/factionclash` (the GameTests live in `S/gametest`), `T` is
 `src/test/java/com/factionclash`. A doc cite reads file, section, line (`trapper.md` 3.2:379); in `docs/HANDOFF.md`
 the section is the item number (`HANDOFF.md` 24:432); README.md, BALANCE.md and the kit sheets are cited by line
 alone; vanilla 1.21.1 is cited by class and line. The owner's words are quoted only verbatim; the lead's readings
 are labelled as such. Every change and number proposed here is PROPOSED until the lead accepts it and a later round
 builds it. The ids R1 to R152 are those of the audit's working list (two verifiers, a critic and a gap sweep: section
-8), kept so each verdict can be traced; NM1 to NM15 are what goes, LC1 to LC33 the lead's calls, C1 to C6 the
+8), kept so each verdict can be traced; NM1 to NM15 are what goes, LC1 to LC35 the lead's calls, C1 to C6 the
 conflicts, NM-T1 to NM-T13 the build tasks.
 
 ---
@@ -65,12 +67,12 @@ finding is left for the lead. Nothing was run: no build, no tests, no server.
 
 ### 0.5 The lead's acceptance and the owner's answers (2026-12-10)
 
-The lead accepts NM1 to NM10 and the defaults of LC2, LC4 to LC13 and LC19 to LC28; NM-T1 to NM-T8 build them after
-the art round. Three points went to the owner on 2026-12-10, each with its default: LC1 (does item 24 end item 14's
-hard defence; default (b), item 14 stands), LC3 (may a faction raid a base no focused recon has seen; default (a), no)
-and the prudence rows LC14 to LC18 (a leader comparing its force with the defence its scouts saw before it raids;
-default keep). The owner was also told that LC2 moves their date for the undead's half damage forward, and that NM7
-removes the lead's come-back rule (C5) unless they want it kept.
+The lead accepts NM1 to NM10 and the defaults of LC2, LC4 to LC13 and LC19 to LC28 (LC22's default since struck, D4);
+NM-T1 to NM-T8 build them after the art round. Three points went to the owner on 2026-12-10, each with its default: LC1
+(does item 24 end item 14's hard defence; default (b), item 14 stands), LC3 (may a faction raid a base no focused recon
+has seen; default (a), no) and the prudence rows LC14 to LC18 (a leader comparing its force with the defence its scouts
+saw before it raids; default keep). The owner was also told that LC2 moves their date for the undead's half damage
+forward, and that NM7 removes the lead's come-back rule (C5) unless they want it kept.
 
 The questions as sent (the lead's text, verbatim):
 
@@ -123,7 +125,8 @@ What follows is the lead's reading of the answers; this revision applies it.
 - **D7**: C1, C2 and C4 are resolved, so section 5 is rewritten. HANDOFF items 14, 17, 19 and 22 each get a short
   note (7.2); no other HANDOFF text changes.
 
-The answers leave five edges unnamed; they are the lead's calls LC29 to LC33 (3.6), each with a default.
+The answers leave five edges unnamed; they are the lead's calls LC29 to LC33 (3.6), each with a default. The second
+critique (8.6) found two more, LC34 (posts) and LC35 (a lair creeper's blast and its own side).
 
 ---
 
@@ -182,11 +185,11 @@ has the exact edits.
 | NM8 | The lead's combination check (R10 and R110, split): `trapper.md` 0.4:95, 3.2:379-387 (part 2), 3.5:587-588; `strategic_buildings.md` 2.3:290; `vanilla_coverage.md` 5.2:1168; `ROADMAP.md` Phase 3:102 | Design only (PROPOSED `logic/war/DefenceCheck`): a main-base defence is refused if, with the others, it leaves a raid no working counter; its rules keep lava within 3 of a gate that does not burn and refuse a lava moat until raiders carry water buckets | The check and those two rules are struck. The pairing itself (part 1: the full obsidian ring of item 19's question 4, powder snow until boots, TK4, `trapper.md` 3.3:460) ends with NM11, the owner's answer to LC1 | none (unbuilt) | A main base may stack defences that together stop a TNT breach; the raiders' other tools answer them (NM12, NM14) |
 | NM9 | TX1's "no counter" ground (R11, R111): `trapper.md` 3.3:499-501 | The suffocation trap is out because it "kills with no counter in a fight" (a lead default shown to the owner on 2026-12-03 and not overruled, `HANDOFF.md` 19:329-331) | The no-counter ground is struck; TX1 stays out on its other ground, scope (`vanilla_coverage.md` X12 does not plan falling blocks) | none (unbuilt) | none in play |
 | NM10 | Levitation that spares a fall (R48, critic gap 2): `docs/heroes/HERO_FORMAT.md` B.1:2318; `docs/heroes-v2/BOSS_HEROES.md` 5.3:1207 | The format says levitation is "not renewed until the receiver has landed, so zones and multi-hits cannot lift anyone into fall damage"; end_gravity repeats it ("nobody falls far"). The code already renews: `S/hero/HeroEffects.java:197-198` calls a plain `addEffect`, and vanilla renews an effect of the same level with a longer duration (`MobEffectInstance.update`, :151-154) | Strike the non-renewal and its motive in both docs; keep the cap of level I for 3 s (`S/logic/hero/HeroCatalogue.java:441`) | none (no code change) | The docs match the code; a zone can keep a receiver up and let it fall (owner, item 11: heroes may "push someone of a cliff") |
-| NM11 | The main-base pairing (R9, R90, R114, R115, R116; D1), design only: `trapper.md` 0.1:28-32, 0.3:84-87, 3.1:357, :360, 3.2:372-387, 3.3:457, :460, :489, 3.5:581-588, 3.6:590-603; `strategic_buildings.md` 2.2:217-228, :249-256, 2.3:274-277, :321-323, :334-341, 11:1435-1443; `vanilla_coverage.md` 0:72-93, 3.3:782, :796-797, 3.7:855-866, 4.4:1031-1032, 5.2:1168, 5.3:1188-1191; `breaching.md` 7:268-269, 13:494, :497; `ROADMAP.md` Phase 3:100-102 | A main-base defence (traps within 16 of the walls, faced gates, a full obsidian ring, powder snow until raiders carry boots, lava moats, wall walks, gatehouses, golem posts, dispenser traps) lands only "together with an attack tool that counters it", read as a counter landing in the same wave or already there; at outposts and towers it lands now | Each lands at the main base at once, in its own wave, built with what the faction has; a counter is the raiders' answer, never a gate. Stays (F): traps off the paths of members and villagers, written in the register from PLANNED so its own NPCs walk round them (`trapper.md` 5.4:758); TNT beyond 16 of the walls box (owner, `trapper.md` 4.2:615-624); a pour never with its own people or anything that burns within 6 (3.4). Docs: the four design docs above, ROADMAP, HANDOFF's notes (7.2) | none (unbuilt); the trapper's and the strategic buildings' tests are written without the gate (NM-T10) | Main bases get every defence before raiders carry pickaxes, boots, shears or water buckets, so raids fail more until NM-T11 and NM-T13 land; measured in NM-T10's campaign check and reported to the owner, not a gate |
-| NM12 | An enemy base's planned blocks (R15, R43, R84; D2): `S/combat/Reach.java:61-65` (`return false; // a faction's own building`), the class comment :21-28 and `mayBreak`'s :38-44; callers `S/combat/Pursuit.java:434` (the reach planner, through `Reach.world` :128-134) and :646, `S/hero/HeroRaid.java:318` (a wall gate, BREAKABLE or SHUT) | A fighter never breaks a block of any base's plan (walls, doors, fences, houses), an enemy's as its own, though a player can pickaxe the same wall; only explosions break planned blocks (`breaching.md`). A raiding hero finds an enemy's planned gate SHUT | :61-65 refuses a planned block only when the fighter's faction is not hostile to the base's (`Diplomacy.hostile`, as :66-68 already reads it). An enemy's fighter breaks it at player speed with what it holds (`S/work/BlockWork.java:75`, vanilla's `BlockBehaviour.getDestroyProgress` :343-351); the planner's `MAX_BREAK_TICKS` (100, :31, :134) stays, so a wall slower than 5 s is the breach's work (TP8, NM-T11). The Hollow's lair is a base like any other. A hand-broken planned block is found by the director's repair scan (`S/campaign/FactionDirector.java:725-753`, `REPAIR_SCAN_BUDGET` 384 at :43, called at :105), as one a player broke is. Stays: its own side's planned blocks; the other refusals of `mayBreak` and `mayPlace` are LC29 to LC32. A raiding hero's `HeroRaid.gateAt` (:307-320) reaches `mayBreak` only for a gate cell that is no door, fence gate or passable block; an iron door with no switch near it reads SHUT without asking (:309-313), so NM-T11 sends that branch through `mayBreak` too (D2). Docs: README.md:145-150; `trapper.md` 1.3, 3.1, 3.5, 3.6, 10; `lair_energy.md` 3.2.4; `strategic_buildings.md` 2.3; `vanilla_coverage.md` 2.10, 3.7 | `S/gametest/CombatReachGameTests.java:465` ("a planned block must never be broken": own and foe); `S/gametest/LairGrowthGameTests.java:400-401` (a fighter and the lair's buildings); no test pins `gateAt`'s `mayBreak` branch (`T/logic/hero/WallEntryTest.java` takes the gate state as input); new GameTests in NM-T11 | Raiders cut wooden walls and doors with an axe within seconds, so walls fall more often and builders rebuild more; stone needs a pickaxe. Measured in NM-T9's campaign check (raids that end inside the walls; `tools/sim.py:74`'s `repairs=` after a raid) |
-| NM13 | The lair's two kinds (R53, R112; D3): `S/logic/campaign/LairRules.java:95-99` (`Kind { ZOMBIE, SKELETON }`, "no spiders or creepers: the hard defence is kept"), :101-104 (`ZOMBIE_COST` 12, `SKELETON_COST` 16), :115-118 (`cost`), :211-212 (`ZOMBIE_SHARE` 7, `SKELETON_SHARE` 5), :219-225 (`nextKind`); `S/campaign/LairRuntime.java:395-403` (`type`, `kindOf`), :409-418; `S/campaign/BaseBuilder.java:389-400`; `S/logic/campaign/LairPolicy.java:76, :167` | A lair buys only zombies and skeletons at 7 : 5, "the kinds walls stop today" (`lair_energy.md` 0:50-51) | `Kind` gains SPIDER and CREEPER at fixed prices, PROPOSED: a spider 16 (a skeleton's price: it climbs walls, with 16 health to a zombie's 20, vanilla `Spider.java:87`), a creeper 24 (two zombies': it blasts walls and dies in its blast). Target mix PROPOSED 5 zombies : 3 skeletons : 2 spiders : 2 creepers of a full lair of 12, with `nextKind` over four counts; `type` and `kindOf` map `Spider` and `Creeper`. Nothing else is needed: `CombatRules.huntsNpcs` already counts both (`S/combat/CombatRules.java:41-44`), a spider hunts NPCs only in darkness as vanilla's hunts players (`S/event/FCEvents.java:80-84`, F), and a creeper's blast queues a settlement's repairs like any (`FCEvents.java:231-245`). `nextKind` balances the monsters alive (`LairRuntime.java:409-418`), not the purchases, and a creeper is spent in its blast, so the measure is the standing mix at home at the quarter-day polls: the dump writes only a count today (`S/command/FCCommands.java:734`, printed by `tools/sim.py:123-127`), so NM-T12 adds the count by kind. Purchases by kind are reported only: the lair log's decision records carry the kind (`S/campaign/LairLog.java:66-68`), and `tools/warcheck.py:548-553` counts them by reason alone, so NM-T12 adds a count by kind. The share of the Hollow's raids that end inside the walls comes from `warcheck.py`'s lairs section. Docs: BALANCE.md:1074-1095; `lair_energy.md` 0, 3.1, 3.2.7, 3.3, 5.3, 6.10; `HANDOFF.md` 23:429-430 (unchanged under D7, 7.4) | `T/logic/campaign/LairRulesTest.java:148-186`; `T/logic/campaign/LairPolicyTest.java:64, :72, :112, :191, :250, :255, :265, :307, :311`; `S/gametest/LairGameTests.java:365-387, :595, :817-821`; `S/gametest/LairSpireGameTests.java:356-361` | Spiders climb walls and creepers breach them, so the Hollow takes settlements more often; a full lair's first fill costs 188 energy instead of 164 (5x12 + 3x16 + 2x16 + 2x24 against 7x12 + 5x16), so it fills a little slower, and its upkeep is higher, since a creeper that blasts is bought again (24 each time) |
+| NM11 | The main-base pairing (R9, R90, R114, R115, R116; D1), design only: `trapper.md` 0.1:28-32, 0.3:84-87, 3.1:357, :360, 3.2:372-387, 3.3:457, :460, :489, 3.5:581-588, 3.6:590-603; `strategic_buildings.md` 2.2:217-228, :249-256, 2.3:274-277, :321-323, :334-341, 11:1435-1443; `vanilla_coverage.md` 0:72-93, 2.3:237, 3.3:782, :796-797, 3.7:855-866, 4.4:1031-1032, 5.2:1168, 5.3:1188-1191; `breaching.md` 7:268-269, 13:494, :497; `ROADMAP.md` Phase 3:100-102 | A main-base defence (traps within 16 of the walls, faced gates, a full obsidian ring, powder snow until raiders carry boots, lava moats, wall walks, gatehouses, golem posts, dispenser traps) lands only "together with an attack tool that counters it", read as a counter landing in the same wave or already there; at outposts and towers it lands now | Each lands at the main base at once, in its own wave, built with what the faction has; a counter is the raiders' answer, never a gate. Stays (F): traps off the ways of members and villagers: none on a work site or within 8 of one, a lethal one never on a lane and any other only with a free cell (`trapper.md` 3.1:362-365), the bait and TX3 8 from daily paths, buildings and villages (4.2:615-624), and, PROPOSED by the second critique (8.6) since `trapper.md` had no villager rule but the bait's, no trap within 8 of a village (3.1) and TX2 8 from daily paths (3.3); each written in the register from PLANNED so its own NPCs walk round it (5.4:758); TNT beyond 16 of the walls box (owner, `trapper.md` 4.2:615-624); a pour never with its own people or anything that burns within 6 (3.4). Docs: the four design docs above, ROADMAP, HANDOFF's notes (7.2) | none (unbuilt); the trapper's and the strategic buildings' tests are written without the gate (NM-T10) | Main bases get every defence before raiders carry pickaxes, boots, shears or water buckets, so raids fail more until NM-T11 and NM-T13 land; measured in NM-T10's campaign check and reported to the owner, not a gate |
+| NM12 | An enemy base's planned blocks (R15, R43, R84; D2): `S/combat/Reach.java:61-65` (`return false; // a faction's own building`), the class comment :21-28 and `mayBreak`'s :38-44; callers `S/combat/Pursuit.java:434` (the reach planner, through `Reach.world` :128-134) and :646, `S/hero/HeroRaid.java:318` (a wall gate, BREAKABLE or SHUT) | A fighter never breaks a block of any base's plan (walls, doors, fences, houses), an enemy's as its own, though a player can pickaxe the same wall; only explosions break planned blocks (`breaching.md`). A raiding hero finds an enemy's planned gate SHUT | :61-65 refuses a planned block only when the fighter's faction is not hostile to the base's (`Diplomacy.hostile`, as :66-68 already reads it). An enemy's fighter breaks it at player speed with what it holds (`S/work/BlockWork.java:75`, vanilla's `BlockBehaviour.getDestroyProgress` :343-351); the planner's `MAX_BREAK_TICKS` (100, :31, :134) stays, so a wall slower than 5 s is the breach's work (TP8, NM-T11). The Hollow's lair is a base like any other. A post's planned blocks (unbuilt, `strategic_buildings.md` 6.2) are LC34. A hand-broken planned block is found by the director's repair scan (`S/campaign/FactionDirector.java:725-753`, `REPAIR_SCAN_BUDGET` 384 at :43, called at :105), as one a player broke is. Stays: its own side's planned blocks; the other refusals of `mayBreak` and `mayPlace` are LC29 to LC32. A raiding hero's `HeroRaid.gateAt` (:307-320) reaches `mayBreak` only for a gate cell that is no door, fence gate or passable block; an iron door with no switch near it reads SHUT without asking (:309-313), so NM-T11 sends that branch through `mayBreak` too (D2). Docs: README.md:145-150; BALANCE.md:562-566; `trapper.md` 1.3, 3.1, 3.5, 3.6, 10; `lair_energy.md` 3.2.4; `strategic_buildings.md` 2.3; `vanilla_coverage.md` 2.10, 3.7 | `S/gametest/CombatReachGameTests.java:465` ("a planned block must never be broken": own and foe); `S/gametest/LairGrowthGameTests.java:400-401` (a fighter and the lair's buildings); no test pins `gateAt`'s `mayBreak` branch (`T/logic/hero/WallEntryTest.java` takes the gate state as input); new GameTests in NM-T11 | Raiders cut wooden walls and fences with an axe within seconds (a wooden door they already open: `Reach.java:98-99`, :127-128), and stone and iron doors need a pickaxe, so walls fall more often and builders rebuild more. Measured in NM-T9's campaign check (raids that end inside the walls; `tools/sim.py:74`'s `repairs=` after a raid) |
+| NM13 | The lair's two kinds (R53, R112; D3): `S/logic/campaign/LairRules.java:95-99` (`Kind { ZOMBIE, SKELETON }`, "no spiders or creepers: the hard defence is kept"), :101-104 (`ZOMBIE_COST` 12, `SKELETON_COST` 16), :115-118 (`cost`), :211-212 (`ZOMBIE_SHARE` 7, `SKELETON_SHARE` 5), :219-225 (`nextKind`); `S/campaign/LairRuntime.java:395-403` (`type`, `kindOf`), :409-418; `S/campaign/BaseBuilder.java:389-400`; `S/logic/campaign/LairPolicy.java:76, :167` | A lair buys only zombies and skeletons at 7 : 5, "the kinds walls stop today" (`lair_energy.md` 0:50-51) | `Kind` gains SPIDER and CREEPER at fixed prices, PROPOSED: a spider 16 (a skeleton's price: it climbs walls, with 16 health to a zombie's 20, vanilla `Spider.java:87`), a creeper 24 (two zombies': it blasts walls and dies in its blast). Target mix PROPOSED 5 zombies : 3 skeletons : 2 spiders : 2 creepers of a full lair of 12, with `nextKind` over four counts; `type` and `kindOf` map `Spider` and `Creeper`. Nothing else is needed: `CombatRules.huntsNpcs` already counts both (`S/combat/CombatRules.java:41-44`), a spider hunts NPCs only in darkness as vanilla's hunts players (`S/event/FCEvents.java:80-84`, F), and a creeper's blast queues a settlement's repairs like any (`FCEvents.java:231-245`); how the blast meets the lair's own monsters and buildings is LC35. Any kind is allowed (D3, the lead's reading): NM13 prices these two now, and another vanilla kind joins once it has a price and a share of the mix, a balance matter and never a gate (`lair_energy.md` 6.10). `nextKind` balances the monsters alive (`LairRuntime.java:409-418`), not the purchases, and a creeper is spent in its blast, so the measure is the standing mix at home at the quarter-day polls: the dump writes only a count today (`S/command/FCCommands.java:734`, printed by `tools/sim.py:123-127`), so NM-T12 adds the count by kind. Purchases by kind are reported only: the lair log's decision records carry the kind (`S/campaign/LairLog.java:66-68`), and `tools/warcheck.py:548-553` counts them by reason alone, so NM-T12 adds a count by kind. The share of the Hollow's raids that end inside the walls comes from `warcheck.py`'s lairs section. Docs: BALANCE.md:1074-1095; `lair_energy.md` 0, 3.1, 3.2.7, 3.3, 5.3, 6.10; `HANDOFF.md` 23:429-430 (unchanged under D7, 7.4) | `T/logic/campaign/LairRulesTest.java:148-186`; `T/logic/campaign/LairPolicyTest.java:64, :72, :112, :191, :250, :255, :265, :307, :311`; `S/gametest/LairGameTests.java:365-387, :595, :817-821`; `S/gametest/LairSpireGameTests.java:356-361` | Spiders climb walls and creepers breach them, so the Hollow takes settlements more often; a full lair's first fill costs 188 energy instead of 164 (5x12 + 3x16 + 2x16 + 2x24 against 7x12 + 5x16), so it fills a little slower, and its upkeep is higher, since a creeper that blasts is bought again (24 each time) |
 | NM14 | The tactics' gate (R14; D2), design only: `breaching.md` 13:460-462 ("none is planned work until the owner chooses it"), :469, :501, :513; `vanilla_coverage.md` 0:83-93, 2.3:236, :238, 2.4:247, 3.7:855-866, :873, :886, 5.2:1163, :1176, 6.1:1451; `strategic_buildings.md` 13:1647-1653; `ROADMAP.md` Phase 2:92, Phase 3:113; the history in `HANDOFF.md` 17:190 and 18:303-304 | Every attack-side tactic (a raider's lava pour, ender pearls thrown over a wall, scaling with dirt or ladders, the pickaxe breach, a TNT cannon, TNT minecarts, end crystals and beds as bombs, fire on wooden buildings) waits for the owner's pick | All allowed, each as player-like as a player's use (walking, player speed, a player's costs, knowing only what scouts saw); the lead orders them by the earliest waves of `vanilla_coverage.md` 3.7 (NM-T13), the pickaxe breach first (NM-T11). Docs: `breaching.md` 13 (a fourth note), `vanilla_coverage.md`, `strategic_buildings.md` 13, ROADMAP | none (unbuilt); each tactic lands with its own GameTest (NM-T13) | Each is a new attack-side system; built one wave at a time, each with a campaign check |
-| NM15 | LC22's ban on TX2 and TX3 (R12, R134; D4), design only: `trapper.md` 3.3:503-512, the catalogue :525-533, 3.6:603; `strategic_buildings.md` 2.2:232-233; `vanilla_coverage.md` 0:90-91, 3.7:861-863, :879, 6.1:1451; `breaching.md` 6.5:238-239, 13:486-488; `ROADMAP.md` Phase 2:92, Phase 3:100, :102 | The deep drop pit is out ("A deep shaft near a base would also kill its own workers who stray") and TNT under a plate or a wire is out everywhere (it "fires for whoever steps there", and "no raider has a counter for it in a fight"); LC22 kept both out on own-safety grounds | Both in under D1's placement and register rules. TX2 is TK1 dug to `trapper.dropDepth` (24, PROPOSED: vanilla fall damage is the fall less the safe fall distance of 3, `LivingEntity.calculateFallDamage` :1627-1635 and `Attributes.SAFE_FALL_DISTANCE` :82-83, so 21 points, more than a full 20; measured by `trapDropPitKills`, whose shaft is walled up above the platform since the test world is flat near y=-60), never on a lane or within 8 of a work site, written in the register from PLANNED. TX3 stands only where a bait may (`trapper.md` 4.2: beyond the walls box plus 16, inside the home area, 8 from lanes, roads, daily paths, work sites, buildings, villages and its own planned blocks, 12 from another bait or mine), its plate a stone one, written in the register with the bait's path cost. TNT primed by a plate or a wire has no owner (`trapper.md` 1.2:175), so a kill credits nobody, as the bait's (4.5:679). Docs: `trapper.md` 3.3, 3.6, 8, 9.2; the others above | none (unbuilt); new GameTests `trapDropPitKills` and `trapPlateMineFiresForAnyone` (NM-T10) | A villager or a member who strays off its paths can die in its own side's trap; the paths, the gaps and the register are the guard. Measured in NM-T10's campaign check: deaths in a registered trap of its own side (0 expected among members who knew of it) |
+| NM15 | LC22's ban on TX2 and TX3 (R12, R134; D4), design only: `trapper.md` 3.3:503-512, the catalogue :525-533, 3.6:603; `strategic_buildings.md` 2.2:232-233; `vanilla_coverage.md` 0:90-91, 3.7:861-863, :879, 6.1:1451; `breaching.md` 6.5:238-239, 13:486-488; `ROADMAP.md` Phase 2:92, Phase 3:100, :102 | The deep drop pit is out ("A deep shaft near a base would also kill its own workers who stray") and TNT under a plate or a wire is out everywhere (it "fires for whoever steps there", and "no raider has a counter for it in a fight"); LC22 kept both out on own-safety grounds | Both in under D1's placement and register rules. TX2 is TK1 dug to `trapper.dropDepth` (24, PROPOSED: vanilla fall damage is the fall less the safe fall distance of 3, `LivingEntity.calculateFallDamage` :1627-1635 and `Attributes.SAFE_FALL_DISTANCE` :82-83, so 21 points, more than a full 20; measured by `trapDropPitKills`, whose shaft is walled up above the platform since the test world is flat near y=-60), never on a lane, never within 8 of a work site, a daily path of its own members or a village (the second critique, 8.6), written in the register from PLANNED. TX3 stands only where a bait may (`trapper.md` 4.2: beyond the walls box plus 16, inside the home area, 8 from lanes, roads, daily paths, work sites, buildings, villages and its own planned blocks, 12 from another bait or mine), its plate a stone one, written in the register with the bait's path cost. TNT primed by a plate or a wire has no owner (`trapper.md` 1.2:175), so a kill credits nobody, as the bait's (4.5:679). Docs: `trapper.md` 3.3, 3.6, 8, 9.2; the others above | none (unbuilt); new GameTests `trapDropPitKills` and `trapPlateMineFiresForAnyone` (NM-T10) | A villager or a member who strays off its paths can die in its own side's trap; the paths, the gaps and the register are the guard. Measured in NM-T10's campaign check: deaths in a registered trap of its own side (0 expected among members who knew of it) |
 
 Notes on the table:
 
@@ -300,17 +303,20 @@ LC14 to LC18 on 2026-12-10** (answer 3, "yes"; D6): they stay as the owner's dec
 | LC27 | No pillar at home: `Reach.mayPlace` bans pillaring in an own-side base (`S/combat/Reach.java:163-191`) | (a) keep (P: its own yard); (b) a pillar taken down afterwards | (a); (b) where a later design needs a pillar at home |
 | LC28 | A pursuer's pillar teleports: `Pursuit.pillarUp` lifts a pursuer one block at a time by `teleportTo` (`S/combat/Pursuit.java:689-711`, :703) | (a) a player-like note for the next navigation round; (b) nothing | (a): it is outside item 24 (R); a player jumps and places |
 
-### 3.6 Calls the answers leave open (LC29 to LC33)
+### 3.6 Calls the answers leave open (LC29 to LC35)
 
-The answers end the hard defence; these are the edges they do not name. Each default is the lead's.
+The answers end the hard defence; these are the edges they do not name. Each default is the lead's. LC34 and LC35
+come from the second critique (8.6).
 
 | Id | What and where | Options | Default |
 |---|---|---|---|
 | LC29 | The enemy base's ground (D2's edge): `S/combat/Reach.java:74-76` refuses any unplanned block inside a base's walls box below its floor (`return false; // the base's ground: its yard floor and the rock under it`), an enemy's as its own; pinned by `S/gametest/CombatReachGameTests.java:477` and `LairGrowthGameTests.java:406-407`. Sapping (`breaching.md` 13; `vanilla_coverage.md` 3.7, wave 2B) tunnels under a wall through that ground | (a) refuse only its own side's ground, so an enemy digs in at player speed; (b) keep | (a): "any tool to invade" covers digging under a wall, as a player may; its own side keeps its floor |
 | LC30 | Block entities: `Reach.java:47` refuses every block with a block entity (`s.hasBlockEntity()`), so no fighter breaks a chest, a dispenser, a bed or a banner; pinned by `CombatReachGameTests.java:478`. A raider who spots a trap's dispenser cannot break it (`trapper.md` 1.3:222-224, 9.2:1021) | (a) breakable in a hostile base by an enemy's fighter, never by its own side, never outside every base; (b) keep | (a): a player breaks a spotted dispenser with a pickaxe |
-| LC31 | Fluid neighbours: `Reach.java:47` (a block holding a fluid) and :50-54 (`return false; // never let water or lava in`); pinned by `CombatReachGameTests.java:479` | (a) keep (F); (b) allow in a hostile base | (a): it reads the block's place, not the enemy's state, and keeps a fighter from flooding or burning its own path; raiders' water buckets answer a lava moat (`trapper.md` TP7) |
+| LC31 | Fluid neighbours: `Reach.java:47` (a block holding a fluid) and :50-54 (`return false; // never let water or lava in`); pinned by `CombatReachGameTests.java:479` | (a) keep (F); (b) allow in a hostile base; (c) in a hostile base, allow a block whose fluid neighbours are water only, and keep lava refused | (a): it reads the block's place, not the enemy's state, and keeps a fighter from flooding or burning its own path; raiders' water buckets answer a lava moat (`trapper.md` TP7). The asymmetry to weigh (the second critique, 8.6): a player may break a block that touches water and an NPC may not, so under (a) a water moat flush with a wall, or a waterlogged wall block, stops NPC hands and the pickaxe breach on that side (NM-T11, part b) but not a player. (c) closes that gap and keeps lava out; the default is unchanged until the lead decides |
 | LC32 | A block into a planned cell: `Reach.mayPlace` refuses every planned cell of any base (`Reach.java:182-184`), so a raider cannot block or bridge a gap in an enemy wall; pinned by `CombatReachGameTests.java:488` ("a gap in a wall stays for the builders") | (a) refuse only its own side's planned cells; (b) keep | (a): a player may build in a gap of an enemy's wall; its own side's gaps stay for its builders |
 | LC33 | Defence-side items the owner never named: dogs in a garrison and cats in the yard (`vanilla_coverage.md` 2.15:479-480; `ROADMAP.md` Phase 3:106), U8's magma gateway floor (`vanilla_coverage.md` 2.10:365; `trapper.md` 3.3:520-521; `strategic_buildings.md` 2.2:253) | (a) the lead's reading that answer 1 ("they can still build the defenses  and traps with what they have") covers them: each lands in its own wave with no gate; (b) they stay the owner's pick | (a); (b) if the lead reads answer 1 as covering only what the designs already allowed. Section 7's rows read "`no_mercy.md` LC33" and fit either |
+| LC34 | A post's planned blocks (D2's edge; the second critique, 8.6): `strategic_buildings.md` 6.2 (unbuilt) has `Reach.mayBreak` read standing posts' plan index, written when no fighter broke any planned block; D2 names "the base" | (a) as at a base: an enemy's fighter breaks a post's planned block at player speed, its own side never; (b) a post keeps the refusal for everyone | (a): a strike on a post is an attack like a raid (`strategic_buildings.md` 6.9), and keeping the refusal there would hold back at a post what NM12 frees at a base (item 24). `strategic_buildings.md` 6.2 now points here |
+| LC35 | A lair creeper's blast and the lair's own side (D3's edge; the second critique, 8.6): a creeper's blast hurts every entity near it but the creeper (vanilla `Creeper.explodeCreeper` :234-238; `Explosion.java:271`, :288), so in a raid party it hurts the lair's zombies and skeletons, and in a fight at home (`lair_energy.md` 4.3, rule 1) it breaks the lair's spire and nest blocks, which the lair pays 2 energy a block to grow back (3.1) | (a) vanilla's blast as it is, as TNT's collateral is (`breaching.md` 6.5: "collateral is real"), and the lair keeps its creepers out of fights inside its own hall's box (its own interest, P); (b) the same blast, with creepers in home fights too; (c) a mod rule that spares the lair's own monsters and blocks, as a hero's own-side check does | (a): the blast is the vanilla monster's fixed property (F), as a charge's is; holding creepers back at home spares the lair's own buildings and reads nothing of the enemy. NM-T12 tests whichever is chosen |
 
 ---
 
@@ -321,7 +327,7 @@ The answers end the hard defence; these are the edges they do not name. Each def
 | F | R20, R21, R36 | A counter-attack only on a faction that struck, after a quarter of its own interval; one raid per interval from its own last raid; no grace, night or offline key in `FCConfig` (`S/config/FCConfig.java:184-249`) | cooldowns on the attacker's own use, the same for everyone |
 | F | R28, R54, R149 | A lair raids with 4 or more monsters, and only a settlement it senses (96 plus 5 per spire block, at most 256; lairs 100 apart, `S/campaign/CampaignStarter.java:196`) | the lair's own size and a sensor its own building grows; owner "4 ok" (`HANDOFF.md` 23:416) |
 | P | R142 | A lair keeps 4 monsters home (`MIN_HOME`, `LairRules.java:113`) | its own garrison |
-| F | D1, D2 | Traps keep off the paths of members and villagers and are written in the register so its own NPCs walk round them (`trapper.md` 5.4); TNT traps stand beyond 16 of the walls box (owner, `trapper.md` 4.2); a faction never breaks its own planned blocks (`Reach.java:61-65` for its own side, NM12) | placement and ownership rules that protect the base's own people, the same whoever attacks |
+| F | D1, D2 | Traps keep off the ways of members and villagers (`trapper.md` 3.1, 3.3's TX2 and TX3, 4.2; the villager rule for every trap and TX2's path gap written by the second critique, 8.6) and are written in the register so its own NPCs walk round them (5.4); TNT traps stand beyond 16 of the walls box (owner, `trapper.md` 4.2); a faction never breaks its own planned blocks (`Reach.java:61-65` for its own side, NM12) | placement and ownership rules that protect the base's own people, the same whoever attacks |
 | F | R61, R62 | No hit takes more than a hero's max hit share; a hero's hits are capped (`BossRules.java:98-106`; `S/hero/HeroDamage.java:34-40`) | the same whoever lands or takes it |
 | F | R63, R146 | `OWNERLESS_GRACE` for a summon (`S/hero/HeroSummons.java:48-51`); `missingGraceTicks` for one's own scout (`FCConfig.java:116-119`) | only the word "grace": neither reads the enemy |
 | F | R64, R65, R66, R143, R144 | Gaps between moves by phase; wind-up minimums; knock-ups at most 1 block; Birth Blast at power 4 inside its warning disc | cast times and tells, which item 24 keeps |
@@ -393,10 +399,11 @@ TX3 keeps to it.
 
 The tasks wait until the art round ends (the machine is shared) and run with the next Java round or the combined live
 check (`HANDOFF.md` 6:1803-1809). Each lands with its tests green: unit tests, then GameTests (counts at handoff 174
-and 137). They run in this order: NM-T1 to NM-T6, then NM-T11 and NM-T12 (the owner's answers that change code now),
-then NM-T7, NM-T8 and NM-T9, whose campaign check shows them all. NM-T10 and NM-T13 follow the waves of the trapper,
-the strategic buildings and the tactics, each with its own campaign check. NM-T6 builds only the calls the lead
-accepts.
+and 137). They run in this order: NM-T1 to NM-T6, then NM-T11's part a and NM-T12 (the owner's answers that change code
+now), then NM-T7's remainder, NM-T8 and NM-T9, whose campaign check shows them all. NM-T11's part b, the pickaxe
+breach, follows as the first breach work, ahead of the TNT expert (`breaching.md` X2), with its own campaign check.
+NM-T10 and NM-T13 follow the waves of the trapper, the strategic buildings and the tactics, each with its own
+campaign check. NM-T6 builds only the calls the lead accepts.
 
 - **NM-T1. Leader rules (NM3, NM4; LC20 if accepted).** `S/logic/leader/LeaderBiases.java` (:30, :127-136, :358-361,
   the class comment :18-22), `S/logic/leader/Temperaments.java` (:43-46, :111-112, :125-127; rows of LC20) and, in the
@@ -435,11 +442,13 @@ accepts.
   `FactionNpc.java:196-212`. LC11: `FCCommands.java:164-189`. Each with a unit test of its pure part and, for LC7, LC10
   and LC11, a GameTest against an NPC soldier and a player alike. BALANCE.md: LC5 (:1423-1426) and every new constant
   as PROPOSED.
-- **NM-T7. Design-doc edits.** Section 7's rows, after the art round like every task here; 7.3 also needs the art
-  round's commit of `HEROES_V2.md`. The designs lose the pairing here (the first half of NM-T10).
-- **NM-T8. Player docs and the jar.** README.md and BALANCE.md lines not yet done above (NM12: README.md:145-150;
-  NM13: BALANCE.md:1074-1095); `docs/factionclash-common.toml` regenerated only if a config key changed (none is
-  planned); rebuild `download/factionclash-0.1.0.jar` and put its SHA-256 on README.md line 13.
+- **NM-T7. Design-doc edits.** Done in part on 2026-12-10 (the apply step, 49c8fde, and the critique pass, 8.6): the
+  designs have lost the pairing (the first half of NM-T10). Left, after the art round like every task here: the 32
+  rows of 7.1 and 7.2 whose Done cell begins "no", the 17 rows of 7.3 (with the art round's commit of
+  `HEROES_V2.md`) and the pronouns 8.6 lists.
+- **NM-T8. Player docs and the jar.** README.md and BALANCE.md lines not yet done above (NM12: README.md:145-150 and
+  BALANCE.md:562-566; NM13: BALANCE.md:1074-1095); `docs/factionclash-common.toml` regenerated only if a config key
+  changed (none is planned); rebuild `download/factionclash-0.1.0.jar` and put its SHA-256 on README.md line 13.
 - **NM-T9. The campaign check** (`HANDOFF.md` section 4, :502-523), with the combined live check: seed 20261107,
   `fc start 256`, `tools/days.sh` 8 days, `tools/rolltrack.py`, `tools/warcheck.py`'s launch table and lairs section,
   `tools/sim.py`'s lair line every quarter day. It must show: each faction's first raid launched before day 1.5 on a
@@ -454,37 +463,59 @@ accepts.
   owner. The lair round's expectation (7), "no settlement razed by the Hollow (the hard
   defence)" (`HANDOFF.md` 6:1816-1817), no longer holds as a pass mark under NM13: the count is reported, not judged
   (D7 leaves that text as it is).
-- **NM-T10. The pairing's end and the trap and defence templates (NM11, NM15; NM8).** First, with NM-T7, the designs
-  lose the gate (section 7). Then, when the trapper (`trapper.md` 10, TP0 to TP9) and the strategic buildings
-  (`strategic_buildings.md` 11, ST8 and ST9, and the rows of 2.2) are built in their waves (`vanilla_coverage.md` 3.3:
-  3A, 3E), their main-base templates carry no gate: `logic/war/DefenceCheck` is never written, and the trapper's zone
-  rule (`trapper.md` 3.1) offers every kind at a main base, the TNT kinds (TK7, TX3) only in the field band. TX2 adds
-  `trapper.dropDepth` (24, PROPOSED) to TP1's pit. Tests: `trapper.md` 9's lists without `DefenceCheckTest` and its
-  sabotage; new GameTests, each in its own batch: `trapDropPitKills` (a shaft walled up 24 above the platform, since the
-  test world is flat near y=-60: a mock player and an NPC fall 24 and die; the register lists the pit; a member who
-  knows it walks round), `trapPlateMineFiresForAnyone` (a member who does not know it, an enemy NPC and a mock player
-  each set it off; a member who knows it walks round) and "a main base builds a full obsidian ring and powder snow with
-  no raider tool in the world". Campaign check (in its wave, `HANDOFF.md` section 4): main bases build traps within 16
-  of the walls, rings and powder snow once the faction has the materials; no member or villager dies in a registered
-  trap of its own side (the death lines of `logs/latest.log`, by cause); the share of settlement raids that get inside a
-  main base's walls, reported to the owner, not a gate.
-- **NM-T11. The raiders' breach, with TP8 brought forward (NM12; LC29, LC30 and LC32 as accepted).**
-  `S/combat/Reach.java:61-65` refuses a planned block only to its own side (`Diplomacy.hostile`, as :66-68 reads it);
-  the class comment (:21-28) and `mayBreak`'s (:38-44) follow; LC29 changes :74-76, LC30 :47, LC32 :182-184;
-  `S/hero/HeroRaid.java:309-313` asks `mayBreak` for an iron door too. Then the pickaxe breach (`trapper.md` TP8), the
-  first breach kind, ahead of the TNT expert: a breacher with a diamond pickaxe mines a wall cell at player speed under
-  its party's cover (9.4 s an obsidian block, `trapper.md` 1.2), a cell chosen by `breaching.md` 6.2's rules (at least 6
-  from a gate, no fluid within 2). The pursuit planner keeps `MAX_BREAK_TICKS` (100, :31, :134): a wall slower than 5 s
-  with what a fighter holds is the breach's work, not a pursuit's. Tests: `S/gametest/CombatReachGameTests.java:465`
-  becomes "an enemy may break a planned block, its own side may not"; :477, :478 and :488 follow LC29, LC30 and LC32;
-  `LairGrowthGameTests.java:400-401` and :406-407 follow NM12 and LC29; new GameTests, each in its own batch: an enemy
-  swordsman with an axe breaks a planned oak door and the repair scan queues it (`FactionDirector.java:725-753`); a
-  breacher opens a two-high hole in an obsidian wall and its party walks through; a fighter never breaks its own side's
-  planned block; a raiding hero reads an enemy's planned stone gate cell as BREAKABLE and its own side's as SHUT. Docs:
-  README.md:145-150; BALANCE.md (TP8's constants, PROPOSED). Campaign check: NM-T9 shows the hand breaks (wooden walls
-  and doors, the repairs after raids); the pickaxe breach shows in the campaign of the wave that brings obsidian rings
-  (3E, NM-T10's check), by a line on the raid's log for each block a breacher mines and the raid's end in
-  `warcheck.py`'s launch table.
+- **NM-T10. The pairing's end and the trap and defence templates (NM11, NM15; NM8).** First the designs lose the gate
+  (section 7; done on 2026-12-10 by the apply step and 8.6). Then, when the trapper (`trapper.md` 10, TP0 to TP9) and
+  the strategic buildings (`strategic_buildings.md` 11, ST8 and ST9, and the rows of 2.2) are built in their waves
+  (`vanilla_coverage.md` 3.3: 3A, 3E), their main-base templates carry no gate: `logic/war/DefenceCheck` is never
+  written, and the trapper's zone rule (`trapper.md` 3.1) offers every kind at a main base, the TNT kinds (TK7, TX3)
+  only in the field band. TX2 adds `trapper.dropDepth` (24, PROPOSED) to TP1's pit. Tests: `trapper.md` 9's lists
+  without `DefenceCheckTest` and its sabotage; new GameTests, each in its own batch: `trapDropPitKills` (a shaft walled
+  up 24 above the platform, since the test world is flat near y=-60: a mock player and an NPC fall 24 and die; the
+  register lists the pit; a member who knows it walks round), `trapPlateMineFiresForAnyone` (a member who does not know
+  it, an enemy NPC and a mock player each set it off; a member who knows it walks round) and "a main base builds a full
+  obsidian ring and powder snow with no raider tool in the world". Campaign check (in its wave, `HANDOFF.md` section 4):
+  main bases build traps within 16 of the walls, rings and powder snow once the faction has the materials; no member or
+  villager dies in a registered trap of its own side (the death lines of `logs/latest.log`, by cause); the share of
+  settlement raids that get inside a main base's walls, reported to the owner, not a gate.
+- **NM-T11. The raiders' breach (NM12; LC29, LC30 and LC32 as accepted), in two parts.**
+  - **Part a, built with NM-T12.** `S/combat/Reach.java:61-65` refuses a planned block only to its own side
+    (`Diplomacy.hostile`, as :66-68 reads it); the class comment (:21-28) and `mayBreak`'s (:38-44) follow; LC29 changes
+    :74-76, LC30 :47, LC32 :182-184; `S/hero/HeroRaid.java:309-313` asks `mayBreak` for an iron door too. The pursuit
+    planner keeps `MAX_BREAK_TICKS` (100, :31, :134): a wall slower than 5 s with what a fighter holds is the breach's
+    work (part b), not a pursuit's. A wooden door is passable (`Reach.java:98-99`), so the planner walks through it
+    (:127-128; `S/combat/Pursuit.java:643-644`) and no test asks a fighter to break one. Tests:
+    `S/gametest/CombatReachGameTests.java:465` becomes "an enemy may break a planned block, its own side may not"; :477,
+    :478 and :488 follow LC29, LC30 and LC32; `LairGrowthGameTests.java:400-401` and :406-407 follow NM12 and LC29; new
+    GameTests, each in its own batch: an enemy fighter holding an iron axe breaks a planned oak-plank wall cell (10
+    ticks by vanilla's formula, NM12's note) and the repair scan queues it (`FactionDirector.java:725-753`); an enemy
+    fighter holding an iron pickaxe breaks a planned iron door; a fighter never breaks its own side's planned block; a
+    raiding hero reads an enemy's planned stone gate cell as BREAKABLE and its own side's as SHUT. Docs:
+    README.md:145-150; BALANCE.md:562-566. Campaign check: NM-T9 (hand breaks of wooden walls and fences, the repairs
+    after raids).
+  - **Part b, the pickaxe breach (`trapper.md` TP8), brought forward ahead of the TNT expert.** The breach machinery it
+    needs is unbuilt and written for TNT: a breacher carries TNT (`breaching.md` 5:149), a raid plans a breach only when
+    its party carries TNT (6.1:171), and the spot planner `logic/war/BreachPlanner` is task X1, still open (12:446; no
+    `S/logic/war` package exists). Part b brings forward X1's `BreachPlanner` (`S/logic/war/BreachPlanner.java`, pure,
+    with `T/logic/war/BreachPlannerTest.java`) and X3's muster and escorted approach (breachers named when the raid is
+    launched, `S/campaign/FactionDirector.java:1217`, and a breacher goal that mines under its party's cover); X3's
+    placing, lighting, standing clear and second charge stay with the TNT expert (`breaching.md` 12 says so). Its open
+    points, as PROPOSED defaults for the lead:
+    - who: a pickaxe breacher is a raider carrying a pickaxe that harvests the wall's block (vanilla's correct tool: a
+      diamond or netherite one for obsidian). The council names breachers within `war.breachersPerRaid` (2), TNT
+      carriers first (`breaching.md` 5); with no fitting pickaxe in the party, a swordsman takes the best one from the
+      storehouse at the muster, as 5's third case takes TNT;
+    - when: 6.1's four triggers stay as they are (LC18, the owner's, D6); only "its party carries TNT" widens to
+      "carries TNT or a pickaxe breacher's pickaxe", and with both the planner takes the better-scored spot;
+    - where: 6.2's factors stay but two. "Breakable" becomes the time to mine a 1-wide, 2-high hole through the wall
+      with the breacher's pickaxe (vanilla's formula, `S/work/BlockWork.java:71`), lower better, so obsidian is a
+      candidate (9.4 s a block with a diamond pickaxe, `trapper.md` 1.2). "Dry" becomes "no fluid beside any cell of the
+      hole", since `Reach.java:50-53` refuses a block that touches a fluid (LC31); a blast's absorption does not apply.
+    Tests: `BreachPlannerTest` (an obsidian cell scored by its mining time; a wet cell refused; a TNT and a pickaxe cell
+    compared); GameTests, each in its own batch: a breacher opens a two-high hole in a planned obsidian wall and its
+    party walks through; a party with neither TNT nor a fitting pickaxe plans no breach. Docs: BALANCE.md (TP8's
+    constants, PROPOSED); `breaching.md` 5, 6.1 and 12 point here. Campaign check: its own 8-day campaign (`HANDOFF.md`
+    section 4), where bases have stone walls: a line on the raid's log for each block a breacher mines and the raid's
+    end in `warcheck.py`'s launch table; obsidian rings come in their wave (3E, NM-T10's check).
 - **NM-T12. The lairs' kinds, with their prices (NM13).** `S/logic/campaign/LairRules.java:95-104` (`Kind` gains SPIDER
   and CREEPER; `SPIDER_COST` 16 and `CREEPER_COST` 24, PROPOSED), :115-118 (`cost`), :211-225 (shares 5 : 3 : 2 : 2 and
   `nextKind` over four counts), :229-256 (the party); `S/campaign/LairRuntime.java:395-418` (`type`, `kindOf`),
@@ -495,7 +526,9 @@ accepts.
   `T/logic/campaign/LairPolicyTest.java:64, :72, :112, :191, :250, :255, :265, :307, :311` (four-kind views);
   `S/gametest/LairGameTests.java:365-387, :595, :817-821` and `S/gametest/LairSpireGameTests.java:356-361` (the kinds
   spawned); a new GameTest: a lair with the energy for a creeper buys one in the mix's order, and a creeper that blasts
-  a settlement's wall queues its repairs. Docs: BALANCE.md:1074-1095; README.md's lair lines. Campaign check: NM-T9.
+  a settlement's wall queues its repairs; with LC35 as decided, one more (under its default (a): a lair's creeper
+  stays out of a fight inside its own hall's box while its zombies answer it). Docs: BALANCE.md:1074-1095; README.md's
+  lair lines. Campaign check: NM-T9.
 - **NM-T13. The tactics, in the lead's order (NM14).** Each lands in the earliest wave `vanilla_coverage.md` 3.7
   gives it; within a wave the answers to the defences NM11 ungates come first. The lead's order: wave 1 (gunpowder by
   trade 1C, snowballs and eggs off a ledge 1E, breaking torches at night 1F); 2B (sapping, with LC29, and dirt pillars
@@ -519,7 +552,8 @@ in plain words) and why (the NM or LC id and the lead's decision, 0.6). A check 
 `git show HEAD:<file>` and found each quote there. The rows carry over the first version's list (NM1 to NM10 and the
 lead's defaults, now with exact quotes and corrected cites in `MOBILITY_AND_WORK.md` 5.1) and add the owner's
 answers; the first version's row for item 24's pointer and ROADMAP's row is done (commit 59dfda4). Records stay as
-written (7.4); each doc whose live rules change gets one dated note. NM-T7 applies all three after the art round.
+written (7.4); each doc whose live rules change gets one dated note. NM-T7 applies what is left after the art round
+(6).
 
 Applied on 2026-12-10 (the Done column of 7.1 and 7.2): 221 rows done and one in part (`trapper.md` 9.2: the two
 GameTests added, the dispenser line waiting for LC30). 32 rows were not applied: 30 in files outside that step
@@ -528,6 +562,11 @@ carried-over row, outside D7; and `trapper.md` 1.3, which waits for LC30. The sa
 named and that still stated an ended rule, on or beside a grep hit (lines at b513257): `strategic_buildings.md` 0:50,
 2.2:230-231, 2.2:233-234 and its table :250, :253 and :255 (two); `vanilla_coverage.md` 2.15 M13:479 and 3.2:768, :769
 and :771-772; `ROADMAP.md` :92 (two) and :100; `recon.md` 5.4:763-764.
+
+The second critique (8.6) then reverted two rows (`lair_energy.md` 1:71 and 1:73: a code-fact table, which changes
+with NM-T3), extended HANDOFF's item 19 note, amended some applied text and fixed the live lines that still stated
+an ended rule; the last table of 7.1 lists them, with lines and quotes at 49c8fde. Counts now: 219 rows done, one in
+part, two reverted and 32 not applied, plus the second critique's rows.
 
 ### 7.1 Design docs, ROADMAP and the hero docs
 
@@ -704,8 +743,8 @@ and :771-772; `ROADMAP.md` :92 (two) and :100; `recon.md` 5.4:763-764.
 | 0, item 7:47 | `` so the first raid comes when it does today `` | so the first raid comes at the first sensing (`no_mercy.md` NM2) | NM2 | done |
 | 0, item 7:50-51 | `` Lairs buy only zombies and skeletons, the kinds walls stop today, so the settlements' hard defence is unchanged. `` | Since 2026-12-10 lairs buy spiders and creepers too (`no_mercy.md` NM13: the owner ended the hard defence). | NM13; D3 | done |
 | 0:58-61 | `` and **spiders and creepers** for sale: they climb or blast walls, and the owner keeps the hard defence for now `` | replace from "and **spiders and creepers** for sale" to "answers to breaches." with: "and monsters that build. Spiders and creepers, left out at first for the hard defence, are in since 2026-12-10 (`no_mercy.md` NM13; 3.1, 3.3)." | NM13; D3 | done, joined to 3.2.7's own "monsters that build" |
-| 1:71 | `` every 30000 ticks (`lairRaidIntervalTicks`) from its building `` | every 30000 ticks (`lairRaidIntervalTicks`), the first at its first sensing (the build stamp set back one interval, `no_mercy.md` NM2) | NM2 | done |
-| 1:73 | `` zombies and skeletons deal half damage to NPCs (spec 14); spiders full `` | full damage to NPCs and players alike (`no_mercy.md` LC2) | LC2 | done |
+| 1:71 | `` every 30000 ticks (`lairRaidIntervalTicks`) from its building `` | every 30000 ticks (`lairRaidIntervalTicks`), the first at its first sensing (the build stamp set back one interval, `no_mercy.md` NM2) | NM2 | reverted (8.6): a code-fact table; the row now ends "(changes with NM-T3: `no_mercy.md` NM2)" |
+| 1:73 | `` zombies and skeletons deal half damage to NPCs (spec 14); spiders full `` | full damage to NPCs and players alike (`no_mercy.md` LC2) | LC2 | reverted (8.6): a code-fact table; the row now ends "(changes with NM-T3: `no_mercy.md` LC2)" |
 | 3.1:144 | `` ranged, the lair's better defender `` | keep the row; after it add: spider, **16** (PROPOSED), climbs walls, a skeleton's price; creeper, **24** (PROPOSED), blasts walls and dies in its blast, two zombies' price (`no_mercy.md` NM13) | NM13; D3 | done |
 | 3.2.4:297-299 | `` **Fighters** never break a planned block to reach a target `` | "**Fighters** of a hostile faction break a planned block at player speed since 2026-12-10 (`no_mercy.md` NM12), and every faction is hostile to the Hollow; the "base's ground" branch is `no_mercy.md` LC29. Unplanned blocks inside the hall stay breakable to anyone." | NM12, LC29; D2 | done |
 | 3.2.4:305-308 | `` **So, of the NPCs, only explosions break the Hollow's buildings** `` | replace the item's first sentence and its "That is exactly how ... at once." with: "**Explosions and enemy fighters break the Hollow's buildings** (enemy fighters at player speed since 2026-12-10, `no_mercy.md` NM12), as they do a settlement's planned walls." | NM12; D2 | done |
@@ -741,7 +780,7 @@ and :771-772; `ROADMAP.md` :92 (two) and :100; `recon.md` 5.4:763-764.
 
 | Section:line | As it is | New text | Why | Done |
 |---|---|---|---|---|
-| index:62 | `` "All the latest questions : default": each takes its default), its critique section 12. `` | after this item add: "- `no_mercy.md`: the audit of the owner's no-mercy rule (HANDOFF item 24, 2026-12-10), docs only: NM1 to NM15 go (NM11 to NM15 by the owner's answers of the same day: the hard defence ends), LC1 to LC33 the lead's calls, NM-T1 to NM-T13 the build tasks." | this doc | no: outside this step's files |
+| index:62 | `` "All the latest questions : default": each takes its default), its critique section 12. `` | after this item add: "- `no_mercy.md`: the audit of the owner's no-mercy rule (HANDOFF item 24, 2026-12-10), docs only: NM1 to NM15 go (NM11 to NM15 by the owner's answers of the same day: the hard defence ends), LC1 to LC35 the lead's calls, NM-T1 to NM-T13 the build tasks." | this doc | no: outside this step's files |
 
 #### `docs/ROADMAP.md` (16 rows)
 
@@ -905,6 +944,47 @@ and :771-772; `ROADMAP.md` :92 (two) and :100; `recon.md` 5.4:763-764.
 | Part 5:959 | `` **Honour** (keeps pacts, spares beaten factions) `` | **Honour** (keeps pacts) | NM3 | no: outside this step's files |
 | Part 6:1036-1037 | `` [P:declaration] honourable leaders announce war before raiding; `` | strike | LC20 | no: outside this step's files |
 
+#### Added by the second critique (8.6; lines and quotes at 49c8fde)
+
+Each row was applied with this pass. The quotes were checked against `git show 49c8fde:<file>`.
+
+| File, section:line | As it was | New text | Why | Done |
+|---|---|---|---|---|
+| `vanilla_coverage.md` 2.3 X10:238 | `` at a main base only once raiders whose faction knows it carry leather boots (TP5). `` | at a main base at once since 2026-12-10 (`no_mercy.md` NM11), where raiders' leather boots answer it (TP5). | NM11; D1 (F1) | done |
+| `vanilla_coverage.md` 2.15 M17:484 | `` at a main-base gate, a counter (Q4's rule) `` | no counter at a main-base gate since 2026-12-10 (`no_mercy.md` NM11) | NM11; D1 (F2) | done |
+| `vanilla_coverage.md` 2.21 L8:581 | `` at a main base once raiders' water buckets land (`trapper.md` TP7) `` | at a main base too since 2026-12-10 (`no_mercy.md` NM11); raiders' water buckets answer it (`trapper.md` TP7). The Needs cell "at a main base, a counter (Q4's rule)" becomes "no counter at a main base since 2026-12-10 (`no_mercy.md` NM11)" | NM11; D1 (F2) | done |
+| `vanilla_coverage.md` 3.3 3D:786 | `` over a wall only once the owner picks it `` | over a wall allowed since 2026-12-10, `no_mercy.md` NM14 | NM14; D2 (F2) | done |
+| `vanilla_coverage.md` 3.3 3E:808-809 | `` U11 (obsidian walls and faced gates, and the pickaxe breach of `trapper.md` TP8 for a full ring) `` | U11 (obsidian walls and faced gates; the pickaxe breach of `trapper.md` TP8 that answers a full ring comes earlier, with `no_mercy.md` NM-T11, part b) | NM-T11; D2 (F2, F3) | done |
+| `vanilla_coverage.md` 3.7:879 | `` faced gates, and the full ring waiting at a main base, the owner's decision since 2026-12-03, `trapper.md` 11, question 4) `` | faced gates the owner's decision since 2026-12-03, `trapper.md` 11, question 4, whose wait for a full ring at a main base ended on 2026-12-10); "at a main base at once" gains "(`no_mercy.md` NM11)" and "brought forward" gains "with `no_mercy.md` NM-T11, part b" | NM11, NM-T11 (F2) | done |
+| `vanilla_coverage.md` 4.2:983 | `` a raider at a wall it cannot pass only once the owner picks that (T) tactic (3.7) `` | a raider at a wall it cannot pass, a (T) tactic allowed since 2026-12-10 (`no_mercy.md` NM14; 3.7) | NM14 (F2) | done |
+| `vanilla_coverage.md` 0, rule 5:80-81 | `` a magma gateway floor, U8; falling blocks, X12) `` | a magma gateway floor, U8); after "is `no_mercy.md` LC33." add: "Falling blocks (X12) stay unplanned, on scope (`trapper.md` TX1)." | LC33, NM9 (F14) | done |
+| `vanilla_coverage.md` 6 Q4:1387 | `` buckets, the pickaxe breach) are PROPOSED there. `` | add after it a dated paragraph: "**Since 2026-12-10** (the owner's answers to `no_mercy.md`, `docs/HANDOFF.md` item 24): every defence above lands at the main base at once, with no counter to wait for (`no_mercy.md` NM11), and every attack-side tactic is allowed in the lead's order (NM14). The answer and the readings above are kept as the record." | NM11, NM14; 7.4 (F2) | done |
+| `vanilla_coverage.md` 3.3 3A:783; 3.7:864 | `` faced gates his decisions `` | faced gates their decisions; at :864 "are his decisions" becomes "are their decisions" | "they" for the owner (F15) | done |
+| `ROADMAP.md` 0:68-69 | `` lead's order, lairs buy any kind) `` | lead's order, and lairs buy any kind, the lead's reading) | D3 (F6) | done |
+| `ROADMAP.md` Phase 2:96 | `` and his separate message ("Lava piston gates `` | and their separate message ("Lava piston gates | "they" for the owner (F15) | done |
+| `ROADMAP.md` Phase 2:97 | `` A TNT cart only if the owner picks that tactic (`breaching.md` 13) `` | A TNT cart as a siege tactic, allowed since 2026-12-10 in the lead's order (`breaching.md` 13; `no_mercy.md` NM14) | NM14 (F2) | done |
+| `ROADMAP.md` Phase 3:104 | `` at the main base only together with a counter; question 2 `` | at the main base only together with a counter (ended 2026-12-10, `no_mercy.md` NM11); question 2 | NM11 (F2's grep) | done |
+| `ROADMAP.md` Phase 3:106 | `` brought forward to the no-mercy round (`no_mercy.md` NM-T11); `` | brought forward to the no-mercy round (`no_mercy.md` NM-T11, part b); | NM-T11 (F3) | done |
+| `strategic_buildings.md` 2.2:225 | `` for lava, his separate message `` | for lava, their separate message | "they" for the owner (F15) | done |
+| `strategic_buildings.md` 2.2 table:246 | `` the pickaxe breach (brought forward, NM-T11) answer them `` | the pickaxe breach (brought forward, NM-T11, part b) answer them | NM-T11 (F3) | done |
+| `strategic_buildings.md` 6.2:885 | `` also reads standing posts' plan index (fighters never break a planned block while pursuing). `` | also reads standing posts' plan index: a fighter never breaks its own side's planned block of a post while pursuing; whether an enemy's fighter breaks one at player speed, as at a base since 2026-12-10 (`no_mercy.md` NM12), is `no_mercy.md` LC34 (default: yes). | LC34 (F10) | done |
+| `strategic_buildings.md` 13:1650-1661 | `` TNT breach bypass (gate-only rule); raiders' water buckets `` | re-copy `trapper.md` 3.6's table: its TK6 and obsidian-ring rows as there, and its TX2 and TX3 rows added | NM11, NM15 (F2) | done |
+| `breaching.md` header:10 | `` and its TNT in 3) and his `` | and its TNT in 3) and their | "they" for the owner (F15) | done |
+| `breaching.md` 5:163-164 | `` never uses it at home (6.5). `` | add after it: "**The pickaxe breacher** (since 2026-12-10; PROPOSED, `no_mercy.md` NM-T11, part b): a raider that carries a pickaxe able to harvest the wall's block (vanilla's correct tool) may breach without TNT. The council names it after the TNT carriers above, within the same `war.breachersPerRaid`." | NM-T11 (F3) | done |
+| `breaching.md` 6.1:184 | `` Without TNT nothing changes: soldiers take the gate, and heroes open the way (`MOBILITY_AND_WORK.md` 5.2). `` | append: "Since 2026-12-10 a party with a pickaxe breacher (section 5) may plan a pickaxe breach on the same four triggers (`no_mercy.md` NM-T11, part b, PROPOSED)." | NM-T11 (F3) | done |
+| `breaching.md` 12:455-456 | `` so soldiers can defend themselves the day heroes start aiming at edges. `` | add after it: "Since 2026-12-10 the pickaxe breach (`trapper.md` TP8) comes first: `no_mercy.md` NM-T11, part b, brings X1's `BreachPlanner` and X3's muster and escorted approach forward for it, ahead of X2; X3's placing, lighting, standing clear and second charge stay with the TNT expert." | NM-T11 (F3) | done |
+| `breaching.md` 13:460 | `` further tactics (PROPOSED, not committed) `` | further tactics (PROPOSED; every line allowed since 2026-12-10) | NM14 (F2) | done |
+| `breaching.md` 13:466 | `` the owner's second answer and his separate message allow `` | the owner's second answer and their separate message allow | "they" for the owner (F15) | done |
+| `breaching.md` 14:624-629 | `` The further tactics of section 13 are proposals, not questions: none is planned until the owner picks one, and none is needed for the TNT expert. `` | rewrite the paragraph: until 2026-12-10 none was planned until the owner picked it, with the defence-side exception as before; since then every one is allowed and planned in the order `no_mercy.md` 6 sets (NM14; 13's fourth note), and none is needed for the TNT expert. "his separate message" becomes "their separate message" | NM14 (F2, F15) | done |
+| `trapper.md` 3.1:363 | `` and a lethal trap (lava, bait) never on a lane at all. `` | and a lethal trap (lava, bait, the drop pit TX2) never on a lane at all; at the paragraph's end add: "No trap stands within `trapper.baitGap` (8) of a village, since villagers read no register (PROPOSED since 2026-12-10: the people rule `no_mercy.md` NM11 keeps; measured Chebyshev from the trap's nearest cell to the nearest bed or bell of the village)." | NM11, NM15; D1 (F4) | done |
+| `trapper.md` 3.3 TX2:492-493 | `` never within 8 of a work site, and written in the register from PLANNED so its own NPCs walk round it (5.4). `` | never within 8 of a work site, a path its own members walk daily (4.2) or a village (3.1), and written in the register from PLANNED so its own NPCs walk round it (5.4); then why the 8 (`trapper.baitGap` reused, PROPOSED, Chebyshev from the pit's nearest cell to the path) and why no gap from buildings (the bait's is for its blast; a pit hurts only whoever steps into it) | NM15; D1 (F4) | done |
+| `trapper.md` 3.5:574; 3.6:590; 10:1058 | `` `no_mercy.md` NM-T11 `` | `no_mercy.md` NM-T11, part b (TP8's task row also names `breaching.md` X1's planner and X3's muster, before the TNT expert's X2) | NM-T11 (F3) | done |
+| `lair_energy.md` 1:70, :72 | `` the first at its first sensing (the build stamp set back one interval, `no_mercy.md` NM2) `` | today's text again ("from its building"), ending "(changes with NM-T3: `no_mercy.md` NM2)"; the Damage row likewise, ending "(changes with NM-T3: `no_mercy.md` LC2)" | 7.4's code-fact rule (F8) | done |
+| `lair_energy.md` header:12-13 | `` Since 2026-12-10 (`no_mercy.md` NM2, NM13, LC2) a lair's first raid comes at its first sensing, it buys spiders and creepers beside zombies and skeletons, `` | adds "built with NM-T3 and NM-T12" to the cite and "(the lead's reading of the owner's answer 1)" after the kinds | D3 (F6); F8's rule | done |
+| `lair_energy.md` 0:51-52, 0:59-60, 5.3:603-604, 7.4:858-859 | `` (`no_mercy.md` NM13: the owner ended the hard defence) `` | each of the four gains "the lead's reading" (5.3 also "built with NM-T12") | D3 (F6) | done |
+| `lair_energy.md` 6.10:715-716 | `` a lair buys any kind its energy pays for, spiders and creepers included `` | a lair may buy any kind its energy pays for (the lead's reading of the owner's answer 1, `no_mercy.md` D3). NM13 prices spiders and creepers beside zombies and skeletons (3.1); another vanilla kind joins once it has a price and a share of the mix (3.3), a balance matter and never a gate. How a creeper's blast meets the lair's own side is `no_mercy.md` LC35. | D3, LC35 (F6, F7) | done |
+| `lair_energy.md` 3.2.4:298, :306; 6.6:670; 7.4:856 | `` at player speed since 2026-12-10 (`no_mercy.md` NM12) `` | "once `no_mercy.md` NM-T11 is built" (3.2.4 also "until then no fighter breaks one"); 6.6's "ended on 2026-12-10" becomes "ends with `no_mercy.md` NM-T3 (LC2, decided 2026-12-10)", naming today's half damage | F8's rule: unbuilt behaviour is not stated as code | done |
+
 ### 7.2 `docs/HANDOFF.md`: D7's notes and one carried-over row (5 rows)
 
 D7 allows these four notes and no other HANDOFF change. The fifth row is the first version's NM2 row, carried over;
@@ -914,7 +994,7 @@ it is outside D7's notes, so the lead may strike it (see 7.4 for the HANDOFF tex
 |---|---|---|---|---|
 | 14:134 | `` a separate design the owner has not decided on. `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): the hard defence ended (`docs/design/no_mercy.md` NM11 to NM15)." | D7 | done |
 | 17:227 | `` what is still not decided.) `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): the main-base pairing of 4 ended (`no_mercy.md` NM11, NM14)." | D7 | done |
-| 19:349 | `` tactic; dogs and cats as defence. `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): closer traps and a full ring no longer wait (`no_mercy.md` NM11)." | D7 | done |
+| 19:349 | `` tactic; dogs and cats as defence. `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): closer traps and a full ring no longer wait (`no_mercy.md` NM11)."; extended by 8.6 to "Superseded in part by item 24 (2026-12-10): closer traps, a full ring, TX2 and TX3 are in (`no_mercy.md` NM11-NM15)." | D7 | done (extended, 8.6) |
 | 22:387 | `` not capped back down). `` | "not capped back down) (item 14's hard defence ended on 2026-12-10, item 24)." (re-wrap the bullet at 120) | D7 | done |
 | 6 (T9):1808-1809 | `` (2) the first raid 30000 ticks after the building (day 1.28 on that clock) `` | (2) the first raid at the lair's first sensing with 4 monsters (`no_mercy.md` NM2). Carried over from the audit's list; outside D7's notes, so the lead may strike this row | NM2 | no: outside D7's notes |
 
@@ -984,20 +1064,34 @@ A second grep for other phrasings of the same rules ("planned block", "planned w
 skeletons", "spiders and creepers", "SHUT") found seven live lines the first missed, now rows (`breaching.md` 6.3:220;
 `lair_energy.md` 4.4:491, 7.4:859, :861, 9.1:1130-1131; `BOSS_HEROES.md` 4.5:808, 6.4:1704; with `vanilla_coverage.md`
 5.1:1130 for LC2), and code-fact tables that describe today's code and stay true until it changes:
-`strategic_buildings.md` 1:96, 6.2:893; `trapper.md` 1.1:145; `vanilla_coverage.md` 1:164, 3.0:708. NM-T11 and NM-T12
-update those with their commits. The rest are records, facts that stay true, or other senses ("shut" a gate).
+`strategic_buildings.md` 1:96; `trapper.md` 1.1:145; `vanilla_coverage.md` 1:164, 3.0:708; and `lair_energy.md` 1:71
+and 1:73, which 8.6 put back to today's text. NM-T3, NM-T11 and NM-T12 update those with their commits. The rest are
+records, facts that stay true, or other senses ("shut" a gate). The second critique (8.6) moved
+`strategic_buildings.md` 6.2:893 out of this list: posts are unbuilt, so the line is a design rule, now changed and
+put to the lead as LC34.
+
+Kept as records after 8.6, with their reason: `vanilla_coverage.md` 6's Q4 answer and readings (:1342-1387 at
+49c8fde; "ladders and pearls over a wall count only once the owner picks them"), now followed by a dated paragraph;
+the answer tables and dated notes that still say "owner's pick" or "together with" (`vanilla_coverage.md` :1203,
+:1284; `strategic_buildings.md` 13, reading 3; `breaching.md` 13's first three notes; `ROADMAP.md` :60), each under
+its doc's dated note of 2026-12-10.
 
 ### 7.5 Contradictions with big_moves.md
 
-`big_moves.md` is the other chain's file; at HEAD b513257:
+`big_moves.md` is the other chain's file. At b513257 it still kept the hard defence (:101, :164, :253, :946, :961,
+:1949-1951 and :2548). Since its commit d0756a7 it follows item 24 (lines at 49c8fde): its standing rules end with
+"no mercy (item 24, whose last bullet also ends item 14's hard defence" (:103-104), and B12 opens "Item 14's hard
+defence has ended" (:951). This section was revised on 2026-12-10 by the second critique (8.6):
 
-- It still keeps the hard defence: :101, :164, :253, :946, :961, :1949-1951 and :2548 ("both halves together with
-  L4"). Under D1 to D3 those lines no longer hold; the big-moves round revises them.
-- It agrees with D5: a base move "may strike a base its scouts reported" (:13), and B9 (:915-918) names "a base or a
-  lair its scouts reported".
+- Left for the lead: the pairing of BM12 with L4 (B13, :967-970; 15.2, :2822-2825), under which the big moves ship
+  to heroes at home and heroes on raids in one step. It was chosen while item 14's hard defence stood, and big_moves
+  keeps it until the lead decides whether it still earns its wait. It is a build order, not a rule a strike checks,
+  so this audit does not decide it.
+- It agrees with D5: a base move "may strike a base its scouts reported" (:13), and B9 (:918-922; :913-918 at
+  b513257, the cite of LC3) names "a base or a lair its scouts reported".
 - LC4's option (c), dropping the opening gap, would create a contradiction, since that file keeps the gap for its
   moves; LC4's default does not. The contradiction R27 and R88 reported is gone in HEAD (8.1).
-- The new magic-circle sound the owner asked for in the same message is that round's (0.5).
+- The new magic-circle sound the owner asked for in the same message is that round's (0.5; its commit d0756a7).
 
 ---
 
@@ -1090,3 +1184,32 @@ changes in this critique's verdicts (8.1 to 8.4 are left as written):
 - **R9, R90, R114, R115, R116** (the pairing): ended (NM11, D1).
 - **R13, R17, R18, R19, R93, R135, R139, R141** (LC14 to LC18): kept as the owner's decision (D6).
 - New in this revision: LC33 (defence-side items no answer named), since "with what they have" can be read either way.
+
+### 8.6 The second critique (2026-12-10)
+
+A critic read the revision (13b5b44) and the apply step (49c8fde). Each finding was checked against the files at
+49c8fde before anything was changed; lines in this table are at 49c8fde. "Applied in part" and "Rejected" say why.
+The fixes to other docs are the last table of 7.1.
+
+| Finding | Verdict | What changed |
+|---|---|---|
+| F1. Powder snow at a main base still waits for raiders' boots (`vanilla_coverage.md` X10:238); no row covered it and NM11's cites left it out | Applied | X10 now lands at a main base at once, with raiders' leather boots as the answer (NM11); NM11 cites `vanilla_coverage.md` 2.3:237 (b513257); a row in 7.1's last table |
+| F2. Nine live passages still state ended rules: `vanilla_coverage.md` :484, :581, :786, :808-809, :879, :983; `ROADMAP.md` :97; `strategic_buildings.md` 13's copy of the counters table; `breaching.md` :460, :624 | Applied | Each fixed as its neighbours were ("at once since 2026-12-10, NM11", "allowed since 2026-12-10, NM14"); TP8 moved out of wave 3E to NM-T11, part b; `strategic_buildings.md` 13 re-copied from `trapper.md` 3.6 with TX2 and TX3. A second grep for the wordings the first one missed ("a counter (Q4's rule)", "once raiders", "only once", "gate-only rule", "owner picks") also found `ROADMAP.md` :104 (fixed). `vanilla_coverage.md` 6's Q4 record gained a dated paragraph; it and the other records are listed in 7.4 with their reason |
+| F3. NM-T11 brings the pickaxe breach (TP8) forward, but breachers, the breach trigger and `BreachPlanner` are unbuilt and written for TNT (`breaching.md` 5:150, 6.1:172, 12:448) | Applied | NM-T11 is split, keeping its id since three docs cite it. Part a (Reach, HeroRaid, their tests) is built with NM-T12. Part b (TP8) brings X1's `BreachPlanner` and X3's muster and escorted approach forward, with PROPOSED defaults for who breaches, when (6.1's triggers kept: LC18 is the owner's) and where (6.2's Breakable and Dry replaced for a pickaxe cell). `breaching.md` 5, 6.1 and 12 point to it; the build order in 6 is updated |
+| F4. TX2's own-side safety: NM11 cites a villager rule `trapper.md` does not have, and TX2, lethal, keeps clear only of lanes and work sites | Applied in part | Not the bait's full gaps: "never within 8 of a building of any faction" would keep TX2 out of the walls box, against D4 and "Every zone", and the bait's 8 is its blast's reach (`trapper.md` 4.2, 1.2). TX2 now also keeps 8 from its members' daily paths and from villages (PROPOSED, `trapper.baitGap` reused); 3.1 lists TX2 as lethal and gains a villager rule for every trap (PROPOSED, measured from the village's beds and bell); NM11, NM15 and section 4 cite the real rules |
+| F5. NM-T11's GameTest asks a fighter to axe a planned oak door, which the planner walks through; NM12's risk line says raiders cut doors | Applied | The GameTest axes a planned oak-plank wall cell, and a second one breaks a planned iron door with an iron pickaxe; NM12's risk line names walls and fences and says wooden doors are opened (`Reach.java:98-99`, :127-128; `Pursuit.java:643-644`) |
+| F6. `lair_energy.md` and `ROADMAP.md` state that lairs buy any kind with no lead's-reading label; NM13 delivers four kinds against D3's "any kind" | Applied in part | The label is added in `lair_energy.md` (header, 0 twice, 5.3, 6.10, 7.4) and `ROADMAP.md` :69. D3's "any kind" is the lead's decision, so it is not narrowed to four: NM13 and `lair_energy.md` 6.10 say NM13 prices two kinds now and another vanilla kind joins once priced, never gated |
+| F7. NM13 adds creepers without facing the rule that the own side is never hurt: the blast hurts the lair's monsters and breaks its spire and nests | Applied, as a lead's call | LC35 (3.6), default (a): vanilla's blast as TNT's collateral is (`breaching.md` 6.5), with creepers kept out of fights inside their own hall's box; cited in NM13 and `lair_energy.md` 6.10; NM-T12 gains a GameTest for the call as decided |
+| F8. `lair_energy.md` 1's code-fact rows Raids and Damage were rewritten to the design | Applied | Both rows show today's code again, ending "(changes with NM-T3: ...)"; their 7.1 rows read "reverted". The same rule was applied to the apply step's other lines that stated unbuilt behaviour as fact: `lair_energy.md` 3.2.4 (twice), 6.6 and 7.4 item 6 now say "once NM-T11 is built" or "ends with NM-T3", and the header names NM-T3 and NM-T12 |
+| F9. 7.5 is out of date after big_moves' commit d0756a7, and LC3's B9 cite moved | Applied in part | 7.5 is rewritten: big_moves follows item 24 since d0756a7, and its BM12 and L4 pairing (B13, 15.2) is listed for the lead. LC3's cite (:915-918) is right at b513257, the commit the header names for doc lines, so it stays; 7.5 gives both |
+| F10. `strategic_buildings.md` 6.2 keeps the old refusal for posts' planned blocks, and 7.4 filed the line as a code fact though posts are unbuilt | Applied, as a lead's call | LC34 (3.6), default (a): a post's planned blocks open to an enemy's fighter as a base's do. `strategic_buildings.md` 6.2 points to it, NM12 names it, and 7.4 no longer lists the line as a code fact |
+| F11. BALANCE.md:562-566 documents the Reach rules NM12 changes, but no task lists it | Applied | Added to NM12's docs, NM-T8 and NM-T11's part a. BALANCE.md itself is not this pass's file |
+| F12. LC31 does not show that the fluid rule lets water stop NPC raiders but not players | Applied | Option (c) (water neighbours allowed in a hostile base, lava still refused) and the asymmetry are in LC31, including its effect on the pickaxe breach; the default (a) is unchanged for the lead to weigh |
+| F13. HANDOFF item 19's note does not say TX2 and TX3 are in | Applied | The note reads "Superseded in part by item 24 (2026-12-10): closer traps, a full ring, TX2 and TX3 are in (`no_mercy.md` NM11-NM15)." (120 characters; the critic's wording ran to 143). HANDOFF's diff since b513257 is still D7's four notes; 7.2's row says so |
+| F14. `vanilla_coverage.md` section 0, rule 5 sends falling blocks (X12) to LC33, which does not name them | Applied | X12 is out of the LC33 list and stays unplanned on scope (`trapper.md` TX1) |
+| F15. Rewritten paragraphs still call the owner "his" | Applied | `strategic_buildings.md` :225 and `breaching.md` :466 and :628 read "their", and so do the live lines `breaching.md` :10, `vanilla_coverage.md` :783 and :864 and `ROADMAP.md` :96. Left in records, for NM-T7: `breaching.md` :547, :581, :598; `trapper.md` :1075, :1198; `strategic_buildings.md` :1577, :1613; `vanilla_coverage.md` :1231, :1366; `ROADMAP.md` :62; `arrows.md` :1568 |
+| F16. This document did not reflect the apply step: NM-T7 still ran "after the art round", NM-T10 lost the gate "with NM-T7", and 0.5 still accepted LC22's default | Applied | NM-T7 is now its remainder (the 32 rows marked "no", 7.3 and the pronouns of F15); NM-T10's first half is marked done; 0.5 notes that LC22's default was struck (D4); 7's opening gives the new counts; the `docs/design/README.md` row of 7.1 now names LC1 to LC35 |
+| F17. Doc cites pinned to b513257 no longer point at the right lines at HEAD | Applied in part | The header already pinned doc lines to b513257. It now says the apply step and this pass moved them, and how to find a cited line (`git show b513257:<file>`, or 7.1's quotes). Re-citing every line at HEAD was not done: the cited text is what the rows changed, and it no longer exists at HEAD |
+
+For the lead, from this pass: LC34 and LC35 (new calls, each with a default), LC31's option (c), and NM-T11 part
+b's PROPOSED defaults (who breaches with a pickaxe, when, where).

@@ -7,7 +7,7 @@ push into lava, moves that are explosions) are in `docs/heroes-v2/HEROES_V2.md` 
 Status: design, 2026-11-18, reviewed the same day (section 15). Nothing here is implemented. It designs ROADMAP
 phase 2's "TNT expert" row and the ordinary-NPC side of the owner's battle answers. Numbers marked PROPOSED go to
 BALANCE.md when they are built; the work breakdown is section 12, the proposed further tactics section 13. Updated
-2026-12-02 for the owner's second answer of that day (the trapper's TNT bait in 6.5, and its TNT in 3) and his
+2026-12-02 for the owner's second answer of that day (the trapper's TNT bait in 6.5, and its TNT in 3) and their
 separate message (a fifth answer, lava from the walls, in 7), with new statuses in 13 (its second note). Updated
 2026-12-03 for the owner's answer to `trapper.md` 11 (13's third note). Updated 2026-12-10 for the owner's answers to
 `no_mercy.md` (13's fourth note; 6.5's plate mine; 7's answers 4 and 5).
@@ -163,6 +163,10 @@ Anyone else who picks up TNT during a raid (a fallen breacher's, a raided storeh
 finish a breach that was planned and not yet blown. A defender who picks it up keeps it as loot and never uses it at
 home (6.5).
 
+**The pickaxe breacher** (since 2026-12-10; PROPOSED, `no_mercy.md` NM-T11, part b): a raider that carries a pickaxe
+able to harvest the wall's block (vanilla's correct tool) may breach without TNT. The council names it after the TNT
+carriers above, within the same `war.breachersPerRaid`.
+
 ---
 
 ## 6. The breach on a raid
@@ -181,7 +185,9 @@ least one of these holds when the party reaches the rally point and its breacher
 - the leader is bold (aggression 65 or more) and the party carries 2 TNT or more: a second way in, so the defenders
   holding the gate are split.
 
-Without TNT nothing changes: soldiers take the gate, and heroes open the way (`MOBILITY_AND_WORK.md` 5.2).
+Without TNT nothing changes: soldiers take the gate, and heroes open the way (`MOBILITY_AND_WORK.md` 5.2). Since
+2026-12-10 a party with a pickaxe breacher (section 5) may plan a pickaxe breach on the same four triggers
+(`no_mercy.md` NM-T11, part b, PROPOSED).
 
 ### 6.2 Where: the breach spot (`logic/war/BreachPlanner`, pure)
 
@@ -455,15 +461,19 @@ credit, NPCs stuck in lava (must be 0), tick time. `sim.py` prints a breach line
 X5 should land with or before `HEROES_V2.md` T1 (heroes' lethal pushes), so soldiers can defend themselves the day
 heroes start aiming at edges.
 
+Since 2026-12-10 the pickaxe breach (`trapper.md` TP8) comes first: `no_mercy.md` NM-T11, part b, brings X1's
+`BreachPlanner` and X3's muster and escorted approach forward for it, ahead of X2; X3's placing, lighting, standing
+clear and second charge stay with the TNT expert.
+
 ---
 
-## 13. Using what they have to full advantage: further tactics (PROPOSED, not committed)
+## 13. Using what they have to full advantage: further tactics (PROPOSED; every line allowed since 2026-12-10)
 
 The owner's "they may use the resources they have to full advantage" opens more player-like tactics. Each line was a
 proposal for the owner to pick from; since 2026-12-10 every line is allowed, attack side included, and is planned work
 in the order `no_mercy.md` 6 sets (NM-T13; the fourth note). The note at the end of this section (2026-12-02) says which
 defence-side lines the owner's answer of that day allows, and which of those rest on a lead default the owner may
-overrule; its second note (the same day) adds what the owner's second answer and his separate message allow; its third
+overrule; its second note (the same day) adds what the owner's second answer and their separate message allow; its third
 note (2026-12-03) records the owner's answer to `trapper.md` 11. The lines they bear on end with their status in
 italics, and a line without one stays a proposal.
 
@@ -621,12 +631,13 @@ below, and the owner may still overturn either:
    treat a player and an NPC differently in a fight. `war.explosives` is the switch (section 10); `mobGriefing` still
    gates mob explosions, so a hero's explosive moves (`HEROES_V2.md` 6.18).
 
-The further tactics of section 13 are proposals, not questions: none is planned until the owner picks one, and none
-is needed for the TNT expert. The one exception is the defence side of the moats and traps that 13's note of
-2026-12-02 names, allowed by the owner's answer of that day (the traps as a lead default reads "traps", which the
-owner may overrule), and what 13's second note adds: the trapper's traps and bait (the owner's second answer,
-2026-12-02), and defenders' lava, piston gates and obsidian walls (his separate message of the same day), as the lead
-reads them (R1 to R5).
+The further tactics of section 13 are not questions. Until 2026-12-10 none was planned until the owner picked it, with
+one exception: the defence side of the moats and traps that 13's note of 2026-12-02 names, allowed by the owner's
+answer of that day (the traps as a lead default reads "traps", which the owner may overrule), and what 13's second
+note adds: the trapper's traps and bait (the owner's second answer, 2026-12-02), and defenders' lava, piston gates
+and obsidian walls (their separate message of the same day), as the lead reads them (R1 to R5). Since 2026-12-10
+every one is allowed and planned in the order `no_mercy.md` 6 sets (NM14; 13's fourth note). None is needed for the
+TNT expert.
 
 ---
 
