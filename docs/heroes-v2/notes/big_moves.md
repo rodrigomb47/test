@@ -542,7 +542,7 @@ landed, and the lock's reservation is not saved (B8).
 |---|---|---|
 | The hero's body and cast pose | as far as the client draws the hero | nothing |
 | The wind-up's length | everyone | nothing |
-| One line of text on the action bar | players within the area + 16, at the start or on entry | nothing (question 4) |
+| A text line on the action bar | players in the area + 16, at the start or on entry | nothing in the mod (question 4) |
 | The sky wheel over the area | players the area payload reaches (the area + 64) | nothing in the mod |
 | The ground outline and the marks | players within the area + 32 | `boss.telegraphDecals` |
 | The tier cue, captioned | 64 or 96 blocks from the area's centre | `heroes.soundVolume` 0; `telegraphCues` |
@@ -1795,7 +1795,7 @@ the worst cell on a real settlement.
   `CLASS_RAISED`, `COOLDOWN_FLOOR`, `EXPLOSIVE_RULE` or `SUMMON_COUNT` from the balance (in fact no report at all);
   E1's loaded amount 12, count 32 and volleys 4; E2's loaded amount 20. E3 (in a rare test hero), E4 and E5 (in epic
   ones) load with no report too, which needs `TIER_FIELDS` (8.1) and the summon rule (6.3).
-- **Game half (GameTests 1 and 2, BM4a)**: each move lands on more than 16 receivers (today's cap), players and NPCs
+- **Game half (GameTests 1, 2 and 16, BM4a)**: each move lands on more than 16 receivers (today's cap), players and NPCs
   alike, each taking what the move says; E2 also through a raised shield (GameTest 10).
 - The owner's two examples are possible when both halves pass.
 
@@ -1814,7 +1814,7 @@ not), and fire and blocks (settled with `breaching.md` and H2 6.17-6.18).
 3. **How often**: at most one base move a day for each hero, and each base struck at most once a day, a day being
    24000 ticks that sleeping does not reset? *Default: yes (B8).*
 4. **The text line**: every player inside a base about to be struck gets one line on the action bar ("A storm
-   gathers over this base: get under a roof"), with no option to turn it off. *Default: yes (B4).*
+   gathers over this base: get under a roof"), with no option of the mod to turn it off. *Default: yes (B4).*
 5. **Who may have one**: base moves only for epic and legendary heroes and only as the hero's ultimate, and at most
    two such heroes in each batch; smaller yard moves, which never cover most of a base, for any hero? *Default: yes
    (2.1, 6.1).*
@@ -1858,12 +1858,12 @@ engine critic, O the owner's-intent critic, C the consistency critic; a finding 
 | E: the lock's reservation saved | accepted | transient, cleared on load (B8, 8.11) |
 | E: the area has no height | accepted | ground -12 to +17 (2.2) |
 | E: fact fixes (haste floor, stagger cite, cues, pool, zone, Intel) | accepted | 2.4, 1.2, 1.3, 9.2, B3, 10.3 |
-| E: scratch script and picture only in the scratchpad | in part | method in 2.4; picture to the lead; scripts 15.2 |
+| E: scratch script and picture only in the scratchpad | accepted in part | method in 2.4; picture and scripts: 15.2 |
 | E: the 4-argument source moves vanilla's hurt knock | accepted | 8.6 |
 | W: lair strikes unpriced; monsters have no cover | accepted | refused until BM0 (2.1, 10.4) |
 | W: support field takes the lock; home strike race | accepted | damaging moves only; the race stated (B8) |
-| W: damage table at level 1 only | in part | levels 10, 30 added; E2 grows 0.5% (vanguard) (10.1) |
-| W, O, C: In short says marks land after the caster's death | accepted | "except when it dies" (In short) |
+| W: damage table at level 1 only | accepted in part | levels 10, 30 added; E2 grows 0.5% (vanguard) (10.1) |
+| W, O, C: In short says marks land after the caster's death | accepted | "unless the hero dies" (In short) |
 | W: perception only at the wind-up's start | accepted | continuous, on entry (B1, 2.4, 7.1) |
 | O: "as you decided" credited breaching's rules to the owner | accepted | reworded (In short, 14) |
 | O: question 2 not open; the roof question missing; "a skill" | accepted | new question 2; 5 says ultimate (14) |
