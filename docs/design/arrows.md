@@ -12,7 +12,8 @@ large amount of arrow in their storage".
 
 Read with this: `docs/design/knowledge.md` (a faction knows only what its people saw and carried home) and
 `docs/design/missing_npcs.md` (the roll call). The war balance stays as the owner left it ("keep a hard defence for
-now"). There are no pacts, and a fallen faction's members die with it (`docs/HANDOFF.md` 5).
+now"), until the owner ended the hard defence on 2026-12-10 (`no_mercy.md`). There are no pacts, and a fallen faction's
+members die with it (`docs/HANDOFF.md` 5).
 
 ## 0. Summary
 
@@ -524,15 +525,16 @@ raid sends those fit.
 - A raider out of arrows draws its sidearm, or leaves the raid (3.3).
 - The raid plan, the muster and the roll call are unchanged.
 
-### 6.5 The hard defence
+### 6.5 The hard defence (ended 2026-12-10)
 
 This change tilts the war further toward the defender:
 
 - Defenders restock mid-fight within 32 blocks of their storehouse and sweep their walls afterwards.
 - Raiders carry what they took and cannot restock.
 
-The owner keeps the hard defence for now, so no counterweight is proposed. The live check compares settlement raid
-outcomes with the baseline of the two knowledge campaigns: 2 of 15 settlement raids took their target.
+No counterweight for the arrows is proposed; the owner ended the hard defence on 2026-12-10, and `no_mercy.md` NM-T9
+measures the war. The live check compares settlement raid outcomes with the baseline of the two knowledge campaigns: 2
+of 15 settlement raids took their target.
 
 ### 6.6 Elimination
 
@@ -819,7 +821,7 @@ Pass:
 4. Resupply works: a base with chickens crafts arrows by day 4 once below target, and a trader buys arrows wherever its
    village has a fletcher with the offer.
 5. War rate and outcomes are compared with the knowledge campaigns (launches by day 5, and the 2-of-15 settlement raid
-   baseline), and reported to the owner; no pass mark, since the hard defence stays.
+   baseline), and reported to the owner; no pass mark (the war balance is `no_mercy.md` NM-T9's to measure).
 6. Tick time within 0.5 ms of the knowledge campaigns' 5.8-8.8 ms.
 7. The measured fight costs replace section 4.2's estimates. All thresholds use the base's arrows (storehouse plus
    quivers at home, 3.4), so filling quivers counts as no use. If any base's arrows fall below the target before day

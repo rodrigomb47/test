@@ -80,7 +80,7 @@ Decisions (PROPOSED unless the owner's words decide them; section 20):
    power, speed, energy, poise, element damage and resistance...) plus a few new ones (recharge, drain, heal power,
    resolve, stamina, work). Each line has a **cap for the whole build**, so artifacts can never stack one stat past
    it, and every existing cap of the boss rules still holds on top (section 4).
-6. **Nothing an artifact does touches the boss rules that make a fight fair**: the 12% per-hit cap, the telegraph
+6. **Nothing an artifact does touches the boss rules that bound a hero's own kit**: the 12% per-hit cap, the telegraph
    minimums, the opening gap, the phase gaps, the hurt cooldown per attacker, the stun limits and immunity, the
    `heroes.maxHit` ceiling, and "no code path cancels lethal damage". No upgrade or growth changes that (section 4.4).
 7. **One named passive or active per artifact** (components have none), written with format 2's own triggers, forms,

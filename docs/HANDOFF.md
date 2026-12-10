@@ -132,6 +132,7 @@ commits, language and testing are in `/CLAUDE.md`.
     never rise again and are freed with their level kept (a later hero-recruitment milestone may take "heroes of fallen
     factions"); the kill feed tells each hero's death once (section 5, "A faction's fall"). The planned leader
     diplomacy of milestones 2 and 3 (`HEROES_V2.md` 5, `logic/leader`) is a separate design the owner has not decided on.
+    Superseded in part by item 24 (2026-12-10): the hard defence ended (`docs/design/no_mercy.md` NM11 to NM15).
 15. **Focused reconnaissance** (owner, 2026-11-25 and 2026-11-26, after the knowledge live check found 23 of 26 looks at
     settlements saw none of the yard): "Only estimate enemy defence when the scout or other related role makes a report
     of what he saw while focused on this particilar task"; on counting only what the scout saw, "they can assume that
@@ -225,6 +226,7 @@ commits, language and testing are in `/CLAUDE.md`.
     warning and the home watchtower and, as the lead reads it, what "traps" covers; his separate message of the same
     day allowed defenders' lava, piston gates and obsidian walls; item 18 lists the standing decisions they add and
     what is still not decided.)
+    Superseded in part by item 24 (2026-12-10): the main-base pairing of 4 ended (`no_mercy.md` NM11, NM14).
 18. **The second answer and a separate message: the tower warning, the trapper, lava, piston gates and obsidian
     walls** (owner, 2026-12-02). The second answer replied to the three points item 17 left open, which the lead sent
     the same day (the sent text is quoted verbatim in `docs/design/strategic_buildings.md` 12; " / " marks a line
@@ -347,6 +349,7 @@ commits, language and testing are in `/CLAUDE.md`.
     warn only if they then see enemies, and anyone who hears the home bell ring is alerted, whoever rang it. Not
     decided by the owner: the lead defaults and PROPOSED rules above; archers from height (`strategic_buildings.md`
     13, reading 4); every attack-side tactic; dogs and cats as defence.
+    Superseded in part by item 24 (2026-12-10): closer traps and a full ring no longer wait (`no_mercy.md` NM11).
 20. **Archers use arrows up; starting storehouses hold plenty** (owner, 2026-11-25, asked before items 15 to 19 and
     numbered here when it was built): "archers should consune arrows normally, stsrting faction bases stsrt with a large
     amount of arrow in their storage". Designed in `docs/design/arrows.md` (critiqued in its section 12). The owner's
@@ -384,8 +387,8 @@ commits, language and testing are in `/CLAUDE.md`.
     - The standing rules still hold at any size: equal treatment (a player in the area takes the same hit as an NPC),
       the own-side check, the hero physically there, a readable warning, terrain only through `docs/design/breaching.md`
       and the hard defence as the owner left it (item 14: "as more tools and hero presence are introduced things will
-      change", so a hero this strong is priced by the war council, not capped back down).
-      Bigger costs go through the 1/16/64 render measurement and the scaling leg (section 6).
+      change", so a hero this strong is priced by the war council, not capped back down) (item 14's hard defence ended
+      on 2026-12-10, item 24). Bigger costs go through the 1/16/64 render measurement and the scaling leg (section 6).
     - "Kits" is read as bolder moves within the hero format, not a new kit system. The made heroes keep their kits, as
       they keep their art and weapons; the permission is for heroes designed from now on.
     - The owner's answers to the design's five questions (2026-12-10, verbatim, typos and spacing kept): "1  an area

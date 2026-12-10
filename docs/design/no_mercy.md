@@ -521,394 +521,402 @@ lead's defaults, now with exact quotes and corrected cites in `MOBILITY_AND_WORK
 answers; the first version's row for item 24's pointer and ROADMAP's row is done (commit 59dfda4). Records stay as
 written (7.4); each doc whose live rules change gets one dated note. NM-T7 applies all three after the art round.
 
+Applied on 2026-12-10 (the Done column of 7.1 and 7.2): 221 rows done and one in part (`trapper.md` 9.2: the two
+GameTests added, the dispenser line waiting for LC30). 32 rows were not applied: 30 in files outside that step
+(`docs/design/README.md`, `SLICE_PLAN.md`, the kits, `research-archetypes.md`), which NM-T7 still applies; HANDOFF's
+carried-over row, outside D7; and `trapper.md` 1.3, which waits for LC30. The same step fixed 15 places that no row
+named and that still stated an ended rule, on or beside a grep hit (lines at b513257): `strategic_buildings.md` 0:50,
+2.2:230-231, 2.2:233-234 and its table :250, :253 and :255 (two); `vanilla_coverage.md` 2.15 M13:479 and 3.2:768, :769
+and :771-772; `ROADMAP.md` :92 (two) and :100; `recon.md` 5.4:763-764.
+
 ### 7.1 Design docs, ROADMAP and the hero docs
 
 #### `docs/design/trapper.md` (45 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| header:6-7 | `` a choice that answer settles is labelled `` | after this sentence add: "On 2026-12-10 the owner ended the hard defence (`docs/HANDOFF.md` item 24; `no_mercy.md` NM11 to NM15): 12.4 records what that changes here." | NM11, NM15; D1, D4 |
-| header:11 | `` the watch, the pairing rule), `` | the watch, the defence templates), | NM11; D1 |
-| 0.1:28-29 | `` a trap at the main base lands only together with an attack tool that counters it (the pairing rule). `` | since 2026-12-10 traps are allowed at the main base too, at once, built with what the faction has (owner; `no_mercy.md` NM11); TNT keeps to the field beyond 16 blocks of the walls (4.2). | NM11; D1 |
-| 0.1:31-32 | `` Piston gates and obsidian walls are allowed under the same rule; this document names their counters and `` | Piston gates and obsidian walls are allowed at once as well; this document names the raiders' answers to them and | NM11; D1 |
-| 0.3:84-87 | `` The pairing rule still holds for traps at a main base: a trap there lands together with an attack tool that counters `` | replace the paragraph with: "The pairing rule held for traps at a main base until 2026-12-10, when the owner ended it (`no_mercy.md` NM11): a trap there lands at once. Traps outside a main base's walls are the owner's decision since 2026-12-03 (11, question 1)." | NM11; D1 |
-| 0.4:93 | `` a fighter that no cap counts would grow the hard defence `` | a fighter that no cap counts would add a soldier the garrison cap does not see | NM11; D1 (stale motive) |
-| 0.4:95 | `` The **combination check**: a main-base defence is refused if, with the others, it leaves raiders no working counter `` | strike the row | NM8 |
-| 1.3:222-224 | `` Trap parts with block entities cannot be broken by fighters `` | if LC30 is accepted: "**Trap parts with block entities** are broken by an enemy's fighters like any block (`no_mercy.md` LC30), never by their own side's; a block next to a fluid stays refused (LC31)." | LC30, LC31; D2 |
-| 1.3:225-226 | `` Planned blocks are never broken by anyone's fighters.** A trap must not enter a base's plan index, or raiders `` | "**Planned blocks are never broken by their own side's fighters**; an enemy's fighters break them at player speed (`no_mercy.md` NM12). A trap still stays out of a base's plan index, since repairs would refill its cells (item 5)." | NM12; D2 |
-| 3.1:357 | `` main-base defence: only together with its counter (3.2) `` | allowed now, as in every zone (owner, 2026-12-10; `no_mercy.md` NM11); no TNT trap here (TK7, TX3) | NM11, NM15; D1, D4 |
-| 3.1:360 | `` not main-base defence: allowed now. Each kind still names its counter (3.6) `` | allowed now; the only zone for TNT traps (TK7, TX3; 4.2) | NM11, NM15; D1, D4 |
-| 3.1:365-366 | `` and a planned block can never be broken by fighters, so its counter would not work. `` | strike the clause (the sentence ends at "(1.3, item 5).") | NM12; D2 |
-| 3.2:372 | `` ### 3.2 The pairing rule and the combination check `` | ### 3.2 The pairing rule and the combination check (ended 2026-12-10) | NM8, NM11; D1 |
-| 3.2:374-387 | `` At the main base a trap lands only together with an attack tool that counters it `` | replace 3.2's body with: "Both ended on 2026-12-10. The owner's answer to `no_mercy.md` LC1 ends the pairing: a trap or a defence at a main base lands at once, built with what the faction has (NM11). The combination check and its rules (lava only within 3 of a gate, no full obsidian ring, no powder snow across every lane until raiders carry boots) are struck (NM8, NM11). Each kind still names the raiders' answer to it (3.6), attack-side work the lead orders (NM14)." | NM8, NM11; D1, D2 |
-| 3.3:391 | `` Codes are stable: TK1 to TK7 are in; TX1 to TX3 are out. `` | Codes are stable: TK1 to TK7 are in, and TX2 and TX3 since 2026-12-10 (`no_mercy.md` NM15); TX1 is out. | NM15; D4 |
-| 3.3, 3.5:410, :429, :442, :458, :472, :492, :575, :579 | `` Counter at a main base: `` | Raiders' answer: | NM11; D1 (a counter is no longer a gate) |
-| 3.3 TK4:457 | `` - *Where:* every zone; at the main base only once its counter lands. `` | - *Where:* every zone. | NM11; D1 |
-| 3.3 TK4:460 | `` Until TP5, no powder snow at a main base. `` | strike the sentence | NM11; D1 |
-| 3.3 TK6:489-491 | `` - *Where:* every zone; at the main base only within 3 of a gate (3.2). `` | "- *Where:* every zone, with nothing that burns within 6; a main-base outlet beside a gate needs a gate that does not burn (today's oak doors fail: a gatehouse with iron doors or a piston gate, `strategic_buildings.md` 2.3, ST8)." | NM8 |
-| 3.3 TK6:493 | `` which the gate-only rule keeps `` | strike the clause | NM8 |
-| 3.3 TX1:499-501 | `` kills with no counter in a fight. `` | "kills. Out on scope: `vanilla_coverage.md` X12 does not plan falling blocks." (lead default kept) | NM9 |
-| 3.3 TX2:503-506 | `` **TX2. Drop trap: out as its own kind** `` | replace TX2 with: "**TX2. Drop trap: in** (since 2026-12-10; `no_mercy.md` NM15, the lead's reading of the owner's "traps with what they have"). TK1 dug to `trapper.dropDepth` (24, PROPOSED: fall damage is the fall minus 3, so 21 points, more than a full 20; measured by `trapDropPitKills`). Lethal, so never on a lane, never within 8 of a work site, and written in the register from PLANNED so its own NPCs walk round it (5.4). Every zone." | NM15, LC22; D4 |
-| 3.3 TX3:507-512 | `` **TX3. TNT under a pressure plate or a wire: out everywhere** `` | replace TX3 with: "**TX3. TNT under a stone plate or a wire: in where a bait may stand** (since 2026-12-10; `no_mercy.md` NM15): the field band of 4.2 only, with its gaps (8 from lanes, roads, daily paths, work sites, buildings, villages and planned blocks; 12 from another bait or mine), written in the register from PLANNED with the bait's 8-cell path cost (5.4). TNT primed by a plate or a wire has no owner, so a kill credits nobody, as the bait's (4.5). The tech update's land mine (7) stays a separate item that waits for the owner's word." | NM15, LC22; D4 |
-| 3.3:520-521 | `` is not lava and stays the owner's pick. `` | is not lava; whether answer 1 covers it is `no_mercy.md` LC33. | LC33 |
-| 3.3 table:525 | `` Main base counter `` | Raiders' answer | NM11; D1 |
-| 3.3 table:533 | `` none needed: never at a main base `` | keep the row; after it add two rows: TX2 drop pit, wire, yes, spotting the hooks and walking round (TP3), TP3, TP4; TX3 plate or wire mine, plate or wire, yes, spotting the plate or wire, shears on a wire (TP3), TP3, TP6 | NM15; D4 |
-| 3.4:553 | `` `trapper.pourCrowd` (2) enemy fighters within 4 of the foot of the column `` | an enemy fighter within 4 of the foot of the column | LC9 |
-| 3.4:557-558 | `` At a main base a pour post needs a wall walk or a gatehouse (themselves main-base defence with their own counters) and the gate-only rule of 3.2. `` | A pour post needs a wall walk or a gatehouse (built at once since 2026-12-10, `no_mercy.md` NM11); the gate-only rule is struck (NM8). | NM8, NM11 |
-| 3.5:581 | `` so its counter is a new one: `` | so the raiders' answer is a new one: | NM11; D1 |
-| 3.5:582-586 | `` Until it lands, the combination check refuses a full obsidian ring at a main base `` | replace from "It needs an exception" to "(TP8)." with: "It needs `Reach.mayBreak` to open a hostile base's planned blocks (`no_mercy.md` NM12). A full ring is allowed at a main base at once since 2026-12-10 (owner; NM11 ends question 4's wait); the pickaxe breach comes forward (TP8, `no_mercy.md` NM-T11)." | NM11, NM12; D1, D2 |
-| 3.5:587-588 | `` at a main base it leaves no dry breach cell, so the combination check refuses it until water buckets for raiders (TK6's counter) land. `` | allowed at a main base too since 2026-12-10 (`no_mercy.md` NM8, NM11); raiders' water buckets (TP7) answer it. | NM8, NM11; D1 |
-| 3.6:590 | `` ### 3.6 Counters at a main base, in one table `` | ### 3.6 Raiders' answers, in one table (no longer gates since 2026-12-10: `no_mercy.md` NM11) | NM11; D1 |
-| 3.6:592 | `` Earliest at a main base `` | Lands with | NM11; D1 |
-| 3.6:598 | `` TNT breach bypass (gate-only rule); raiders' water buckets `` | raiders' water buckets; the TNT breach round it | NM8 |
-| 3.6:602 | `` pickaxe breach `` | pickaxe breach (brought forward: `no_mercy.md` NM-T11) | NM12; D2 |
-| 3.6:603 | `` none: never at a main base `` | keep the row; after it add: TX2 drop pit, spotting the hooks, TP3; TX3 plate or wire mine, spotting the plate or wire and shears on a wire, TP3 | NM15; D4 |
-| 8:962 | `` `trapper.powderDepth` `` | keep; after it add a row: `trapper.dropDepth`, 24, a drop pit's depth (TX2: fall damage is the fall minus 3) | NM15; D4 |
-| 8:966 | `` `trapper.gateLaneLava` `` | strike the row | NM8 |
-| 8:969 | `` `trapper.pourCrowd` \| 2 `` | the value 2 becomes 1 ("an enemy fighter within 4 of the foot") | LC9 |
-| 9.1:992-995 | `` `DefenceCheckTest`: a piston gate with ordinary walls passes `` | strike the item (no `DefenceCheck`: `no_mercy.md` NM8, NM11) | NM8, NM11 |
-| 9.2:1021 | `` it cannot break the dispenser `` | it breaks the dispenser too in an enemy base (if LC30 is accepted); after the row add `trapDropPitKills` (a shaft walled up 24 above the platform, since the test world is flat near y=-60: a mock player and an NPC fall 24 and die; the register lists the pit; a member who knows it walks round) and `trapPlateMineFiresForAnyone` (a member who does not know it, an enemy NPC and a mock player each set it off; a member who knows it walks round) | LC30, NM15; D4 |
-| 9.3:1042 | `` The combination check skipped: `DefenceCheckTest`'s obsidian ring case fails. `` | strike the item | NM8 |
-| 10:1064 | `` `DefenceCheck`,  `` | strike `DefenceCheck` from TP1 | NM8, NM11 |
-| 10:1071 | `` The pickaxe breach for obsidian rings (`Reach.mayBreak` exception, breacher behaviour) `` | The pickaxe breach of any hostile wall, obsidian included (`Reach.mayBreak` opens a hostile base's planned blocks, `no_mercy.md` NM12; breacher behaviour); its "Where it fits" becomes "brought forward: `no_mercy.md` NM-T11, before the TNT expert" | NM12; D2 |
-| 12.3:1210 | `` supersedes them. `` | after 12.3 add "### 12.4 The owner's answers to `no_mercy.md` (2026-12-10)": the owner's words verbatim ("1 they can still build the defenses  and traps with what they have, and the attackers may use any tool to invade the base / 2 no attack without knowledge / 3 yes"); what changed here: the pairing and the combination check ended (3.2), every zone allows traps (3.1), TX2 and TX3 are in (3.3), a counter is the raiders' answer, not a gate (3.3, 3.6), TP8 comes forward (10); 11 and 12.1 to 12.3 are left as written. | NM8, NM11, NM12, NM15; D1, D2, D4 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| header:6-7 | `` a choice that answer settles is labelled `` | after this sentence add: "On 2026-12-10 the owner ended the hard defence (`docs/HANDOFF.md` item 24; `no_mercy.md` NM11 to NM15): 12.4 records what that changes here." | NM11, NM15; D1, D4 | done |
+| header:11 | `` the watch, the pairing rule), `` | the watch, the defence templates), | NM11; D1 | done |
+| 0.1:28-29 | `` a trap at the main base lands only together with an attack tool that counters it (the pairing rule). `` | since 2026-12-10 traps are allowed at the main base too, at once, built with what the faction has (owner; `no_mercy.md` NM11); TNT keeps to the field beyond 16 blocks of the walls (4.2). | NM11; D1 | done |
+| 0.1:31-32 | `` Piston gates and obsidian walls are allowed under the same rule; this document names their counters and `` | Piston gates and obsidian walls are allowed at once as well; this document names the raiders' answers to them and | NM11; D1 | done |
+| 0.3:84-87 | `` The pairing rule still holds for traps at a main base: a trap there lands together with an attack tool that counters `` | replace the paragraph with: "The pairing rule held for traps at a main base until 2026-12-10, when the owner ended it (`no_mercy.md` NM11): a trap there lands at once. Traps outside a main base's walls are the owner's decision since 2026-12-03 (11, question 1)." | NM11; D1 | done |
+| 0.4:93 | `` a fighter that no cap counts would grow the hard defence `` | a fighter that no cap counts would add a soldier the garrison cap does not see | NM11; D1 (stale motive) | done |
+| 0.4:95 | `` The **combination check**: a main-base defence is refused if, with the others, it leaves raiders no working counter `` | strike the row | NM8 | done |
+| 1.3:222-224 | `` Trap parts with block entities cannot be broken by fighters `` | if LC30 is accepted: "**Trap parts with block entities** are broken by an enemy's fighters like any block (`no_mercy.md` LC30), never by their own side's; a block next to a fluid stays refused (LC31)." | LC30, LC31; D2 | no: LC30 open |
+| 1.3:225-226 | `` Planned blocks are never broken by anyone's fighters.** A trap must not enter a base's plan index, or raiders `` | "**Planned blocks are never broken by their own side's fighters**; an enemy's fighters break them at player speed (`no_mercy.md` NM12). A trap still stays out of a base's plan index, since repairs would refill its cells (item 5)." | NM12; D2 | done |
+| 3.1:357 | `` main-base defence: only together with its counter (3.2) `` | allowed now, as in every zone (owner, 2026-12-10; `no_mercy.md` NM11); no TNT trap here (TK7, TX3) | NM11, NM15; D1, D4 | done |
+| 3.1:360 | `` not main-base defence: allowed now. Each kind still names its counter (3.6) `` | allowed now; the only zone for TNT traps (TK7, TX3; 4.2) | NM11, NM15; D1, D4 | done |
+| 3.1:365-366 | `` and a planned block can never be broken by fighters, so its counter would not work. `` | strike the clause (the sentence ends at "(1.3, item 5).") | NM12; D2 | done |
+| 3.2:372 | `` ### 3.2 The pairing rule and the combination check `` | ### 3.2 The pairing rule and the combination check (ended 2026-12-10) | NM8, NM11; D1 | done |
+| 3.2:374-387 | `` At the main base a trap lands only together with an attack tool that counters it `` | replace 3.2's body with: "Both ended on 2026-12-10. The owner's answer to `no_mercy.md` LC1 ends the pairing: a trap or a defence at a main base lands at once, built with what the faction has (NM11). The combination check and its rules (lava only within 3 of a gate, no full obsidian ring, no powder snow across every lane until raiders carry boots) are struck (NM8, NM11). Each kind still names the raiders' answer to it (3.6), attack-side work the lead orders (NM14)." | NM8, NM11; D1, D2 | done |
+| 3.3:391 | `` Codes are stable: TK1 to TK7 are in; TX1 to TX3 are out. `` | Codes are stable: TK1 to TK7 are in, and TX2 and TX3 since 2026-12-10 (`no_mercy.md` NM15); TX1 is out. | NM15; D4 | done |
+| 3.3, 3.5:410, :429, :442, :458, :472, :492, :575, :579 | `` Counter at a main base: `` | Raiders' answer: | NM11; D1 (a counter is no longer a gate) | done |
+| 3.3 TK4:457 | `` - *Where:* every zone; at the main base only once its counter lands. `` | - *Where:* every zone. | NM11; D1 | done |
+| 3.3 TK4:460 | `` Until TP5, no powder snow at a main base. `` | strike the sentence | NM11; D1 | done |
+| 3.3 TK6:489-491 | `` - *Where:* every zone; at the main base only within 3 of a gate (3.2). `` | "- *Where:* every zone, with nothing that burns within 6; a main-base outlet beside a gate needs a gate that does not burn (today's oak doors fail: a gatehouse with iron doors or a piston gate, `strategic_buildings.md` 2.3, ST8)." | NM8 | done |
+| 3.3 TK6:493 | `` which the gate-only rule keeps `` | strike the clause | NM8 | done |
+| 3.3 TX1:499-501 | `` kills with no counter in a fight. `` | "kills. Out on scope: `vanilla_coverage.md` X12 does not plan falling blocks." (lead default kept) | NM9 | done |
+| 3.3 TX2:503-506 | `` **TX2. Drop trap: out as its own kind** `` | replace TX2 with: "**TX2. Drop trap: in** (since 2026-12-10; `no_mercy.md` NM15, the lead's reading of the owner's "traps with what they have"). TK1 dug to `trapper.dropDepth` (24, PROPOSED: fall damage is the fall minus 3, so 21 points, more than a full 20; measured by `trapDropPitKills`). Lethal, so never on a lane, never within 8 of a work site, and written in the register from PLANNED so its own NPCs walk round it (5.4). Every zone." | NM15, LC22; D4 | done |
+| 3.3 TX3:507-512 | `` **TX3. TNT under a pressure plate or a wire: out everywhere** `` | replace TX3 with: "**TX3. TNT under a stone plate or a wire: in where a bait may stand** (since 2026-12-10; `no_mercy.md` NM15): the field band of 4.2 only, with its gaps (8 from lanes, roads, daily paths, work sites, buildings, villages and planned blocks; 12 from another bait or mine), written in the register from PLANNED with the bait's 8-cell path cost (5.4). TNT primed by a plate or a wire has no owner, so a kill credits nobody, as the bait's (4.5). The tech update's land mine (7) stays a separate item that waits for the owner's word." | NM15, LC22; D4 | done |
+| 3.3:520-521 | `` is not lava and stays the owner's pick. `` | is not lava; whether answer 1 covers it is `no_mercy.md` LC33. | LC33 | done |
+| 3.3 table:525 | `` Main base counter `` | Raiders' answer | NM11; D1 | done |
+| 3.3 table:533 | `` none needed: never at a main base `` | keep the row; after it add two rows: TX2 drop pit, wire, yes, spotting the hooks and walking round (TP3), TP3, TP4; TX3 plate or wire mine, plate or wire, yes, spotting the plate or wire, shears on a wire (TP3), TP3, TP6 | NM15; D4 | done |
+| 3.4:553 | `` `trapper.pourCrowd` (2) enemy fighters within 4 of the foot of the column `` | an enemy fighter within 4 of the foot of the column | LC9 | done |
+| 3.4:557-558 | `` At a main base a pour post needs a wall walk or a gatehouse (themselves main-base defence with their own counters) and the gate-only rule of 3.2. `` | A pour post needs a wall walk or a gatehouse (built at once since 2026-12-10, `no_mercy.md` NM11); the gate-only rule is struck (NM8). | NM8, NM11 | done |
+| 3.5:581 | `` so its counter is a new one: `` | so the raiders' answer is a new one: | NM11; D1 | done |
+| 3.5:582-586 | `` Until it lands, the combination check refuses a full obsidian ring at a main base `` | replace from "It needs an exception" to "(TP8)." with: "It needs `Reach.mayBreak` to open a hostile base's planned blocks (`no_mercy.md` NM12). A full ring is allowed at a main base at once since 2026-12-10 (owner; NM11 ends question 4's wait); the pickaxe breach comes forward (TP8, `no_mercy.md` NM-T11)." | NM11, NM12; D1, D2 | done |
+| 3.5:587-588 | `` at a main base it leaves no dry breach cell, so the combination check refuses it until water buckets for raiders (TK6's counter) land. `` | allowed at a main base too since 2026-12-10 (`no_mercy.md` NM8, NM11); raiders' water buckets (TP7) answer it. | NM8, NM11; D1 | done |
+| 3.6:590 | `` ### 3.6 Counters at a main base, in one table `` | ### 3.6 Raiders' answers, in one table (no longer gates since 2026-12-10: `no_mercy.md` NM11) | NM11; D1 | done |
+| 3.6:592 | `` Earliest at a main base `` | Lands with | NM11; D1 | done |
+| 3.6:598 | `` TNT breach bypass (gate-only rule); raiders' water buckets `` | raiders' water buckets; the TNT breach round it | NM8 | done |
+| 3.6:602 | `` pickaxe breach `` | pickaxe breach (brought forward: `no_mercy.md` NM-T11) | NM12; D2 | done |
+| 3.6:603 | `` none: never at a main base `` | keep the row; after it add: TX2 drop pit, spotting the hooks, TP3; TX3 plate or wire mine, spotting the plate or wire and shears on a wire, TP3 | NM15; D4 | done |
+| 8:962 | `` `trapper.powderDepth` `` | keep; after it add a row: `trapper.dropDepth`, 24, a drop pit's depth (TX2: fall damage is the fall minus 3) | NM15; D4 | done |
+| 8:966 | `` `trapper.gateLaneLava` `` | strike the row | NM8 | done |
+| 8:969 | `` `trapper.pourCrowd` \| 2 `` | the value 2 becomes 1 ("an enemy fighter within 4 of the foot") | LC9 | done |
+| 9.1:992-995 | `` `DefenceCheckTest`: a piston gate with ordinary walls passes `` | strike the item (no `DefenceCheck`: `no_mercy.md` NM8, NM11) | NM8, NM11 | done |
+| 9.2:1021 | `` it cannot break the dispenser `` | it breaks the dispenser too in an enemy base (if LC30 is accepted); after the row add `trapDropPitKills` (a shaft walled up 24 above the platform, since the test world is flat near y=-60: a mock player and an NPC fall 24 and die; the register lists the pit; a member who knows it walks round) and `trapPlateMineFiresForAnyone` (a member who does not know it, an enemy NPC and a mock player each set it off; a member who knows it walks round) | LC30, NM15; D4 | part: the two GameTests added; the dispenser line waits for LC30 |
+| 9.3:1042 | `` The combination check skipped: `DefenceCheckTest`'s obsidian ring case fails. `` | strike the item | NM8 | done |
+| 10:1064 | `` `DefenceCheck`,  `` | strike `DefenceCheck` from TP1 | NM8, NM11 | done |
+| 10:1071 | `` The pickaxe breach for obsidian rings (`Reach.mayBreak` exception, breacher behaviour) `` | The pickaxe breach of any hostile wall, obsidian included (`Reach.mayBreak` opens a hostile base's planned blocks, `no_mercy.md` NM12; breacher behaviour); its "Where it fits" becomes "brought forward: `no_mercy.md` NM-T11, before the TNT expert" | NM12; D2 | done |
+| 12.3:1210 | `` supersedes them. `` | after 12.3 add "### 12.4 The owner's answers to `no_mercy.md` (2026-12-10)": the owner's words verbatim ("1 they can still build the defenses  and traps with what they have, and the attackers may use any tool to invade the base / 2 no attack without knowledge / 3 yes"); what changed here: the pairing and the combination check ended (3.2), every zone allows traps (3.1), TX2 and TX3 are in (3.3), a counter is the raiders' answer, not a gate (3.3, 3.6), TP8 comes forward (10); 11 and 12.1 to 12.3 are left as written. | NM8, NM11, NM12, NM15; D1, D2, D4 | done |
 
 #### `docs/design/strategic_buildings.md` (32 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| header:6-7 | `` and defence buildings allowed at outposts and towers now, and at the main base only together `` | after the paragraph add: "Since 2026-12-10 the owner's answers to `no_mercy.md` end the main-base pairing: defence buildings land at the main base at once (`no_mercy.md` NM11; 2.2)." | NM11; D1 |
-| header:34 | `` a tech level, the hard defence kept, no pacts `` | a tech level, the hard defence ended on 2026-12-10 (`no_mercy.md`), no pacts | NM11; D1 |
-| 0:50 | `` and at the main base only together with an attack tool that counters each one" (que `` | keep the quote; after its cite add "; at the main base at once since 2026-12-10 (`no_mercy.md` NM11)" | NM11; D1 |
-| 0.1:72 | `` at outposts and towers now, and at the main base only together with an attack tool that counters each one (2.2; `` | at outposts, towers and the main base, at once since 2026-12-10 (`no_mercy.md` NM11; 2.2; | NM11; D1 |
-| 2.2:209-210 | `` The owner keeps the hard defence as it is (2026-11-25), `` | The owner kept the hard defence (2026-11-25) until 2026-12-10, when the owner's answers to `no_mercy.md` ended it, | NM11; D1 |
-| 2.2:217-228 | `` **The pairing rule** (option (b) of sent item 4, which the owner answered "allow them"): allowed "at outposts and towers `` | replace from "**The pairing rule**" to "None of these is in the first build (ST0 to ST5)." with: "**The pairing rule ended on 2026-12-10.** The owner's answer 1 to `no_mercy.md` LC1 ("they can still build the defenses  and traps with what they have, and the attackers may use any tool to invade the base") ends it: each building here lands at a main base at once, built with what the faction has (`no_mercy.md` NM11). The raiders' answers (the TNT breach, the pickaxe breach, shears, boots, water buckets, ladders, pearls over a wall) are attack-side work in the lead's order (NM14, `no_mercy.md` 6). None of these is in the first build (ST0 to ST5)." | NM11, NM14; D1, D2 |
-| 2.2:232-233 | `` TNT under a plate or a wire stays out everywhere (`trapper.md` TX3, lead default, shown `` | TNT under a plate or a wire only where a bait may stand (`trapper.md` TX3, since 2026-12-10, `no_mercy.md` NM15). | NM15; D4 |
-| 2.2 table:249 | `` a main-base wall, so only with its counter. Ladders (`vanilla_coverage.md` U1) are the one named, and scaling a wall with them is still the owner's pick (`breaching.md` 13), so for now no settled counter is named (section 13). `` | at a main base at once since 2026-12-10 (`no_mercy.md` NM11); ladders and scaling answer it (NM14). | NM11, NM14; D1, D2 |
-| 2.2 table:249 | `` (at a main base only within 3 of a gate, `trapper.md` 3.2) `` | strike the parenthesis | NM8 |
-| 2.2 table:250 | `` at the main base only together with its counter, the breaching of the Phase column `` | at the main base at once since 2026-12-10 (`no_mercy.md` NM11); the breaching of the Phase column answers it | NM11; D1 |
-| 2.2 table:251 | `` at the main base only with its counter, the TNT breach through a wall cell beside the gate; a full ring waits for the pickaxe breach `` | at the main base at once, a full ring included (`no_mercy.md` NM11); the TNT breach beside a faced gate and the pickaxe breach (brought forward, NM-T11) answer them | NM11, NM12; D1, D2 |
-| 2.2 table:253 | `` at the main base only with its counter, and none is settled yet `` | at the main base at once since 2026-12-10 (`no_mercy.md` NM11) | NM11; D1 |
-| 2.2 table:253 | `` U8's magma gateway floor is no moat and stays the owner's pick `` | U8's magma gateway floor is no moat; whether answer 1 covers it is `no_mercy.md` LC33 | LC33 |
-| 2.2 table:255 | `` at the main base only with its counter `` | at the main base at once since 2026-12-10 (`no_mercy.md` NM11), with these as the raiders' answers | NM11; D1 |
-| 2.2 table:256 | `` at a main-base gate only with its counter `` | at a main-base gate at once since 2026-12-10 (`no_mercy.md` NM11) | NM11; D1 |
-| 2.3:274-277 | `` are allowed under the same rule as the other defence buildings `` | replace from "are allowed under the same rule" to "no working counter." with: "are allowed at outposts, towers and the main base, at once since 2026-12-10 (`no_mercy.md` NM11). Lava traps are the trapper's (`trapper.md` 3.3, TK6). The raiders' answers are `trapper.md` 3.6's; the combination check is struck (NM8)." | NM8, NM11; D1 |
-| 2.3:288 | `` At least 2 enemy fighters within 4 of the foot of the column `` | An enemy fighter within 4 of the foot of the column | LC9 |
-| 2.3:289-290 | `` At a main base only within 3 of a gate, so the TNT breach keeps a dry wall cell (`trapper.md` 3.2). `` | strike the sentence | NM8 |
-| 2.3:321 | `` *Counter at a main base.* `` | *Raiders' answer.* | NM11; D1 |
-| 2.3:322-323 | `` At outposts and towers it is allowed now (a tower's door, for example). `` | It is allowed everywhere at once (`no_mercy.md` NM11). | NM11; D1 |
-| 2.3:334-337 | `` A full ring: the pickaxe breach (PROPOSED, `trapper.md` TP8). Until it lands, `` | "*Raiders' answer.* A faced gate: the TNT breach through a wall cell beside it, 6 or more from the gate (settled, Phase 2, with 3E's casting). A full ring: the pickaxe breach (PROPOSED, `trapper.md` TP8, brought forward). Allowed everywhere at once since 2026-12-10 (`no_mercy.md` NM11)." | NM11, NM12; D1, D2 |
-| 2.3:339-341 | `` Within 16 blocks of the walls box a trap is main-base defence and waits for its counter. `` | replace the paragraph's first two sentences with: "Since 2026-12-10 a trap is allowed at once in every zone, the main base included (`no_mercy.md` NM11); TNT traps keep to the field beyond 16 blocks of the walls box (`trapper.md` 4.2, TX3)." | NM11, NM15; D1, D4 |
-| 4.8:658 | `` No defender on the tower can attack the scout. `` | No defender on the tower can reach the scout today (an engine and range fact); once ranged parity lands, a defender in range shoots a seen scout (`no_mercy.md` LC24). | LC24 |
-| 4.8:668 | `` no sortie (question 2) `` | no sortie (question 2; an order of its own posture, not a protection: `no_mercy.md` LC24) | LC24 |
-| 7.3:1113-1114 | `` The hard defence the owner keeps is not changed in who fights (question 2). `` | Who fights is not changed (question 2). | NM11; D1 (stale motive) |
-| 10.2:1344-1345 | `` and the rule that refuses a full obsidian ring at a main base by `DefenceCheckTest` (`trapper.md` 9.1). `` | strike the clause (the sentence ends at "`trapLavaHandPour`).") | NM8, NM11 |
-| 11:1435 | `` at the main base only once the Phase 2 TNT breach exists `` | at the main base at once (`no_mercy.md` NM11) | NM11; D1 |
-| 11:1436 | `` the full ring left to `DefenceCheck` (`trapper.md` 3.2) `` | a full ring allowed at once (`no_mercy.md` NM11) | NM11; D1 |
-| 11:1442-1443 | `` at the main base each only together with its counter (2.2; section 13). `` | at the main base at once (2.2; `no_mercy.md` NM11). | NM11; D1 |
-| 13:1597-1599 | `` * **What the defence answer leaves open** `` | before the item add: "* **Closed on 2026-12-10.** The owner's answers to `no_mercy.md` end the main-base pairing (NM11), allow every attack-side tactic (NM14) and TNT under a plate or a wire where a bait may stand (NM15). Readings 1 to 3 below are left as written as the record of 2026-12-02 and 2026-12-03; where they say a main-base item waits for its counter, NM11 ends the wait." | NM11, NM14, NM15; D1, D2, D4 |
-| 13:1647-1653 | `` What follows for the counters: those available are the TNT breach (Phase 2) and shears on tripwires `` | replace the paragraph with: "What follows for the raiders' answers: none is a gate since 2026-12-10 (`no_mercy.md` NM11). The TNT breach, shears on tripwires, the pickaxe breach, boots, water buckets, ladders and pearls over a wall are attack-side work in the lead's order (NM14, `no_mercy.md` 6)." | NM11, NM14; D1, D2 |
-| 13:1659 | `` Earliest at a main base `` | Lands with | NM11; D1 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| header:6-7 | `` and defence buildings allowed at outposts and towers now, and at the main base only together `` | after the paragraph add: "Since 2026-12-10 the owner's answers to `no_mercy.md` end the main-base pairing: defence buildings land at the main base at once (`no_mercy.md` NM11; 2.2)." | NM11; D1 | done |
+| header:34 | `` a tech level, the hard defence kept, no pacts `` | a tech level, the hard defence ended on 2026-12-10 (`no_mercy.md`), no pacts | NM11; D1 | done |
+| 0:50 | `` and at the main base only together with an attack tool that counters each one" (que `` | keep the quote; after its cite add "; at the main base at once since 2026-12-10 (`no_mercy.md` NM11)" | NM11; D1 | done |
+| 0.1:72 | `` at outposts and towers now, and at the main base only together with an attack tool that counters each one (2.2; `` | at outposts, towers and the main base, at once since 2026-12-10 (`no_mercy.md` NM11; 2.2; | NM11; D1 | done |
+| 2.2:209-210 | `` The owner keeps the hard defence as it is (2026-11-25), `` | The owner kept the hard defence (2026-11-25) until 2026-12-10, when the owner's answers to `no_mercy.md` ended it, | NM11; D1 | done |
+| 2.2:217-228 | `` **The pairing rule** (option (b) of sent item 4, which the owner answered "allow them"): allowed "at outposts and towers `` | replace from "**The pairing rule**" to "None of these is in the first build (ST0 to ST5)." with: "**The pairing rule ended on 2026-12-10.** The owner's answer 1 to `no_mercy.md` LC1 ("they can still build the defenses  and traps with what they have, and the attackers may use any tool to invade the base") ends it: each building here lands at a main base at once, built with what the faction has (`no_mercy.md` NM11). The raiders' answers (the TNT breach, the pickaxe breach, shears, boots, water buckets, ladders, pearls over a wall) are attack-side work in the lead's order (NM14, `no_mercy.md` 6). None of these is in the first build (ST0 to ST5)." | NM11, NM14; D1, D2 | done |
+| 2.2:232-233 | `` TNT under a plate or a wire stays out everywhere (`trapper.md` TX3, lead default, shown `` | TNT under a plate or a wire only where a bait may stand (`trapper.md` TX3, since 2026-12-10, `no_mercy.md` NM15). | NM15; D4 | done |
+| 2.2 table:249 | `` a main-base wall, so only with its counter. Ladders (`vanilla_coverage.md` U1) are the one named, and scaling a wall with them is still the owner's pick (`breaching.md` 13), so for now no settled counter is named (section 13). `` | at a main base at once since 2026-12-10 (`no_mercy.md` NM11); ladders and scaling answer it (NM14). | NM11, NM14; D1, D2 | done |
+| 2.2 table:249 | `` (at a main base only within 3 of a gate, `trapper.md` 3.2) `` | strike the parenthesis | NM8 | done |
+| 2.2 table:250 | `` at the main base only together with its counter, the breaching of the Phase column `` | at the main base at once since 2026-12-10 (`no_mercy.md` NM11); the breaching of the Phase column answers it | NM11; D1 | done |
+| 2.2 table:251 | `` at the main base only with its counter, the TNT breach through a wall cell beside the gate; a full ring waits for the pickaxe breach `` | at the main base at once, a full ring included (`no_mercy.md` NM11); the TNT breach beside a faced gate and the pickaxe breach (brought forward, NM-T11) answer them | NM11, NM12; D1, D2 | done |
+| 2.2 table:253 | `` at the main base only with its counter, and none is settled yet `` | at the main base at once since 2026-12-10 (`no_mercy.md` NM11) | NM11; D1 | done |
+| 2.2 table:253 | `` U8's magma gateway floor is no moat and stays the owner's pick `` | U8's magma gateway floor is no moat; whether answer 1 covers it is `no_mercy.md` LC33 | LC33 | done |
+| 2.2 table:255 | `` at the main base only with its counter `` | at the main base at once since 2026-12-10 (`no_mercy.md` NM11), with these as the raiders' answers | NM11; D1 | done |
+| 2.2 table:256 | `` at a main-base gate only with its counter `` | at a main-base gate at once since 2026-12-10 (`no_mercy.md` NM11) | NM11; D1 | done |
+| 2.3:274-277 | `` are allowed under the same rule as the other defence buildings `` | replace from "are allowed under the same rule" to "no working counter." with: "are allowed at outposts, towers and the main base, at once since 2026-12-10 (`no_mercy.md` NM11). Lava traps are the trapper's (`trapper.md` 3.3, TK6). The raiders' answers are `trapper.md` 3.6's; the combination check is struck (NM8)." | NM8, NM11; D1 | done |
+| 2.3:288 | `` At least 2 enemy fighters within 4 of the foot of the column `` | An enemy fighter within 4 of the foot of the column | LC9 | done |
+| 2.3:289-290 | `` At a main base only within 3 of a gate, so the TNT breach keeps a dry wall cell (`trapper.md` 3.2). `` | strike the sentence | NM8 | done |
+| 2.3:321 | `` *Counter at a main base.* `` | *Raiders' answer.* | NM11; D1 | done |
+| 2.3:322-323 | `` At outposts and towers it is allowed now (a tower's door, for example). `` | It is allowed everywhere at once (`no_mercy.md` NM11). | NM11; D1 | done |
+| 2.3:334-337 | `` A full ring: the pickaxe breach (PROPOSED, `trapper.md` TP8). Until it lands, `` | "*Raiders' answer.* A faced gate: the TNT breach through a wall cell beside it, 6 or more from the gate (settled, Phase 2, with 3E's casting). A full ring: the pickaxe breach (PROPOSED, `trapper.md` TP8, brought forward). Allowed everywhere at once since 2026-12-10 (`no_mercy.md` NM11)." | NM11, NM12; D1, D2 | done |
+| 2.3:339-341 | `` Within 16 blocks of the walls box a trap is main-base defence and waits for its counter. `` | replace the paragraph's first two sentences with: "Since 2026-12-10 a trap is allowed at once in every zone, the main base included (`no_mercy.md` NM11); TNT traps keep to the field beyond 16 blocks of the walls box (`trapper.md` 4.2, TX3)." | NM11, NM15; D1, D4 | done |
+| 4.8:658 | `` No defender on the tower can attack the scout. `` | No defender on the tower can reach the scout today (an engine and range fact); once ranged parity lands, a defender in range shoots a seen scout (`no_mercy.md` LC24). | LC24 | done |
+| 4.8:668 | `` no sortie (question 2) `` | no sortie (question 2; an order of its own posture, not a protection: `no_mercy.md` LC24) | LC24 | done |
+| 7.3:1113-1114 | `` The hard defence the owner keeps is not changed in who fights (question 2). `` | Who fights is not changed (question 2). | NM11; D1 (stale motive) | done |
+| 10.2:1344-1345 | `` and the rule that refuses a full obsidian ring at a main base by `DefenceCheckTest` (`trapper.md` 9.1). `` | strike the clause (the sentence ends at "`trapLavaHandPour`).") | NM8, NM11 | done |
+| 11:1435 | `` at the main base only once the Phase 2 TNT breach exists `` | at the main base at once (`no_mercy.md` NM11) | NM11; D1 | done |
+| 11:1436 | `` the full ring left to `DefenceCheck` (`trapper.md` 3.2) `` | a full ring allowed at once (`no_mercy.md` NM11) | NM11; D1 | done |
+| 11:1442-1443 | `` at the main base each only together with its counter (2.2; section 13). `` | at the main base at once (2.2; `no_mercy.md` NM11). | NM11; D1 | done |
+| 13:1597-1599 | `` * **What the defence answer leaves open** `` | before the item add: "* **Closed on 2026-12-10.** The owner's answers to `no_mercy.md` end the main-base pairing (NM11), allow every attack-side tactic (NM14) and TNT under a plate or a wire where a bait may stand (NM15). Readings 1 to 3 below are left as written as the record of 2026-12-02 and 2026-12-03; where they say a main-base item waits for its counter, NM11 ends the wait." | NM11, NM14, NM15; D1, D2, D4 | done |
+| 13:1647-1653 | `` What follows for the counters: those available are the TNT breach (Phase 2) and shears on tripwires `` | replace the paragraph with: "What follows for the raiders' answers: none is a gate since 2026-12-10 (`no_mercy.md` NM11). The TNT breach, shears on tripwires, the pickaxe breach, boots, water buckets, ladders and pearls over a wall are attack-side work in the lead's order (NM14, `no_mercy.md` 6)." | NM11, NM14; D1, D2 | done |
+| 13:1659 | `` Earliest at a main base `` | Lands with | NM11; D1 | done |
 
 #### `docs/design/vanilla_coverage.md` (52 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| status:7 | `` The owner answered its six questions on 2026-12-02 (section 6) `` | before this sentence add: "Since 2026-12-10 the owner's answers to `no_mercy.md` end the hard defence (section 0, rule 5; `no_mercy.md` NM11 to NM15)." | NM11 to NM15; D1 to D4 |
-| 0, rule 5:72 | `` 5. **A hard defence, no defence tuning** (owner, 2026-11-25). `` | 5. **No defence tuning; the hard defence ended** (owner, 2026-11-25 and 2026-12-10). | NM11; D1 |
-| 0, rule 5:76-77 | `` The plan reads "together with" as a counter landing in the same wave or already there, each pairing checked in a campaign. `` | Since 2026-12-10 they and every other (D) row the designs allow land at the main base at once, built with what the faction has (`no_mercy.md` NM11). | NM11; D1 |
-| 0, rule 5:78-79 | `` keeps its wave as its place, and its defence use stays the owner's pick. `` | keeps its wave as its place; whether answer 1 covers its defence use is `no_mercy.md` LC33. | LC33 |
-| 0, rule 5:83-84 | `` These stay the owner's picks, except the defence side the owner has allowed, under the (D) rule above. `` | These are allowed since 2026-12-10, attack and defence side alike, in the order `no_mercy.md` 6 sets (NM14). | NM14; D2 |
-| 0, rule 5:90-91 | `` TNT under a plate or a wire stays out everywhere (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled). `` | TNT under a plate or a wire is in where a bait may stand (`trapper.md` TX3, since 2026-12-10, `no_mercy.md` NM15). | NM15; D4 |
-| 0, rule 5:91-93 | `` Every attack-side tactic stays the owner's pick, and so do ender pearls thrown over a wall `` | replace from "Every attack-side" to "over a wall." with: "Every attack-side tactic is allowed since 2026-12-10, ender pearls thrown over a wall included (`no_mercy.md` NM14)." | NM14; D2 |
-| 2:181-182 | `` the six things Q4's answer named are allowed at outposts and towers now, and at the main base only together with an attack tool that counters each one; the rest stay the owner's pick (section 0, rule 5); `` | allowed everywhere at once since 2026-12-10 (section 0, rule 5); the rows Q4's answer did not name are `no_mercy.md` LC33; | NM11, LC33; D1 |
-| 2:183-185 | `` (T): a `breaching.md` 13 tactic, the owner's pick, except the defence side the owner allowed `` | "(T): a `breaching.md` 13 tactic, allowed since 2026-12-10, attack and defence side alike (`no_mercy.md` NM14; section 0, rule 5; 3.7)." | NM14; D2 |
-| 2.3 X9:236 | `` at a main base only within 3 of a gate `` | strike the clause | NM8 |
-| 2.3 X9:236 | `` A raider's pour stays the owner's pi `` | A raider's pour is allowed since 2026-12-10 (`no_mercy.md` NM14) | NM14; D2 |
-| 2.3 X11:238 | `` with the TNT breach as the main-base counter `` | at a main base at once (`no_mercy.md` NM11); the TNT breach answers it | NM11; D1 |
-| 2.3 X11:238 | `` TNT cannons stay the owner's pick. `` | TNT cannons are allowed since 2026-12-10 (`no_mercy.md` NM14). | NM14; D2 |
-| 2.4 S3:247 | `` a `breaching.md` 13 tactic, still the owner's pick, not settled by Q1. `` | a `breaching.md` 13 tactic, allowed since 2026-12-10 (`no_mercy.md` NM14). | NM14; D2 |
-| 2.4 S3:247 | `` Wave 3D is the earliest wave 3.7 gives pearls over a wall, once the owner picks it `` | Wave 3D is the earliest wave 3.7 gives pearls over a wall | NM14; D2 |
-| 2.9 R1:339 | `` breaching (2B), its counter, keeps raids possible `` | breaching (2B) answers it | NM11; D1 |
-| 2.9 R10:348 | `` at a main base with the TNT breach as its counter `` | at a main base at once (`no_mercy.md` NM11); the TNT breach answers it | NM11; D1 |
-| 2.10 U8:365 | `` its defence use stays the owner's pick `` | whether answer 1 covers its defence use is `no_mercy.md` LC33 | LC33 |
-| 2.10 U11:368 | `` at a main base a faced gate with the TNT breach as its counter, a full ring only once the pickaxe breach exists (`trapper.md` TP8) `` | at a main base at once, a full ring included (`no_mercy.md` NM11); the TNT breach and the pickaxe breach (`trapper.md` TP8, brought forward) answer them | NM11, NM12; D1, D2 |
-| 2.15 M13:479 | `` Q4's answer did not name them, so that use stays the owner's pick (section 0, rule 5). `` | Q4's answer did not name them; whether answer 1 covers that use is `no_mercy.md` LC33. | LC33 |
-| 3.3, 3A row:782 | `` X11's TNT cannons stay the owner's pick (3.7) `` | X11's TNT cannons allowed since 2026-12-10 (`no_mercy.md` NM14) | NM14; D2 |
-| 3.3, 3A row:782 | `` at a main base, an attack tool that counters each one, landing with it or already there (the plan reading of "together with"; `trapper.md` 3.6 lists each counter), checked in a campaign `` | at a main base too, at once since 2026-12-10 (`no_mercy.md` NM11), checked in a campaign | NM11; D1 |
-| 3.3, 3A:796-797 | `` at a main base each only together with an attack tool that counters it (one landing in the same wave or already there, the plan reading; `trapper.md` 3.6) `` | at a main base at once since 2026-12-10 (`no_mercy.md` NM11) | NM11; D1 |
-| 3.3, 3B:801 | `` their defence use is the owner's pick (section 0, rule 5). `` | their defence use is `no_mercy.md` LC33. | LC33 |
-| 3.3, 3D:803 | `` S3's pearls (over a wall only once the owner picks it) `` | S3's pearls (over a wall too, `no_mercy.md` NM14) | NM14; D2 |
-| 3.3, 3E:810 | `` its magma floor is the owner's pick); X8 once the owner picks it. `` | its magma floor `no_mercy.md` LC33); X8 (allowed since 2026-12-10, NM14). | NM14, LC33; D2 |
-| 3.7:855-856 | `` None is planned until the owner picks it (`breaching.md` 13), except the defence side the owner has allowed under the (D) rule of section 0, rule 5. `` | Every one is allowed since 2026-12-10 (`no_mercy.md` NM14) and planned in the order of `no_mercy.md` 6 (NM-T13), which follows the earliest waves below. | NM14; D2 |
-| 3.7:861 | `` At a main base each still lands only together with its counter (`trapper.md` 3.6). `` | At a main base each lands at once since 2026-12-10 (`no_mercy.md` NM11). | NM11; D1 |
-| 3.7:861-863 | `` TNT under a plate or a wire stays out everywhere (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled). `` | TNT under a plate or a wire is in where a bait may stand (`trapper.md` TX3, `no_mercy.md` NM15). | NM15; D4 |
-| 3.7:864-866 | `` The rest stay on the owner's list, every attack-side tactic and ender pearls thrown over a wall included; this table only gives each one's prerequisite and the earliest wave it fits. `` | This table gives each one's prerequisite and the earliest wave it fits. | NM14; D2 |
-| 3.7 table:873 | `` at a main base only within 3 of a gate, with the TNT breach and raiders' water buckets as counters `` | raiders' water buckets answer them (TP7); the gate-only rule is struck (`no_mercy.md` NM8) | NM8 |
-| 3.7 table:873 | `` lava walls: no design yet (lead default: the same rule, with its own counter); a raider's pour still the owner's pick `` | lava walls: no design yet; a raider's pour allowed since 2026-12-10 (NM14) | NM11, NM14; D1, D2 |
-| 3.7 table:876 | `` at a main base with fighters who cut webs (TP5) `` | fighters cut webs (TP5) | NM11; D1 |
-| 3.7 table:877 | `` at a main base with raiders who cut a known wire (T8, TP3) `` | raiders cut a known wire (T8, TP3) | NM11; D1 |
-| 3.7 table:878 | `` at a main base with raiders' leather boots (TP5) `` | raiders' leather boots answer it (TP5) | NM11; D1 |
-| 3.7 table:879 | `` TNT under a plate or a wire is out everywhere (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled); the one TNT use at home is the trapper's bait `` | TNT under a plate or a wire is in where a bait may stand (`trapper.md` TX3, `no_mercy.md` NM15); the TNT uses at home are the trapper's bait and that mine | NM15; D4 |
-| 3.7 table:880 | `` at a main base once raiders' water buckets land `` | at a main base too (`no_mercy.md` NM8, NM11) | NM8, NM11; D1 |
-| 3.7 table:881 | `` at a main base a faced gate with the TNT breach as its counter, a full ring with the pickaxe breach (`trapper.md` TP8) `` | at a main base at once; the TNT breach and the pickaxe breach (`trapper.md` TP8, brought forward) answer them | NM11, NM12; D1, D2 |
-| 3.7 table:882 | `` at a main base with the TNT breach (2B) `` | at a main base at once; the TNT breach (2B) answers it | NM11; D1 |
-| 3.7 table:886 | `` a raider's throw over a wall is still the owner's pick `` | a raider's throw over a wall allowed since 2026-12-10 | NM14; D2 |
-| 4.4:1031-1032 | `` - **The hard defence is unchanged.** These are new counts, not new weights on the old ones. Any row marked (D) follows the owner's answer to Q4 (section 0, rule 5): at the main base only together with the attack tool that counters it. `` | - **No new weights.** These are new counts, not new weights on the old ones. A (D) row lands at the main base at once since 2026-12-10 (section 0, rule 5). | NM11; D1 |
-| 5.1:1130 | `` dropped once structure raids start (Q5: yes, owner 2026-12-02) \| 3D `` | dropped with `no_mercy.md` NM-T3 (LC2), before the date of Q5's answer, as the owner was told \\| the no-mercy round | LC2 |
-| 5.2:1163 | `` A raider's throw over a wall is still a (T) tactic, the owner's pick (3.7) `` | A raider's throw over a wall is a (T) tactic, allowed since 2026-12-10 (3.7) | NM14; D2 |
-| 5.2:1168 | `` dogs and cats not named, the owner's pick; `` | dogs and cats not named, `no_mercy.md` LC33; | LC33 |
-| 5.2:1168 | `` At a main base only together with an attack tool that counters each one `` | replace from "At a main base only together" to "no working counter." with: "At a main base at once since 2026-12-10 (`no_mercy.md` NM11); the raiders' answers (the TNT breach, shears, boots, water buckets, the pickaxe breach, ladders and pearls over a wall) come in the lead's order (NM14)." | NM8, NM11, NM14; D1, D2 |
-| 5.2:1176 | `` at a main base only within 3 of a gate, with the TNT breach and raiders' water buckets as counters (`trapper.md` 3.2, 3.4) `` | with raiders' water buckets as their answer (`trapper.md` 3.4; the gate-only rule struck, `no_mercy.md` NM8) | NM8 |
-| 5.2:1176 | `` Fire on wooden buildings, a raider's lava and TNT carts stay the owner's picks `` | Fire on wooden buildings, a raider's lava and TNT carts are allowed since 2026-12-10 (`no_mercy.md` NM14) | NM14; D2 |
-| 5.3:1181-1182 | `` and the owner keeps the hard defence for now ("as more tools and hero presence are introduced things will change"). So the plan keeps this order: `` | and the owner ended the hard defence on 2026-12-10 (`no_mercy.md` NM11 to NM15). The plan keeps this order: | NM11; D1 |
-| 5.3:1188-1191 | `` at a main base each only together with an attack tool that counters it (landing with it or already there, the plan reading), checked in a campaign. `` | replace from "at a main base each only together" to "(`strategic_buildings.md` 13, reading 1, the owner's decision of 2026-12-02: "1 default")." with: "at a main base at once since 2026-12-10, checked in a campaign; attack-side tools come in the lead's order (`no_mercy.md` NM-T13)." | NM11, NM14; D1, D2 |
-| 6.1:1451 | `` Each stays the owner's pick, except the defence side the owner allowed: `` | Each is allowed since 2026-12-10 (`no_mercy.md` NM14), the defence side as before: | NM14; D2 |
-| 6.1:1451 | `` TNT under a plate or a wire is out (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled). The attack side and ender pearls over a wall stay the owner's pick; `` | TNT under a plate or a wire is in where a bait may stand (`trapper.md` TX3, NM15). The attack side and ender pearls over a wall are allowed (NM14); | NM14, NM15; D2, D4 |
-| 6.1:1470 | `` at a main-base gate only together with its counter (changed by Q4's answer, 2026-12-02) `` | at a main-base gate at once (changed by Q4's answer, 2026-12-02, and by the owner's answers of 2026-12-10, `no_mercy.md` NM11) | NM11; D1 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| status:7 | `` The owner answered its six questions on 2026-12-02 (section 6) `` | before this sentence add: "Since 2026-12-10 the owner's answers to `no_mercy.md` end the hard defence (section 0, rule 5; `no_mercy.md` NM11 to NM15)." | NM11 to NM15; D1 to D4 | done |
+| 0, rule 5:72 | `` 5. **A hard defence, no defence tuning** (owner, 2026-11-25). `` | 5. **No defence tuning; the hard defence ended** (owner, 2026-11-25 and 2026-12-10). | NM11; D1 | done |
+| 0, rule 5:76-77 | `` The plan reads "together with" as a counter landing in the same wave or already there, each pairing checked in a campaign. `` | Since 2026-12-10 they and every other (D) row the designs allow land at the main base at once, built with what the faction has (`no_mercy.md` NM11). | NM11; D1 | done |
+| 0, rule 5:78-79 | `` keeps its wave as its place, and its defence use stays the owner's pick. `` | keeps its wave as its place; whether answer 1 covers its defence use is `no_mercy.md` LC33. | LC33 | done |
+| 0, rule 5:83-84 | `` These stay the owner's picks, except the defence side the owner has allowed, under the (D) rule above. `` | These are allowed since 2026-12-10, attack and defence side alike, in the order `no_mercy.md` 6 sets (NM14). | NM14; D2 | done |
+| 0, rule 5:90-91 | `` TNT under a plate or a wire stays out everywhere (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled). `` | TNT under a plate or a wire is in where a bait may stand (`trapper.md` TX3, since 2026-12-10, `no_mercy.md` NM15). | NM15; D4 | done |
+| 0, rule 5:91-93 | `` Every attack-side tactic stays the owner's pick, and so do ender pearls thrown over a wall `` | replace from "Every attack-side" to "over a wall." with: "Every attack-side tactic is allowed since 2026-12-10, ender pearls thrown over a wall included (`no_mercy.md` NM14)." | NM14; D2 | done |
+| 2:181-182 | `` the six things Q4's answer named are allowed at outposts and towers now, and at the main base only together with an attack tool that counters each one; the rest stay the owner's pick (section 0, rule 5); `` | allowed everywhere at once since 2026-12-10 (section 0, rule 5); the rows Q4's answer did not name are `no_mercy.md` LC33; | NM11, LC33; D1 | done |
+| 2:183-185 | `` (T): a `breaching.md` 13 tactic, the owner's pick, except the defence side the owner allowed `` | "(T): a `breaching.md` 13 tactic, allowed since 2026-12-10, attack and defence side alike (`no_mercy.md` NM14; section 0, rule 5; 3.7)." | NM14; D2 | done |
+| 2.3 X9:236 | `` at a main base only within 3 of a gate `` | strike the clause | NM8 | done |
+| 2.3 X9:236 | `` A raider's pour stays the owner's pi `` | A raider's pour is allowed since 2026-12-10 (`no_mercy.md` NM14) | NM14; D2 | done |
+| 2.3 X11:238 | `` with the TNT breach as the main-base counter `` | at a main base at once (`no_mercy.md` NM11); the TNT breach answers it | NM11; D1 | done |
+| 2.3 X11:238 | `` TNT cannons stay the owner's pick. `` | TNT cannons are allowed since 2026-12-10 (`no_mercy.md` NM14). | NM14; D2 | done |
+| 2.4 S3:247 | `` a `breaching.md` 13 tactic, still the owner's pick, not settled by Q1. `` | a `breaching.md` 13 tactic, allowed since 2026-12-10 (`no_mercy.md` NM14). | NM14; D2 | done |
+| 2.4 S3:247 | `` Wave 3D is the earliest wave 3.7 gives pearls over a wall, once the owner picks it `` | Wave 3D is the earliest wave 3.7 gives pearls over a wall | NM14; D2 | done |
+| 2.9 R1:339 | `` breaching (2B), its counter, keeps raids possible `` | breaching (2B) answers it | NM11; D1 | done |
+| 2.9 R10:348 | `` at a main base with the TNT breach as its counter `` | at a main base at once (`no_mercy.md` NM11); the TNT breach answers it | NM11; D1 | done |
+| 2.10 U8:365 | `` its defence use stays the owner's pick `` | whether answer 1 covers its defence use is `no_mercy.md` LC33 | LC33 | done |
+| 2.10 U11:368 | `` at a main base a faced gate with the TNT breach as its counter, a full ring only once the pickaxe breach exists (`trapper.md` TP8) `` | at a main base at once, a full ring included (`no_mercy.md` NM11); the TNT breach and the pickaxe breach (`trapper.md` TP8, brought forward) answer them | NM11, NM12; D1, D2 | done |
+| 2.15 M13:479 | `` Q4's answer did not name them, so that use stays the owner's pick (section 0, rule 5). `` | Q4's answer did not name them; whether answer 1 covers that use is `no_mercy.md` LC33. | LC33 | done |
+| 3.3, 3A row:782 | `` X11's TNT cannons stay the owner's pick (3.7) `` | X11's TNT cannons allowed since 2026-12-10 (`no_mercy.md` NM14) | NM14; D2 | done |
+| 3.3, 3A row:782 | `` at a main base, an attack tool that counters each one, landing with it or already there (the plan reading of "together with"; `trapper.md` 3.6 lists each counter), checked in a campaign `` | at a main base too, at once since 2026-12-10 (`no_mercy.md` NM11), checked in a campaign | NM11; D1 | done |
+| 3.3, 3A:796-797 | `` at a main base each only together with an attack tool that counters it (one landing in the same wave or already there, the plan reading; `trapper.md` 3.6) `` | at a main base at once since 2026-12-10 (`no_mercy.md` NM11) | NM11; D1 | done |
+| 3.3, 3B:801 | `` their defence use is the owner's pick (section 0, rule 5). `` | their defence use is `no_mercy.md` LC33. | LC33 | done |
+| 3.3, 3D:803 | `` S3's pearls (over a wall only once the owner picks it) `` | S3's pearls (over a wall too, `no_mercy.md` NM14) | NM14; D2 | done |
+| 3.3, 3E:810 | `` its magma floor is the owner's pick); X8 once the owner picks it. `` | its magma floor `no_mercy.md` LC33); X8 (allowed since 2026-12-10, NM14). | NM14, LC33; D2 | done |
+| 3.7:855-856 | `` None is planned until the owner picks it (`breaching.md` 13), except the defence side the owner has allowed under the (D) rule of section 0, rule 5. `` | Every one is allowed since 2026-12-10 (`no_mercy.md` NM14) and planned in the order of `no_mercy.md` 6 (NM-T13), which follows the earliest waves below. | NM14; D2 | done |
+| 3.7:861 | `` At a main base each still lands only together with its counter (`trapper.md` 3.6). `` | At a main base each lands at once since 2026-12-10 (`no_mercy.md` NM11). | NM11; D1 | done |
+| 3.7:861-863 | `` TNT under a plate or a wire stays out everywhere (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled). `` | TNT under a plate or a wire is in where a bait may stand (`trapper.md` TX3, `no_mercy.md` NM15). | NM15; D4 | done |
+| 3.7:864-866 | `` The rest stay on the owner's list, every attack-side tactic and ender pearls thrown over a wall included; this table only gives each one's prerequisite and the earliest wave it fits. `` | This table gives each one's prerequisite and the earliest wave it fits. | NM14; D2 | done |
+| 3.7 table:873 | `` at a main base only within 3 of a gate, with the TNT breach and raiders' water buckets as counters `` | raiders' water buckets answer them (TP7); the gate-only rule is struck (`no_mercy.md` NM8) | NM8 | done |
+| 3.7 table:873 | `` lava walls: no design yet (lead default: the same rule, with its own counter); a raider's pour still the owner's pick `` | lava walls: no design yet; a raider's pour allowed since 2026-12-10 (NM14) | NM11, NM14; D1, D2 | done |
+| 3.7 table:876 | `` at a main base with fighters who cut webs (TP5) `` | fighters cut webs (TP5) | NM11; D1 | done |
+| 3.7 table:877 | `` at a main base with raiders who cut a known wire (T8, TP3) `` | raiders cut a known wire (T8, TP3) | NM11; D1 | done |
+| 3.7 table:878 | `` at a main base with raiders' leather boots (TP5) `` | raiders' leather boots answer it (TP5) | NM11; D1 | done |
+| 3.7 table:879 | `` TNT under a plate or a wire is out everywhere (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled); the one TNT use at home is the trapper's bait `` | TNT under a plate or a wire is in where a bait may stand (`trapper.md` TX3, `no_mercy.md` NM15); the TNT uses at home are the trapper's bait and that mine | NM15; D4 | done |
+| 3.7 table:880 | `` at a main base once raiders' water buckets land `` | at a main base too (`no_mercy.md` NM8, NM11) | NM8, NM11; D1 | done |
+| 3.7 table:881 | `` at a main base a faced gate with the TNT breach as its counter, a full ring with the pickaxe breach (`trapper.md` TP8) `` | at a main base at once; the TNT breach and the pickaxe breach (`trapper.md` TP8, brought forward) answer them | NM11, NM12; D1, D2 | done |
+| 3.7 table:882 | `` at a main base with the TNT breach (2B) `` | at a main base at once; the TNT breach (2B) answers it | NM11; D1 | done |
+| 3.7 table:886 | `` a raider's throw over a wall is still the owner's pick `` | a raider's throw over a wall allowed since 2026-12-10 | NM14; D2 | done |
+| 4.4:1031-1032 | `` - **The hard defence is unchanged.** These are new counts, not new weights on the old ones. Any row marked (D) follows the owner's answer to Q4 (section 0, rule 5): at the main base only together with the attack tool that counters it. `` | - **No new weights.** These are new counts, not new weights on the old ones. A (D) row lands at the main base at once since 2026-12-10 (section 0, rule 5). | NM11; D1 | done |
+| 5.1:1130 | `` dropped once structure raids start (Q5: yes, owner 2026-12-02) \| 3D `` | dropped with `no_mercy.md` NM-T3 (LC2), before the date of Q5's answer, as the owner was told \\| the no-mercy round | LC2 | done |
+| 5.2:1163 | `` A raider's throw over a wall is still a (T) tactic, the owner's pick (3.7) `` | A raider's throw over a wall is a (T) tactic, allowed since 2026-12-10 (3.7) | NM14; D2 | done |
+| 5.2:1168 | `` dogs and cats not named, the owner's pick; `` | dogs and cats not named, `no_mercy.md` LC33; | LC33 | done |
+| 5.2:1168 | `` At a main base only together with an attack tool that counters each one `` | replace from "At a main base only together" to "no working counter." with: "At a main base at once since 2026-12-10 (`no_mercy.md` NM11); the raiders' answers (the TNT breach, shears, boots, water buckets, the pickaxe breach, ladders and pearls over a wall) come in the lead's order (NM14)." | NM8, NM11, NM14; D1, D2 | done |
+| 5.2:1176 | `` at a main base only within 3 of a gate, with the TNT breach and raiders' water buckets as counters (`trapper.md` 3.2, 3.4) `` | with raiders' water buckets as their answer (`trapper.md` 3.4; the gate-only rule struck, `no_mercy.md` NM8) | NM8 | done |
+| 5.2:1176 | `` Fire on wooden buildings, a raider's lava and TNT carts stay the owner's picks `` | Fire on wooden buildings, a raider's lava and TNT carts are allowed since 2026-12-10 (`no_mercy.md` NM14) | NM14; D2 | done |
+| 5.3:1181-1182 | `` and the owner keeps the hard defence for now ("as more tools and hero presence are introduced things will change"). So the plan keeps this order: `` | and the owner ended the hard defence on 2026-12-10 (`no_mercy.md` NM11 to NM15). The plan keeps this order: | NM11; D1 | done |
+| 5.3:1188-1191 | `` at a main base each only together with an attack tool that counters it (landing with it or already there, the plan reading), checked in a campaign. `` | replace from "at a main base each only together" to "(`strategic_buildings.md` 13, reading 1, the owner's decision of 2026-12-02: "1 default")." with: "at a main base at once since 2026-12-10, checked in a campaign; attack-side tools come in the lead's order (`no_mercy.md` NM-T13)." | NM11, NM14; D1, D2 | done |
+| 6.1:1451 | `` Each stays the owner's pick, except the defence side the owner allowed: `` | Each is allowed since 2026-12-10 (`no_mercy.md` NM14), the defence side as before: | NM14; D2 | done |
+| 6.1:1451 | `` TNT under a plate or a wire is out (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled). The attack side and ender pearls over a wall stay the owner's pick; `` | TNT under a plate or a wire is in where a bait may stand (`trapper.md` TX3, NM15). The attack side and ender pearls over a wall are allowed (NM14); | NM14, NM15; D2, D4 | done |
+| 6.1:1470 | `` at a main-base gate only together with its counter (changed by Q4's answer, 2026-12-02) `` | at a main-base gate at once (changed by Q4's answer, 2026-12-02, and by the owner's answers of 2026-12-10, `no_mercy.md` NM11) | NM11; D1 | done |
 
 #### `docs/design/breaching.md` (16 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| status:11-12 | `` Updated 2026-12-03 for the owner's answer to `trapper.md` 11 (13's third note). `` | after it add: "Updated 2026-12-10 for the owner's answers to `no_mercy.md` (13's fourth note; 6.5's plate mine; 7's answers 4 and 5)." | NM11, NM14, NM15; D1, D2, D4 |
-| 6.3:220 | `` Hand-breaking rules are unchanged: a raider still never breaks a planned block by hand (`Reach.mayBreak`). `` | Since 2026-12-10 a raider may also break an enemy's planned block by hand at player speed (`Reach.mayBreak`, `no_mercy.md` NM12), so a breach can be widened by hand. | NM12; D2 |
-| 6.5:238-239 | `` The one use of TNT at home is the trapper's **bait** `` | "The uses of TNT at home are the trapper's **bait** and, since 2026-12-10, its plate or wire mine (`trapper.md` TX3, `no_mercy.md` NM15)"; and at :242 "and fired only by whoever opens the chest" becomes "the bait fired only by whoever opens the chest, the mine by whoever steps on its plate or wire" | NM15; D4 |
-| 7:268-269 | `` at the main base only together with its counter: 13's note). `` | at the main base at once since 2026-12-10: 13's fourth note). | NM11; D1 |
-| 7:274-276 | `` At a main base a pour post stands only within 3 of a gate, so the breach keeps a dry wall cell farther along (6.2: at least 6 from a gate, no fluid within 2) and is its counter; raiders' water buckets are the other (PROPOSED). `` | Raiders' water buckets answer it (PROPOSED, `trapper.md` TP7); the gate-only rule is struck (`no_mercy.md` NM8). | NM8 |
-| 7:279 | `` the gate-only rule and the numbers are PROPOSED. `` | the numbers are PROPOSED. | NM8 |
-| 13:460-461 | `` Each line is a proposal for the owner to pick from; none is planned work until the owner chooses it. `` | Each line was a proposal for the owner to pick from; since 2026-12-10 every line is allowed, attack side included, and is planned work in the order `no_mercy.md` 6 sets (NM-T13; the fourth note). | NM14; D2 |
-| 13:469 | `` The raiders' side is still the owner's pick.* `` | The raiders' side is allowed since 2026-12-10 (fourth note).* | NM14; D2 |
-| 13:486-488 | `` Buried TNT: out everywhere (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled; third note); the trapper's bait (6.5) takes its place.* `` | Buried TNT under a plate or a wire: in since 2026-12-10 where a bait may stand (`trapper.md` TX3; fourth note).* | NM15; D4 |
-| 13:494 | `` a main base with their counters.* `` | a main base at once since 2026-12-10 (fourth note).* | NM11; D1 |
-| 13:497 | `` with the TNT breach as the main-base counter.* `` | at a main base at once since 2026-12-10 (fourth note); the TNT breach answers it.* | NM11; D1 |
-| 13:501 | `` *Still the owner's pick: the owner's yes to pearls of 2026-12-02 covers the item and travel, not this.* `` | *Allowed since 2026-12-10 (fourth note), with a player's costs (`vanilla_coverage.md` S3).* | NM14; D2 |
-| 13:513 | `` *Still the owner's pick.* `` | *Allowed since 2026-12-10 (fourth note).* | NM14; D2 |
-| 13:518-519 | `` so heroes would need an answer before NPCs use it `` | every NPC and hero put in a boat leaves it at once, as a player does (`vanilla_coverage.md` V7, an equal-treatment port, not a wait) | NM14; D2 |
-| 13:593 | `` The first and second notes are left as written. `` | after the third note add "**Fourth note of 2026-12-10: the owner's answers to `no_mercy.md`.**" with the owner's words verbatim ("1 they can still build the defenses  and traps with what they have, and the attackers may use any tool to invade the base / 2 no attack without knowledge / 3 yes") and what they allow here: every defence line at a main base at once (NM11); every attack-side line, the lead choosing the order (NM14, `no_mercy.md` 6); buried TNT under a plate or a wire where a bait may stand (NM15). The first three notes are left as written. | NM11, NM14, NM15; D1, D2, D4 |
-| 15:642 | `` *raids are not made too easy* `` | strike the motive; the rest of the paragraph stays | LC18 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| status:11-12 | `` Updated 2026-12-03 for the owner's answer to `trapper.md` 11 (13's third note). `` | after it add: "Updated 2026-12-10 for the owner's answers to `no_mercy.md` (13's fourth note; 6.5's plate mine; 7's answers 4 and 5)." | NM11, NM14, NM15; D1, D2, D4 | done |
+| 6.3:220 | `` Hand-breaking rules are unchanged: a raider still never breaks a planned block by hand (`Reach.mayBreak`). `` | Since 2026-12-10 a raider may also break an enemy's planned block by hand at player speed (`Reach.mayBreak`, `no_mercy.md` NM12), so a breach can be widened by hand. | NM12; D2 | done |
+| 6.5:238-239 | `` The one use of TNT at home is the trapper's **bait** `` | "The uses of TNT at home are the trapper's **bait** and, since 2026-12-10, its plate or wire mine (`trapper.md` TX3, `no_mercy.md` NM15)"; and at :242 "and fired only by whoever opens the chest" becomes "the bait fired only by whoever opens the chest, the mine by whoever steps on its plate or wire" | NM15; D4 | done |
+| 7:268-269 | `` at the main base only together with its counter: 13's note). `` | at the main base at once since 2026-12-10: 13's fourth note). | NM11; D1 | done |
+| 7:274-276 | `` At a main base a pour post stands only within 3 of a gate, so the breach keeps a dry wall cell farther along (6.2: at least 6 from a gate, no fluid within 2) and is its counter; raiders' water buckets are the other (PROPOSED). `` | Raiders' water buckets answer it (PROPOSED, `trapper.md` TP7); the gate-only rule is struck (`no_mercy.md` NM8). | NM8 | done |
+| 7:279 | `` the gate-only rule and the numbers are PROPOSED. `` | the numbers are PROPOSED. | NM8 | done |
+| 13:460-461 | `` Each line is a proposal for the owner to pick from; none is planned work until the owner chooses it. `` | Each line was a proposal for the owner to pick from; since 2026-12-10 every line is allowed, attack side included, and is planned work in the order `no_mercy.md` 6 sets (NM-T13; the fourth note). | NM14; D2 | done |
+| 13:469 | `` The raiders' side is still the owner's pick.* `` | The raiders' side is allowed since 2026-12-10 (fourth note).* | NM14; D2 | done |
+| 13:486-488 | `` Buried TNT: out everywhere (`trapper.md` TX3, lead default, shown to the owner on 2026-12-03 and not overruled; third note); the trapper's bait (6.5) takes its place.* `` | Buried TNT under a plate or a wire: in since 2026-12-10 where a bait may stand (`trapper.md` TX3; fourth note).* | NM15; D4 | done |
+| 13:494 | `` a main base with their counters.* `` | a main base at once since 2026-12-10 (fourth note).* | NM11; D1 | done |
+| 13:497 | `` with the TNT breach as the main-base counter.* `` | at a main base at once since 2026-12-10 (fourth note); the TNT breach answers it.* | NM11; D1 | done |
+| 13:501 | `` *Still the owner's pick: the owner's yes to pearls of 2026-12-02 covers the item and travel, not this.* `` | *Allowed since 2026-12-10 (fourth note), with a player's costs (`vanilla_coverage.md` S3).* | NM14; D2 | done |
+| 13:513 | `` *Still the owner's pick.* `` | *Allowed since 2026-12-10 (fourth note).* | NM14; D2 | done |
+| 13:518-519 | `` so heroes would need an answer before NPCs use it `` | every NPC and hero put in a boat leaves it at once, as a player does (`vanilla_coverage.md` V7, an equal-treatment port, not a wait) | NM14; D2 | done |
+| 13:593 | `` The first and second notes are left as written. `` | after the third note add "**Fourth note of 2026-12-10: the owner's answers to `no_mercy.md`.**" with the owner's words verbatim ("1 they can still build the defenses  and traps with what they have, and the attackers may use any tool to invade the base / 2 no attack without knowledge / 3 yes") and what they allow here: every defence line at a main base at once (NM11); every attack-side line, the lead choosing the order (NM14, `no_mercy.md` 6); buried TNT under a plate or a wire where a bait may stand (NM15). The first three notes are left as written. | NM11, NM14, NM15; D1, D2, D4 | done |
+| 15:642 | `` *raids are not made too easy* `` | strike the motive; the rest of the paragraph stays | LC18 | done |
 
 #### `docs/design/lair_energy.md` (19 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| header:11-12 | `` grows with a building (section 3.4). `` | after it add: "Since 2026-12-10 (`no_mercy.md` NM2, NM13, LC2) a lair's first raid comes at its first sensing, it buys spiders and creepers beside zombies and skeletons, and its undead deal full damage to NPCs." | NM2, NM13, LC2; D3 |
-| 0, item 7:47 | `` so the first raid comes when it does today `` | so the first raid comes at the first sensing (`no_mercy.md` NM2) | NM2 |
-| 0, item 7:50-51 | `` Lairs buy only zombies and skeletons, the kinds walls stop today, so the settlements' hard defence is unchanged. `` | Since 2026-12-10 lairs buy spiders and creepers too (`no_mercy.md` NM13: the owner ended the hard defence). | NM13; D3 |
-| 0:58-61 | `` and **spiders and creepers** for sale: they climb or blast walls, and the owner keeps the hard defence for now `` | replace from "and **spiders and creepers** for sale" to "answers to breaches." with: "and monsters that build. Spiders and creepers, left out at first for the hard defence, are in since 2026-12-10 (`no_mercy.md` NM13; 3.1, 3.3)." | NM13; D3 |
-| 1:71 | `` every 30000 ticks (`lairRaidIntervalTicks`) from its building `` | every 30000 ticks (`lairRaidIntervalTicks`), the first at its first sensing (the build stamp set back one interval, `no_mercy.md` NM2) | NM2 |
-| 1:73 | `` zombies and skeletons deal half damage to NPCs (spec 14); spiders full `` | full damage to NPCs and players alike (`no_mercy.md` LC2) | LC2 |
-| 3.1:144 | `` ranged, the lair's better defender `` | keep the row; after it add: spider, **16** (PROPOSED), climbs walls, a skeleton's price; creeper, **24** (PROPOSED), blasts walls and dies in its blast, two zombies' price (`no_mercy.md` NM13) | NM13; D3 |
-| 3.2.4:297-299 | `` **Fighters** never break a planned block to reach a target `` | "**Fighters** of a hostile faction break a planned block at player speed since 2026-12-10 (`no_mercy.md` NM12), and every faction is hostile to the Hollow; the "base's ground" branch is `no_mercy.md` LC29. Unplanned blocks inside the hall stay breakable to anyone." | NM12, LC29; D2 |
-| 3.2.4:305-308 | `` **So, of the NPCs, only explosions break the Hollow's buildings** `` | replace the item's first sentence and its "That is exactly how ... at once." with: "**Explosions and enemy fighters break the Hollow's buildings** (enemy fighters at player speed since 2026-12-10, `no_mercy.md` NM12), as they do a settlement's planned walls." | NM12; D2 |
-| 3.2.7:357 | `` Spiders (climb walls, full damage to NPCs) and creepers (blast walls) for sale `` | strike the row | NM13; D3 |
-| 3.3:368-370 | `` The targets are **7 zombies : 5 skeletons**: today's 60/40 rounded to a full lair of 12. `` | The targets are **5 zombies : 3 skeletons : 2 spiders : 2 creepers** of a full lair of 12 (PROPOSED, `no_mercy.md` NM13). | NM13; D3 |
-| 4.4:491 | `` so those left at home keep the same share of zombies and skeletons. `` | so those left at home keep the same share of each kind (four since 2026-12-10, `no_mercy.md` NM13). | NM13; D3 |
-| 5.3:604 | `` The first raid comes when it does today `` | The first raid comes at the first sensing (`no_mercy.md` NM2) | NM2 |
-| 5.3:605-606 | `` Monster kinds are unchanged, so walls keep the Hollow out as before (it razed no settlement live). `` | Since 2026-12-10 spiders and creepers take raids over and through walls (`no_mercy.md` NM13); the live check measures it. | NM13; D3 |
-| 6.6:672-673 | `` The leftover asymmetry is older than this design and unchanged: zombies and skeletons deal half damage to NPCs, not to players (spec 14). `` | The leftover asymmetry ended on 2026-12-10: undead deal full damage to NPCs and players alike (`no_mercy.md` LC2). | LC2 |
-| 6.10:718-719 | `` The hard defence is untouched: lairs buy only the zombies and skeletons that walls stop today (no spiders or creepers, 3.2.7). `` | The hard defence ended on 2026-12-10: a lair buys any kind its energy pays for, spiders and creepers included (`no_mercy.md` NM13). | NM13; D3 |
-| 7.4:859 | `` no NPC breaks one except by an explosion `` | no NPC breaks one except by an explosion or, since 2026-12-10, an enemy fighter's hand at player speed (`no_mercy.md` NM12) | NM12; D2 |
-| 7.4:861 | `` 7. **settlements razed by the Hollow: 0** (today 0): lairs buy only zombies and skeletons; `` | 7. **settlements razed by the Hollow**: reported, not a pass mark, since lairs buy spiders and creepers too (`no_mercy.md` NM13, NM-T9); | NM13; D3 |
-| 9.1:1130-1131 | `` break only what `Reach.mayBreak` allows: never a planned block, never the hall's floor or the rock under it once the lair has a plan. `` | break only what `Reach.mayBreak` allows: an enemy's planned block at player speed since 2026-12-10 (`no_mercy.md` NM12); the hall's floor and the rock under it once the lair has a plan as `no_mercy.md` LC29 settles. | NM12, LC29; D2 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| header:11-12 | `` grows with a building (section 3.4). `` | after it add: "Since 2026-12-10 (`no_mercy.md` NM2, NM13, LC2) a lair's first raid comes at its first sensing, it buys spiders and creepers beside zombies and skeletons, and its undead deal full damage to NPCs." | NM2, NM13, LC2; D3 | done |
+| 0, item 7:47 | `` so the first raid comes when it does today `` | so the first raid comes at the first sensing (`no_mercy.md` NM2) | NM2 | done |
+| 0, item 7:50-51 | `` Lairs buy only zombies and skeletons, the kinds walls stop today, so the settlements' hard defence is unchanged. `` | Since 2026-12-10 lairs buy spiders and creepers too (`no_mercy.md` NM13: the owner ended the hard defence). | NM13; D3 | done |
+| 0:58-61 | `` and **spiders and creepers** for sale: they climb or blast walls, and the owner keeps the hard defence for now `` | replace from "and **spiders and creepers** for sale" to "answers to breaches." with: "and monsters that build. Spiders and creepers, left out at first for the hard defence, are in since 2026-12-10 (`no_mercy.md` NM13; 3.1, 3.3)." | NM13; D3 | done, joined to 3.2.7's own "monsters that build" |
+| 1:71 | `` every 30000 ticks (`lairRaidIntervalTicks`) from its building `` | every 30000 ticks (`lairRaidIntervalTicks`), the first at its first sensing (the build stamp set back one interval, `no_mercy.md` NM2) | NM2 | done |
+| 1:73 | `` zombies and skeletons deal half damage to NPCs (spec 14); spiders full `` | full damage to NPCs and players alike (`no_mercy.md` LC2) | LC2 | done |
+| 3.1:144 | `` ranged, the lair's better defender `` | keep the row; after it add: spider, **16** (PROPOSED), climbs walls, a skeleton's price; creeper, **24** (PROPOSED), blasts walls and dies in its blast, two zombies' price (`no_mercy.md` NM13) | NM13; D3 | done |
+| 3.2.4:297-299 | `` **Fighters** never break a planned block to reach a target `` | "**Fighters** of a hostile faction break a planned block at player speed since 2026-12-10 (`no_mercy.md` NM12), and every faction is hostile to the Hollow; the "base's ground" branch is `no_mercy.md` LC29. Unplanned blocks inside the hall stay breakable to anyone." | NM12, LC29; D2 | done |
+| 3.2.4:305-308 | `` **So, of the NPCs, only explosions break the Hollow's buildings** `` | replace the item's first sentence and its "That is exactly how ... at once." with: "**Explosions and enemy fighters break the Hollow's buildings** (enemy fighters at player speed since 2026-12-10, `no_mercy.md` NM12), as they do a settlement's planned walls." | NM12; D2 | done |
+| 3.2.7:357 | `` Spiders (climb walls, full damage to NPCs) and creepers (blast walls) for sale `` | strike the row | NM13; D3 | done |
+| 3.3:368-370 | `` The targets are **7 zombies : 5 skeletons**: today's 60/40 rounded to a full lair of 12. `` | The targets are **5 zombies : 3 skeletons : 2 spiders : 2 creepers** of a full lair of 12 (PROPOSED, `no_mercy.md` NM13). | NM13; D3 | done |
+| 4.4:491 | `` so those left at home keep the same share of zombies and skeletons. `` | so those left at home keep the same share of each kind (four since 2026-12-10, `no_mercy.md` NM13). | NM13; D3 | done |
+| 5.3:604 | `` The first raid comes when it does today `` | The first raid comes at the first sensing (`no_mercy.md` NM2) | NM2 | done |
+| 5.3:605-606 | `` Monster kinds are unchanged, so walls keep the Hollow out as before (it razed no settlement live). `` | Since 2026-12-10 spiders and creepers take raids over and through walls (`no_mercy.md` NM13); the live check measures it. | NM13; D3 | done |
+| 6.6:672-673 | `` The leftover asymmetry is older than this design and unchanged: zombies and skeletons deal half damage to NPCs, not to players (spec 14). `` | The leftover asymmetry ended on 2026-12-10: undead deal full damage to NPCs and players alike (`no_mercy.md` LC2). | LC2 | done |
+| 6.10:718-719 | `` The hard defence is untouched: lairs buy only the zombies and skeletons that walls stop today (no spiders or creepers, 3.2.7). `` | The hard defence ended on 2026-12-10: a lair buys any kind its energy pays for, spiders and creepers included (`no_mercy.md` NM13). | NM13; D3 | done |
+| 7.4:859 | `` no NPC breaks one except by an explosion `` | no NPC breaks one except by an explosion or, since 2026-12-10, an enemy fighter's hand at player speed (`no_mercy.md` NM12) | NM12; D2 | done |
+| 7.4:861 | `` 7. **settlements razed by the Hollow: 0** (today 0): lairs buy only zombies and skeletons; `` | 7. **settlements razed by the Hollow**: reported, not a pass mark, since lairs buy spiders and creepers too (`no_mercy.md` NM13, NM-T9); | NM13; D3 | done |
+| 9.1:1130-1131 | `` break only what `Reach.mayBreak` allows: never a planned block, never the hall's floor or the rock under it once the lair has a plan. `` | break only what `Reach.mayBreak` allows: an enemy's planned block at player speed since 2026-12-10 (`no_mercy.md` NM12); the hall's floor and the rock under it once the lair has a plan as `no_mercy.md` LC29 settles. | NM12, LC29; D2 | done |
 
 #### `docs/design/recon.md` (3 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| 2.1:125-126 | `` (the first war's gate, `data.startedAt + interval`, before any raid) `` | (`data.startedAt` before any raid: the first war's gate is gone, `no_mercy.md` NM1) | NM1 |
-| 2.1:129-130 | `` inside the interval and past the first war's gate, so never before the faction's first raid `` | inside the interval, so never before the faction's first raid (its first-war clause went with `no_mercy.md` NM1) | NM1 |
-| 17:1931 | `` the first war's gate ends the interval too `` | keep; append "(history: the first war's gate went on 2026-12-10, `no_mercy.md` NM1)" | NM1 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| 2.1:125-126 | `` (the first war's gate, `data.startedAt + interval`, before any raid) `` | (`data.startedAt` before any raid: the first war's gate is gone, `no_mercy.md` NM1) | NM1 | done |
+| 2.1:129-130 | `` inside the interval and past the first war's gate, so never before the faction's first raid `` | inside the interval, so never before the faction's first raid (its first-war clause went with `no_mercy.md` NM1) | NM1 | done |
+| 17:1931 | `` the first war's gate ends the interval too `` | keep; append "(history: the first war's gate went on 2026-12-10, `no_mercy.md` NM1)" | NM1 | done |
 
 #### `docs/design/arrows.md` (4 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| header:14-15 | `` The war balance stays as the owner left it ("keep a hard defence for now"). `` | The war balance stays as the owner left it ("keep a hard defence for now"), until the owner ended the hard defence on 2026-12-10 (`no_mercy.md`). | NM11; D1 |
-| 6.5:527 | `` ### 6.5 The hard defence `` | ### 6.5 The hard defence (ended 2026-12-10) | NM11; D1 |
-| 6.5:534 | `` The owner keeps the hard defence for now, so no counterweight is proposed. `` | No counterweight for the arrows is proposed; the owner ended the hard defence on 2026-12-10, and `no_mercy.md` NM-T9 measures the war. | NM11; D1 |
-| 9.4:822 | `` no pass mark, since the hard defence stays `` | no pass mark (the war balance is `no_mercy.md` NM-T9's to measure) | NM11; D1 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| header:14-15 | `` The war balance stays as the owner left it ("keep a hard defence for now"). `` | The war balance stays as the owner left it ("keep a hard defence for now"), until the owner ended the hard defence on 2026-12-10 (`no_mercy.md`). | NM11; D1 | done |
+| 6.5:527 | `` ### 6.5 The hard defence `` | ### 6.5 The hard defence (ended 2026-12-10) | NM11; D1 | done |
+| 6.5:534 | `` The owner keeps the hard defence for now, so no counterweight is proposed. `` | No counterweight for the arrows is proposed; the owner ended the hard defence on 2026-12-10, and `no_mercy.md` NM-T9 measures the war. | NM11; D1 | done |
+| 9.4:822 | `` no pass mark, since the hard defence stays `` | no pass mark (the war balance is `no_mercy.md` NM-T9's to measure) | NM11; D1 | done |
 
 #### `docs/design/README.md` (1 row)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| index:62 | `` "All the latest questions : default": each takes its default), its critique section 12. `` | after this item add: "- `no_mercy.md`: the audit of the owner's no-mercy rule (HANDOFF item 24, 2026-12-10), docs only: NM1 to NM15 go (NM11 to NM15 by the owner's answers of the same day: the hard defence ends), LC1 to LC33 the lead's calls, NM-T1 to NM-T13 the build tasks." | this doc |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| index:62 | `` "All the latest questions : default": each takes its default), its critique section 12. `` | after this item add: "- `no_mercy.md`: the audit of the owner's no-mercy rule (HANDOFF item 24, 2026-12-10), docs only: NM1 to NM15 go (NM11 to NM15 by the owner's answers of the same day: the hard defence ends), LC1 to LC33 the lead's calls, NM-T1 to NM-T13 the build tasks." | this doc | no: outside this step's files |
 
 #### `docs/ROADMAP.md` (16 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| dated list:66 | `` `docs/HANDOFF.md` section 2, item 19). `` | after this item add: "- The answers of 2026-12-10 (`docs/HANDOFF.md` item 24): no mercy mechanics; the hard defence ends (defences and traps at the main base at once, raiders may break an enemy's walls at player speed, every attack-side tactic allowed in the lead's order, lairs buy any kind); no attack without a scout's knowledge; leaders keep weighing their chances (`docs/design/no_mercy.md`)." | NM11 to NM15; D1 to D6 |
-| Phase 2, TNT expert:92 | `` buried TNT under a plate or a wire out everywhere (lead default, shown to the owner on 2026-12-03 and not overruled) `` | buried TNT under a plate or a wire allowed where a bait may stand since 2026-12-10 (`no_mercy.md` NM15) | NM15; D4 |
-| Phase 2, TNT expert:92 | `` Every attack-side tactic stays a proposal, ender pearls over a wall included `` | Every attack-side tactic is allowed since 2026-12-10, ender pearls over a wall included, the lead setting the order (`no_mercy.md` NM14, NM-T13) | NM14; D2 |
-| Phase 3, strategic buildings:100 | `` The plan reads "together with" as a counter landing in the same wave or already there, checked in a campaign; `` | Since 2026-12-10 they land at the main base at once (`no_mercy.md` NM11); | NM11; D1 |
-| Phase 3, strategic buildings:100 | `` buried TNT under a plate or a wire out, a lead default shown to the owner on 2026-12-03 and not overruled `` | buried TNT under a plate or a wire where a bait may stand, since 2026-12-10 (`no_mercy.md` NM15) | NM15; D4 |
-| Phase 3, strategic buildings:100 | `` at a main base each with its counter. `` | at a main base at once (`no_mercy.md` NM11). | NM11; D1 |
-| Phase 3, outposts:101 | `` at the main base only together with an attack tool that counters them (ladders over a wall, the counter named so far, are still the owner's pick: `strategic_buildings.md` 13) `` | at the main base at once since 2026-12-10 (`no_mercy.md` NM11) | NM11; D1 |
-| Phase 3, outposts:101 | `` ; a main-base wall walk still needs a settled counter `` | strike | NM11; D1 |
-| Phase 3, trapper:102 | `` TNT under a plate or a wire is out everywhere (TX3, lead default, shown to the owner on 2026-12-03 and not overruled). `` | TNT under a plate or a wire only where a bait may stand (TX3, since 2026-12-10, `no_mercy.md` NM15). | NM15; D4 |
-| Phase 3, trapper:102 | `` at the main base each lands only together with its counter (`trapper.md` 3.6), and a combination check refuses a defence that would leave raiders no working counter. `` | at the main base too, at once since 2026-12-10 (`no_mercy.md` NM8, NM11). | NM8, NM11; D1 |
-| Phase 3, trapper:102 | `` TP8 (the pickaxe breach for obsidian rings) in wave 3E `` | TP8 (the pickaxe breach) brought forward to the no-mercy round (`no_mercy.md` NM-T11) | NM12; D2 |
-| Phase 3, animals:106 | `` so that use stays the owner's pick `` | so whether answer 1 covers that use is `no_mercy.md` LC33 | LC33 |
-| Phase 3, boss raids:113 | `` summoned well away from any base `` | summoned well away from its own base | LC25 |
-| Phase 3, boss raids:113 | `` end crystals and beds as bombs stay the owner's pick (`breaching.md` 13) `` | end crystals and beds as bombs allowed where they work, since 2026-12-10 (`no_mercy.md` NM14) | NM14; D2 |
-| Phase 3, no mercy:114 | `` NM1 to NM10 go: `` | NM1 to NM15 go (NM11 to NM15 by the owner's answers of 2026-12-10: the hard defence ends): | NM11 to NM15 |
-| Phase 3, no mercy:114 | `` the owner was asked LC1, LC3 and LC14 to LC18 on 2026-12-10, their defaults standing until answered `` | the owner answered LC1, LC3 and LC14 to LC18 on 2026-12-10 (HANDOFF item 24): the hard defence ends, no attack without a scout's knowledge, leaders keep weighing their chances; tasks NM-T10 to NM-T13 added | D1 to D6 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| dated list:66 | `` `docs/HANDOFF.md` section 2, item 19). `` | after this item add: "- The answers of 2026-12-10 (`docs/HANDOFF.md` item 24): no mercy mechanics; the hard defence ends (defences and traps at the main base at once, raiders may break an enemy's walls at player speed, every attack-side tactic allowed in the lead's order, lairs buy any kind); no attack without a scout's knowledge; leaders keep weighing their chances (`docs/design/no_mercy.md`)." | NM11 to NM15; D1 to D6 | done |
+| Phase 2, TNT expert:92 | `` buried TNT under a plate or a wire out everywhere (lead default, shown to the owner on 2026-12-03 and not overruled) `` | buried TNT under a plate or a wire allowed where a bait may stand since 2026-12-10 (`no_mercy.md` NM15) | NM15; D4 | done |
+| Phase 2, TNT expert:92 | `` Every attack-side tactic stays a proposal, ender pearls over a wall included `` | Every attack-side tactic is allowed since 2026-12-10, ender pearls over a wall included, the lead setting the order (`no_mercy.md` NM14, NM-T13) | NM14; D2 | done |
+| Phase 3, strategic buildings:100 | `` The plan reads "together with" as a counter landing in the same wave or already there, checked in a campaign; `` | Since 2026-12-10 they land at the main base at once (`no_mercy.md` NM11); | NM11; D1 | done |
+| Phase 3, strategic buildings:100 | `` buried TNT under a plate or a wire out, a lead default shown to the owner on 2026-12-03 and not overruled `` | buried TNT under a plate or a wire where a bait may stand, since 2026-12-10 (`no_mercy.md` NM15) | NM15; D4 | done |
+| Phase 3, strategic buildings:100 | `` at a main base each with its counter. `` | at a main base at once (`no_mercy.md` NM11). | NM11; D1 | done |
+| Phase 3, outposts:101 | `` at the main base only together with an attack tool that counters them (ladders over a wall, the counter named so far, are still the owner's pick: `strategic_buildings.md` 13) `` | at the main base at once since 2026-12-10 (`no_mercy.md` NM11) | NM11; D1 | done |
+| Phase 3, outposts:101 | `` ; a main-base wall walk still needs a settled counter `` | strike | NM11; D1 | done |
+| Phase 3, trapper:102 | `` TNT under a plate or a wire is out everywhere (TX3, lead default, shown to the owner on 2026-12-03 and not overruled). `` | TNT under a plate or a wire only where a bait may stand (TX3, since 2026-12-10, `no_mercy.md` NM15). | NM15; D4 | done |
+| Phase 3, trapper:102 | `` at the main base each lands only together with its counter (`trapper.md` 3.6), and a combination check refuses a defence that would leave raiders no working counter. `` | at the main base too, at once since 2026-12-10 (`no_mercy.md` NM8, NM11). | NM8, NM11; D1 | done |
+| Phase 3, trapper:102 | `` TP8 (the pickaxe breach for obsidian rings) in wave 3E `` | TP8 (the pickaxe breach) brought forward to the no-mercy round (`no_mercy.md` NM-T11) | NM12; D2 | done |
+| Phase 3, animals:106 | `` so that use stays the owner's pick `` | so whether answer 1 covers that use is `no_mercy.md` LC33 | LC33 | done |
+| Phase 3, boss raids:113 | `` summoned well away from any base `` | summoned well away from its own base | LC25 | done |
+| Phase 3, boss raids:113 | `` end crystals and beds as bombs stay the owner's pick (`breaching.md` 13) `` | end crystals and beds as bombs allowed where they work, since 2026-12-10 (`no_mercy.md` NM14) | NM14; D2 | done |
+| Phase 3, no mercy:114 | `` NM1 to NM10 go: `` | NM1 to NM15 go (NM11 to NM15 by the owner's answers of 2026-12-10: the hard defence ends): | NM11 to NM15 | done |
+| Phase 3, no mercy:114 | `` the owner was asked LC1, LC3 and LC14 to LC18 on 2026-12-10, their defaults standing until answered `` | the owner answered LC1, LC3 and LC14 to LC18 on 2026-12-10 (HANDOFF item 24): the hard defence ends, no attack without a scout's knowledge, leaders keep weighing their chances; tasks NM-T10 to NM-T13 added | D1 to D6 | done |
 
 #### `docs/heroes-v2/MOBILITY_AND_WORK.md` (15 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| 1.6:232 | `` , but comes back within 4 s (rule 5.1.15) `` | strike | NM7 |
-| 1.8:264 | `` but comes back within 4 s (rule 5.1.15) `` | (rule 5.1.15) | NM7 |
-| 1.12:316-317 | `` while fighting, a swimmer more than 3 blocks under water for 4 s counts as unreachable and surfaces (5.1.9); escaping, deep water is a refuge (7.7). `` | a swimmer may stay under water in a fight as its own breath allows (5.1.9); escaping, deep water is a refuge (7.7). | NM7 |
-| 1.13:329-330 | `` While fighting it never stands on lava or fire for more than 2 s (no enemy can follow, so that counts as unreachable: 5.1.9); `` | strike | NM7 |
-| 5.1, rule 6:705-707 | `` 6. **Reach**: while fighting, at most 4 s per take-off where no engaged enemy can hit it in melee `` | "6. **Reach**: struck on 2026-12-10 (`no_mercy.md` NM7); the air budget (rule 4) and the light moves per take-off (rule 5) bound a flyer." (the audit's cite :701-703 corrected to :705-707) | NM7 |
-| 5.1, rule 9:711-712 | `` count as unreachable after 4 s and 2 s; the hero comes back (rule 15). `` | are places it may use as its own mobility allows (rule 15). (the audit's cite :709-711 corrected to :711-712) | NM7 |
-| 5.1, rule 15:730-732 | `` but it spends at most 4 s at a time there (PROPOSED) unless it is winding up a telegraphed move; then it comes back toward its enemies. `` | strike | NM7 |
-| 5.1, rule 15:733-735 | `` This is what keeps a 3.5-block leaper or a 16-block climber from kiting a swordsman forever `` | strike from "This is what keeps" to "is not out of reach." | NM7 |
-| 5.2:807-808 | `` a raider with honour 60 or more does not chase a home hero that escapes, §5.4.) `` | strike (the parenthesis ends "(No hero yields.)") | NM5 |
-| 7.2:909 | `` and comes back within 4 s from ground no engaged enemy can reach (5.1.15) `` | strike | NM7 |
-| 7.5:948-949 | `` land or dive (60%, cooldown 8 s), so a drawn bow is a real threat. `` | land (60%, cooldown 8 s), the hero's cover from arrows (`no_mercy.md` LC19). | LC19 |
-| 7.5:951 | `` , and comes back within 4 s from one no engaged enemy can reach: 5.1.15 `` | strike | NM7 |
-| 15.2:1397 | `` and he comes back within 4 s from ground his enemies cannot reach `` | strike | NM7 |
-| 17.1:1565 | `` the fight-reach clock of 5.1.15 (a link that leaves every engaged enemy behind starts it, for a player and for an NPC soldier alike, and the hero is back within 4 s) and no clock while escaping; `` | strike | NM7 |
-| 19.1:1738-1739 | `` (a hero may take any position but comes back within 4 s) `` | (a hero may take any position; the come-back went on 2026-12-10, `no_mercy.md` NM7) | NM7 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| 1.6:232 | `` , but comes back within 4 s (rule 5.1.15) `` | strike | NM7 | done |
+| 1.8:264 | `` but comes back within 4 s (rule 5.1.15) `` | (rule 5.1.15) | NM7 | done |
+| 1.12:316-317 | `` while fighting, a swimmer more than 3 blocks under water for 4 s counts as unreachable and surfaces (5.1.9); escaping, deep water is a refuge (7.7). `` | a swimmer may stay under water in a fight as its own breath allows (5.1.9); escaping, deep water is a refuge (7.7). | NM7 | done |
+| 1.13:329-330 | `` While fighting it never stands on lava or fire for more than 2 s (no enemy can follow, so that counts as unreachable: 5.1.9); `` | strike | NM7 | done |
+| 5.1, rule 6:705-707 | `` 6. **Reach**: while fighting, at most 4 s per take-off where no engaged enemy can hit it in melee `` | "6. **Reach**: struck on 2026-12-10 (`no_mercy.md` NM7); the air budget (rule 4) and the light moves per take-off (rule 5) bound a flyer." (the audit's cite :701-703 corrected to :705-707) | NM7 | done |
+| 5.1, rule 9:711-712 | `` count as unreachable after 4 s and 2 s; the hero comes back (rule 15). `` | are places it may use as its own mobility allows (rule 15). (the audit's cite :709-711 corrected to :711-712) | NM7 | done |
+| 5.1, rule 15:730-732 | `` but it spends at most 4 s at a time there (PROPOSED) unless it is winding up a telegraphed move; then it comes back toward its enemies. `` | strike | NM7 | done |
+| 5.1, rule 15:733-735 | `` This is what keeps a 3.5-block leaper or a 16-block climber from kiting a swordsman forever `` | strike from "This is what keeps" to "is not out of reach." | NM7 | done |
+| 5.2:807-808 | `` a raider with honour 60 or more does not chase a home hero that escapes, §5.4.) `` | strike (the parenthesis ends "(No hero yields.)") | NM5 | done |
+| 7.2:909 | `` and comes back within 4 s from ground no engaged enemy can reach (5.1.15) `` | strike | NM7 | done |
+| 7.5:948-949 | `` land or dive (60%, cooldown 8 s), so a drawn bow is a real threat. `` | land (60%, cooldown 8 s), the hero's cover from arrows (`no_mercy.md` LC19). | LC19 | done |
+| 7.5:951 | `` , and comes back within 4 s from one no engaged enemy can reach: 5.1.15 `` | strike | NM7 | done |
+| 15.2:1397 | `` and he comes back within 4 s from ground his enemies cannot reach `` | strike | NM7 | done |
+| 17.1:1565 | `` the fight-reach clock of 5.1.15 (a link that leaves every engaged enemy behind starts it, for a player and for an NPC soldier alike, and the hero is back within 4 s) and no clock while escaping; `` | strike | NM7 | done |
+| 19.1:1738-1739 | `` (a hero may take any position but comes back within 4 s) `` | (a hero may take any position; the come-back went on 2026-12-10, `no_mercy.md` NM7) | NM7 | done |
 
 #### `docs/heroes-v2/BOSS_HEROES.md` (13 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| 4.5:800-801 | `` and the doorway and tunnel answers of `HEROES_V2.md` 6.16 and of her own sheet would be gone. `` | strike the clause (the sentence ends at "6.18's decals).") | LC23 |
-| 4.5:808 | `` They never break a faction's planned walls: the first design's 2x3 breach by hand is gone. `` | Since 2026-12-10 they break an enemy's planned walls as any raider's tool does, under `Reach`'s may-break rule (`no_mercy.md` NM12), never her own side's. | NM12; D2 |
-| 4.6:847 | `` at most 4 s out of every enemy's reach. `` | strike | NM7 |
-| 5.3:1207 | `` never renewed before the receiver lands, so it lifts about 2.5 blocks and nobody falls far: a kit choice that stays; `` | renewed as vanilla renews it, so a receiver kept in the zone stays up and may fall; | NM10 |
-| 5.6:1353 | `` at most 4 s out of every enemy's reach unless winding up a telegraphed move. `` | strike | NM7 |
-| 5.6:1359-1362 | `` target that her engaged enemies can reach or strike (its top at most 1 block above ground an engaged enemy stands on `` | replace from "that her engaged enemies can reach or strike" to "no higher than its own height)" with: "whose top is at most 1 block above ground an engaged enemy stands on or can walk to beside it (a step, a low wall, a rock, a stair top), so a sword reaches her there, a soldier's included: the perch's own height, a property of her kit (`no_mercy.md` NM7, LC12)"; `PerchSpotTest` (9.1:1817-1818) stays | NM7, LC12 |
-| 5.6:1366 | `` and the reach rule holds (a perch is always within her enemies' reach). `` | (the perch's height is this design's choice; the reach rule went on 2026-12-10, `no_mercy.md` NM7). | NM7 |
-| 5.8:1419 | `` so she lets a hero that escapes her go. `` | strike (honour no longer lets an escaping hero go: `no_mercy.md` NM5) | NM5 |
-| 6.3:1685-1687 | `` - **Never unreachable**: neither hero is projectile-immune and out of melee reach at once. `` | "- **The armoured Wither fights close**: its own design, as vanilla's powered Wither comes down to its target's height (`WitherBoss.java:161`); the perched dragon's perch follows 5.6." | LC12 |
-| 6.4:1702 | `` air budget, reach clock, perch within reach, air poise `` | air budget, air poise | NM7, LC12 |
-| 6.4:1704 | `` her hands never break a faction's planned walls (4.5) `` | her hands never break her own side's planned walls (4.5) | NM12; D2 |
-| 9.1:1821 | `` a projectile-immune state never with an aerial window; `` | strike (the lint goes: `no_mercy.md` LC12) | LC12 |
-| 12:1968-1972 | `` Two places let a hero be safe from arrows and out of a soldier's reach at once `` | keep (review record); append to the paragraph "(2026-12-10: the reach rule went, `no_mercy.md` NM7; the perch keeps its height by design.)" | NM7 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| 4.5:800-801 | `` and the doorway and tunnel answers of `HEROES_V2.md` 6.16 and of her own sheet would be gone. `` | strike the clause (the sentence ends at "6.18's decals).") | LC23 | done |
+| 4.5:808 | `` They never break a faction's planned walls: the first design's 2x3 breach by hand is gone. `` | Since 2026-12-10 they break an enemy's planned walls as any raider's tool does, under `Reach`'s may-break rule (`no_mercy.md` NM12), never her own side's. | NM12; D2 | done |
+| 4.6:847 | `` at most 4 s out of every enemy's reach. `` | strike | NM7 | done |
+| 5.3:1207 | `` never renewed before the receiver lands, so it lifts about 2.5 blocks and nobody falls far: a kit choice that stays; `` | renewed as vanilla renews it, so a receiver kept in the zone stays up and may fall; | NM10 | done |
+| 5.6:1353 | `` at most 4 s out of every enemy's reach unless winding up a telegraphed move. `` | strike | NM7 | done |
+| 5.6:1359-1362 | `` target that her engaged enemies can reach or strike (its top at most 1 block above ground an engaged enemy stands on `` | replace from "that her engaged enemies can reach or strike" to "no higher than its own height)" with: "whose top is at most 1 block above ground an engaged enemy stands on or can walk to beside it (a step, a low wall, a rock, a stair top), so a sword reaches her there, a soldier's included: the perch's own height, a property of her kit (`no_mercy.md` NM7, LC12)"; `PerchSpotTest` (9.1:1817-1818) stays | NM7, LC12 | done |
+| 5.6:1366 | `` and the reach rule holds (a perch is always within her enemies' reach). `` | (the perch's height is this design's choice; the reach rule went on 2026-12-10, `no_mercy.md` NM7). | NM7 | done |
+| 5.8:1419 | `` so she lets a hero that escapes her go. `` | strike (honour no longer lets an escaping hero go: `no_mercy.md` NM5) | NM5 | done |
+| 6.3:1685-1687 | `` - **Never unreachable**: neither hero is projectile-immune and out of melee reach at once. `` | "- **The armoured Wither fights close**: its own design, as vanilla's powered Wither comes down to its target's height (`WitherBoss.java:161`); the perched dragon's perch follows 5.6." | LC12 | done |
+| 6.4:1702 | `` air budget, reach clock, perch within reach, air poise `` | air budget, air poise | NM7, LC12 | done |
+| 6.4:1704 | `` her hands never break a faction's planned walls (4.5) `` | her hands never break her own side's planned walls (4.5) | NM12; D2 | done |
+| 9.1:1821 | `` a projectile-immune state never with an aerial window; `` | strike (the lint goes: `no_mercy.md` LC12) | LC12 | done |
+| 12:1968-1972 | `` Two places let a hero be safe from arrows and out of a soldier's reach at once `` | keep (review record); append to the paragraph "(2026-12-10: the reach rule went, `no_mercy.md` NM7; the perch keeps its height by design.)" | NM7 | done, after the perch sentence it records |
 
 #### `docs/heroes/HERO_FORMAT.md` (3 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| 13.4:630 | `` so multi-hit abilities cannot juggle anyone into fall damage. `` | as vanilla's knockback keeps an airborne receiver's vertical speed (`LivingEntity.knockback`). | LC13 |
-| 20:889-891 | `` plus "follow the hero" (leash 16 blocks). `` | plus its own and its hero's last attacker within 10 s, a factionless player included (`no_mercy.md` NM6), plus "follow the hero" (leash 16 blocks). | NM6 |
-| B.1:2318 | `` not renewed until the receiver has landed, so zones and multi-hits cannot lift anyone into fall damage `` | renewed as vanilla renews an effect of the same level, so a zone can keep a receiver up and let it fall | NM10 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| 13.4:630 | `` so multi-hit abilities cannot juggle anyone into fall damage. `` | as vanilla's knockback keeps an airborne receiver's vertical speed (`LivingEntity.knockback`). | LC13 | done |
+| 20:889-891 | `` plus "follow the hero" (leash 16 blocks). `` | plus its own and its hero's last attacker within 10 s, a factionless player included (`no_mercy.md` NM6), plus "follow the hero" (leash 16 blocks). | NM6 | done |
+| B.1:2318 | `` not renewed until the receiver has landed, so zones and multi-hits cannot lift anyone into fall damage `` | renewed as vanilla renews an effect of the same level, so a zone can keep a receiver up and let it fall | NM10 | done |
 
 #### `docs/heroes-v2/SLICE_PLAN.md` (3 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| 3.3:281-282 | `` (an honourable fighter: she lets a hero that runs from her go, and as a leader she spares a faction that has just lost a base) `` | (an honourable fighter) | NM3, NM5 |
-| 3.5:402-403 | `` With honour 90 he does not chase or strike a hero that runs from him. `` | strike | NM5 |
-| 3.7:521-522 | `` With honour 90 she does not chase or strike a hero that runs. `` | strike | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| 3.3:281-282 | `` (an honourable fighter: she lets a hero that runs from her go, and as a leader she spares a faction that has just lost a base) `` | (an honourable fighter) | NM3, NM5 | no: outside this step's files |
+| 3.5:402-403 | `` With honour 90 he does not chase or strike a hero that runs from him. `` | strike | NM5 | no: outside this step's files |
+| 3.7:521-522 | `` With honour 90 she does not chase or strike a hero that runs. `` | strike | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/ARTIFACTS.md` (1 row)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| 0:83 | `` touches the boss rules that make a fight fair `` | touches the boss rules that bound a hero's own kit | LC4 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| 0:83 | `` touches the boss rules that make a fight fair `` | touches the boss rules that bound a hero's own kit | LC4 | done |
 
 #### `docs/heroes-v2/kits/benika_akagane.txt` (4 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| fight:219 | `` with honour 60 or more she lets it go and takes another target. `` | she chases it as far as her leash and legs allow. | NM5 |
-| leading:391-392 | `` Mercy rule (honour 70 or more): she spares a faction that lost a base in the last in-game day. `` | strike | NM3 |
-| personality:403-404 | `` : she lets a hero that runs from her go, and as a leader she spares a faction that has just lost a base. `` | "." (the sentence ends at "an honourable fighter.") | NM3, NM5 |
-| personality:407-408 | `` ; with honour 60 or more she lets a hero that runs from her go. `` | "." | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| fight:219 | `` with honour 60 or more she lets it go and takes another target. `` | she chases it as far as her leash and legs allow. | NM5 | no: outside this step's files |
+| leading:391-392 | `` Mercy rule (honour 70 or more): she spares a faction that lost a base in the last in-game day. `` | strike | NM3 | no: outside this step's files |
+| personality:403-404 | `` : she lets a hero that runs from her go, and as a leader she spares a faction that has just lost a base. `` | "." (the sentence ends at "an honourable fighter.") | NM3, NM5 | no: outside this step's files |
+| personality:407-408 | `` ; with honour 60 or more she lets a hero that runs from her go. `` | "." | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/kits/hinae_shirasuzu.txt` (3 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| fight:223 | `` with honour 60 or more she lets it go and takes another target. `` | she chases it as far as her leash and legs allow. | NM5 |
-| leading:378-379 | `` Mercy rule (honour 70 or more): she spares a faction that lost a base in the last in-game day. `` | strike | NM3 |
-| personality:395-396 | `` , and lets a hero that runs from her go (honour 60 or more). `` | "." | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| fight:223 | `` with honour 60 or more she lets it go and takes another target. `` | she chases it as far as her leash and legs allow. | NM5 | no: outside this step's files |
+| leading:378-379 | `` Mercy rule (honour 70 or more): she spares a faction that lost a base in the last in-game day. `` | strike | NM3 | no: outside this step's files |
+| personality:395-396 | `` , and lets a hero that runs from her go (honour 60 or more). `` | "." | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/kits/ilsabet_frostmere.txt` (3 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| fight:223-224 | `` with honour 90 she does not chase or strike it; she lets it go and takes another target. `` | she chases it as far as her leash and legs allow. | NM5 |
-| leading:385-386 | `` Mercy rule (honour 70 or more): she spares a faction that lost a base in the last in-game day. `` | strike | NM3 |
-| personality:402-403 | `` , and with honour 60 or more she never strikes a foe who runs: she lets a fleeing hero go. `` | "." | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| fight:223-224 | `` with honour 90 she does not chase or strike it; she lets it go and takes another target. `` | she chases it as far as her leash and legs allow. | NM5 | no: outside this step's files |
+| leading:385-386 | `` Mercy rule (honour 70 or more): she spares a faction that lost a base in the last in-game day. `` | strike | NM3 | no: outside this step's files |
+| personality:402-403 | `` , and with honour 60 or more she never strikes a foe who runs: she lets a fleeing hero go. `` | "." | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/kits/kagenori_tsurumine.txt` (4 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| fight:234-235 | `` with honour 90 he does not chase or strike it; he lets it go and takes another target. `` | he chases it as far as his leash and legs allow. | NM5 |
-| leading:397-398 | `` Mercy rule (honour 70 or more): he spares a faction that lost a base in the last in-game day. `` | strike | NM3 |
-| leading:400-401 | `` he declares a break openly instead of betraying. `` | strike the clause; the stoic rule waits for the owner's diplomacy decision (`no_mercy.md` LC20) | LC20 |
-| personality:411-412 | `` and, with honour 60 or more, never strikes a foe who runs: he lets a fleeing hero go. `` | "." | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| fight:234-235 | `` with honour 90 he does not chase or strike it; he lets it go and takes another target. `` | he chases it as far as his leash and legs allow. | NM5 | no: outside this step's files |
+| leading:397-398 | `` Mercy rule (honour 70 or more): he spares a faction that lost a base in the last in-game day. `` | strike | NM3 | no: outside this step's files |
+| leading:400-401 | `` he declares a break openly instead of betraying. `` | strike the clause; the stoic rule waits for the owner's diplomacy decision (`no_mercy.md` LC20) | LC20 | no: outside this step's files |
+| personality:411-412 | `` and, with honour 60 or more, never strikes a foe who runs: he lets a fleeing hero go. `` | "." | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/kits/ambrose_nettlewick.txt` (2 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| fight:259 | `` with honour 60 he lets it go and takes another target. `` | he chases it as far as his leash and legs allow. | NM5 |
-| personality:458-459 | `` , and lets a hero that runs from him go (honour 60 or more). `` | "." | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| fight:259 | `` with honour 60 he lets it go and takes another target. `` | he chases it as far as his leash and legs allow. | NM5 | no: outside this step's files |
+| personality:458-459 | `` , and lets a hero that runs from him go (honour 60 or more). `` | "." | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/kits/natsuho_komezaki.txt` (1 row)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| personality:387-388 | `` With honour 60 or more she lets a hero that runs from her go and takes another target. `` | She chases a hero that runs from her as far as her leash and legs allow. | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| personality:387-388 | `` With honour 60 or more she lets a hero that runs from her go and takes another target. `` | She chases a hero that runs from her as far as her leash and legs allow. | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/kits/the_ender_dragon.txt` (1 row)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| personality:466-467 | `` and lets a hero that runs from her go (honour 60 or more). `` | and chases a hero that runs from her as far as her leash and wings allow. | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| personality:466-467 | `` and lets a hero that runs from her go (honour 60 or more). `` | and chases a hero that runs from her as far as her leash and wings allow. | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/kits/tobimaru_usugumo.txt` (1 row)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| personality:405 | `` His honour (50) is under 60, so he chases `` | He chases | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| personality:405 | `` His honour (50) is under 60, so he chases `` | He chases | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/kits/yugen_kagaribi.txt` (1 row)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| personality:385 | `` With honour under 60 he chases `` | He chases | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| personality:385 | `` With honour under 60 he chases `` | He chases | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/kits/the_wither.txt` (1 row)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| personality:492-493 | `` and she chases a hero that runs from her (honour under 60). `` | and she chases a hero that runs from her. | NM5 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| personality:492-493 | `` and she chases a hero that runs from her (honour under 60). `` | and she chases a hero that runs from her. | NM5 | no: outside this step's files |
 
 #### `docs/heroes-v2/research/research-archetypes.md` (5 rows)
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| Part 2, 13:361 | `` protects weaker factions in pacts. `` | strike | LC20 |
-| Part 2, 17:431-432 | `` declares war before raiding [P:declaration], never attacks a faction that is already beaten, keeps every pact. `` | keeps every pact. | NM3, LC20 |
-| Part 2, 29:609 | `` Lawful, honours pacts, protects the weak. `` | Lawful, honours pacts. | LC20 |
-| Part 5:959 | `` **Honour** (keeps pacts, spares beaten factions) `` | **Honour** (keeps pacts) | NM3 |
-| Part 6:1036-1037 | `` [P:declaration] honourable leaders announce war before raiding; `` | strike | LC20 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| Part 2, 13:361 | `` protects weaker factions in pacts. `` | strike | LC20 | no: outside this step's files |
+| Part 2, 17:431-432 | `` declares war before raiding [P:declaration], never attacks a faction that is already beaten, keeps every pact. `` | keeps every pact. | NM3, LC20 | no: outside this step's files |
+| Part 2, 29:609 | `` Lawful, honours pacts, protects the weak. `` | Lawful, honours pacts. | LC20 | no: outside this step's files |
+| Part 5:959 | `` **Honour** (keeps pacts, spares beaten factions) `` | **Honour** (keeps pacts) | NM3 | no: outside this step's files |
+| Part 6:1036-1037 | `` [P:declaration] honourable leaders announce war before raiding; `` | strike | LC20 | no: outside this step's files |
 
 ### 7.2 `docs/HANDOFF.md`: D7's notes and one carried-over row (5 rows)
 
 D7 allows these four notes and no other HANDOFF change. The fifth row is the first version's NM2 row, carried over;
 it is outside D7's notes, so the lead may strike it (see 7.4 for the HANDOFF text left as it is).
 
-| Section:line | As it is | New text | Why |
-|---|---|---|---|
-| 14:134 | `` a separate design the owner has not decided on. `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): the hard defence ended (`docs/design/no_mercy.md` NM11 to NM15)." | D7 |
-| 17:227 | `` what is still not decided.) `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): the main-base pairing of 4 ended (`no_mercy.md` NM11, NM14)." | D7 |
-| 19:349 | `` tactic; dogs and cats as defence. `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): closer traps and a full ring no longer wait (`no_mercy.md` NM11)." | D7 |
-| 22:387 | `` not capped back down). `` | "not capped back down) (item 14's hard defence ended on 2026-12-10, item 24)." (re-wrap the bullet at 120) | D7 |
-| 6 (T9):1808-1809 | `` (2) the first raid 30000 ticks after the building (day 1.28 on that clock) `` | (2) the first raid at the lair's first sensing with 4 monsters (`no_mercy.md` NM2). Carried over from the audit's list; outside D7's notes, so the lead may strike this row | NM2 |
+| Section:line | As it is | New text | Why | Done |
+|---|---|---|---|---|
+| 14:134 | `` a separate design the owner has not decided on. `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): the hard defence ended (`docs/design/no_mercy.md` NM11 to NM15)." | D7 | done |
+| 17:227 | `` what is still not decided.) `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): the main-base pairing of 4 ended (`no_mercy.md` NM11, NM14)." | D7 | done |
+| 19:349 | `` tactic; dogs and cats as defence. `` | add a line at the item's end, indented as its body: "Superseded in part by item 24 (2026-12-10): closer traps and a full ring no longer wait (`no_mercy.md` NM11)." | D7 | done |
+| 22:387 | `` not capped back down). `` | "not capped back down) (item 14's hard defence ended on 2026-12-10, item 24)." (re-wrap the bullet at 120) | D7 | done |
+| 6 (T9):1808-1809 | `` (2) the first raid 30000 ticks after the building (day 1.28 on that clock) `` | (2) the first raid at the lair's first sensing with 4 monsters (`no_mercy.md` NM2). Carried over from the audit's list; outside D7's notes, so the lead may strike this row | NM2 | no: outside D7's notes |
 
 ### 7.3 For the lead: `docs/heroes-v2/HEROES_V2.md` (17 rows)
 

@@ -4,11 +4,12 @@
 same day; a critic pass then checked this file against the 1.21.1 sources and the other files of the round (section
 12). A choice between readings of the owner's words is labelled "lead default (owner may overrule)" where it is made.
 On 2026-12-03 the owner answered the five questions of section 11 with one line, "All the latest questions : default";
-a choice that answer settles is labelled "owner, 2026-12-03" instead (11).
+a choice that answer settles is labelled "owner, 2026-12-03" instead (11). On 2026-12-10 the owner ended the hard
+defence (`docs/HANDOFF.md` item 24; `no_mercy.md` NM11 to NM15): 12.4 records what that changes here.
 Everything else this document decides in sections 2 to 10 (rules, numbers, names, behaviours) is PROPOSED, whether or
 not a line repeats the word; a rule quoted from another document is that document's. The owner's words are quoted
 only verbatim; the lead's readings of them are labelled "the lead reading". Related designs: `breaching.md` (TNT,
-lethal terrain, the tactics of 13), `strategic_buildings.md` (towers, outposts, the watch, the pairing rule),
+lethal terrain, the tactics of 13), `strategic_buildings.md` (towers, outposts, the watch, the defence templates),
 `vanilla_coverage.md` (rows X9 to X12, K4, R4 to R10, U8, U11, L8, L9, T8, B16; waves 2B and 3A), `arrows.md` (the
 base's arrows), `knowledge.md` and `missing_npcs.md` (what a faction knows), `recon.md` (what scouts see).
 
@@ -25,11 +26,11 @@ traps and, at a distance from the walls, **TNT bait**: a trapped chest with TNT 
 station screen, and (PROPOSED) written in a book in the storehouse. The faction's own NPCs avoid the cells of traps
 they know through a path cost; they have no sense of traps nobody told them about, and neither has anyone else.
 Enemies learn of a trap only by seeing its parts, seeing it fire, or (PROPOSED) by looting the book. Traps at outposts
-and towers, and "field traps" farther than 16 blocks from the walls (owner, 2026-12-03), are allowed now; a trap at
-the main base lands only together with an attack tool that counters it (the pairing rule). Lava is in (the lead
-reading R5): dispenser lava traps, and a hand pour from the walls by guards and lookouts (who pours: owner,
-2026-12-03). Piston gates and obsidian walls are allowed under the same rule; this document names their counters and
-points to where they are designed.
+and towers, and "field traps" farther than 16 blocks from the walls (owner, 2026-12-03), are allowed now; since
+2026-12-10 traps are allowed at the main base too, at once, built with what the faction has (owner; `no_mercy.md` NM11);
+TNT keeps to the field beyond 16 blocks of the walls (4.2). Lava is in (the lead reading R5): dispenser lava traps, and
+a hand pour from the walls by guards and lookouts (who pours: owner, 2026-12-03). Piston gates and obsidian walls are
+allowed at once as well; this document names the raiders' answers to them and points to where they are designed.
 
 ### 0.2 What was asked (verbatim)
 
@@ -81,18 +82,15 @@ The owner wrote "anotations"; this document keeps that spelling wherever it quot
 | "Also, everything is subject to more automatic and advanced stuff with in mind of the future tech update" | **R4.** A standing principle: every design is built now in a basic player-like vanilla form and leaves room for more automatic and advanced versions from the future tech tree. Nothing vanilla moves behind a tech level | section 7 |
 | "Lava piston gates and obsidian walls is ok too" | **R5.** Defenders' lava (a hand pour from a bucket, and lava in traps such as a dispenser that places lava), piston gates (vanilla sticky-piston gates closed from inside) and obsidian walls are allowed under the same defence rule: at outposts and towers now, at the main base only together with an attack tool that counters each one. "Obsidian walls" is read as covering obsidian-faced gates too (a lead default until 2026-12-03; since then the owner's decision, 11, question 4). All player-like: lava collected in buckets from real lava, it flows, burns wood and hurts anyone, the faction's own members included, and is kept off the faction's own wooden buildings and roads; obsidian cast with water on a lava source or mined with a diamond pickaxe; pistons, sticky pistons and redstone from vanilla recipes, the slime balls from slimes or a wandering trader (1.2, 3.5) | lava traps and who pours (3.3 TK6, 3.4); counters for piston gates and obsidian (3.5, 3.6); their designs stay with the apply step in `strategic_buildings.md` and `breaching.md` |
 
-The pairing rule still holds for traps at a main base: a trap there lands together with an attack tool that counters
-it ("together with" is the plan reading of `strategic_buildings.md` 13, reading 2: the counter lands in the same wave
-or already exists). How this document treats traps outside a main base's walls was a lead default (3.1); since
-2026-12-03 it is the owner's decision (11, question 1).
+The pairing rule held for traps at a main base until 2026-12-10, when the owner ended it (`no_mercy.md` NM11): a trap
+there lands at once. Traps outside a main base's walls are the owner's decision since 2026-12-03 (11, question 1).
 
 ### 0.4 What this document adds on its own (each can be refused)
 
 | Addition | Why | Where |
 |---|---|---|
-| The trapper is a **civilian**, outside the garrison cap; it never pours lava in a fight (guards do) | a maker, as the owner said "can make traps"; a fighter that no cap counts would grow the hard defence | 2.1, 3.4 |
+| The trapper is a **civilian**, outside the garrison cap; it never pours lava in a fight (guards do) | a maker, as the owner said "can make traps"; a fighter that no cap counts would add a soldier the garrison cap does not see | 2.1, 3.4 |
 | **Field traps**: a trap farther than 16 blocks from the walls box is not main-base defence | the same margin as the TNT rule; keeps one boundary for both | 3.1 |
-| The **combination check**: a main-base defence is refused if, with the others, it leaves raiders no working counter | a lava trap along the wall foot would make the TNT breach impossible (a fluid within 2 blocks) | 3.2 |
 | **Spotting**: members who see trap parts within a short range learn the trap | the only way an enemy learns of a trap before it fires (bar the book), and the same for a player | 5.6 |
 | PROPOSED: the register's **book** can be looted | "the base anotations" are a real thing a raider could carry off | 5.1, 5.6 |
 | The **trapped chest port**: an NPC taking from a chest counts as an opener while it takes | without it the bait catches players only | 4.5 |
@@ -222,8 +220,9 @@ the GameTests of 9.2 run each one that a rule rests on.
 2. **Trap parts with block entities cannot be broken by fighters** (`Reach.mayBreak` refuses block entities and blocks
    next to a fluid). So a raider can never break a dispenser or a trapped chest, nor a block beside a lava trap. The
    counters of 3.6 are chosen with that in mind; a "break the dispenser" counter would need an exception.
-3. **Planned blocks are never broken by anyone's fighters.** A trap must not enter a base's plan index, or raiders
-   could not break even its plate. Traps live in the register only (5.2).
+3. **Planned blocks are never broken by their own side's fighters**; an enemy's fighters break them at player speed
+   (`no_mercy.md` NM12). A trap still stays out of a base's plan index, since repairs would refill its cells (item 5).
+   Traps live in the register only (5.2).
 4. **The word "trapper" is taken** by a hero duel style (`DuelStyle.TRAPPER`). As with the lookout role and the hero
    talent `LOOKOUT`, the two stay apart: the role is `NpcRole.TRAPPER`, the style keeps its name.
 5. **Repairs refill planned cells.** The director's repair scan queues every damaged block of a base's structure
@@ -354,42 +353,31 @@ Four zones (the field line at 16 blocks: owner, 2026-12-03, 11, question 1; the 
 
 | Zone | Where | Rule |
 |---|---|---|
-| **Main base** | inside the walls box or within `trapper.mainBaseMargin` (16, the same as `war.tntHomeMargin`) of it: `BaseZones.insideWalls(b, p, 16)`, 40 blocks from the centre of a standard settlement | main-base defence: only together with its counter (3.2) |
+| **Main base** | inside the walls box or within `trapper.mainBaseMargin` (16, the same as `war.tntHomeMargin`) of it: `BaseZones.insideWalls(b, p, 16)`, 40 blocks from the centre of a standard settlement | allowed now, as in every zone (owner, 2026-12-10; `no_mercy.md` NM11); no TNT trap here (TK7, TX3) |
 | **The home tower** | on the tower's stair and platform, every part and every cell it hurts | tower defence (R1): allowed now |
 | **Outposts and their towers** | inside a post's record box | allowed now |
-| **Field** | anywhere else: the home area beyond the main base (40 to 64 from the centre), roads to work sites, far approaches | not main-base defence: allowed now. Each kind still names its counter (3.6) |
+| **Field** | anywhere else: the home area beyond the main base (40 to 64 from the centre), roads to work sites, far approaches | allowed now; the only zone for TNT traps (TK7, TX3; 4.2) |
 
 Wherever it stands, a trap never sits on a work site or within `trapper.workSiteGap` (8) of one (mines, tree plots,
 farms, pens, fisheries, caves), never on a gate lane (the 5-wide strip from a gate straight out to the home area's
 edge) unless it leaves a free cell for its own people (3.3), and a lethal trap (lava, bait) never on a lane at all. It
-uses no cell of any base's plan (`BaseState.planIndex`): repairs would refill a planned cell (1.3, item 5), and a
-planned block can never be broken by fighters, so its counter would not work.
+uses no cell of any base's plan (`BaseState.planIndex`): repairs would refill a planned cell (1.3, item 5).
 
 Why 16: the TNT rule of `breaching.md` 6.5 already draws the line between "at its own base" and "away" at 16 blocks
 from the walls box. One line for both keeps the bait (4) and the field traps simple. The home area (64,
 `campaign.homeAreaRadius`) is where members at home see what happens, so field traps up to 64 are in sight of home.
 
-### 3.2 The pairing rule and the combination check
+### 3.2 The pairing rule and the combination check (ended 2026-12-10)
 
-At the main base a trap lands only together with an attack tool that counters it (the owner's answer of 2026-12-02;
-"together with" as the plan reading). Two parts:
-
-1. **Its own counter.** Each kind names one (3.6). A kind whose counter is not built waits at the main base, as the
-   wall walk and the moat do (`strategic_buildings.md` 13).
-2. **The combination check** (PROPOSED, `logic/war/DefenceCheck`, pure). Defences can cancel counters. The TNT breach
-   needs a dry wall cell at least 6 blocks from every gate with a breakable wall (`breaching.md` 6.2); shears need a
-   reachable wire; boots need a known trench. The check takes a base's main-base defences (walls, gates, gatehouse,
-   moat, traps, lava, obsidian, pistons) and refuses a new one that would leave an enemy raid no working counter. It
-   runs before the trapper plans a main-base trap and before the builder starts a main-base defence template. Its
-   first rules: a lava trap or a pour post at a main base only within `trapper.gateLaneLava` (3) of a gate, and only
-   beside a gate that does not burn (TK6); no obsidian facing that leaves no breakable wall cell 6 or more from every
-   gate (a full ring is the plain case) until the pickaxe breach exists (3.5); powder snow across every lane of a side
-   only once raiders carry boots.
+Both ended on 2026-12-10. The owner's answer to `no_mercy.md` LC1 ends the pairing: a trap or a defence at a main base
+lands at once, built with what the faction has (NM11). The combination check and its rules (lava only within 3 of a
+gate, no full obsidian ring, no powder snow across every lane until raiders carry boots) are struck (NM8, NM11). Each
+kind still names the raiders' answer to it (3.6), attack-side work the lead orders (NM14).
 
 ### 3.3 The kinds
 
-Codes are stable: TK1 to TK7 are in; TX1 to TX3 are out. Every "who it hurts" means anyone in that place, of any
-faction or none: players, NPCs, heroes, mobs.
+Codes are stable: TK1 to TK7 are in, and TX2 and TX3 since 2026-12-10 (`no_mercy.md` NM15); TX1 is out. Every "who it
+hurts" means anyone in that place, of any faction or none: players, NPCs, heroes, mobs.
 
 **TK1. Covered pit.**
 - *Materials and recipes:* 6 oak trapdoors for a 3-wide, 2-long lid (18 planks), 2 tripwire hooks (1 iron, 1 stick,
@@ -407,7 +395,7 @@ faction or none: players, NPCs, heroes, mobs.
 - *Lethal:* no. A 4-deep fall does 1 point (fall distance minus 3). It holds the victim under the archers; a player or
   an NPC digs or pillars out (NPCs already do, stuck recovery).
 - *Where:* every zone; on a gate lane it leaves one free cell (own people step round through it, 5.4).
-- *Counter at a main base:* shears on the wire, and a known pit is walked round (5.4). Two parts: T8's port
+- *Raiders' answer:* shears on the wire, and a known pit is walked round (5.4). Two parts: T8's port
   (`vanilla_coverage.md`, wave 2B) makes an NPC's shears disarm a wire as a player's do (a disarmed wire never opens
   the lid); TP3 adds the behaviour: a party takes shears when its faction knows a wire at the target, and a raider
   that knows a wire on its path walks to it and breaks it with shears in hand.
@@ -426,7 +414,7 @@ faction or none: players, NPCs, heroes, mobs.
   1.4); the trapper clears it on its round. The trapper refills to 16.
 - *Lethal:* not alone (a dispensed arrow does about 3 points, 1.2); with the archers, yes.
 - *Where:* every zone.
-- *Counter at a main base:* shears on the wire, as TK1 (T8's port in wave 2B and TP3's raiders who disarm a known
+- *Raiders' answer:* shears on the wire, as TK1 (T8's port in wave 2B and TP3's raiders who disarm a known
   wire). A raider cannot break the dispenser (`Reach`, 1.3).
 
 **TK3. Pressure-plate dispenser trap.**
@@ -439,7 +427,7 @@ faction or none: players, NPCs, heroes, mobs.
 - *Re-arming and upkeep:* as TK2.
 - *Lethal:* as TK2.
 - *Where:* every zone.
-- *Counter at a main base:* a spotted plate is stepped round (5.4) or broken by a raider (a plate has no block entity,
+- *Raiders' answer:* a spotted plate is stepped round (5.4) or broken by a raider (a plate has no block entity,
   so `Reach.mayBreak` lets an enemy break one that is not a planned block). Both arrive with spotting (TP3).
 
 **TK4. Powder snow trench.**
@@ -454,10 +442,10 @@ faction or none: players, NPCs, heroes, mobs.
 - *What an observer sees:* snow. Up close a player can tell powder snow from snow; spotting reads it at 4 (5.6).
 - *Re-arming and upkeep:* none while it stays; the trapper refills a melted or emptied cell.
 - *Lethal:* slowly, if the victim cannot dig out. Not a quick kill.
-- *Where:* every zone; at the main base only once its counter lands.
-- *Counter at a main base:* leather boots worn by raiders whose faction knows the trench (PROPOSED, TP5: the party
-  takes a pair each when its faction knows powder snow at the target; the blacksmith crafts them from 4 leather). An
-  empty bucket picks a cell up too. Until TP5, no powder snow at a main base.
+- *Where:* every zone.
+- *Raiders' answer:* leather boots worn by raiders whose faction knows the trench (PROPOSED, TP5: the party takes a pair
+  each when its faction knows powder snow at the target; the blacksmith crafts them from 4 leather). An empty bucket
+  picks a cell up too.
 
 **TK5. Cobweb screen.**
 - *Materials and recipes:* cobwebs, which have no recipe: cut with shears in mineshafts and lairs (T8's cave workers,
@@ -469,7 +457,7 @@ faction or none: players, NPCs, heroes, mobs.
 - *Re-arming and upkeep:* the trapper replaces a cut web.
 - *Lethal:* no.
 - *Where:* every zone.
-- *Counter at a main base:* a sword or shears cut a web in a moment (hardness 4; PROPOSED, TP5: a fighter slowed by a
+- *Raiders' answer:* a sword or shears cut a web in a moment (hardness 4; PROPOSED, TP5: a fighter slowed by a
   web cuts it, as T8's cave workers cut them).
 
 **TK6. Dispenser lava trap (R5).**
@@ -486,30 +474,29 @@ faction or none: players, NPCs, heroes, mobs.
 - *Re-arming and upkeep:* the trapper resets it on its round (lava back in the bucket, the bucket in the dispenser),
   and refills it if it was picked up.
 - *Lethal:* often.
-- *Where:* every zone; at the main base only within 3 of a gate (3.2). With nothing that burns within 6, that gate
-  must not burn: today's oak doors fail, so it needs a gatehouse with iron doors or a piston gate
-  (`strategic_buildings.md` 2.3, ST8).
-- *Counter at a main base:* the TNT breach (Phase 2; `breaching.md` 6.1 plans one when a gate cannot be passed, and
-  6.2 picks a dry wall cell at least 6 from every gate, which the gate-only rule keeps), and PROPOSED raiders' water
-  buckets: a party whose faction knows lava at the target takes one each and pours on lava in its way (water on a
-  source makes obsidian, on a flow cobblestone), as a player does.
+- *Where:* every zone, with nothing that burns within 6; a main-base outlet beside a gate needs a gate that does not
+  burn (today's oak doors fail: a gatehouse with iron doors or a piston gate, `strategic_buildings.md` 2.3, ST8).
+- *Raiders' answer:* the TNT breach (Phase 2; `breaching.md` 6.1 plans one when a gate cannot be passed, and 6.2 picks a
+  dry wall cell at least 6 from every gate), and PROPOSED raiders' water buckets: a party whose faction knows lava at
+  the target takes one each and pours on lava in its way (water on a source makes obsidian, on a flow cobblestone), as a
+  player does.
 
 **TK7. TNT bait.** Section 4. Field zone only.
 
 **TX1. Suffocation trap: out** (lead default; shown to the owner on 2026-12-03 and not overruled). Sand or gravel
-dropped on a head, or a piston pushing a block into one, kills with no counter in a fight. `vanilla_coverage.md` X12
-already says falling blocks are not planned.
+dropped on a head, or a piston pushing a block into one, kills. Out on scope: `vanilla_coverage.md` X12 does not plan
+falling blocks.
 
-**TX2. Drop trap: out as its own kind** (lead default; shown to the owner on 2026-12-03 and not overruled). A lid over a
-shaft deep enough to kill is TK1 dug deeper: one constant. The pit stays a holding trap; lethal kinds stay the visible
-one (lava) and the bait the owner named. A deep shaft near a base would also kill its own workers who stray.
+**TX2. Drop trap: in** (since 2026-12-10; `no_mercy.md` NM15, the lead's reading of the owner's "traps with what they
+have"). TK1 dug to `trapper.dropDepth` (24, PROPOSED: fall damage is the fall minus 3, so 21 points, more than a full
+20; measured by `trapDropPitKills`). Lethal, so never on a lane, never within 8 of a work site, and written in the
+register from PLANNED so its own NPCs walk round it (5.4). Every zone.
 
-**TX3. TNT under a pressure plate or a wire: out everywhere** (lead default; shown to the owner on 2026-12-03 and not
-overruled). The owner allowed TNT as bait left at a distance ("leave it at a distance at the base to bait enemies"). A
-plate or wire over TNT is a mine, not a bait: it fires for whoever steps there, its own members and passing villagers
-included, and no raider has a counter for it in a fight. So the only TNT trigger that is in is the bait's: opening the
-trapped chest (TK7). The tech update's land mine (7) is a separate mod item with its own counter, and it waits for the
-owner's word.
+**TX3. TNT under a stone plate or a wire: in where a bait may stand** (since 2026-12-10; `no_mercy.md` NM15): the field
+band of 4.2 only, with its gaps (8 from lanes, roads, daily paths, work sites, buildings, villages and planned blocks;
+12 from another bait or mine), written in the register from PLANNED with the bait's 8-cell path cost (5.4). TNT primed
+by a plate or a wire has no owner, so a kill credits nobody, as the bait's (4.5). The tech update's land mine (7) stays
+a separate item that waits for the owner's word.
 
 **Kept elsewhere.** The tripwire alarm (`strategic_buildings.md` 2.2, a wire to a post's bell or note block, "later,
 posts only") is a trap whose job is to be heard: when it lands, the trapper builds it. The post's staff within 32 hear
@@ -518,11 +505,11 @@ learns only from a signal lit on sight. No wire runs to the home bell (`strategi
 wire rings only a post's bell, and that the staff warn only on seeing enemies, is the owner's decision since 2026-12-03
 (11, question 5); the 32, the note block and the look that way are PROPOSED. Fire-charge dispensers
 (`strategic_buildings.md` 2.2, "arrows or fire") wait for blaze powder (3E). A magma floor (`vanilla_coverage.md` U8) is
-not lava and stays the owner's pick.
+not lava; whether answer 1 covers it is `no_mercy.md` LC33.
 
 **The catalogue at a glance**
 
-| Code | Kind | Trigger | Lethal | Main base counter | Counter status | Needs first |
+| Code | Kind | Trigger | Lethal | Raiders' answer | Counter status | Needs first |
 |---|---|---|---|---|---|---|
 | TK1 | covered pit | wire | no (1 point, holds) | shears on the wire; known pits walked round | port settled (T8, 2B); raiders' disarming PROPOSED (TP3); path cost TP2 | T8, TP3 |
 | TK2 | wire dispenser (arrows) | wire | no alone | shears on the wire | port settled (T8, 2B); raiders' disarming PROPOSED (TP3) | T8, TP3 |
@@ -531,6 +518,8 @@ not lava and stays the owner's pick.
 | TK5 | cobweb screen | none | no | swords and shears cut webs | PROPOSED (TP5) | T8 (webs) |
 | TK6 | dispenser lava | wire or plate | often | TNT breach bypass; water buckets | settled bypass (Phase 2); water PROPOSED | TP7 |
 | TK7 | TNT bait | trapped chest | yes | none needed: never at a main base | — | TP6 |
+| TX2 | drop pit | wire | yes | spotting the hooks and walking round | PROPOSED (TP3) | TP3, TP4 |
+| TX3 | plate or wire mine | plate or wire | yes | spotting the plate or wire, shears on a wire | PROPOSED (TP3) | TP3, TP6 |
 
 ### 3.4 Lava by hand: who pours (owner, 2026-12-03; 11, question 3)
 
@@ -550,12 +539,12 @@ from it on flat ground in the Overworld (the foot of a falling column counts as 
 `trapper.lavaPourTicks` (200) or when the enemies leave; the flow then drains.
 
 *When it pours.* The checks are about the cells at the foot, where the lava lands and spreads: at least
-`trapper.pourCrowd` (2) enemy fighters within 4 of the foot of the column, none of its own people within 6 of it, and
-nothing that burns within `trapper.lavaWoodGap` (6) of the column or the foot (so never from a wooden wall or
-palisade). Never inside its own walls (`vanilla_coverage.md` X9). A player defender may do all of this; a player
-raider meets all of it. The pourers are soldiers inside the garrison cap (lookouts are, by `strategic_buildings.md`
-5.1), so lava adds no fighter to a base. The trapper keeps the lava buckets filled. At a main base a pour post needs a
-wall walk or a gatehouse (themselves main-base defence with their own counters) and the gate-only rule of 3.2.
+an enemy fighter within 4 of the foot of the column, none of its own people within 6 of it, and nothing that burns
+within `trapper.lavaWoodGap` (6) of the column or the foot (so never from a wooden wall or palisade). Never inside its
+own walls (`vanilla_coverage.md` X9). A player defender may do all of this; a player raider meets all of it. The pourers
+are soldiers inside the garrison cap (lookouts are, by `strategic_buildings.md` 5.1), so lava adds no fighter to a base.
+The trapper keeps the lava buckets filled. A pour post needs a wall walk or a gatehouse (built at once since 2026-12-10,
+`no_mercy.md` NM11); the gate-only rule is struck (NM8).
 
 *Where it can happen today.* The burn check decides it. No default platform passes: the tower's floor is planks, and
 a post's platform holds a campfire on a hay bale and a wooden sign. Today's gates are oak doors, so a main-base pour
@@ -572,35 +561,36 @@ status).
   (`strategic_buildings.md` 2.2's gatehouse row and 2.3; task ST8). Slime balls come from slimes or a wandering trader
   (one for 4 emeralds, at most 5 times, 1.2), and both appear only near a player (`vanilla_coverage.md` G4, D7), so a
   base far from every player has none and gets iron doors instead (`strategic_buildings.md` 2.3); pistons, redstone
-  and slime blocks from vanilla recipes (1.2). Counter at a main base: the TNT breach, settled (a gate the
+  and slime blocks from vanilla recipes (1.2). Raiders' answer: the TNT breach, settled (a gate the
   path search cannot pass makes the council plan a breach, `breaching.md` 6.1).
 - **Obsidian-faced gates** (R5, the lead reading of "obsidian walls"; the owner's decision since 2026-12-03, 11,
   question 4): obsidian is cast by a miner with water on lava
-  or mined with a diamond pickaxe (`vanilla_coverage.md` L9, U11, wave 3E; task ST9). Counter at a main base: the TNT
+  or mined with a diamond pickaxe (`vanilla_coverage.md` L9, U11, wave 3E; task ST9). Raiders' answer: the TNT
   breach, settled: it goes through the wall beside the gate (at least 6 from it, `breaching.md` 6.2).
-- **Obsidian walls round the whole ring**: the TNT breach never picks obsidian, so its counter is a new one:
+- **Obsidian walls round the whole ring**: the TNT breach never picks obsidian, so the raiders' answer is a new one:
   PROPOSED, the **pickaxe breach**: a breacher with a diamond pickaxe mines one wall block at player speed (9.4 s an
-  obsidian block, 1.2) under its party's cover. It needs an exception in `Reach.mayBreak` (planned blocks are never
-  broken today, 1.3). Until it lands, the combination check refuses a full obsidian ring at a main base; at outposts
-  and towers it is allowed now. That a full ring at a main base waits for a way to mine through it is the owner's
-  decision since 2026-12-03 (11, question 4); the pickaxe breach itself stays PROPOSED (TP8).
-- **A moat of lava** (lead reading of R5's "lava"): allowed at outposts and towers now; at a main base it leaves no dry
-  breach cell, so the combination check refuses it until water buckets for raiders (TK6's counter) land.
+  obsidian block, 1.2) under its party's cover. It needs `Reach.mayBreak` to open a hostile base's planned blocks
+  (`no_mercy.md` NM12). A full ring is allowed at a main base at once since 2026-12-10 (owner; NM11 ends question 4's
+  wait); the pickaxe breach comes forward (TP8, `no_mercy.md` NM-T11).
+- **A moat of lava** (lead reading of R5's "lava"): allowed at outposts and towers now; allowed at a main base too since
+  2026-12-10 (`no_mercy.md` NM8, NM11); raiders' water buckets (TP7) answer it.
 
-### 3.6 Counters at a main base, in one table
+### 3.6 Raiders' answers, in one table (no longer gates since 2026-12-10: `no_mercy.md` NM11)
 
-| Defence | Counter | Status | Earliest at a main base |
+| Defence | Counter | Status | Lands with |
 |---|---|---|---|
 | TK1 covered pit, TK2 wire dispenser | shears on the wire: T8's port, and raiders who take shears and disarm a known wire | port settled (T8); behaviour PROPOSED (TP3) | with TP3, wave 3A (after T8 in 2B) |
 | TK3 plate dispenser | spot it; step round or break the plate | PROPOSED (TP3) | with TP3, wave 3A |
 | TK4 powder snow | leather boots for raiders who know | PROPOSED (TP5) | with TP5, wave 3A |
 | TK5 cobweb | cut with a sword or shears | PROPOSED (TP5) | with TP5, wave 3A |
-| TK6 lava trap, hand pour | TNT breach bypass (gate-only rule); raiders' water buckets | bypass settled (Phase 2); water PROPOSED (TP7) | Phase 2 TNT expert and TP7 |
+| TK6 lava trap, hand pour | raiders' water buckets; the TNT breach round it | bypass settled (Phase 2); water PROPOSED (TP7) | Phase 2 TNT expert and TP7 |
 | Lava moat | raiders' water buckets | PROPOSED (TP7) | with TP7 |
 | Piston gate | TNT breach | settled | Phase 2 TNT expert |
 | Obsidian-faced gate | TNT breach through the wall beside it | settled | Phase 2 TNT expert and 3E (casting) |
-| Obsidian ring | pickaxe breach | PROPOSED (TP8) | with TP8 |
+| Obsidian ring | pickaxe breach (brought forward: `no_mercy.md` NM-T11) | PROPOSED (TP8) | with TP8 |
 | TK7 TNT bait | none: never at a main base | — | — |
+| TX2 drop pit | spotting the hooks | PROPOSED (TP3) | with TP3 |
+| TX3 plate or wire mine | spotting the plate or wire and shears on a wire | PROPOSED (TP3) | with TP3 |
 
 ---
 
@@ -960,13 +950,13 @@ Config section `[war]` for the switch, `[trapper]` for the rest.
 | `trapper.openTicks` | 20 | how long an NPC counts as a chest's opener (4.5) |
 | `trapper.pitDepth` | 4 | a 1-point fall nobody jumps out of |
 | `trapper.powderDepth` | 2 | deep enough that no one without boots climbs out |
+| `trapper.dropDepth` | 24 | a drop pit's depth (TX2: fall damage is the fall minus 3) |
 | `trapper.dispenserArrows` | 16 | arrows per dispenser |
 | `trapper.trapArrows` | 64 | arrows in all of a base's dispensers |
 | `trapper.inspectTicks` | 24000 | each trap inspected once a day |
-| `trapper.gateLaneLava` | 3 | at a main base, lava only this close to a gate |
 | `trapper.lavaWoodGap` | 6 | nothing that burns this close to a lava outlet, a poured column or its foot |
 | `trapper.guardLavaBuckets` | 1 per pour post, 2 per base | lava buckets guards and lookouts take when an alarm or an alert reaches them |
-| `trapper.pourCrowd` | 2 | enemy fighters within 4 of the foot of the poured column before a guard pours |
+| `trapper.pourCrowd` | 1 | enemy fighters within 4 of the foot of the poured column before a guard pours |
 | `trapper.lavaPourTicks` | 200 | a pour is picked back up after this |
 | `trapper.blastMalus` | 8 | path cost within 8 of a known bait or 4 of a known lava outlet |
 | `trapper.spotString`, `spotHook`, `spotPlate`, `spotDispenser`, `spotWeb`, `spotPowder` | 4, 8, 8, 12, 16, 4 | spot ranges (5.6); a trapped chest is never spotted |
@@ -989,10 +979,6 @@ for the TNT expert is a lead default, shown to the owner on 2026-12-03 and not o
 - `TrapRulesTest`: the zones of 3.1 (main base at 16 beyond the walls box, field beyond it, the home tower, a post's
   box) for a standard base and a test half; the bait band (41 to 64 from the centre), lanes, work sites, the 12-block
   bait spacing; the caps.
-- `DefenceCheckTest`: a piston gate with ordinary walls passes (a breach cell exists); an obsidian ring with piston
-  gates fails; obsidian facing that leaves no breakable wall cell 6 or more from every gate fails; a lava trap 4 from
-  a gate fails at a main base and passes at a post; a lava trap 2 from an oak-door gate fails and 2 from an iron-door
-  gate passes; powder snow across every lane of a side fails until the boots flag is on.
 - `TrapRegisterTest`: state changes (PLANNED to ARMED to FIRED to BROKEN to REMOVED), NBT round trip, the book's lines.
 - `TrapSenseTest`: blocked cells and costs (within 8 of a bait, 4 of a lava outlet) from entries and reports; nothing
   from an unknown trap.
@@ -1019,6 +1005,8 @@ blocks and entities at the end. A stone box stands at least 5 from the TNT (ston
 | `trapWireDispenserFires` | crossing fires both dispensers; the arrows have no owner and can be picked up |
 | `trapStonePlateIgnoresItems` | an item and an arrow on the plate fire nothing; an NPC and a mock player do |
 | `trapRaiderBreaksSpottedPlate` | a raider that spotted a plate outside the walls breaks it; it cannot break the dispenser |
+| `trapDropPitKills` | a shaft walled up 24 above the platform, since the test world is flat near y=-60: a mock player and an NPC fall 24 and die; the register lists the pit; a member who knows it walks round |
+| `trapPlateMineFiresForAnyone` | a member who does not know it, an enemy NPC and a mock player each set it off; a member who knows it walks round |
 | `trapWebSlows` | an NPC and a mock player in a web move at a quarter speed; a fighter cuts it (TP5) |
 | `trapLavaHandPour` | a guard NPC on a stone wall top places lava beyond the outer face: it flows down, not onto the walk, spreads at most 3 cells at the foot, and the guard picks the source up from the walk; a mock player doing the same gets the same flow |
 | `trapLavaDispenserPlacesAndRetracts` | the first trigger places lava, the second picks it up; nothing burns beyond the stone ring |
@@ -1039,8 +1027,7 @@ blocks and entities at the end. A stone box stands at least 5 from the TNT (ston
 4. Bait allowed at 10 blocks from the walls: `trapBaitNeverInsideMargin` and `TrapRulesTest` fail.
 5. Shears disarm only for players again: `trapPitShearsDisarm` fails.
 6. A wooden plate in TK3: `trapStonePlateIgnoresItems` fails.
-7. The combination check skipped: `DefenceCheckTest`'s obsidian ring case fails.
-8. Taking arrows below the target: `TrapArrowsTest` fails.
+7. Taking arrows below the target: `TrapArrowsTest` fails.
 
 ### 9.4 Live acceptance (dedicated server, `docs/HANDOFF.md` "Campaign verification")
 
@@ -1061,14 +1048,14 @@ With `tools/setup_server.sh`, `tools/days.sh` and `tools/sim.py`, at least 6 in-
 | Task | What | Size | Where it fits |
 |---|---|---|---|
 | **TP0** | The apply step: the edits of 0.5 in `breaching.md`, `strategic_buildings.md`, `vanilla_coverage.md`, `ROADMAP.md` (docs only) | S | done 2026-12-02 |
-| **TP1** | Pure logic: `TrapRules` (zones, sites, caps, the bait band), `DefenceCheck`, `TrapRegister` model and NBT, unit tests | M | wave 3A, with `strategic_buildings.md`'s first slice |
+| **TP1** | Pure logic: `TrapRules` (zones, sites, caps, the bait band), `TrapRegister` model and NBT, unit tests | M | wave 3A, with `strategic_buildings.md`'s first slice |
 | **TP2** | Knowledge and paths: `TrapSense` in `GateEvaluator` and `HeroNodeEvaluator`; waypoints; the knowledge rule for powder snow (`isDangerous` splits into a block test for fire and lava and a knowledge test for powder snow, `vanilla_coverage.md` X10 and 5.1); the GameTest that settles 1.3 | M | wave 3A; before TK4 |
 | **TP3** | Spotting: the scan, `Report.Kind.TRAP`, map marker kinds (with their colours in `MapScreen`), party sharing; the counters that need knowledge: breaking a spotted plate, and raiders who take shears for a known wire and disarm it | M | wave 3A, after T8 (wave 2B) |
 | **TP4** | The role: `NpcRole.TRAPPER`, `TrapperJob` (plan, craft, gather, build, round, report), craft rows, the director's need, gear, the station and map lines, `/fc traps`, dump lines; TK1 to TK3 | L | wave 3A, after T8 (wave 2B) for the wire's counter |
 | **TP5** | Powder snow, webs and their counters: TK4, TK5, leather boots for raiders who know, fighters cutting webs, a burning NPC melting powder snow as a player does (1.3, item 8) | M | wave 3A, after TP2 |
 | **TP6** | TNT bait: the opener port (B16), raiders opening lone chests, running from a fuse, TK7, the 6.5 amendment in code; the expert's bait stock (`war.tntStock` plus one per planned, unarmed bait, 4.3; lead default, shown to the owner on 2026-12-03 and not overruled) | M | after the Phase 2 TNT expert (wave 2B) and TP4 |
 | **TP7** | Lava: gathering lava, TK6, the guards' hand pour, raiders' water buckets, the breach planner reading lava traps | M | wave 3A, after the gatehouse or wall walk of `strategic_buildings.md` for the pour |
-| **TP8** | The pickaxe breach for obsidian rings (`Reach.mayBreak` exception, breacher behaviour) | M | wave 3E, with obsidian casting (L9) |
+| **TP8** | The pickaxe breach of any hostile wall, obsidian included (`Reach.mayBreak` opens a hostile base's planned blocks, `no_mercy.md` NM12; breacher behaviour) | M | brought forward: `no_mercy.md` NM-T11, before the TNT expert |
 | **TP9** | Live acceptance (9.4), fixes, docs (README roles, BALANCE "Traps", the regenerated config file, the jar) | M | after TP4 to TP7 |
 
 Piston gates and obsidian-faced gates are the builder's templates in `strategic_buildings.md`'s tasks; this list only
@@ -1211,3 +1198,11 @@ supersedes them. The lead defaults shown to the owner in the same message and no
 TNT stock, the trapped chest never spotted) stay lead defaults. What he was never shown keeps its label: lead
 defaults (how a faction gets a trapper, 2.2; the empty bait, 4.3; lava walls under the same rule, 12.2) and PROPOSED
 rules (the bait's safety in 4.5 and 4.6; raiders opening lone chests, 4.5).
+
+### 12.4 The owner's answers to `no_mercy.md` (2026-12-10)
+
+The owner answered `no_mercy.md`'s three questions on 2026-12-10, verbatim (`docs/HANDOFF.md` item 24): "1 they can
+still build the defenses  and traps with what they have, and the attackers may use any tool to invade the base / 2 no
+attack without knowledge / 3 yes". What changed here: the pairing and the combination check ended (3.2), every zone
+allows traps (3.1), TX2 and TX3 are in (3.3), a counter is the raiders' answer, not a gate (3.3, 3.6), TP8 comes forward
+(10); 11 and 12.1 to 12.3 are left as written.

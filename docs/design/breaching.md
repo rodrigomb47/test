@@ -9,7 +9,8 @@ phase 2's "TNT expert" row and the ordinary-NPC side of the owner's battle answe
 BALANCE.md when they are built; the work breakdown is section 12, the proposed further tactics section 13. Updated
 2026-12-02 for the owner's second answer of that day (the trapper's TNT bait in 6.5, and its TNT in 3) and his
 separate message (a fifth answer, lava from the walls, in 7), with new statuses in 13 (its second note). Updated
-2026-12-03 for the owner's answer to `trapper.md` 11 (13's third note).
+2026-12-03 for the owner's answer to `trapper.md` 11 (13's third note). Updated 2026-12-10 for the owner's answers to
+`no_mercy.md` (13's fourth note; 6.5's plate mine; 7's answers 4 and 5).
 
 ---
 
@@ -217,7 +218,8 @@ The best cell wins; with none, no breach. The spot is shown to nobody (players l
    breacher's ("was blown up by"). Drops follow `tntExplosionDropDecay` (false by default: every broken block drops).
    The target's planned blocks that broke are queued for repair at once (today's `ExplosionEvent.Detonate` hook).
 6. **Through.** The raiders' path search now finds the opening; they go in through it or the gate, whichever is
-   shorter. Hand-breaking rules are unchanged: a raider still never breaks a planned block by hand (`Reach.mayBreak`).
+   shorter. Since 2026-12-10 a raider may also break an enemy's planned block by hand at player speed (`Reach.mayBreak`,
+   `no_mercy.md` NM12), so a breach can be widened by hand.
 7. **A second charge.** If the path is still closed 2 s after the blast (a thicker wall, a fluid that absorbed it),
    the breacher places its second TNT in the crater and repeats steps 3-5. At most 2 charges per breach spot.
 8. **After.** The breacher joins the assault as a swordsman. Left-over TNT stays in its backpack for the next breach
@@ -235,11 +237,12 @@ does not wait for a breach: a party that gets in by the gate goes on, and an unu
 - **Never at home.** No NPC places TNT, lit or not, inside or within 16 blocks of the walls box of a base of its own
   faction (`war.tntHomeMargin`; there are no pact allies since the owner removed pacts on 2026-11-25). Defenders
   never light TNT at their own base, even against raiders inside (a player does not blow up their own base on
-  purpose). The one use of TNT at home is the trapper's **bait** (`trapper.md` 4, owner 2026-12-02: "leave it at a
-  distance at the base to bait enemies"): a trapped chest over TNT, placed beyond that margin and inside the home
-  area, never on the faction's gate lanes, roads or work sites, written in the trap register, and fired only by
-  whoever opens the chest. Nobody of the faction lights it. (Amended 2026-12-02 with `trapper.md` 4.7's text; the
-  16-block distance was a lead default, owner may overrule, `trapper.md` 11, question 2; since 2026-12-03 it is the
+  purpose). The uses of TNT at home are the trapper's **bait** and, since 2026-12-10, its plate or wire mine
+  (`trapper.md` TX3, `no_mercy.md` NM15) (`trapper.md` 4, owner 2026-12-02: "leave it at a distance at the base to bait
+  enemies"): a trapped chest over TNT, placed beyond that margin and inside the home area, never on the faction's gate
+  lanes, roads or work sites, written in the trap register, the bait fired only by whoever opens the chest, the mine by
+  whoever steps on its plate or wire. Nobody of the faction lights it. (Amended 2026-12-02 with `trapper.md` 4.7's text;
+  the 16-block distance was a lead default, owner may overrule, `trapper.md` 11, question 2; since 2026-12-03 it is the
   owner's decision, 13's third note.)
 - **Never beside its friends.** A charge is lit only with no member of its own side within 4 blocks but the breacher
   and its escorts, who stand clear with it (6.3). After that, collateral is real: a friend who walks into the blast is
@@ -265,18 +268,17 @@ does not wait for a breach: a party that gets in by the gate goes on, and an unu
    rebuild them from the storehouse once the alarm is over. A broken door is put back even when none is stored (the
    builder crafts one).
 4. **Remember.** A breached base notes the side and the material that failed; a cautious leader may answer with
-   stronger walls or a moat later (proposals in 13; a water moat's defence side is allowed since 2026-12-02, at the
-   main base only together with its counter: 13's note).
+   stronger walls or a moat later (proposals in 13; a water moat's defence side is allowed since 2026-12-02, at the main
+   base at once since 2026-12-10: 13's fourth note).
 5. **Lava from the walls** (since 2026-12-02; the owner: "Lava piston gates and obsidian walls is ok too"; the lead
    reading R5). A guard on a wall walk or in a gatehouse, or a lookout on a platform where the checks below pass (no
    default platform does today, `strategic_buildings.md` 2.3), pours one lava bucket in the open cell just beyond the
    wall's outer face onto raiders massed at the foot, and picks the source back up. It never pours inside its own walls,
-   with its own people within 6 of the foot, or with anything that burns within 6. At a main base a pour post stands
-   only within 3 of a gate, so the breach keeps a dry wall cell farther along (6.2: at least 6 from a gate, no fluid
-   within 2) and is its counter; raiders' water buckets are the other (PROPOSED). The trapper fills the buckets and
-   builds dispenser lava traps. Who pours is the owner's decision since 2026-12-03 (`trapper.md` 11, question 3:
-   "the guards and lookouts, who already count as soldiers; the trapper only fetches lava and builds lava traps");
-   the gate-only rule and the numbers are PROPOSED.
+   with its own people within 6 of the foot, or with anything that burns within 6. Raiders' water buckets answer it
+   (PROPOSED, `trapper.md` TP7); the gate-only rule is struck (`no_mercy.md` NM8). The trapper fills the buckets and
+   builds dispenser lava traps. Who pours is the owner's decision since 2026-12-03 (`trapper.md` 11, question 3: "the
+   guards and lookouts, who already count as soldiers; the trapper only fetches lava and builds lava traps"); the
+   numbers are PROPOSED.
    The design is `trapper.md` 3.4 and `strategic_buildings.md` 2.3.
 
 A player defending a base may do all of this too, and a player raiding one meets all of it.
@@ -457,16 +459,18 @@ heroes start aiming at edges.
 
 ## 13. Using what they have to full advantage: further tactics (PROPOSED, not committed)
 
-The owner's "they may use the resources they have to full advantage" opens more player-like tactics. Each line is a
-proposal for the owner to pick from; none is planned work until the owner chooses it. The note at the end of this
-section (2026-12-02) says which defence-side lines the owner's answer of that day allows, and which of those rest on a
-lead default the owner may overrule; its second note (the same day) adds what the owner's second answer and his
-separate message allow; its third note (2026-12-03) records the owner's answer to `trapper.md` 11. The
-lines they bear on end with their status in italics, and a line without one stays a proposal.
+The owner's "they may use the resources they have to full advantage" opens more player-like tactics. Each line was a
+proposal for the owner to pick from; since 2026-12-10 every line is allowed, attack side included, and is planned work
+in the order `no_mercy.md` 6 sets (NM-T13; the fourth note). The note at the end of this section (2026-12-02) says which
+defence-side lines the owner's answer of that day allows, and which of those rest on a lead default the owner may
+overrule; its second note (the same day) adds what the owner's second answer and his separate message allow; its third
+note (2026-12-03) records the owner's answer to `trapper.md` 11. The lines they bear on end with their status in
+italics, and a line without one stays a proposal.
 
 - **Lava buckets**: raiders pour lava into a gateway or onto defenders on a wall; defenders pour it down on a breach.
   *Defence side allowed (the owner, 2026-12-02: "Lava piston gates and obsidian walls is ok too"; second note): a
-  guard's pour (7, answer 5) and the trapper's dispenser lava. The raiders' side is still the owner's pick.*
+  guard's pour (7, answer 5) and the trapper's dispenser lava. The raiders' side is allowed since 2026-12-10 (fourth
+  note).*
 - **Fire**: a flint and steel on an enemy's wooden houses, doors and lumber stacks; Flame bows setting roofs alight.
 - **Splash and lingering potions**: Harming, Poison, Weakness and Slowness thrown by soldiers once the faction brews.
 - **Cobweb traps**: webs placed in a gateway or a breach to hold raiders under the archers (webs from shears).
@@ -483,22 +487,22 @@ lines they bear on end with their status in italics, and a line without one stay
   NPCs too; the designed rule is that NPCs avoid only powder snow their faction knows (`trapper.md` TP2).*
 - **Tripwire traps**: dispensers with arrows, or buried TNT under a pressure plate, on the approach to the gate.
   *Dispensers on a wire: defence side allowed as a lead default reading of "traps", owner may overrule (2026-12-02
-  note); the trapper's (`trapper.md` TK2, TK3; second note). Buried TNT: out everywhere (`trapper.md` TX3, lead
-  default, shown to the owner on 2026-12-03 and not overruled; third note); the trapper's bait (6.5) takes its
-  place.*
+  note); the trapper's (`trapper.md` TK2, TK3; second note). Buried TNT under a plate or a wire: in since 2026-12-10
+  where a bait may stand (`trapper.md` TX3; fourth note).*
 - **Water moats** dug round the walls so a charge at the wall's foot sits in water and breaks nothing. *Defence side
   allowed (2026-12-02 note).*
 - **Blast-resistant walls**: an obsidian-faced gate or wall for a faction that was breached (obsidian made with water
   on lava, or mined with a diamond pickaxe). *Allowed (the owner, 2026-12-02: "Lava piston gates and obsidian walls
-  is ok too"; second note): walls and faced gates (faced gates the owner's decision since 2026-12-03, third note), at
-  a main base with their counters.*
+  is ok too"; second note): walls and faced gates (faced gates the owner's decision since 2026-12-03, third note), at a
+  main base at once since 2026-12-10 (fourth note).*
 - **Piston gates**: a sticky-piston gate that defenders close from inside (vanilla, so never behind a tech level;
   `vanilla_coverage.md` R10, fixed 2026-12-02: this line said "with the tech tree of phase 6").
-  *Allowed (the owner, 2026-12-02; second note), with the TNT breach as the main-base counter.*
+  *Allowed (the owner, 2026-12-02; second note), at a main base at once since 2026-12-10 (fourth note); the TNT breach
+  answers it.*
 - **Sapping**: tunnelling under the wall at player speed to come up inside the yard.
 - **Scaling**: soldiers pillar up the outside of a wall with dirt, or place ladders, to get over it.
 - **Ender pearls**: thrown over a wall by a raider (the mod's rule against NPC teleporting would need an exception).
-  *Still the owner's pick: the owner's yes to pearls of 2026-12-02 covers the item and travel, not this.*
+  *Allowed since 2026-12-10 (fourth note), with a player's costs (`vanilla_coverage.md` S3).*
 - **Wind charges**: knock defenders off a wall top, or open a door or press a button from range (from trial chambers).
 - **Fishing rods**: hook a defender on a wall and pull it off.
 - **Snowballs and eggs**: knock a player or a soldier off a ledge (they push, as vanilla's do).
@@ -510,13 +514,14 @@ lines they bear on end with their status in italics, and a line without one stay
 - **TNT minecarts** sent down rails into a base (with the rail engineer of phase 2).
 - **TNT cannons**: dispensers and water that throw lit TNT over a wall (vanilla, so never behind a tech level;
   `vanilla_coverage.md` X11, fixed 2026-12-02: this line said "with the tech tree of phase 6").
-  *Still the owner's pick.*
+  *Allowed since 2026-12-10 (fourth note).*
 - **Darkness**: breaking an enemy base's torches at night so monsters spawn inside.
 - **Gunpowder by trade**: the trader buys gunpowder from a wandering trader near the base, when one offers it.
 - **Economic raids**: trampling or burning an enemy's farms, killing its pen animals, blocking its mine shafts.
 - **Luring**: leading the Hollow's monsters, or a summoned Wither, toward an enemy base.
-- **Boats and minecarts as traps**: a monster or a soldier pushed into a boat cannot walk out (vanilla's own cheese,
-  so heroes would need an answer before NPCs use it).
+- **Boats and minecarts as traps**: a monster or a soldier pushed into a boat cannot walk out (vanilla's own cheese;
+  every NPC and hero put in a boat leaves it at once, as a player does (`vanilla_coverage.md` V7, an equal-treatment
+  port, not a wait)).
 
 **Note of 2026-12-02: what the owner's answer allows here.** The lead sent the owner a merged list whose item 4 read
 "Defence buildings (gatehouses, wall walks, archers outranging from height, traps, golems, moats)", with option "(b)
@@ -592,6 +597,13 @@ plate or a wire and with suffocation traps and deep drop pits left out (`trapper
 keeping one extra TNT per planned bait (3); and NPCs never recognising a trapped chest as a trap (`trapper.md` 5.6).
 He did not overrule them, and they stay lead defaults. The first and second notes are left as written.
 
+**Fourth note of 2026-12-10: the owner's answers to `no_mercy.md`.** The owner answered `no_mercy.md`'s three questions,
+verbatim (`docs/HANDOFF.md` item 24): "1 they can still build the defenses  and traps with what they have, and the
+attackers may use any tool to invade the base / 2 no attack without knowledge / 3 yes". For these lines they allow:
+every defence line at a main base at once (NM11); every attack-side line, the lead choosing the order (NM14,
+`no_mercy.md` 6); buried TNT under a plate or a wire where a bait may stand (NM15). The first three notes are left as
+written.
+
 ---
 
 ## 14. Questions for the owner (settled by the review)
@@ -639,7 +651,7 @@ uses it), vanilla stays whole. **Fixed**:
   it happened to carry. A hero with the "open the way" goal and no explosive move now takes TNT at the muster (5).
 - The two owner questions of 14 are settled, with reasons; section 13 stays a list of proposals.
 
-**Balance, re-checked**: *raids are not made too easy*. Soldiers already open fence gates and doors (README, "Combat
+**Balance, re-checked**: Soldiers already open fence gates and doors (README, "Combat
 behaviour"), so a breach mostly changes the route and splits the defence; it is planned only when a gate is closed to
 NPCs, a raid failed at the gate, the heart is far from every gate, or a bold leader carries 2 TNT; one charge opens
 about 3 x 3 in stone bricks (vanilla's ray rule: a power-4 blast at the face has at most 5.2 - 0.63 left, enough for any

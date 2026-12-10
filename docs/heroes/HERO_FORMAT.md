@@ -627,7 +627,7 @@ hero and ignore `to`. `mark` and `clear_marks` reach enemies or, with `"to": "se
 
 | `type` | Fields | What it does | Implementation |
 |---|---|---|---|
-| `knockback` | `strength` 1-5 (2); `up` blocks 0-3 (0) | Pushes away from the hero, optionally upward. Knockback resistance applies. `up` only lifts a receiver standing on the ground, so multi-hit abilities cannot juggle anyone into fall damage. | `LivingEntity.knockback(0.4 × strength, dx, dz)` + a vertical impulse; `hurtMarked` for players |
+| `knockback` | `strength` 1-5 (2); `up` blocks 0-3 (0) | Pushes away from the hero, optionally upward. Knockback resistance applies. `up` only lifts a receiver standing on the ground, as vanilla's knockback keeps an airborne receiver's vertical speed (`LivingEntity.knockback`). | `LivingEntity.knockback(0.4 × strength, dx, dz)` + a vertical impulse; `hurtMarked` for players |
 | `pull` | `strength` 1-3 (1) | Pulls toward the hero. | `setDeltaMovement` toward the hero, `hurtMarked` |
 | `stun` | `seconds` 0.5-2 (1) | Mobs and NPCs cannot move, attack or cast. Players get Slowness IV and Mining Fatigue II instead (they keep control). Bosses are immune. After a stun the receiver cannot be stunned again for twice the duration. At most 2 s of stun per skill, 3 per ultimate. | `StunnedGoal` (priority 0, MOVE/LOOK/JUMP) added to goal-based mobs on join; NPCs check `HeroStatus`; brain-based mobs (piglins, hoglins, villagers) get Slowness V |
 | `taunt` | `seconds` 1-8 (3) | Monsters and enemy NPCs target the hero and keep re-targeting it. Players are not forced; the hero glows for them. Bosses and brain-based mobs ignore it. | `Mob.setTarget(hero)` re-asserted each second by `HeroStatus` |
@@ -888,7 +888,8 @@ ability whose only effect is `empower` while already empowered.
 
 - `wolf`, `snow_golem` and `iron_golem`: real vanilla mobs spawned next to the hero. Each gets persistent data
   `factionclash:summon = { owner, faction, expires }`. Its target goals are replaced by "enemies of the faction" (the
-  NPC guards' predicate) plus "follow the hero" (leash 16 blocks).
+  NPC guards' predicate) plus its own and its hero's last attacker within 10 s, a factionless player included
+  (`no_mercy.md` NM6), plus "follow the hero" (leash 16 blocks).
 - `CombatRules.factionOf` returns the summon's faction, so `sameSide`, the friendly-fire cancel in
   `FCEvents.onIncomingDamage`, sweeps and alarms treat it as an ally. Own guards never attack it.
 - It vanishes with a puff of smoke when its time runs out, when the hero dies, or beyond 48 blocks from the hero. It
@@ -2315,7 +2316,7 @@ All ids below were checked against the 1.21.1 sources of the NeoForge 21.1.209 b
 | `poison` | II | 8 |
 | `wither` | II | 6 |
 | `glowing` | I | 15 |
-| `levitation` | I | 3 (not renewed until the receiver has landed, so zones and multi-hits cannot lift anyone into fall damage) |
+| `levitation` | I | 3 (renewed as vanilla renews an effect of the same level, so a zone can keep a receiver up and let it fall) |
 | `blindness` | I | 5 (players only) |
 | `darkness` | I | 6 (players only) |
 

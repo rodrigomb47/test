@@ -229,7 +229,7 @@ level 1. "Travel" bonuses apply only while the hero is travelling (section 7.2).
   `move.land_roll`.
 - **Fairness**: a leap is never aimed next to a drop deeper than the safe fall distance, into lava, fire or the void;
   in a fight it never crosses a gap whose floor is one of those (3.3). While fighting it may leap across a gap its
-  enemies cannot follow, but comes back within 4 s (rule 5.1.15); escaping, it leaves the gap between them (7.7).
+  enemies cannot follow; escaping, it leaves the gap between them (7.7).
 - **Outside combat**: ravines, streams, fences and ledges without bridging or detours. **In combat**: reaches high
   ground and an enemy standing on it at once (3.7) and may start a `dive` from its own jump apex (7.3).
 
@@ -261,8 +261,8 @@ level 1. "Travel" bonuses apply only while the hero is travelling (section 7.2).
 - **Animations**: `move.climb` (exists), `move.climb_idle` (clinging), `move.climb_down`, `move.mantle`.
 - **Fairness**: climbs any wall within its height, a hostile base's included (3.7, 5.2); any hit or a knockback of 0.5
   or more makes it let go (it falls, safe fall applies, 0.5 s before it can grip again); no move starts while clinging;
-  while fighting it may climb out of reach but comes back within 4 s (rule 5.1.15); escaping, it climbs where no one
-  follows (7.7). Ceiling cling is left out (1.15).
+  while fighting it may climb out of reach (rule 5.1.15); escaping, it climbs where no one follows (7.7). Ceiling cling
+  is left out (1.15).
 - **Outside combat**: woodcutters fell tall trees from the trunk instead of building the scaffold pillar (`Scaffold`),
   miners climb out of shafts and pits instead of pillaring (`DigOut`), builders work on walls, scouts climb cliffs and
   trees for a lookout (+16 sighting radius from 12+ blocks up, the flyers' altitude bonus) and a rival's wall to look
@@ -313,8 +313,8 @@ Section 2.
   ceilings II-III switch to vanilla `AmphibiousPathNavigation` while a path crosses or ends in water.
 - **Animations**: `move.swim` (exists), `move.swim_fast`, `move.tread` (idle in water), `move.swim_down`,
   `move.surface_leap` (III).
-- **Fairness**: while fighting, a swimmer more than 3 blocks under water for 4 s counts as unreachable and surfaces
-  (5.1.9); escaping, deep water is a refuge (7.7).
+- **Fairness**: a swimmer may stay under water in a fight as its own breath allows (5.1.9); escaping, deep water is a
+  refuge (7.7).
 - **Outside combat**: crosses rivers and lakes instead of bridging or detouring; fishermen reach the deepest water;
   miners work under water at full speed. **In combat**: fights in water unslowed (players and soldiers are slowed
   there; thematic, and the hero still has to come out to reach an enemy on land).
@@ -326,9 +326,8 @@ Section 2.
 - `ember_stride` (fire heroes and phoenixes): `fireImmune()` true and `burning_time` 0; II: `canStandOnFluid` for lava
   (the strider's rule) and lava as a walkable path type. Vanilla's `LiquidBlock` collision holds an entity up only on a
   source block (level 0) with nothing of the same fluid above, so only lava sources are walkable cells; flowing lava
-  stays a hazard (the hero is fire-proof there, but sinks). While fighting it never stands on lava or fire for more
-  than 2 s (no enemy can follow, so that counts as unreachable: 5.1.9); escaping, it may cross a lava lake (7.7). Its
-  enemies get no such care: a lava lake it can walk on is a place to push them into (§6.17).
+  stays a hazard (the hero is fire-proof there, but sinks). Escaping, it may cross a lava lake (7.7). Its enemies get no
+  such care: a lava lake it can walk on is a place to push them into (§6.17).
 
 ### 1.14 Combining traits
 
@@ -702,14 +701,13 @@ would shadow the core animation (§4.5). The validator refuses such an id (NOT L
    `bolt`, `barrage`; at most 3 per take-off) and wind up a telegraphed `dive` or `rain`. One exception, so that the
    reach of 3.7 is real: a basic attack (never a move) on a target that stands with no standable cell for the hero
    within melee reach (a 1x1 pillar top) may land from the air, the apex of a jump or a cling (3.7).
-6. **Reach**: while fighting, at most 4 s per take-off where no engaged enemy can hit it in melee (more than 3 blocks
-   above every engaged enemy's standing height; players and NPCs count the same), unless it is winding up a
-   telegraphed move. The airborne case of rule 15; it does not apply while escaping.
+6. **Reach**: struck on 2026-12-10 (`no_mercy.md` NM7); the air budget (rule 4) and the light moves per take-off (rule
+   5) bound a flyer.
 7. **Shot down**: air poise and downing (2.4), escaping included.
 8. **Climbing**: a hit or a knockback of 0.5 or more knocks a climber off; no move starts while clinging (the basic
    attack of 3.7's pillar case, and a climber II-III's work, may).
-9. **Places its enemies cannot follow**: while fighting, deep water (swimmers) and lava (ember stride) count as
-   unreachable after 4 s and 2 s; the hero comes back (rule 15). While escaping they are refuges (7.7).
+9. **Places its enemies cannot follow**: while fighting, deep water (swimmers) and lava (ember stride) are places it may
+   use as its own mobility allows (rule 15). While escaping they are refuges (7.7).
 10. **Travel bonuses off in fights**: runner speed and sprint, the charger's traversal charge and knockback bonus.
     Jumps, climbing, gliding, flight within these rules, swimming and footing stay. An escape is travel: the travel
     bonuses are on.
@@ -725,15 +723,11 @@ would shadow the core animation (§4.5). The validator refuses such an id (NOT L
 14. Creative and spectator players never count (as §6.1). Nothing else in this list reads whether an enemy is a
     player.
 15. **Fighting versus escaping** (in every fight; replaces the first draft's "no escape links", rule 5.1.15). While
-    **fighting**, a hero wants to win: it may use any link, climb, glide or flight to reach an engaged enemy or to
-    take a position, including ground no engaged enemy can reach as an ordinary person moves (a player and an NPC
-    soldier alike: walking, sprint-jumping gaps up to 3 blocks and rises of 1, or towering up 2 blocks), but it
-    spends at most 4 s at a time there (PROPOSED) unless it is winding up a telegraphed move; then it comes back
-    toward its enemies. Links toward an enemy, out of a pit, or back to ground an enemy stands on are always fine.
-    This is what keeps a 3.5-block leaper or a 16-block climber from kiting a swordsman forever, player or soldier,
-    without forbidding the leap. Against enemy heroes the clock runs on their own links: ground an engaged hero
-    can reach is not out of reach. While **escaping** (7.7), none of this applies: the hero may use any mobility,
-    even putting an obstacle between itself and every pursuer that no pursuer can cross.
+    **fighting**, a hero wants to win: it may use any link, climb, glide or flight to reach an engaged enemy or to take
+    a position, including ground no engaged enemy can reach as an ordinary person moves (a player and an NPC soldier
+    alike: walking, sprint-jumping gaps up to 3 blocks and rises of 1, or towering up 2 blocks). Links toward an enemy,
+    out of a pit, or back to ground an enemy stands on are always fine. While **escaping** (7.7), none of this applies:
+    the hero may use any mobility, even putting an obstacle between itself and every pursuer that no pursuer can cross.
 
 ### 5.2 Raids, sieges and scouting: what heroes do with walls
 
@@ -804,8 +798,7 @@ ends, so a hero never holds up its raid: on its own end condition, when the raid
    walls"): a hero that carries TNT breaches the wall by hand as any NPC breacher does, and a hero with an explosive
    move may blast the breach spot instead (`docs/design/breaching.md` 5-6, §6.18).
 2. **Hunt the hero** (`heroes_first` focus temperaments, or a defending hero seen inside): it goes for the home hero or
-   the leader. Done when that hero is dead or has escaped, or is not seen inside within 60 s. (No hero yields; a
-   raider with honour 60 or more does not chase a home hero that escapes, §5.4.)
+   the leader. Done when that hero is dead or has escaped, or is not seen inside within 60 s. (No hero yields.)
 3. **The heart or the storehouse**: the raid's goal, the heart, by default. A greedy hero (g at least 0.65) goes for
    the storehouse first and takes one backpack of loot as `GuardJob`'s `RAID_LOOT` does (the storehouse of a base still
    standing: today's raiders loot only after the heart falls); then it carries the loot home (`RAID_RETURN`, counted in
@@ -905,8 +898,8 @@ escaping-kind hero leaves at its threshold, a last-stand hero never does.
 - On: jumps, air jumps, wall kicks, climbing, gliding, flight with the air budget and the reach rule, hover, swimming,
   footing, step height, safe fall.
 - Mobility is positioning between moves: the move selector (§6.3) runs as before; a hero never starts a move in the
-  air except a `dive` or the light ranged moves of 5.1.5. It reaches an enemy on a pillar, in a pen or behind a wall
-  at once (3.7) and comes back within 4 s from ground no engaged enemy can reach (5.1.15).
+  air except a `dive` or the light ranged moves of 5.1.5. It reaches an enemy on a pillar, in a pen or behind a wall at
+  once (3.7).
 
 ### 7.3 Gap closers and the `dive` form
 
@@ -945,11 +938,10 @@ NEUTRAL (ground) --take-off (0.6 s tell)--> AIR (at most 8 s, at most 6 blocks u
 
 - New conditions: `self_airborne`, `self_flying`, `self_climbing`, `self_stamina_below` (percent), `target_flying`
   (anyone in the air on wings: a player gliding with an elytra or an airborne hero), `target_in_water`.
-- Default reaction for flyers (overridable): `target_drawing_bow` while airborne -> land or dive (60%, cooldown 8 s),
-  so a drawn bow is a real threat.
+- Default reaction for flyers (overridable): `target_drawing_bow` while airborne -> land (60%, cooldown 8 s), the hero's
+  cover from arrows (`no_mercy.md` LC19).
 - Arena samples (§6.12) add: take-off headroom (under 4 blocks: no aerial window), ledges reachable by the hero's jumps
-  or climbing (it may take any of them, and comes back within 4 s from one no engaged enemy can reach: 5.1.15), and
-  climbable faces. The `low_ceiling` condition also forbids take-off.
+  or climbing (it may take any of them), and climbable faces. The `low_ceiling` condition also forbids take-off.
 - Elytra (only players wear them, so this is the one target state an NPC never has): `target_flying` lets anti-air
   moves answer a gliding player as they answer an airborne hero; heroes never chase a gliding target higher than
   their own ceilings.
@@ -1393,9 +1385,8 @@ it. Proposed kit changes are marked for the authoring tasks C1-C4.
   of 1.1, so he hops field fences as his roster line says), gaps 3 to 5, safe fall 4.8 to 6 (15.9).
 - **At work**: `merchant_prince`: prices -10 / 20 / 30%, backpack 30 / 33 / 36, one more trip every 3 / 2 / 1 days
   (11.1). A 300-block village trip is about a fifth shorter in time at III (speed, no fence detours).
-- **In a fight**: a zoner (`keep_distance` 10); travel bonuses off in every fight; leaper I lets him hop onto fences
-  and 1.5-block ledges while keeping distance, and he comes back within 4 s from ground his enemies cannot reach
-  (5.1.15).
+- **In a fight**: a zoner (`keep_distance` 10); travel bonuses off in every fight; leaper I lets him hop onto fences and
+  1.5-block ledges while keeping distance.
 - **When a fight is lost**: he escapes, early, under 15% of his health, from a player, soldiers or monsters alike,
   with a fox's turn of speed (an escape is travel: runner III and the sprint burst are on), and nothing holds him
   anywhere (loyalty 30): he leaves even his own capital. The slice's escape test and boss session use him
@@ -1562,7 +1553,7 @@ either.
 | `MobilityRulesTest` | the power curve (60 / 79 / 100% at levels 1, 10, 20; flat above 20; the two config keys); every feature of the ceiling present at level 1 and none above it; the three kinds of scaling of 1.1, the rounding of link sizes and the floors (every family and ceiling has a usable feature at level 1: a leaper I's 1.5-block jump-up, a hover I's 2-block gap); the table of 15.9 at levels 1, 10 and 20; combining primary and secondary; stamina drain and regain; the air budget windows; the validator's ADJUSTED cases |
 | `LeapSolverTest` | every gap and rise in each tier's range lands within 0.15 blocks of the cell centre in the vanilla air simulation (the impulses of 1.6 included); impossible links are refused; honey, soul sand, water and arc-changing effects refuse a take-off; jump heights match 1.2 (1.25 / 1.84 / 2.52 / 3.54) |
 | `FlightPlannerTest` | cruise layer clearance (a 1-block spire between samples is caught by the 3-wide sampling), altitude ceilings (the fight's ceiling following the highest engaged enemy on a block, the same for a player and an NPC; the raid ceiling only until an enemy engages it), the stamina reserve to the best landing seen, unloaded samples end the plan, a hostile base crossed on a raid and skirted on a trip (the x3 cost) |
-| `HeroLinksTest` | link generation on a pure grid model: jump-up, gap, drop, climb, chimney, glide, with limits from ceiling and level; the 8-link cap; hazards refused; a hostile wall climbed and leapt like any wall; risky gaps refused in a fight and allowed with a wide landing out of one or while escaping; the fight-reach clock of 5.1.15 (a link that leaves every engaged enemy behind starts it, for a player and for an NPC soldier alike, and the hero is back within 4 s) and no clock while escaping; the strike from a link of 3.7 (only a basic attack, only with no standable cell in reach) |
+| `HeroLinksTest` | link generation on a pure grid model: jump-up, gap, drop, climb, chimney, glide, with limits from ceiling and level; the 8-link cap; hazards refused; a hostile wall climbed and leapt like any wall; risky gaps refused in a fight and allowed with a wide landing out of one or while escaping; the strike from a link of 3.7 (only a basic attack, only with no standable cell in reach) |
 | `WorkMasteryTest` | proficiency and specialty numbers (no part missing at tier I: 11.1), Presence tiers, every cap of 13, combining with affixes (virtual levels and an extra roll never on the same drop; the worked 2.75x day of 13 stays under the flag); workers' values unchanged |
 | `WallEntryTest` | the way in by family, ceiling, level and wall height (5.2: a 5-high wall for a ceiling-I climber only from level 13, never by a jump-up link); no way over without a way out (a glider's gate, a flyer's stamina, a climber's inside face); the goal inside by role, personality and the party's state, and every goal's end (its condition, the raid's end, 60 s without progress) |
 | `EscapeRulesTest` | the kind of a hero (`HEROES_V2.md` 6.13: nerve 65, the 30 temperament defaults, the slice heroes, the authored override, the situation rules from loyalty) and its `flee_at`; each trigger of 7.7 for an escaping hero (low health in any fight with the enemy's kind not an input, a lost raid only in or near the target, a lost base) and none for a last-stand hero; a stand at home or beside its leader and its end; the refuge (never the base it flees; another base, else the wild); the scout's step aside as movement only; the rules lifted while escaping and the ones kept (it stays a boss: cap, poise); cornered; the end of an escape; stay-away, the 10-minute window and a last stand inside it; sequences that would loop (escape, return, trigger again) end in a fight to the death or a walk home; no rewards; morale deltas |
@@ -1735,10 +1726,10 @@ What each changed (the reading told to the owner, applied here):
    (17). The counterplay that is not a crossing rule stays as PROPOSED numbers: shoot-down and air poise, flyers
    landing to strike or diving with a tell, the air budget. Rules loosened because their only purpose was to stop
    crossing or reaching: the boss altitude ceiling now also counts from the highest engaged player standing on a block
-   (2.3), and the "no escape links" rule is now the fight-reach rule of 5.1.15 (a hero may take any position but comes
-   back within 4 s); "melee only on the ground" and "nothing while clinging" gained the pillar exception for basic
-   attacks, and flyers the reach flight outside aerial phases (3.7). Sections 0, 1.6-1.9, 2.2-2.4, 3.2, 3.5, 3.7, 3.8,
-   5.1, 5.2, 6, 7.1-7.5, 8.5, 15.6, 17, 18.
+   (2.3), and the "no escape links" rule is now the fight-reach rule of 5.1.15 (a hero may take any position; the
+   come-back went on 2026-12-10, `no_mercy.md` NM7); "melee only on the ground" and "nothing while clinging" gained the
+   pillar exception for basic attacks, and flyers the reach flight outside aerial phases (3.7). Sections 0, 1.6-1.9,
+   2.2-2.4, 3.2, 3.5, 3.7, 3.8, 5.1, 5.2, 6, 7.1-7.5, 8.5, 15.6, 17, 18.
 2. **Flyers.** The 27 stay; the roster did not change.
 3. **Progression.** Tiers are the authored ceiling, not unlock gates: every hero has every mobility feature up to its
    ceiling from level 1, and its numbers grow from 60% at level 1 to 100% at level 20, never below what a feature

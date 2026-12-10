@@ -122,12 +122,13 @@ raids(): [raid out: unchanged, watchTarget keeps only ruins] return
 
 **What makes the council want a judgement (the order window):**
 
-* **Interval nearly ripe:** `t >= nextRaidAt - RECON_LEAD`, where `nextRaidAt` is the end of the raid interval (the
-  first war's gate, `data.startedAt + interval`, before any raid). `RECON_LEAD` = 12000 ticks, half a day.
+* **Interval nearly ripe:** `t >= nextRaidAt - RECON_LEAD`, where `nextRaidAt` is the end of the raid interval
+  (`data.startedAt` before any raid: the first war's gate is gone, `no_mercy.md` NM1). `RECON_LEAD` = 12000 ticks, half
+  a day.
 * **The enemy struck us** (urgent, section 6): enemy soldiers of a faction were seen at home since our last raid
   (`struckBy[faction] > lastRaidAt`), the counter-attack window is open (`t >= lastRaidAt + interval / 4`; as built,
-  `ReconRules.counterWindow`, the council's own gate: inside the interval and past the first war's gate, so never before
-  the faction's first raid, section 17), the base's
+  `ReconRules.counterWindow`, the council's own gate: inside the interval, so never before the faction's first raid (its
+  first-war clause went with `no_mercy.md` NM1), section 17), the base's
   alarm has been quiet for `NOTICE_MEMORY` (600 ticks: the fight is over, so the scout does not walk out through the
   attackers), and no good recon of that faction's nearest base was made since the strike. A strike seen while our own
   raid was out is acted on at the first pass after the raid's end, as long as the window is still open.
@@ -761,12 +762,12 @@ log's "Counter-attack!").
 won (5.44, the emptied Stoneguard; 7.07, the Tide Alliance's 7 against 4 and Hinae, in the same hour as Grove's 7 on the
 same base) and 4 failed: 3.10 (3 against 3) and three against Hinae (4.77, 5.56, and Grove's 7.07, beaten back). A hero
 counts 6.8, about four and a half soldiers, and Hinae behind walls was worth more: the hero weighting and the hard
-defence are the owner's (`HEROES_V2.md` 8.1), not this design's. Of the 10 that wait, 5 face a hero; one had won (the
-lair raid at 3.94, a borderline case) and 9 had lost every raider who set out. Parties grow while councils wait (a base
-hires a soldier about every quarter day while it has losses to make up), and a recon taken while a garrison is out
-raiding shows it empty (verification 5.44), so some waits turn into later launches with larger parties. There are new
-delays too: a recon about 0.2 to 0.3 day after the order, up to `RECON_WAIT` more while no scout is home, and a day's
-back-off after lost scouts.
+defence (ended 2026-12-10, `no_mercy.md` NM11) are the owner's (`HEROES_V2.md` 8.1), not this design's. Of the 10 that
+wait, 5 face a hero; one had won (the lair raid at 3.94, a borderline case) and 9 had lost every raider who set out.
+Parties grow while councils wait (a base hires a soldier about every quarter day while it has losses to make up), and a
+recon taken while a garrison is out raiding shows it empty (verification 5.44), so some waits turn into later launches
+with larger parties. There are new delays too: a recon about 0.2 to 0.3 day after the order, up to `RECON_WAIT` more
+while no scout is home, and a day's back-off after lost scouts.
 
 **Expect about 35 to 50% of today's launches** (2 or 3 in a 7-day campaign like the verification's 5, 4 or 5 where the
 first run had 11), with fewer parties sent against more soldiers than they number and no launch "against about 0" on a
@@ -1928,7 +1929,7 @@ truth.
 |---|---|---|---|---|
 | 1 | The council ranked its targets by the plan's heads in each target's own soldiers (`Reserve.score`), judged only the first and waited on it, while another target it could beat stood by (a recon of 2 soldiers in better gear than ours before one of 4 bare ones; heroes' fractional heads before a nearer plan that needs a soldier less). Inside the interval the same among the strikers' settlements | yes (older than R5, but every plan goes through it now) | `FactionDirector.raids` judges every candidate (`ReconRules.verdict` on each plan) and keeps the first by `Reserve.RANK`: one its party goes against now, then the fewest of our soldiers needed (`Reserve.needed`), then the weaker plan, then the nearest; the waiting line is the first's when none goes (5.4) | `ReserveTest.aTargetThePartyCanBeatComesBeforeOneItMustWaitOn`, `theTargetIsChosenByItsPlanNotByItsCount`; GameTest `theCouncilRaidsATargetItCanBeatWhileAnotherMustWait` |
 | 2 | An order taken by a scout that lost its trip (its trip did not load, or a retraining away and back between two council passes rebuilt its job) never ended: the scout explored, its report never told the order, and the faction's ordinary order stayed full for good | yes | at home (the storehouse, or the station after it reports) a scout holding an order with no trip for it gives it back (`ReconOrders.release`: open again, as a retrained scout's, not a failure; an `FC_RECON order_end` line says REOPENED) and takes it again at once (`ScoutJob.nextOrder`) | GameTest `aScoutThatLostItsTripTakesItsOrderAgain` (retrained away and back, then a good recon) |
-| 3 | Urgent recon orders were placed before the faction's first raid (`lastRaidAt` 0 made the window open from tick 9000), when no counter-attack can come of them: the first war's gate ends the interval too | yes | one rule for the window, `ReconRules.counterWindow` (inside the interval since our last raid, past its first quarter and past the first war's gate), read by `urgentDue` and by the council's own gate (`ReconRules.intervalOver` or the window, exactly the old pair of conditions); before the first raid the striker's base is watched by the window's ordinary order | `ReconTest.theCounterAttackWindowIsTheCouncilsGate` and the urgent test; GameTest `noUrgentReconBeforeTheFirstRaid` |
+| 3 | Urgent recon orders were placed before the faction's first raid (`lastRaidAt` 0 made the window open from tick 9000), when no counter-attack can come of them: the first war's gate ends the interval too (history: the first war's gate went on 2026-12-10, `no_mercy.md` NM1) | yes | one rule for the window, `ReconRules.counterWindow` (inside the interval since our last raid, past its first quarter and past the first war's gate), read by `urgentDue` and by the council's own gate (`ReconRules.intervalOver` or the window, exactly the old pair of conditions); before the first raid the striker's base is watched by the window's ordinary order | `ReconTest.theCounterAttackWindowIsTheCouncilsGate` and the urgent test; GameTest `noUrgentReconBeforeTheFirstRaid` |
 | 4, 8 | A scout given up as lost (its order ended LOST: one failure) that walked home later with a blind recon of the same trip counted a second failure, doubling the back-off for one attempt | yes (both reviews) | at the station a recon whose order has already ended (`ReconOrders.atStation` finds none: it lapsed as lost) is filed with `Report.reconAttemptCounted`; a blind one then adds the sides its trip tried and no failure (`Intel.mergeRecon(..., attemptCounted)`, `Intel.reconSides`), whenever its best look was; a good one replaces the file as ever | `ReconTest.aTripGivenUpAsLostThatComesHomeBlindCountsOnce`; GameTest `aScoutGivenUpAsLostCountsItsAttemptOnce` |
 | 5 | `KnowledgeIsolationTest` let any `// truth:` line in the council through uncounted, scanned only the council methods it listed (not the helpers they call) and never scanned `EnemySightings` | yes (today's code was clean) | the council scan covers `lastAlarmAt`, `partySawRuins` (its `destroyed` guard now carries the mark), `heroNames` and `councilLine`, and counts the marked lines exactly (7: the party's roll on the spot twice, its won check, the operators' truth in `LAST_COUNCIL`, `forceRaid`'s two, `partySawRuins`' guard); a new scan of `EnemySightings` forbids the enemy truths and a record's truth and requires a seeing check (a line of sight, the alarm's noticed, a lookout at home, the roll call's witnesses) within six lines before each `file(` or `carry(` but in `load` | the test itself; sabotaged three ways (below) |
 | 6 | After an errand home (food or a tool) from its pillar, or while walking round the base when done, a scout walked back out to the enemy base's corners before it reported: a round trip late, exposed, and with its expected return set again on leaving, liable to be reported missing alive | yes | `ScoutJob.beforeErrand` ends a trip that is done at the target (phase DONE, once on the ground): its corners dropped, home now (`goHome`), so after the errand it goes to the station and reports | GameTests `anErrandHomeFromThePillarEndsInTheReport`, `anErrandHomeOnTheWayRoundEndsInTheReport` |

@@ -12,6 +12,8 @@ lava, piston gates and obsidian walls under the same rule (2.3). Section 13 list
 On 2026-12-03 the owner answered the five questions of `trapper.md` 11 with one line,
 "All the latest questions : default"; section 13 records what that settles here (traps beyond 16 blocks of the walls,
 the bait's distance, who pours lava, faced gates, and a warning with nobody watching).
+Since 2026-12-10 the owner's answers to `no_mercy.md` end the main-base pairing: defence buildings land at the main base
+at once (`no_mercy.md` NM11; 2.2).
 
 The owner's request (2026-11-26, verbatim): "Also to be added in their fitting phase / More building types, not only
 workstations but also strategic buildings, like a watchtower that provides a bonus vision to the npc on top of it and
@@ -31,7 +33,7 @@ Read with this: `docs/design/recon.md` (who may estimate an enemy, the vantage b
 `docs/design/knowledge.md` (a faction knows only what its people saw and carried home), `docs/design/missing_npcs.md`
 (the roll call), `docs/design/lair_energy.md` (the Hollow's watch spire, a sense tower), `docs/design/arrows.md` and
 `docs/design/breaching.md`. The standing rules hold throughout: player-like work, equal treatment, vanilla never behind
-a tech level, the hard defence kept, no pacts, a faction dies with its last base.
+a tech level, the hard defence ended on 2026-12-10 (`no_mercy.md`), no pacts, a faction dies with its last base.
 
 ## 0. Summary
 
@@ -47,7 +49,7 @@ a tech level, the hard defence kept, no pacts, a faction dies with its last base
 | The lookout | ***(addition)*** a soldier role that keeps watch from a platform, raises a spyglass in sweeps, lights the signal fire, and may take recon orders whose band holds its tower. Section 5.1. |
 | Outposts | A separate record (`OutpostState` in `CampaignData.outposts`), never a `BaseState`. It has no heart, no recruits, no home area, no forced chunks, no war council, no respawn and no revival. It never keeps a fallen faction alive: its staff are members and die with the faction. It is lost when its **standard** (a sign, later the leader's banner) is broken. Section 6. |
 | Where posts go | Only where the faction's scouts have been (explored sectors) and with every cell of the post's pad at least 69 blocks (Chebyshev) from every enemy base its people reported. A base its people never saw does not move a site. |
-| Defence | The vision rule was asked. The rest was the owner's call, answered on 2026-12-02 (section 12): the lookout yes (question 3); the alert, answered by the owner's second answer ("someone has to be there to spot and alert the others of enemies"), as the lead reads it (R2): a person at the tower spots and calls it, only members the call reaches react, and no one leaves the walls (question 2, 5.2); gatehouses with iron doors, wall walks, traps, moats and golems are **allowed** "at outposts and towers now, and at the main base only together with an attack tool that counters each one" (question 5, 2.2). The plan reads "together with" as a counter landing in the same wave or already there, each pairing checked in a campaign (section 13, reading 2). None of them is in the first build. The second answer adds the trapper and its traps (`trapper.md`); a separate message the same day allows, as the lead reads it (R5), defenders' lava, piston gates and obsidian walls under the same rule (2.3). Archers reaching farther from height is in question 5's allowed list; how it is delivered is a lead default, not the owner's words: it comes through ranged parity's real arrow flight (`vanilla_coverage.md` W3, which the owner said yes to, landing with the TNT expert in Phase 2), and the tower factor stays off fight ranges (section 13, reading 4). |
+| Defence | The vision rule was asked. The rest was the owner's call, answered on 2026-12-02 (section 12): the lookout yes (question 3); the alert, answered by the owner's second answer ("someone has to be there to spot and alert the others of enemies"), as the lead reads it (R2): a person at the tower spots and calls it, only members the call reaches react, and no one leaves the walls (question 2, 5.2); gatehouses with iron doors, wall walks, traps, moats and golems are **allowed** "at outposts and towers now, and at the main base only together with an attack tool that counters each one" (question 5, 2.2); at the main base at once since 2026-12-10 (`no_mercy.md` NM11). Until then the plan read "together with" as a counter landing in the same wave or already there, each pairing checked in a campaign (section 13, reading 2). None of them is in the first build. The second answer adds the trapper and its traps (`trapper.md`); a separate message the same day allows, as the lead reads it (R5), defenders' lava, piston gates and obsidian walls under the same rule (2.3). Archers reaching farther from height is in question 5's allowed list; how it is delivered is a lead default, not the owner's words: it comes through ranged parity's real arrow flight (`vanilla_coverage.md` W3, which the owner said yes to, landing with the TNT expert in Phase 2), and the tower factor stays off fight ranges (section 13, reading 4). |
 | Morale | The game has no morale (the leader research's morale, `docs/heroes-v2/research/research-systems.md` 2.8, is pure and not built). No building here changes it. |
 
 ### 0.1 What was asked, and what is added
@@ -69,7 +71,7 @@ The owner welcomes additions when they are named. Each row says which kind it is
 | The watcher rule: an enemy standing on a tower gives a line, never the alert or a signal fire | added with the alert, so a rival's post cannot shut a base in for days (5.2) | ST4 |
 | Signal fire, horn, station bell | added | ST7 (the bell with ST4) |
 | Strikes on enemy posts after a short focused look | added; accepted by the owner (2026-12-02, question 4) | O5 |
-| Gatehouse, wall walk for archers, traps, golem post | listed; allowed by the owner (2026-12-02, question 5) at outposts and towers now, and at the main base only together with an attack tool that counters each one (2.2; the home tower counts as a tower by the owner's "1 default"; traps are the trapper's, section 13); not in the first build | later; ST8 |
+| Gatehouse, wall walk for archers, traps, golem post | listed; allowed by the owner (2026-12-02, question 5) at outposts, towers and the main base, at once since 2026-12-10 (`no_mercy.md` NM11; 2.2; the home tower counts as a tower by the owner's "1 default"; traps are the trapper's, section 13); not in the first build | later; ST8 |
 | The trapper, its traps and the trap register (the owner's "base anotations") | asked: the owner's second answer (2026-12-02), "there can be a trapper specialist npc, that can make traps" | `trapper.md` TP0 to TP9 |
 | Defenders' lava (a hand pour from the walls, lava traps), piston gates, obsidian walls and faced gates | allowed by the owner's separate message of 2026-12-02, "Lava piston gates and obsidian walls is ok too"; what each covers is the lead reading R5 (2.3); faced gates and who pours are the owner's decisions since 2026-12-03 (`trapper.md` 11, questions 3 and 4) | ST8, ST9, `trapper.md` TP7 |
 
@@ -206,33 +208,26 @@ A tower of either kind also has a `TowerState` (section 3.4).
 
 ### 2.2 The catalogue
 
-"Defence boost" marks a building that makes a base harder to take. The owner keeps the hard defence as it is
-(2026-11-25), and the knowledge live check saw 2 of 15 settlement raids take their target (HANDOFF section 6). These
-rows were "defence boost, owner's call" until the owner answered question 5 on 2026-12-02 ("allow them"). Five rows
-move to **allowed**: the wall walk, the gatehouse, the moat, the dispenser traps (as a lead default reads "traps",
-section 13, reading 3) and the golem post. The owner's second answer of the same day (section 12) made traps the work
-of a new specialist, the trapper (`trapper.md`), and a separate message allows, as the lead reads it, defenders' lava,
-piston gates and obsidian walls under the same rule. Their designs are 2.3.
+"Defence boost" marks a building that makes a base harder to take. The owner kept the hard defence (2026-11-25) until
+2026-12-10, when the owner's answers to `no_mercy.md` ended it, and the knowledge live check saw 2 of 15 settlement
+raids take their target (HANDOFF section 6). These rows were "defence boost, owner's call" until the owner answered
+question 5 on 2026-12-02 ("allow them"). Five rows move to **allowed**: the wall walk, the gatehouse, the moat, the
+dispenser traps (as a lead default reads "traps", section 13, reading 3) and the golem post. The owner's second answer
+of the same day (section 12) made traps the work of a new specialist, the trapper (`trapper.md`), and a separate message
+allows, as the lead reads it, defenders' lava, piston gates and obsidian walls under the same rule. Their designs are
+2.3.
 
-**The pairing rule** (option (b) of sent item 4, which the owner answered "allow them"): allowed "at outposts and towers
-now, and at the main base only together with an attack tool that counters each one". The plan reads "together with" as:
-the counter lands in the same wave as the building, or already exists when it lands, and each pairing is checked in a
-campaign judged by `tools/warcheck.py`'s launch table, as other fight-changing batches are (section 13, reading 2). So
-the TNT breach (Phase 2, `breaching.md` X1 to X3), which comes a phase before these buildings, meets it. The counters
-available are the TNT breach and shears on tripwires (`vanilla_coverage.md` T8's port, in wave 2B; raiders who take
-shears to a wire they know of are PROPOSED, `trapper.md` TP3); `trapper.md` 3.6 adds other PROPOSED ones (raiders'
-leather boots and water buckets, the pickaxe breach) with their tasks, and section 13 copies its table. Ladders over a
-wall (`vanilla_coverage.md` U1 with `breaching.md` 13's scaling) and ender pearls thrown over a wall
-(`vanilla_coverage.md` S3) are attack-side tactics of `breaching.md` 13 that stay the owner's pick, so they count as
-counters only once the owner picks them. Each building's own design names the counter it is paired with. The hard
-defence holds, since no main-base item comes without its counter. None of these is in the first build (ST0 to ST5). What
-"traps" covers follows the owner's second answer and, for lava, his separate message, as the lead reads them (section
-13, reading 3): the kinds a trapper makes (`trapper.md` 3.3, TK1 to TK7), lava traps among them (R5); TNT only as the
-trapper's bait, placed beyond 16 blocks of the walls and inside the home area (owner, 2026-12-03, `trapper.md` 11,
-question 2; `trapper.md` 4.2); TNT under a plate or a wire stays out everywhere (`trapper.md` TX3, lead default, shown
-to the owner on 2026-12-03 and not overruled). Section 13 is the one list of what the answers leave open ("together
-with", traps outside the walls, archers' reach from height); traps outside the walls are the owner's decision since
-2026-12-03 (`trapper.md` 11, question 1).
+**The pairing rule ended on 2026-12-10.** The owner's answer 1 to `no_mercy.md` LC1 ("they can still build the
+defenses  and traps with what they have, and the attackers may use any tool to invade the base") ends it: each building
+here lands at a main base at once, built with what the faction has (`no_mercy.md` NM11). The raiders' answers (the TNT
+breach, the pickaxe breach, shears, boots, water buckets, ladders, pearls over a wall) are attack-side work in the
+lead's order (NM14, `no_mercy.md` 6). None of these is in the first build (ST0 to ST5). What "traps" covers follows the
+owner's second answer and, for lava, his separate message, as the lead reads them (section 13, reading 3): the kinds a
+trapper makes (`trapper.md` 3.3, TK1 to TK7), lava traps among them (R5); TNT as the trapper's bait, placed beyond 16
+blocks of the walls and inside the home area (owner, 2026-12-03, `trapper.md` 11, question 2; `trapper.md` 4.2); TNT
+under a plate or a wire only where a bait may stand (`trapper.md` TX3, since 2026-12-10, `no_mercy.md` NM15). Section 13
+is the one list of what the answers leave open (traps outside the walls, archers' reach from height); traps outside the
+walls are the owner's decision since 2026-12-03 (`trapper.md` 11, question 1).
 Nothing vanilla is ever behind a tech level; the mod's own buildings (the radio tower, the lab) may be. The owner's
 second answer adds (verbatim): "Also, everything is subject to more automatic and advanced stuff with in mind of the
 future tech update". The lead reading (R4): every building here is built now in its basic, player-like vanilla form
@@ -246,14 +241,14 @@ moves behind a tech level.
 | **Signal fire** | one fact by sight: "enemies near here now" | a campfire (3 logs, 3 sticks, 1 coal or charcoal) on a hay bale (9 wheat); new craft rows with vanilla's recipes; flint and steel (flint, iron) to light it, a shovel to douse it | builder / the lookout | knowledge (5.3) | 3 | **designed**: ST7 |
 | **Goat horn** (carried) | one fact by sound over 256 blocks | a goat horn (pillager outpost chests, goats); no recipe | the lookout, when the storehouse has one | knowledge (5.3) | 3 | **designed**: ST7 |
 | **Alarm bell** *(addition)* | a warning made audible: players at home hear what NPCs are told; at a post, its staff hear it | a bell, bought by the trader from a smith villager (36 emeralds; no recipe) | builder hangs it on the plaza / the nearest member who heard a call or was told of the alarm walks to it and rings it | it carries the alert to every member within 32 of the plaza, players included. A ring is read from the world, whoever rang it; no wire runs to it, so it rings only from a member's hand or a stranger's hand, arrow or wind charge (R2; the owner's decision since 2026-12-03, `trapper.md` 11, question 5; the 32 PROPOSED; who rings it a lead default; 5.2, 5.3). The alarm's "told" rule for intruders stays (the yard's corners are beyond its 32); at a post only once posts keep more than one on duty | now (plaza), 3 (posts) | **designed**: ST7. Not near the home hero: a hero's bell weak point has no faction check |
-| Wall walk and corner towers | archers and guards on the walls | stone stairs up the inside of the wall, a walk 2 wide | builder / guards | the wall top is reachable by everyone, raiders included | 3 | **allowed** (question 5): a main-base wall, so only with its counter. Ladders (`vanilla_coverage.md` U1) are the one named, and scaling a wall with them is still the owner's pick (`breaching.md` 13), so for now no settled counter is named (section 13). A guard posted on it may pour lava over the outer face where 2.3's checks pass (at a main base only within 3 of a gate, `trapper.md` 3.2) |
-| Gatehouse | gates raiders cannot open by hand | iron doors (6 iron each), a lever and a stone plate inside; or a **piston gate**: 4 sticky pistons (each 3 planks, 4 cobblestone, 1 iron, 1 redstone and a slime ball), a lever and redstone dust inside (2.3); a gatekeeper | builder / a guard (the gatekeeper) | today soldiers open every gate; this would stop them | 3, with breaching (Phase 2 X1 to X3) | **allowed** (question 5): at the main base only together with its counter, the breaching of the Phase column (a Phase 2 counter meets "together with" for a Phase 3 building, the plan reading: section 13, reading 2). A piston gate, allowed by the owner's "Lava piston gates and obsidian walls is ok too" (the lead reading R5), has the same counter; a guard in the gatehouse may pour lava over the gate where 2.3's checks pass |
-| Obsidian facing *(the owner's message of 2026-12-02, the lead reading R5)* | a gate frame or wall face that TNT does not break | obsidian: cast by a miner with water on lava, or mined with a diamond pickaxe (about 16 a gate) | builder / none | a breach must go round it | 3, with casting (wave 3E) | **allowed** (the lead reading R5 of "obsidian walls", faced gates included; the owner's decision since 2026-12-03, `trapper.md` 11, question 4): at outposts and towers now; at the main base only with its counter, the TNT breach through a wall cell beside the gate; a full ring waits for the pickaxe breach (2.3; `trapper.md` 3.5) |
+| Wall walk and corner towers | archers and guards on the walls | stone stairs up the inside of the wall, a walk 2 wide | builder / guards | the wall top is reachable by everyone, raiders included | 3 | **allowed** (question 5): at a main base at once since 2026-12-10 (`no_mercy.md` NM11); ladders and scaling answer it (NM14). A guard posted on it may pour lava over the outer face where 2.3's checks pass |
+| Gatehouse | gates raiders cannot open by hand | iron doors (6 iron each), a lever and a stone plate inside; or a **piston gate**: 4 sticky pistons (each 3 planks, 4 cobblestone, 1 iron, 1 redstone and a slime ball), a lever and redstone dust inside (2.3); a gatekeeper | builder / a guard (the gatekeeper) | today soldiers open every gate; this would stop them | 3, with breaching (Phase 2 X1 to X3) | **allowed** (question 5): at the main base at once since 2026-12-10 (`no_mercy.md` NM11); the breaching of the Phase column answers it. A piston gate, allowed by the owner's "Lava piston gates and obsidian walls is ok too" (the lead reading R5), has the same counter; a guard in the gatehouse may pour lava over the gate where 2.3's checks pass |
+| Obsidian facing *(the owner's message of 2026-12-02, the lead reading R5)* | a gate frame or wall face that TNT does not break | obsidian: cast by a miner with water on lava, or mined with a diamond pickaxe (about 16 a gate) | builder / none | a breach must go round it | 3, with casting (wave 3E) | **allowed** (the lead reading R5 of "obsidian walls", faced gates included; the owner's decision since 2026-12-03, `trapper.md` 11, question 4): at outposts and towers now; at the main base at once, a full ring included (`no_mercy.md` NM11); the TNT breach beside a faced gate and the pickaxe breach (brought forward, NM-T11) answer them (2.3; `trapper.md` 3.5) |
 | Palisade and ditch | a fence ring round a post | fences and a 1-deep ditch | builder / none | slows walkers at a post that has no walls | 3 | later, posts only |
-| Moat, magma or bubble ditch | a water ring; a ring of lava only where `trapper.md` 3.5 allows it (2.3) | water, magma (Nether), soul sand | builder / none | a strong defence | 3 | **allowed** (question 5): at outposts and towers; at the main base only with its counter, and none is settled yet (the TNT breach is none: a charge in water breaks nothing; section 13). The water moat is the "moats" of sent item 4; a magma or bubble ditch (water over magma or soul sand, `vanilla_coverage.md` U8's bubble columns) counts as a moat only as the plan reading, which the owner may overrule (section 13, reading 3); U8's magma gateway floor is no moat and stays the owner's pick |
+| Moat, magma or bubble ditch | a water ring; a ring of lava only where `trapper.md` 3.5 allows it (2.3) | water, magma (Nether), soul sand | builder / none | a strong defence | 3 | **allowed** (question 5): at outposts and towers; at the main base at once since 2026-12-10 (`no_mercy.md` NM11; the TNT breach is no answer to it: a charge in water breaks nothing; section 13). The water moat is the "moats" of sent item 4; a magma or bubble ditch (water over magma or soul sand, `vanilla_coverage.md` U8's bubble columns) counts as a moat only as the plan reading, which the owner may overrule (section 13, reading 3); U8's magma gateway floor is no moat; whether answer 1 covers it is `no_mercy.md` LC33 |
 | Tripwire alarm | an approach that rings the post's bell in the dark | string, tripwire hooks (iron, stick, planks), a bell or note block | the trapper (`trapper.md` 3.3) / none | the post's staff within 32 hear the ring and look that way; a warning starts only if they then see enemies (R2, 5.2), and home learns only from a signal lit on sight. No wire runs to the home bell. A wire ringing only a post's bell, and the staff warning only on seeing enemies, are the owner's decision since 2026-12-03 (`trapper.md` 11, question 5). An NPC with shears must disarm a wire as a player does | 3 | later, posts only |
-| Dispenser traps | arrows or fire on a wire | dispensers (7 cobblestone, bow, redstone), arrows | trapper / none | a defence | 3 | **allowed** as a defence (question 5): at outposts and towers; at the main base only with its counter (`trapper.md` 3.6: for TK2, shears on the wire, T8's port in wave 2B with raiders who disarm a wire they know of, PROPOSED TP3; for TK3, stepping round or breaking a spotted plate, PROPOSED TP3; for TK6, the TNT breach's bypass by the gate-only rule, settled, and raiders' water buckets, PROPOSED TP7). The trapper builds them with its other kinds (`trapper.md` 3.3: TK2 and TK3, TK6 with lava; section 13, reading 3), and writes each in the trap register; TNT under a wire or a plate stays out (`trapper.md` TX3); vanilla, so never gated |
-| Golem post | an iron golem holding a gate or a post | 4 iron blocks and a carved pumpkin (36 iron) | builder / none | a defender that a rival counts only through a recon | 3 | **allowed** (question 5): at outposts and towers; at a main-base gate only with its counter. The golem taking the faction's side (`vanilla_coverage.md` M17, an addition beyond vanilla) is the plan reading of "golems"; the owner may overrule it |
+| Dispenser traps | arrows or fire on a wire | dispensers (7 cobblestone, bow, redstone), arrows | trapper / none | a defence | 3 | **allowed** as a defence (question 5): at outposts and towers; at the main base at once since 2026-12-10 (`no_mercy.md` NM11), with these as the raiders' answers (`trapper.md` 3.6: for TK2, shears on the wire, T8's port in wave 2B with raiders who disarm a wire they know of, PROPOSED TP3; for TK3, stepping round or breaking a spotted plate, PROPOSED TP3; for TK6, raiders' water buckets and the TNT breach round it, settled, PROPOSED TP7). The trapper builds them with its other kinds (`trapper.md` 3.3: TK2 and TK3, TK6 with lava; section 13, reading 3), and writes each in the trap register; TNT under a wire or a plate only where a bait may stand (`trapper.md` TX3, `no_mercy.md` NM15); vanilla, so never gated |
+| Golem post | an iron golem holding a gate or a post | 4 iron blocks and a carved pumpkin (36 iron) | builder / none | a defender that a rival counts only through a recon | 3 | **allowed** (question 5): at outposts and towers; at a main-base gate at once since 2026-12-10 (`no_mercy.md` NM11). The golem taking the faction's side (`vanilla_coverage.md` M17, an addition beyond vanilla) is the plan reading of "golems"; the owner may overrule it |
 | Barracks | beds for soldiers near the gate | a house variant (bedrolls) | builder / none | housing only (houses already do it) | 3, templates | later (a template variant) |
 | Armoury | a second store for weapons near the gates | chests, item frames | builder / none | logistics only (the storehouse already has a weapons pair) | 3 | not needed now |
 | Stable and paddock | tamed horses for scouts and messengers | fences, a gate, hay bales, water | builder / the animal carer | trips at a horse's speed; the roll call plans at the ride's speed | 3, with mounts | later (`vanilla_coverage.md`) |
@@ -271,12 +266,11 @@ moves behind a tech level.
 The owner wrote in a separate message (verbatim): "Lava piston gates and obsidian walls is ok too". The lead reading
 (R5): defenders' lava (a hand pour from a bucket, and lava in traps such as a dispenser that places lava), piston gates
 (vanilla sticky-piston gates closed from inside) and obsidian walls, read as covering obsidian-faced gates too (owner,
-2026-12-03, `trapper.md` 11, question 4), are allowed under the same rule as the other defence buildings: at outposts
-and towers now, and at the main base only together with an attack tool that counters each one. Lava traps are the
-trapper's (`trapper.md` 3.3, TK6). The counters are `trapper.md` 3.6's (section 13 repeats its table), and its
-combination check (3.2) refuses a main-base defence that would leave raiders no working counter. Everything here is
-player-like: real lava carried in buckets, which flows, burns wood and hurts anyone, the faction's own members included;
-obsidian cast or mined at player speed; pistons and redstone from vanilla recipes. The numbers are PROPOSED.
+2026-12-03, `trapper.md` 11, question 4), are allowed at outposts, towers and the main base, at once since 2026-12-10
+(`no_mercy.md` NM11). Lava traps are the trapper's (`trapper.md` 3.3, TK6). The raiders' answers are `trapper.md` 3.6's;
+the combination check is struck (NM8). Everything here is player-like: real lava carried in buckets, which flows, burns
+wood and hurts anyone, the faction's own members included; obsidian cast or mined at player speed; pistons and redstone
+from vanilla recipes. The numbers are PROPOSED.
 
 **The hand pour from the walls** (as `trapper.md` 3.4 sets it; who pours is the owner's decision since 2026-12-03,
 `trapper.md` 11, question 3: "the guards and lookouts, who already count as soldiers; the trapper only fetches lava
@@ -285,9 +279,8 @@ and builds lava traps"; the checks and numbers below stay PROPOSED).
   platform. Each takes one lava bucket from the storehouse when the alarm or the alert reaches it
   (`trapper.guardLavaBuckets`, at most 2 a base). The trapper fills the buckets from lava its people saw and never
   pours.
-- *When.* At least 2 enemy fighters within 4 of the foot of the column, none of its own people within 6 of it, and
-  nothing that burns within 6 of the column or the foot. Never inside its own walls (`vanilla_coverage.md` X9). At a
-  main base only within 3 of a gate, so the TNT breach keeps a dry wall cell (`trapper.md` 3.2).
+- *When.* An enemy fighter within 4 of the foot of the column, none of its own people within 6 of it, and nothing that
+  burns within 6 of the column or the foot. Never inside its own walls (`vanilla_coverage.md` X9).
 - *How.* It places the source in the open cell just beyond the wall's outer face, at its own height, within a player's
   reach. The lava falls to the foot and spreads there: up to 3 cells from the column on flat ground in the Overworld
   (levels 6, 4, 2: `FlowingFluid.getNewLiquid` with lava's drop-off of 2; read, not run, `trapper.md` 1.2). The
@@ -318,9 +311,8 @@ and builds lava traps"; the checks and numbers below stay PROPOSED).
   once they are through. With no gatekeeper, the nearest guard inside does this.
 - *Equal treatment.* Anyone inside may pull the lever: a player of any faction, or a raider who got in. A closed gate is
   a wall to every path search, and nobody outside can open it by hand, as with iron doors.
-- *Counter at a main base.* The TNT breach (settled, Phase 2): a gate the path search cannot pass makes the council plan
-  a breach 6 or more from it (`breaching.md` 6.1, 6.2). At outposts and towers it is allowed now (a tower's door, for
-  example).
+- *Raiders' answer.* The TNT breach (settled, Phase 2): a gate the path search cannot pass makes the council plan a
+  breach 6 or more from it (`breaching.md` 6.1, 6.2). It is allowed everywhere at once (`no_mercy.md` NM11).
 
 **Obsidian walls and faced gates** (a wall upgrade; the template is PROPOSED).
 - *Material.* Obsidian cast by a miner with water on lava sources its people know (`vanilla_coverage.md` L9, wave 3E),
@@ -331,15 +323,14 @@ and builds lava traps"; the checks and numbers below stay PROPOSED).
 - *What and when.* A faced gate is the outer face of the wall cells within 2 of a gateway and the course above it,
   about 16 obsidian a gate. It matters only round iron doors or a piston gate, since anyone opens an oak door. A
   cautious leader's answer to a breach (`breaching.md` 7.4) may face the side that failed.
-- *Counter at a main base.* A faced gate: the TNT breach through a wall cell beside it, 6 or more from the gate
-  (settled, Phase 2, with 3E's casting). A full ring: the pickaxe breach (PROPOSED, `trapper.md` TP8). Until it lands,
-  the combination check refuses a full ring at a main base (`trapper.md` 3.2, 3.5). At outposts and towers: allowed
-  now.
+- *Raiders' answer.* A faced gate: the TNT breach through a wall cell beside it, 6 or more from the gate (settled, Phase
+  2, with 3E's casting). A full ring: the pickaxe breach (PROPOSED, `trapper.md` TP8, brought forward). Allowed
+  everywhere at once since 2026-12-10 (`no_mercy.md` NM11).
 
-**Traps outside a main base's walls** (owner, 2026-12-03, `trapper.md` 11, question 1; `trapper.md` 3.1). Within 16
-blocks of the walls box a trap is main-base defence and waits for its counter. Beyond that it is a field trap, allowed
-now, and each kind still names its counter. The home tower is a tower (R1): a trap whose parts, and every cell it hurts,
-lie on its stair or platform is tower defence, allowed now; a trap at its foot is in the yard.
+**Traps outside a main base's walls** (owner, 2026-12-03, `trapper.md` 11, question 1; `trapper.md` 3.1). Since
+2026-12-10 a trap is allowed at once in every zone, the main base included (`no_mercy.md` NM11); TNT traps keep to the
+field beyond 16 blocks of the walls box (`trapper.md` 4.2, TX3). The home tower is a tower (R1): a trap whose parts, and
+every cell it hurts, lie on its stair or platform is tower defence, allowed now; a trap at its foot is in the yard.
 
 ## 3. The watchtower
 
@@ -655,7 +646,8 @@ difference is named in 4.7.
 
 1. The home tower's platform lies within Chebyshev 12 of the centre (3.2), so every column of the band (Chebyshev 61 or
    more) is at least 48.5 across the ground from anyone on it (49.5 on the west site): beyond the follow range of 48 even once ST0 lets the search
-   look up. The tower factor does not raise archers' 16 and 20. No defender on the tower can attack the scout.
+   look up. The tower factor does not raise archers' 16 and 20. No defender on the tower can reach the scout today (an
+   engine and range fact); once ranged parity lands, a defender in range shoots a seen scout (`no_mercy.md` LC24).
    Ranged parity (the owner's yes of 2026-12-02, `vanilla_coverage.md` W3, wave 2B) will let an arrow fly as far as a
    player's. After that, this holds only if an archer still shoots only what its target search (48) picks, which
    `arrows.md` has not settled yet (section 13, reading 4).
@@ -665,8 +657,8 @@ difference is named in 4.7.
 2. The lookout **sees** the scout (96 with its eyes). It files nothing about it as a soldier (a scout is not a fighter in
    the sightings ledger) and leaves its post for nothing. The faction hears a line, "Edrin Cole sees a Tide scout
    watching from the west", and the station screen shows when we were last watched from each side. Nothing else changes:
-   no sortie (question 2), and `FactionState.struck` still reads only the alarm box's intruders
-   (`FactionDirector.java:541-559`).
+   no sortie (question 2; an order of its own posture, not a protection: `no_mercy.md` LC24), and `FactionState.struck`
+   still reads only the alarm box's intruders (`FactionDirector.java:541-559`).
 3. A rival's recon counts our lookout. Today the sample's soldier box is 12 up and down (`BaseWatch.java:119`), which a
    lookout 16 up stands above. ST3 makes it **20 up** (the tallest platform a template allows, 16, plus 4) and 12 down,
    for every base. A fixed number, not "the tallest standing platform of that base": the first draft read the enemy's
@@ -1110,9 +1102,8 @@ in only with the owner's word. Nothing vanilla moves behind a tech level.
 ### 7.3 Raids
 
 * A raid party marching on a base with posts is seen by them: the target's members that the call reaches are alerted
-  about a minute before it arrives (workers inside, guards at the gate on that side; 5.2). The hard defence the owner
-  keeps is not changed in who fights (question 2). A lone lookout standing on its own tower near the target raises no
-  alert there (5.2: a watcher).
+  about a minute before it arrives (workers inside, guards at the gate on that side; 5.2). Who fights is not changed
+  (question 2). A lone lookout standing on its own tower near the target raises no alert there (5.2: a watcher).
 * Raiders see enemy posts on the march and report them (6.9).
 * A home tower inside enemy walls is part of that base's plan: raiders never break it while pursuing (`Reach`), and
   breaching (`breaching.md` X1 to X3) aims at walls, not towers. A lookout on it shoots intruders in the yard at its ground
@@ -1341,8 +1332,7 @@ test and cleared after it). Towers are placed with `Blueprint.placeAll` (except 
 | `siteIgnoresBasesNobodyReported` | `posts_site_knowledge` | a test enemy base on the best candidate: chosen while unreported, skipped once reported |
 | `outpostSurvivesSaveAndReload` | `posts_save` | the post, its tower (profile included), its staff's posting and the shift survive a save and load |
 
-The hand pour of 2.3 is tested with the traps (`trapper.md` 9.2, `trapLavaHandPour`), and the rule that refuses a full
-obsidian ring at a main base by `DefenceCheckTest` (`trapper.md` 9.1).
+The hand pour of 2.3 is tested with the traps (`trapper.md` 9.2, `trapLavaHandPour`).
 
 ### 10.3 Sabotages (each must fail a test)
 
@@ -1432,16 +1422,16 @@ An 8-day campaign with no operator command, `tools/rolltrack.py` running, on a s
 | **O5** | M-L | Enemy posts: the `ENEMY_POST` report (never a `base()` kind; its faction only when seen), the lookout sweep's row for it, the post look, the strike with its own target field (question 4) | Phase 3 |
 | **O6** | S | Operators and docs: the dump, `sim.py`, `rolltrack.py` and `warcheck.py`, `tools/setup_server.sh` at view distance 8, README, BALANCE, the config file, HANDOFF, ROADMAP | Phase 3 |
 | **O7** | L | The live check of 10.4 | Phase 3 |
-| **ST8** | M | The gatehouse (2.2) with its piston variant (2.3): the template and its circuit, the gatekeeper's lever rule, paths through a closed gate, craft rows for pistons, sticky pistons and the lever (vanilla's recipes); `pistonGateKeepsRaidersOut`. At posts and towers at once; at the main base only once the Phase 2 TNT breach exists | Phase 3 (owner, 2026-12-02) |
-| **ST9** | M | Obsidian facing (2.3): the facing template, the plan's material change, repairs in obsidian, a faced gate beside iron doors or a piston gate; the full ring left to `DefenceCheck` (`trapper.md` 3.2); `obsidianFacingIsRepairedInObsidian` | Phase 3, wave 3E with casting (`vanilla_coverage.md` L9) |
+| **ST8** | M | The gatehouse (2.2) with its piston variant (2.3): the template and its circuit, the gatekeeper's lever rule, paths through a closed gate, craft rows for pistons, sticky pistons and the lever (vanilla's recipes); `pistonGateKeepsRaidersOut`. At posts and towers at once; at the main base at once (`no_mercy.md` NM11) | Phase 3 (owner, 2026-12-02) |
+| **ST9** | M | Obsidian facing (2.3): the facing template, the plan's material change, repairs in obsidian, a faced gate beside iron doors or a piston gate; a full ring allowed at once (`no_mercy.md` NM11); `obsidianFacingIsRepairedInObsidian` | Phase 3, wave 3E with casting (`vanilla_coverage.md` L9) |
 
 ST0 to ST5 (ST4 with the station bell) are a complete first slice, a home tower with its lookout, and can be built and
 checked live before any outpost exists. ST6 and ST7 come after O4: a recon from a tower needs a post's tower in an
 enemy's band (settlements stand 150 or more apart), and the signal fire and the horn are a post's signals. Later, each with its own small design: the forward camp and work camp (far-apart starts), the relay
 (then the radio tower), the waystation, trading post and portal post (with `vanilla_coverage.md`), and the defence
-buildings the owner allowed on 2026-12-02 (question 5): at posts and towers as those are built, at the main base each
-only together with its counter (2.2; section 13). ST8 and ST9 are the first two of those. The hand pour of 2.3 lands
-with the traps (`trapper.md` TP7, after ST8 or a wall walk), and the traps are `trapper.md`'s tasks TP0 to TP9.
+buildings the owner allowed on 2026-12-02 (question 5): at posts and towers as those are built, at the main base at once
+(2.2; `no_mercy.md` NM11). ST8 and ST9 are the first two of those. The hand pour of 2.3 lands with the traps
+(`trapper.md` TP7, after ST8 or a wall walk), and the traps are `trapper.md`'s tasks TP0 to TP9.
 
 ## 12. Questions for the owner
 
@@ -1596,6 +1586,11 @@ guards passing the call on, who rings the bell) was not asked and stays a lead d
 
 ## 13. Open items (not questions)
 
+* **Closed on 2026-12-10.** The owner's answers to `no_mercy.md` end the main-base pairing (NM11), allow every
+  attack-side tactic (NM14) and TNT under a plate or a wire where a bait may stand (NM15). Readings 1 to 3 below are
+  left as written as the record of 2026-12-02 and 2026-12-03; where they say a main-base item waits for its counter,
+  NM11 ends the wait.
+
 * **What the defence answer leaves open** (question 5, sent item 4, dated 2026-12-02). This is the one list of it;
   `vanilla_coverage.md` 6 (Q4) and 6.1 point here with the same numbers. The sent text, which the owner accepted, reads
   "at outposts and towers now, and at the main base only together with an attack tool that counters each one". Reading
@@ -1644,19 +1639,15 @@ guards passing the call on, who rings the bell) was not asked and stays a lead d
      and 10.2's `archerOnPlatformHitsTheGround` and `archerBelowKeepsItsReach`) is today's; once ranged parity lands
      they take its reach, and 4.8's standoff holds only while an archer shoots only what its target search (48) picks.
 
-  What follows for the counters: those available are the TNT breach (Phase 2) and shears on tripwires
-  (`vanilla_coverage.md` T8's port, wave 2B; raiders who take shears to a wire they know of are PROPOSED, `trapper.md`
-  TP3). Ladders over a wall (`breaching.md` 13's scaling) and ender pearls thrown over a
-  wall are attack-side tactics, so they count as counters only once the owner picks them. A main-base wall walk names
-  ladders as its counter (2.2), so for now it has no settled counter: its own design must name one the owner has
-  settled, or wait for the owner's pick. A main-base moat has none either: the TNT breach is no counter to it, since a
-  charge in water breaks nothing (`breaching.md` 13, water moats).
+  What follows for the raiders' answers: none is a gate since 2026-12-10 (`no_mercy.md` NM11). The TNT breach, shears on
+  tripwires, the pickaxe breach, boots, water buckets, ladders and pearls over a wall are attack-side work in the lead's
+  order (NM14, `no_mercy.md` 6).
 
   The second answer and the separate message (section 12) bring `trapper.md` 3.6's counters for the traps, lava,
   piston gates and obsidian.
   The table is copied from there (PROPOSED where its status says so); `trapper.md` stays the source:
 
-| Defence | Counter | Status | Earliest at a main base |
+| Defence | Counter | Status | Lands with |
 |---|---|---|---|
 | TK1 covered pit, TK2 wire dispenser | shears on the wire: T8's port, and raiders who take shears and disarm a known wire | port settled (T8); behaviour PROPOSED (TP3) | with TP3, wave 3A (after T8 in 2B) |
 | TK3 plate dispenser | spot it; step round or break the plate | PROPOSED (TP3) | with TP3, wave 3A |

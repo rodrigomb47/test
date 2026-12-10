@@ -797,15 +797,15 @@ planned block of her own side or a pact ally; only with `mobGriefing` on (vanill
 Planned blocks of an enemy base that it withers go into that base's repair queue at once, as an explosion's do
 (`FCEvents.onExplosion` queues those; no event fires for a mob's own block break, so B3 calls the queue directly).
 Vanilla does it 1 s after every hurt; she does it only when boxed. On every hurt it would erase every wall and doorway
-she fights beside, a breach nobody aims and nobody sees coming (6.14's tells, 6.18's decals), and the doorway and tunnel
-answers of `HEROES_V2.md` 6.16 and of her own sheet would be gone.
+she fights beside, a breach nobody aims and nobody sees coming (6.14's tells, 6.18's decals).
 
 **Withering hands** (her `BlockWork`, as before): the break speed and harvest level of an unenchanted **diamond
 pickaxe** for every block a pickaxe, axe or shovel suits, with that tool's vanilla drops and no wear; never a
 `#wither_immune` block. She uses them at her duty (a miner, 4.9, under the work caps of `MOBILITY_AND_WORK.md` 13), to
 reach an unreachable target after 10 s as every hero does (`HEROES_V2.md` 6.12, under `Reach`'s may-break rule), to
 break out of a box at once while `mobGriefing` is off, and to open a gateway a player blocked, as any hero's "open the
-way" does from inside. They never break a faction's planned walls: the first design's 2x3 breach by hand is gone.
+way" does from inside. Since 2026-12-10 they break an enemy's planned walls as any raider's tool does, under `Reach`'s
+may-break rule (`no_mercy.md` NM12), never her own side's.
 
 **The breach on a raid**, no longer an exception. When her party's soldiers are held outside (the "open the way" goal
 of `MOBILITY_AND_WORK.md` 5.2) she takes the way that opens soonest, as any hero: over the wall to the gate when it
@@ -843,10 +843,9 @@ Hollow Star floats up out of lava (`ARTIFACTS.md` 11).
   from the hem at take-off: the 0.6 s tell).
 - **Aerial windows**: phase 1 only (`aerial.phases [1]`, `max_air` 8, `dives` 1, weight 5): the vanilla turret phase.
   In a window she rises at most 6 blocks over the ground or the highest engaged enemy, fires `skull_volley` (at most
-  3 light ranged moves per take-off) and her basic skulls, may wind up `skullfall`, and lands within 8 s; at least 6
-  s on the ground between take-offs; at most 40% of any 30 s in the air; at most 4 s out of every enemy's reach. From
-  phase 2 the armour keeps her low: no windows, only reach flights (to a target on a pillar or a wall), where arrows
-  still add air poise.
+  3 light ranged moves per take-off) and her basic skulls, may wind up `skullfall`, and lands within 8 s; at least 6 s
+  on the ground between take-offs; at most 40% of any 30 s in the air. From phase 2 the armour keeps her low: no
+  windows, only reach flights (to a target on a pillar or a wall), where arrows still add air poise.
 - **Numbers** (flyer III; hover II), level 1 / 10 / 20:
 
 | | 1 | 10 | 20 |
@@ -1204,7 +1203,7 @@ only; every third hit adds 3 arcane (`every_nth_hit` 3).
 | `perch` | self, the new `perch` form: lands on high ground (5.6) and enters `perched` | heavy | any | 0.8 (the swoop; a landing disc on the perch) / 0.2 / 0.8 | the `perched` state for up to 8 s; cooldown 18 s, weight 4, doubled when none of her crystals stands (`prefer_when` `adds_alive` 0; vanilla lands more often with fewer crystals) | 1-3 |
 | `void_roar` | nova radius 8 | area | close, mid | 1.0 (she throws her head back; a wide ring) / 0.5 / 1.0 | Slowness I 3 s + silence 1.5 s (it stops heroes and casting NPCs; others have no moves to stop); cooldown 20 s, weight 3, doubled while perched (`prefer_when` `self_state` `perched`) | 2-3 |
 | `crescent_tail` | sweep 5, 180 degrees, 1 s (she turns first: the half-circle where her target is) | area | close | 1.0 (the tail coils; ribs across the arc) / 1.0 / 0.8 | 6 physical + knockback 2 (full strength, aimed at edges); cooldown 9 s, weight 3 | 3 |
-| `end_gravity` | nova radius 7 | area | close, mid | 1.0 (a shulker-like hum, purple motes rising from the ground; a disc) / 0.2 / 0.8 | 3 arcane + Levitation I 3 s (never renewed before the receiver lands, so it lifts about 2.5 blocks and nobody falls far: a kit choice that stays; it is not a push and is not aimed at edges); followup `ender_fireball` 70%; cooldown 22 s, weight 4 | 3 |
+| `end_gravity` | nova radius 7 | area | close, mid | 1.0 (a shulker-like hum, purple motes rising from the ground; a disc) / 0.2 / 0.8 | 3 arcane + Levitation I 3 s (renewed as vanilla renews it, so a receiver kept in the zone stays up and may fall; it is not a push and is not aimed at edges); followup `ender_fireball` 70%; cooldown 22 s, weight 4 | 3 |
 
 **Ultimate `breath_of_the_end`** ("Breath of the End"; class ultimate; 1.6 / 2.5 / 1.5): she rears up (`prefer_when`
 `self_state` `perched`: twice as likely while she is perched), a red fan of ribs 10 blocks long across 120 degrees
@@ -1350,20 +1349,18 @@ isles, I fall!" The two share the energy bar and a 30 s minimum gap.
 - **Aerial windows**: all three phases (the legendary flyer default, `aerial.phases [1, 2, 3]`), `max_air` 8, `dives`
   3, weight 6 (the most airborne hero of all, inside the same rules): at most 8 s per take-off, at least 6 s on the
   ground between (4 s in phase 3), at most 40% of any 30 s in the air, at most 6 blocks over the ground or the highest
-  engaged enemy, at most 4 s out of every enemy's reach unless winding up a telegraphed move. Arrows, bolts, tridents,
-  wind charges and Slowness II down her as any flyer (air poise: five arrows).
+  engaged enemy. Arrows, bolts, tridents, wind charges and Slowness II down her as any flyer (air poise: five arrows).
 - **Circling** (new `aerial.pattern: circle`, kit-gaps): in a window she orbits her target at 8-12 blocks, 4-6 up,
   banking, between her light ranged moves (`ender_fireball`, at most 3 per take-off) and her dives (`void_dive`, up
   to 3 touch-and-go), or winds up `outer_isles_fall`. While one of her crystals stands she keeps her orbit inside its
   beam's 24 blocks and sight when she can.
-- **Perching** (the new `perch` form, kit-gaps): the perch is the highest standable cell within 12 blocks of her
-  target that her engaged enemies can reach or strike (its top at most 1 block above ground an engaged enemy stands on
-  or can walk to beside it: a step, a low wall, a rock, a stair top; so a sword reaches her there, a soldier's
-  included, since an NPC's swing reaches no higher than its own height), with 2 blocks of headroom and room for her
-  folded wings, never on
-  lava, fire, farmland or powder snow; with none, the ground beside her nearest crystal. She flies or walks there and
-  lands (the move's 0.8 s wind-up is the swoop onto a landing disc). Perched time is ground time for the air budget,
-  and the reach rule holds (a perch is always within her enemies' reach).
+- **Perching** (the new `perch` form, kit-gaps): the perch is the highest standable cell within 12 blocks of her target
+  whose top is at most 1 block above ground an engaged enemy stands on or can walk to beside it (a step, a low wall, a
+  rock, a stair top), so a sword reaches her there, a soldier's included: the perch's own height, a property of her kit
+  (`no_mercy.md` NM7, LC12), with 2 blocks of headroom and room for her folded wings, never on lava, fire, farmland or
+  powder snow; with none, the ground beside her nearest crystal. She flies or walks there and lands (the move's 0.8 s
+  wind-up is the swoop onto a landing disc). Perched time is ground time for the air budget (the perch's height is this
+  design's choice; the reach rule went on 2026-12-10, `no_mercy.md` NM7).
 - **Numbers** (flyer III), level 1 / 10 / 20: stamina 36 / 47.4 / 60 s; cruise 6.5 / 7.2 / 8.0 blocks a second; climb
   2.4 / 3.2 / 4.0; glide sink 3.3 / 2.5 / 2.0 and forward 7.7 / 8.8 / 10.0 blocks a second, 12 / 15.8 / 20 s, 2 gusts;
   take-off at 33 / 25 / 20% stamina; stamina back on the ground 1.8 / 2.4 / 3.0 a second.
@@ -1416,7 +1413,7 @@ are nowhere), though another `revival_rite` hero of her faction's would.
 
 - **Temperament** `proud_noble`; traits a 60, h 75, m 85, c 45, g 70 (+10: a dragon's hoard), s 40, l 60, v 30.
 - **Fight AI**: steady (a 60): offensive moves x1.06, zoning and defensive x0.97; focus `heroes_first` (a proud
-  temperament); honour 75, so she lets a hero that escapes her go.
+  temperament); honour 75.
 - **Likes**: chorus fruit, amethyst shards, end rods. **Dislikes**: beds ("I know what you do with beds."), glass
   bottles ("You came to bottle my breath?").
 - **Quirks**: "circles the base at dawn and dusk, counting what is hers"; "sleeps curled round the warmest block in the
@@ -1682,9 +1679,8 @@ becomes one goal that serves both her crystals and vanilla's (ROADMAP phase 3's 
   `volley` or `barrage`) against a projectile-immune target, as it does a move with no valid target; element
   projectiles fire as usual.
 - **Players** hear and see the glance (a shield-block ping and a blue or purple spark) and the kit sheets say it.
-- **Never unreachable**: neither hero is projectile-immune and out of melee reach at once. The Wither in armour fights
-  close and takes no aerial windows (a reach flight still takes air poise from arrows); the perched dragon's perch is
-  always within her enemies' reach, a soldier's swing included (a block up at most, 5.6).
+- **The armoured Wither fights close**: its own design, as vanilla's powered Wither comes down to its target's height
+  (`WitherBoss.java:161`); the perched dragon's perch follows 5.6.
 
 ### 6.4 The fairness rules of `HEROES_V2.md` 6.14, checked
 
@@ -1699,9 +1695,9 @@ the explosive rules of 6.18:
 | 4. No limit on gangs; hurt cooldown per attacker | unchanged | unchanged |
 | 5. Terrain is the same for every receiver (6.17) | Withering Pulse, Ruin Skull, Soul Dash, Birth Blast and the phase shockwave at full strength, aimed at edges after the walk round (the tell); never her own side; her own body never into a hazard | Wing Gust, Void Dive, Crescent Tail, Fall of the Outer Isles, the phase shockwave and the shatter at full strength, the void past an island's rim included; dives land away from the edge, in their disc; never her own side |
 | 6. Creative and spectator players never enemies | and never carriers (3.4) | same |
-| 7. Mobility counterplay | air windows in phase 1 only, the air budget, hover within melee reach | air budget, reach clock, perch within reach, air poise (five arrows down her) |
+| 7. Mobility counterplay | air windows in phase 1 only, the air budget, hover within melee reach | air budget, air poise (five arrows down her) |
 | 6.18 Explosive moves | Ruin Skull (heavy) and Stray Skulls (area): power 1, the blue skull's rule; Birth Blast (ultimate): power 4; six blasts per use at most; never a light move, a basic attack or a charge; scored 0 near her own side's blocks | none: no move of hers is an explosion |
-| Base safety | no blast near her own side (6.18); her body breaks out only when boxed, never her own side's blocks; her hands never break a faction's planned walls (4.5) | no move touches blocks; no smashing in flight; crystals and spires are entities, and the shatter breaks nothing (5.5, 5.6) |
+| Base safety | no blast near her own side (6.18); her body breaks out only when boxed, never her own side's blocks; her hands never break her own side's planned walls (4.5) | no move touches blocks; no smashing in flight; crystals and spires are entities, and the shatter breaks nothing (5.5, 5.6) |
 
 ### 6.5 Why the two kits keep the vanilla lessons
 
@@ -1818,10 +1814,9 @@ existing `prefer_when` (x2) and the conditions `phase`, `self_state` and `adds_a
   with headroom, never lava, fire, farmland or powder snow; else beside her nearest crystal.
 - `BossKitsTest`: both kits load clean as fixtures with the new pieces; every frame at or above its class; the
   rebirth object with no re-arm after it; the add limits; Stray Skulls at the rain cap (6 of 4); no stun in either
-  kit; a projectile-immune state never with an aerial window; her blasts within 6.18 (Ruin Skull and Stray Skulls power
-  1 with `resistance_cap` 0.8, Birth Blast power 4, six blasts per use at most, none on a light move, the basic attack
-  or a charge; `resistance_cap` left out on a non-legendary or above power 1); no `explosive` in the dragon's kit;
-  `break_out: box` read for the Wither only.
+  kit; her blasts within 6.18 (Ruin Skull and Stray Skulls power 1 with `resistance_cap` 0.8, Birth Blast power 4, six
+  blasts per use at most, none on a light move, the basic attack or a charge; `resistance_cap` left out on a
+  non-legendary or above power 1); no `explosive` in the dragon's kit; `break_out: box` read for the Wither only.
 - `WitherBlocksTest` (pure, over a block reader): the blue skull's expected bite (obsidian yes, bedrock and reinforced
   deepslate never); Birth Blast's reach inside its 7-block disc; the box of the trap break-out (from her feet up, one
   out, never below); "walled in" only when every side cell is blocked and no path is found for 1 s; never a planned
@@ -1969,7 +1964,8 @@ one fight, then she raises no more, and open crystals still break to any hit (an
 ones to three blows after a climb, so they cannot make her immortal. Two places let a hero be safe from arrows and
 out of a soldier's reach at once: an NPC's melee reaches only about 2 blocks up (vanilla's attack box is not raised),
 so a perch 3 blocks up and phase-1 crystals 3-4 blocks up were in reach of a player's sword only. The perch is now at
-most a block above an enemy's ground, and phase-1 crystals stand on a 1-block spire. The armoured Wither could not be
+most a block above an enemy's ground, and phase-1 crystals stand on a 1-block spire. (2026-12-10: the reach rule went,
+`no_mercy.md` NM7; the perch keeps its height by design.) The armoured Wither could not be
 hurt at all by an archers-only side (no NPC archer carries a melee weapon today): ranged soldiers now carry a sword as
 a sidearm and draw it (6.3), which ROADMAP phase 3's raid on the vanilla Wither needs too. Stray Skulls (8 impacts of
 6) was twice a rain's cap per receiver and is now 8 of 3. The rebirth at 30% would have re-armed phase 3 (20% + 10%);
