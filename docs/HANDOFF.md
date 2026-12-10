@@ -388,6 +388,18 @@ commits, language and testing are in `/CLAUDE.md`.
       Bigger costs go through the 1/16/64 render measurement and the scaling leg (section 6).
     - "Kits" is read as bolder moves within the hero format, not a new kit system. The made heroes keep their kits, as
       they keep their art and weapons; the permission is for heroes designed from now on.
+    - The owner's answers to the design's five questions (2026-12-10, verbatim, typos and spacing kept): "1  an area
+      that is the average size of a base, the hero may aim on a base or an open field, its the hero that chooses where
+      the spell will hit / 2 yes, but there might be a case where an area spell comes from the ground instead of the
+      the sky, in that case whoever is above the spell level will be safe / 3 make a cooldown for it, the cooldown may
+      be the equivalent of a day / 4 no need for warning text but put well animated magic circle thingy that have in
+      animes, with a sound effect that gete intenser by the second, that can be the warning / 5 you choose who gets
+      them and who  doesnt". The questions they answer are `big_moves.md` 14 as of commit `c1985c6`. What they settle:
+      a base move covers an area the size of an average base, aimed where the hero chooses, on a base or in the open
+      (no longer the walls box round the caster); a roof shelters from a strike that comes from the sky, and a strike
+      may instead come from the ground, where whoever is above the spell's level is safe; the move has a cooldown of
+      about a day; no warning text: the warning is a well-animated magic circle and a sound that grows more intense
+      every second; the lead chooses which heroes get these moves. The design is revised to match.
 23. **The Hollow's energy: lairs that gather and spend** (owner, 2026-11-25, answering the first recon design's question
     on the Hollow's 300-block sense, `docs/design/recon.md` 14; numbered here when it was built): "monster lairs can
     automatically gather energy and spend energy. Its energy can be spent on extra buildings nearby, more monsters or
