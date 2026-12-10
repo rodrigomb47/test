@@ -1,0 +1,28 @@
+{
+  "_comment": "Art pass E (docs/heroes-v2/notes/artpass-ae.md 2.4): the tapered torso. On a teen or adult base a hero whose art.artpass has a `torso` block gets these pieces in place of the base boxes `chest` and `waist` (bases/_template.json), on the same bones, in the same slot and material, with the part id artpass/torso (a label, not a part file; tools/herogen/torso.py). Expressions take the base's dims and the hero's `pieces` (3 or 4), `taper` (px per side) and `depth_taper` (px), plus `split` and the names below. Every piece lies inside the base box it replaces (never wider or deeper), so garments made for the base still cover it; the bust stays against the upper piece; chibi keeps the box. Read by build.assemble only for a hero that opts into E (build.source_paths hashes this file for such a hero only).",
+  "id": "artpass/torso",
+  "split": {
+    "_comment": "where the upper chest ends and chest_lo begins: at the bust's bottom on a base with a bust (the bust stays against the upper piece), else 35% up the chest, rounded to 0.25",
+    "bust": "chest_y + bust_y",
+    "plain": "round((chest_y + 0.35 * (chest_top - chest_y)) * 4) / 4"
+  },
+  "names": {
+    "_comment": "evaluated in this order after split. lo_h: the height of waist_lo (0.875 px with 4 pieces, none with 3): its top lies between the garment edges at waist_y + 0.75 (outfit_top/wrap_top's hem, the bands of outfit_bottom/pleated_skirt and outfit_top/scale_bodice) and waist_y + 1 (outfit_bottom/flared_skirt's band), so its top ring is in no garment's plane (at 1 px it z-fought with the flared skirt's band; artgen.md, step 4). lo_w: waist_lo's width, a step back out toward the hips that never passes the base waist (the min keeps the female bases inside it and adult_f's base inside outfit_bottom/long_skirt's band, waist_w + 0.3).",
+    "lo_h": "(pieces - 3) * 0.875",
+    "lo_w": "min((waist_w - taper + hips_w) / 2 - 0.25, waist_w)"
+  },
+  "pieces": [
+    {"name": "chest", "replaces": "chest",
+     "origin": ["-chest_w / 2", "split", "-chest_d / 2"],
+     "size": ["chest_w", "chest_top - split", "chest_d"]},
+    {"name": "chest_lo", "replaces": "chest", "alias": "chest",
+     "origin": ["-(chest_w - 2 * taper) / 2", "chest_y", "-(chest_d - depth_taper) / 2"],
+     "size": ["chest_w - 2 * taper", "split - chest_y", "chest_d - depth_taper"]},
+    {"name": "waist", "replaces": "waist",
+     "origin": ["-(waist_w - taper) / 2", "waist_y + lo_h", "-(waist_d - depth_taper) / 2"],
+     "size": ["waist_w - taper", "chest_y - waist_y - lo_h", "waist_d - depth_taper"]},
+    {"name": "waist_lo", "replaces": "waist", "alias": "waist", "pieces": 4,
+     "origin": ["-lo_w / 2", "waist_y", "-waist_d / 2"],
+     "size": ["lo_w", "lo_h", "waist_d"]}
+  ]
+}

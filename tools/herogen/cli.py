@@ -17,7 +17,9 @@ to `build` and `icons` (the art-round lock, fixtures never in src/, new heroes n
 C: the hair NOTE of `check` (hairmass.py, through artpass.problems: mass, rot, body, lod and bangs of every hero), C's
 thresholds with the helmet waiver, and the hair_mass parts over each hair part in `lint --artpass`; step 3 adds D:
 the trims/ and props/ parts in `lint --artpass` (on the six bases, as every part) and `artpass-previews --kit`
-(their kit sheet, render/partsheet.py `kit_sheet`)."""
+(their kit sheet, render/partsheet.py `kit_sheet`); step 4 adds E: its sweep in `lint --artpass` (the tops and
+whatever sits at the waist on the teen and adult bases with the torso pieces, and the torso clipping check, lint.py)
+and E's NOTEs in `check` (through artpass.problems: chibi keeps the box; a part that hides it)."""
 import argparse
 import json
 import os
@@ -754,10 +756,12 @@ def main(argv=None):
     li.add_argument("--no-outfits", action="store_true", help="skip the sample outfits")
     li.add_argument("--jobs", type=int, default=None, help="worker processes (default: up to 4)")
     li.add_argument("-v", "--verbose", action="store_true", help="list every build, not only the failing ones")
-    li.add_argument("--artpass", action="store_true", help="art pass A, C and D: the mannequins (D's trims and props "
-                                                           "parts among them) and outfits painted with option A on, "
-                                                           "and each hair_mass part over each hair part with C on "
-                                                           "(builds, checks, coplanar faces)")
+    li.add_argument("--artpass", action="store_true", help="art pass A, C, D and E: the mannequins (D's trims and "
+                                                           "props parts among them) and outfits painted with option A "
+                                                           "on, each hair_mass part over each hair part with C on, and "
+                                                           "the tops and waist parts on the teen and adult "
+                                                           "bases with E's torso pieces (builds, checks, coplanar "
+                                                           "faces, torso clipping)")
     li.set_defaults(fn=cmd_lint)
     apv = sub.add_parser("artpass-previews", help="art pass A-E: write the before/after sheets to "
                                                   "docs/heroes-v2/previews/artpass")

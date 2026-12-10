@@ -134,7 +134,8 @@ def base_layer_of(art):
 def assemble(hero):
     """Model with parts and weapon applied and UVs packed (not painted). `model.artpass` is the parsed art.artpass
     block (None without one: every art pass option off, the old path); an option whose step is not built yet is
-    refused (artpass.refuse_unbuilt)."""
+    refused (artpass.refuse_unbuilt). With E (`torso`, artpass-ae.md 2.4) the base's chest and waist become the torso
+    pieces (torso.apply_torso) before any part is applied."""
     art = hero["art"]
     base_id, build_name = base_id_of(hero)
     try:
@@ -144,6 +145,9 @@ def assemble(hero):
         raise HerogenError("%s: %s" % (hero["id"], e))
     model = Model(hero["id"], base_id, build_name)
     model.artpass = spec
+    if spec is not None and spec.torso is not None:
+        import torso
+        torso.apply_torso(model, spec.torso)
     for i, entry in enumerate(art.get("parts", []) or []):
         apply_part(model, entry, i)
     if art.get("weapon"):
@@ -225,16 +229,27 @@ def rebirth_look(model, hero, changes, before):
     return img, glow
 
 
-def source_hash(hero, model):
-    """Hash of every source the build read, so a stale output is easy to spot."""
+def source_paths(hero, model):
+    """Every source file the build read, in the order `source_hash` hashes them: the hero source, the rig, the base
+    and its template, every worn part file and the weapon's (inline parts skipped), and for a hero that opts into art
+    pass E (artpass-ae.md 1.3 and 2.4) herosrc/artpass/torso.json last. The torso pieces' label (`artpass/torso`) is
+    never a worn part, so it adds no part file."""
     paths = [hero_path(hero["id"]), os.path.join(HEROSRC, "rig", RIG_FILE),
              os.path.join(HEROSRC, "bases", model.base_id + ".json"),
              os.path.join(HEROSRC, "bases", model.base.get("template", "_template") + ".json")]
     for pid in sorted(set(model.parts_used + ([hero["art"]["weapon"]["prop"]] if hero["art"].get("weapon") else []))):
         if not pid.startswith("inline/"):
             paths.append(part_path(pid))
+    if model.artpass is not None and model.artpass.torso is not None:
+        import torso
+        paths.append(torso.DATA)
+    return paths
+
+
+def source_hash(hero, model):
+    """Hash of every source the build read (`source_paths`), so a stale output is easy to spot."""
     data = b""
-    for p in paths:
+    for p in source_paths(hero, model):
         if os.path.exists(p):
             with open(p, "rb") as f:
                 data += rel(p).encode() + b"\0" + f.read() + b"\0"

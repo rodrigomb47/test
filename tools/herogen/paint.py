@@ -138,6 +138,13 @@ class Painter:
         self._ao = {c.name: self._ao_top(c) for c in model.cubes}
         self.head_y = model.env["head_y"]
         self._rot = {}
+        # art pass E (artpass-ae.md 2.4): the torso pieces that replace the base's chest and waist are grouped by slot
+        # like the base boxes (no outline or occlusion row inside the torso); None without E, which paints as before
+        self._torso_part = None
+        spec = getattr(model, "artpass", None)
+        if spec is not None and spec.torso is not None:
+            import artpass as artpass_rules
+            self._torso_part = artpass_rules.TORSO_PART
         # art pass A (docs/heroes-v2/notes/artpass-ae.md 2.1): `artpass` is the hero's parsed block (artpass.Spec);
         # without it, or without its `tones`, nothing below runs and every face is painted as before
         self.tones = artpass.tones if artpass is not None else None
@@ -199,8 +206,10 @@ class Painter:
         """(slot, material, pattern, tone, is_trim, group) of the texel at model point p on a face of cube."""
         slot, mat, pattern, tone = cube.slot, cube.material, cube.pattern, cube.tone
         # one region per cube, except hair: touching hair cubes of one colour are one mass (a cap, its dome and the
-        # strands over it are not outlined against each other, only where the hair ends)
-        group = ("cube", cube.name if cube.part != "base" else cube.slot) if cube.material != "hair" \
+        # strands over it are not outlined against each other, only where the hair ends); the base body is one region
+        # per slot (with art pass E its torso pieces too, 2.4)
+        body = cube.part == "base" or (self._torso_part is not None and cube.part == self._torso_part)
+        group = ("cube", cube.name if not body else cube.slot) if cube.material != "hair" \
             else ("hair", cube.slot)
         is_trim = False
         if cube.trim and face in SIDE_FACES and row is not None:

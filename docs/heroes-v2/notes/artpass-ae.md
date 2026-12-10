@@ -2,8 +2,8 @@
 
 Designer round, 2026-12-03; revised the same day after a critic's review (section 9 lists every finding and what
 was done with it). **This file is a plan. Built so far: steps 0a, 0b and 1 (2026-12-03), the A look check of
-step 1r (2026-12-10: outcome (b), `root_light: true` by default), step 2, C (2026-12-10) and step 3, D (2026-12-10);
-a section that is built says so at its top.**
+step 1r (2026-12-10: outcome (b), `root_light: true` by default), step 2, C (2026-12-10), step 3, D (2026-12-10) and
+step 4, E (2026-12-10); a section that is built says so at its top.**
 Baseline: the art tree of commit `c4f62b1` on
 `claude/minecraft-mod-build-9amjyg`. HEAD was `5b428cd` when this was written (two Java-round commits later);
 `git diff c4f62b1 5b428cd -- herosrc tools/herogen docs/heroes-v2/previews` is empty, so both name the same art tree.
@@ -689,6 +689,14 @@ form; the per-form figures are not enforced (a chibi with the hem and the cuff a
 
 ### 2.4 E: a tapered torso
 
+*Built in step 4 (2026-12-10); as built: `artgen.md`, "Art pass A-E", step 4. The text below now says what is built
+where it changed: with 4 pieces `waist_lo` is 0.875 px tall, not 1 (at 1 px its top lay in the plane of
+`outfit_bottom/flared_skirt`'s band top, and `lint --artpass` found the two z-fighting); the covered NOTE is
+geometric (only `armour/breastplate` hides `chest_lo`; the robes paint the pieces) and comes from `herogen check`;
+the pieces are the base body for the painter's groups, A, the weapon check and the skeleton (`artpass.is_body`);
+every cube after them, the parts' too, comes 1 or 2 later in `order`; the E sweep takes the parts only; the cost is
+measured.*
+
 **What.** The chest and waist boxes become 3 or 4 stepped pieces that narrow to the waist, inside the base's own
 envelope.
 
@@ -704,9 +712,11 @@ chest's front; female teen and adult bases), `waist` (waist_y to chest_y, waist_
 - `chest`: split to chest_top, chest_w x chest_d. Same name, so every existing paint op still finds it.
 - `chest_lo`: chest_y to split, (chest_w - 2 taper) x (chest_d - depth_taper), `alias: "chest"`.
 - `waist`: waist_y to chest_y, (waist_w - taper) x (waist_d - depth_taper).
-- With `pieces: 4`, `waist` runs from waist_y + 1 to chest_y, and `waist_lo` (`alias: "waist"`) from waist_y to
-  waist_y + 1, at width `min((waist_w - taper + hips_w) / 2 - 0.25, waist_w)` and depth waist_d: a step back out
-  toward the hips, never past the base waist. (Without the `min`, the female bases come out wider than their waist,
+- With `pieces: 4`, `waist` runs from waist_y + 0.875 to chest_y, and `waist_lo` (`alias: "waist"`) from waist_y to
+  waist_y + 0.875 (as built; the plan said 1 px, whose top lay in the plane of `outfit_bottom/flared_skirt`'s band top
+  at waist_y + 1: 0.875 lies between the garment edges at waist_y + 0.75 and + 1), at width
+  `min((waist_w - taper + hips_w) / 2 - 0.25, waist_w)` and depth waist_d: a step back out toward the hips, never
+  past the base waist. (Without the `min`, the female bases come out wider than their waist,
   5.75 against 5.5 on teen_f and 6.5 against 6.0 on adult_f, and adult_f's base would poke 0.1 px through
   `outfit_bottom/long_skirt`'s band, which is `waist_w + 0.3` wide.)
 - Every piece is inside the base box it replaces (never wider or deeper), so armour and robes made for the base
@@ -718,12 +728,13 @@ With the defaults (taper 0.5, depth_taper 0.25), y ranges and width x depth:
 
 | base | chest | chest_lo | waist (3 pieces) | waist_lo (4 pieces) |
 |---|---|---|---|---|
-| teen_f | 27.5-32.5, 6.5 x 4 | 25.5-27.5, 5.5 x 3.75 | 22.5-25.5, 5 x 3.25 | 22.5-23.5, 5.5 x 3.5 |
-| teen_m | 28-32.5, 7.5 x 4 | 25.5-28, 6.5 x 3.75 | 22.5-25.5, 6 x 3.25 | 22.5-23.5, 6.5 x 3.5 |
-| adult_f | 33.5-39.5, 7.5 x 4.5 | 31-33.5, 6.5 x 4.25 | 27.5-31, 5.5 x 3.75 | 27.5-28.5, 6 x 4 |
-| adult_m | 34-39.5, 9 x 5 | 31-34, 8 x 4.75 | 27.5-31, 7 x 4.25 | 27.5-28.5, 7.5 x 4.5 |
+| teen_f | 27.5-32.5, 6.5 x 4 | 25.5-27.5, 5.5 x 3.75 | 22.5-25.5, 5 x 3.25 | 22.5-23.375, 5.5 x 3.5 |
+| teen_m | 28-32.5, 7.5 x 4 | 25.5-28, 6.5 x 3.75 | 22.5-25.5, 6 x 3.25 | 22.5-23.375, 6.5 x 3.5 |
+| adult_f | 33.5-39.5, 7.5 x 4.5 | 31-33.5, 6.5 x 4.25 | 27.5-31, 5.5 x 3.75 | 27.5-28.375, 6 x 4 |
+| adult_m | 34-39.5, 9 x 5 | 31-34, 8 x 4.75 | 27.5-31, 7 x 4.25 | 27.5-28.375, 7.5 x 4.5 |
 
-(Standard build dims, from the probe `revise/tools/e_clamp.py`; with 4 pieces `waist` itself runs from waist_y + 1.
+(Standard build dims, from the probe `revise/tools/e_clamp.py`, as built and pinned in test 1, with `waist_lo` 0.875
+px tall; with 4 pieces `waist` itself runs from waist_y + 0.875.
 At the default taper `waist_lo` equals the base waist's width on all four bases; the `min` bites on the female bases,
 and on the male bases at taper below 0.5, where the formula gives `waist_w + 0.125`. Slim and large builds go through
 the same expressions.)
@@ -734,7 +745,9 @@ the same expressions.)
   the pieces go into `model.cubes` at the index of the cube they replace, and then every cube's `order` is renumbered
   0..n-1 (`rig.add_cube` sets `order = len(cubes)`, so remove-then-append would leave duplicate orders, and `order`
   drives the geo cube order, the UV tie-break and the painter's per-face hash). It runs before any part, so only base
-  cubes are renumbered. Pieces have part id `artpass/torso`, slot `base_top`, material cloth. Part id, not `"base"`: `uvpack.pack` puts
+  cubes are renumbered. (As built: every cube added after it, the parts' too, then comes 1 or 2 later than without E,
+  so the parts' fur tufts and fold lines, which `Painter.material_tone` keys on `order`, differ from the same hero
+  without E; test 9 pins the shift.) Pieces have part id `artpass/torso`, slot `base_top`, material cloth. Part id, not `"base"`: `uvpack.pack` puts
   base cubes in the fixed `uv_template.base` area, which is sized for the template's cubes. Called from
   `build.assemble` right after `Model(...)` and before the parts, only when `model.artpass.torso` is set.
 - `rig.Cube`: new field `alias: str | None = None`. `rig.Model.cubes_matching`: a cube matches when
@@ -754,11 +767,15 @@ the same expressions.)
   them working.
 - **chibi**: E is a no-op with the NOTE "torso: chibi keeps the box; E is for teen and adult". Chibi torsos are
   6-6.5 px wide and 7 px tall; a 0.5 px step reads as noise there.
-- When a worn part hides the torso (category `robes`, `armour/breastplate`, or any part with occupies `torso` and a
-  cube that encloses the chest), the build prints the NOTE "torso: covered by <part>; E does not show".
+- When a worn part hides the torso, `herogen check` prints the NOTE "torso: covered by <part>; E does not show" (with
+  the rule's other NOTEs, `artpass.problems` with the build). As built: the part that occupies `torso` and has an
+  unrotated cube enclosing `chest_lo`; today only `armour/breastplate`. The plan also named the category `robes`, but
+  the robes, like the tops, paint the base boxes and so the pieces through their alias: E shows under them.
 
 **Cost.** +1 cube (3 pieces) or +2 (4 pieces), all LOD (the body). Per form: adult +1/+2, teen +1/+2, chibi 0. UV:
-a few more texels in the parts area.
+a few more texels in the parts area. *Measured (step 4): the pieces take 288 / 318 texels (3 / 4 pieces) against the
+two boxes' 266 on teen_f, 396 / 456 against 354 on teen_m, 486 / 534 against 442 on adult_f, 560 / 644 against 526 on
+adult_m; the texture stays 256 x 128.*
 
 **Will it read?** At render scale 0.56 (`rig_v3.json` `render.scale`) the default 0.5 px step is 0.28 world px. The
 review gate (step 7) compares E on and off at 1x in-game scale; if the step does not read, the default taper becomes
@@ -773,7 +790,9 @@ review gate (step 7) compares E on and off at 1x in-game scale; if the step does
 - `lint --artpass` builds every `outfit_top`, and every part with a cube at `waist_y` (`outfit_bottom/*`,
   `accessories/belt`, `sash_obi`, `sash_bow`, `rope_belt`, `apron`, `armour/breastplate`, `robes/*`; the list is
   `grep -l waist_y herosrc/parts/*/*.json`), on the teen and adult bases with E on (3 and 4 pieces), with the tie check
-  and a clipping check: no torso piece pokes through a garment cube that covered the base box it replaces.
+  and a clipping check: no torso piece pokes through a garment cube that covered the base box it replaces. *As built:
+  36 parts (the 34 part files that mention `waist_y` and the two `outfit_top` parts that do not), 288 builds and
+  checks; not the sample outfits (the `kagenori` outfit is at the 130 LOD cap, which E's LOD pieces pass).*
 
 **Tests** (`tools/herogen/tests/test_torso.py`):
 
@@ -804,7 +823,9 @@ review gate (step 7) compares E on and off at 1x in-game scale; if the step does
 5. E applied on chibi → test 5 fails.
 6. Group torso pieces by name in `resolve` → test 7 fails.
 7. Append `artpass/torso` to `parts_used` → test 8 fails (`parts_used` contains it). Nothing raises: `source_hash`
-   skips a missing file and `part_path` does not check existence.
+   skips a missing file and `part_path` does not check existence. *As built: appended in `apply_torso`, the first part
+   applied raises (`parts._check_tags` loads every worn id: "herosrc/parts/artpass/torso.json: file not found"), so
+   test 8 errors; appended after the parts, nothing raises and test 8's own assertion fails.*
 8. Remove and append instead of replacing in place → test 9 fails (duplicate orders).
 
 **Size: S** (with the two traps above, close to M).
@@ -969,7 +990,8 @@ fails; (7) `p2_` bones counted in phase 1 → test 4 fails.
 *Built in step 0b (2026-12-03, `6f3055c`), except what later steps add: C's thresholds, the hair NOTE (every hero
 checked with its build, made ones too), the helmet waiver and negative tests 3, 5 and 11 were built in step 2
 (2026-12-10), and negative test 2 was built in step 3 (2026-12-10; the D rule needed no change for the real parts).
-As built: `artgen.md`, "Art pass A-E", steps 0b, 2 and 3. C is checked per look as written below: each phase look's
+Step 4 (2026-12-10) built E without changing its rule; E's two NOTEs (2.4) come with the rule's NOTEs from
+`problems`. As built: `artgen.md`, "Art pass A-E", steps 0b, 2, 3 and 4. C is checked per look as written below: each phase look's
 visible cubes (the bones it hides, as the game hides them); a look that shows a helmet is waived, with one NOTE.*
 
 **Where**: new `tools/herogen/artpass.py`.
@@ -1513,6 +1535,11 @@ are in `artgen.md`, "Art pass A-E", step 3. The D rule needed no change; negativ
 - **Docs**: artgen "Step 4: E"; reference-study-2 "E: built in the tool (date, step 4); measurement owed; the review
   gate judges whether it reads"; the APE row; 2.4 marked built.
 
+*Done 2026-12-10: built as 2.4 now says (`waist_lo` 0.875 px tall, the covered NOTE geometric and printed by `check`,
+the pieces the base body through `artpass.is_body`, also in `grips.py` and `anim/skeleton.py`; the E sweep on the
+parts only); the greps and what was done with each hit, the measured cost, the bust's bottom row, the parts' `order`
+shift and the sweep at taper 1.0 are in `artgen.md`, "Art pass A-E", step 4. The E rule needed no change.*
+
 ### Step 5: B, emote symbols on the tool side (agent 5)
 
 - **Goal**: section 3 up to 3.8: the overlay source, its build and check, the staged outputs and the previews. The
@@ -1633,6 +1660,8 @@ README, BALANCE and the config toml stay as they are.
    for minutes.
 8. **No heart symbol.** Default: none (no mood of ours means affection).
 9. **E on chibi.** Default: exempt (a no-op with a NOTE).
+   *Step 4 (2026-12-10): built as the default. On chibi `apply_torso` changes nothing (test 5) and `herogen check`
+   gives the NOTE "torso: chibi keeps the box; E is for teen and adult"; the rule asks no `torso` of a chibi.*
 10. **A's scope.** Default: hair, fur, cloth and leather; skin, metal, glow, scale, wood, lacquer and bone excluded
     (the table of 2.1).
 11. **Leg clipping by hem fringes.** No automatic rule exists for skirts and hems. Default: a visual check of the
@@ -1669,6 +1698,9 @@ README, BALANCE and the config toml stay as they are.
     the two A columns of `previews/artpass/a_before_after.png` at step 7; `false` stays available per hero.
 19. **E's taper.** At render scale 0.56 the default 0.5 px step is 0.28 world px. Default: 0.5; the review gate
     compares on and off at 1x, and if it does not read the default becomes 1.0 (the envelope probe covers 1.0).
+    *Step 4 (2026-12-10): built with the default 0.5. At 1.0, E's sweep (288 builds, the tie and clipping checks)
+    passes on the final files and the envelope test covers it; at a taper over 0.6 px a side the chest's bottom
+    row gets the ledge outline the bare chest has over its waist (`artgen.md`, step 4). Still the gate's.*
 20. **When the art-round lock ends.** Default: the lead sets `ART_ROUND_OPEN = False` after step 7 and the owner's
     look; until then the Java round writes into `src/` with `HEROGEN_WRITE_SRC=1`.
 21. **The demo's palette and props.** Default: linen `#CFC6A6` secondary (the first draft's oxblood was a dark red and

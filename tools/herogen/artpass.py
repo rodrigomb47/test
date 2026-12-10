@@ -28,6 +28,10 @@ What this module holds (step 0b):
   declares `"helmet": true`) is exempt from C's thresholds, with one NOTE naming the waiver.
 - D (step 3, 2.3): counted from the worn `trims/` and `props/` parts (`gen.fringes` and the kit of eight parts); the
   rule here did not change.
+- E (step 4, 2.4): the torso pieces (`torso.py`, part id `TORSO_PART`) replace the base boxes `chest` and `waist` and
+  count as the base body everywhere but the UV packer (`is_body`: the painter's slot groups, A's scope, the weapon
+  check, the skeleton's body points). With its build a hero with `torso` gets E's NOTEs (`e_notes`): chibi keeps the
+  box; a worn part that hides the narrowed chest.
 - `off_twin` (5.3): the same hero with the pass taken off, built in memory for the before/after previews.
 
 Options are parsed before they are built: until the step that builds an option is done, a build of a hero that
@@ -91,9 +95,18 @@ ARTPASS_CATEGORIES = ("hair_mass", "trims", "props")
 TORSO_PART = "artpass/torso"
 TORSO_REPLACES = ("chest", "waist")
 
+
+def is_body(cube):
+    """True for a cube of the base body: the base's own boxes (part "base") and E's torso pieces (`TORSO_PART`, 2.4),
+    which replace the base's `chest` and `waist` and are the body wherever a check or the painter asks for it (only
+    `uvpack.pack` keeps them out of the base's UV area). Off the art pass no cube has the label, so this is
+    `part == "base"`."""
+    return cube.part == "base" or cube.part == TORSO_PART
+
 # Options not built yet: letter -> the step of artpass-ae.md 6 that builds it. Each step removes its letter.
-NOT_BUILT = {"E": 4}      # A: built in step 1 (2.1, flat tones); C: built in step 2 (2.2, fuller hair); D: built
-#                           in step 3 (2.3, the fringes generator and the trims/props kit)
+NOT_BUILT = {}            # A: built in step 1 (2.1, flat tones); C: built in step 2 (2.2, fuller hair); D: built
+#                           in step 3 (2.3, the fringes generator and the trims/props kit); E: built in step 4 (2.4,
+#                           the tapered torso, torso.py)
 
 # C's hair thresholds (2.2, measured by hairmass.py from step 2); constants, not per hero, so a hero cannot lower them.
 MASS_MIN = 1.8
@@ -493,10 +506,31 @@ def problems(hero_id, hero, built=None):
     gaps = missing(hero_id, hero, built, notes)
     if _measurable(built):
         notes.insert(0, "art pass: " + hair_note(hero, built))
+        notes += e_notes(hero, built)
     if not gaps:
         return ([], notes)
     return (["%s: new heroes use the art pass (%s): %s" % (hero_id, OWNER_RULE, "; ".join(t for _, t in gaps))],
             notes)
+
+
+def e_notes(hero, built):
+    """E's NOTEs (2.4) for a hero whose art.artpass has `torso`, from its build (a build.Built or the assembled
+    model): on chibi "torso: chibi keeps the box; E is for teen and adult" (the pieces are not built there); when a
+    worn part hides the narrowed chest (`torso.covering_parts`: the part that occupies `torso` with a cube enclosing
+    `chest_lo`), "torso: covered by <part>; E does not show". [] without E, or with an invalid block (the rule's error
+    says so)."""
+    from util import HerogenError
+    try:
+        spec = parse(hero.get("art") or {})
+    except HerogenError:
+        return []
+    model = _model_of(built)
+    if spec is None or spec.torso is None or not hasattr(model, "cubes"):
+        return []
+    import torso
+    if not torso.applies(model):
+        return [torso.CHIBI_NOTE]
+    return ["torso: covered by %s; E does not show" % pid for pid in torso.covering_parts(model)]
 
 
 def check_grandfathered(ids=None):
@@ -518,7 +552,8 @@ def check_grandfathered(ids=None):
 # ------------------------------------------------------------------ A: one flat tone per cube (2.1)
 
 # The materials A paints with one flat tone per cube (question 10); skin, metal, glow, scale, wood, lacquer, bone and
-# the face planes are painted as before. Only cubes of parts count, never the base's own boxes (`part == "base"`).
+# the face planes are painted as before. Only cubes of parts count, never the base's own boxes (`part == "base"`) or
+# E's torso pieces that replace two of them (`is_body`, step 4: the torso is painted as the bust and arms are).
 A_MATERIALS = ("hair", "fur", "cloth", "leather")
 # With `root_light: false` these lose the in-face root light and lower band and get `mass_step` instead.
 A_MASS_MATERIALS = ("hair", "fur")
@@ -538,8 +573,9 @@ def tones_of(model):
 
 
 def in_scope(cube):
-    """True for a cube A paints flat: a cube of a part (not the base's own boxes) of hair, fur, cloth or leather."""
-    return cube.part != "base" and cube.material in A_MATERIALS
+    """True for a cube A paints flat: a cube of a part (not the base body: its own boxes and E's torso pieces,
+    `is_body`) of hair, fur, cloth or leather."""
+    return not is_body(cube) and cube.material in A_MATERIALS
 
 
 def jitter(hero_id, part_id, cube_name, j):

@@ -27,7 +27,13 @@ the six bases, and all the `hair_mass` parts together over each `hair` part, wit
 (`ARTPASS_HAIR_BLOCK`: A's default tones, hair volume 1.5, heavy bangs), the same checks. Art pass D (step 3, 2.3)
 needs no job of its own: its `trims` and `props` parts are parts, so each is built on the six bases with A on like any
 other (the coplanar-face rule and the tie check catch a fringe piece on its garment's plane), and the plain `herogen
-lint` gives them the static rules (each declares its `occupies` tag) and the param extremes.
+lint` gives them the static rules (each declares its `occupies` tag) and the param extremes. Art pass E (step 4, 2.4)
+adds its sweep: every `outfit_top` part and every part whose file mentions `waist_y` (`torso_sweep_ids`: the bottoms,
+belts, sashes, apron, breastplate, robes, ...) on the teen and adult bases with A on and E at 3 and at 4 pieces
+(`torso_block`), with the same checks plus the torso clipping check (`torso.clip_problems`: every piece inside the
+base box it replaces, and none poking through a garment cube that covered that box). The sample outfits are not in
+it (2.4 names the parts): the `kagenori` outfit is at the 130 LOD cap on the teen and adult bases, and E's pieces are
+LOD cubes (docs/heroes-v2/notes/artgen.md, step 4).
 """
 import copy
 import fnmatch
@@ -71,6 +77,29 @@ ARTPASS_BLOCK = {"version": 1, "tones": {}}
 # `lint --artpass`, art pass C (2.2): the block the hair_mass jobs wear, C's volume at its maximum (the rings and side
 # lines at their thickest, the tails moved farthest) with heavy bangs
 ARTPASS_HAIR_BLOCK = {"version": 1, "tones": {}, "hair": {"volume": 1.5, "bangs": "heavy"}}
+# `lint --artpass`, art pass E (2.4): the bases E changes (chibi keeps the box) and the piece counts it is swept with
+TORSO_BASES = ("teen_f", "teen_m", "adult_f", "adult_m")
+TORSO_PIECES = (3, 4)
+
+
+def torso_block(pieces):
+    """The block of E's sweep: A's default tones and `torso` with `pieces` (3 or 4) at the default taper."""
+    return {"version": 1, "tones": {}, "torso": {"pieces": pieces}}
+
+
+def torso_sweep_ids(ids):
+    """E's sweep (2.4) among `ids`: every `outfit_top` part and every part whose file mentions `waist_y` (the plan's
+    `grep -l waist_y herosrc/parts/*/*.json`: whatever sits at the waist, where the narrowed pieces are)."""
+    from parts import part_path
+    out = []
+    for pid in ids:
+        if pid.split("/")[0] == "outfit_top":
+            out.append(pid)
+            continue
+        with open(part_path(pid), encoding="utf-8") as f:
+            if "waist_y" in f.read():
+                out.append(pid)
+    return out
 
 
 def with_artpass(hero, block=None):
@@ -217,8 +246,9 @@ def _below_ground(model):
     return out
 
 
-def full_check(hero, ties=True):
-    """Build an in-memory hero and run the asset checks, the ground rule and (optionally) the coplanar-face rule."""
+def full_check(hero, ties=True, model_checks=None):
+    """Build an in-memory hero and run the asset checks, the ground rule and (optionally) the coplanar-face rule;
+    `model_checks(model) -> [problems]` runs last on the assembled model (art pass E's torso clipping check)."""
     import io
 
     from PIL import Image
@@ -237,6 +267,8 @@ def full_check(hero, ties=True):
     if ties:
         problems += cli.tie_problems(hid, files, b, hint=False)
     problems += hand_pose_problems(hero, files, b, ties)
+    if model_checks is not None:
+        problems += model_checks(b.model)
     return problems
 
 
@@ -339,6 +371,11 @@ def _job(job):
         _, mass_ids, hair_id, base_id, ties = job
         label = "%s over %s on %s (A, C)" % (", ".join(mass_ids), hair_id, base_id)
         return label, full_check(with_artpass(hair_mass_hero(mass_ids, hair_id, base_id), ARTPASS_HAIR_BLOCK), ties)
+    if kind == "artpass_torso":
+        import torso
+        _, pid, base_id, pieces, ties = job
+        return ("%s on %s (A, E %d pieces)" % (pid, base_id, pieces),
+                full_check(with_artpass(lint_hero(pid, base_id), torso_block(pieces)), ties, torso.clip_problems))
     if kind == "geometry":
         _, pid, base_id, build_name, params = job
         what = "%s on %s %s%s" % (pid, base_id, build_name,
@@ -379,12 +416,15 @@ def artpass_jobs(ids, ties=True, outfits=True):
     """`lint --artpass`: each part's mannequin (D's trims/ and props/ parts too) and each sample outfit on the six
     bases, painted with A on; C (2.2):
     each `hair_mass` part among `ids` over each `hair` part on the six bases, and those parts together (when there are
-    several) over each `hair` part, with C on (`ARTPASS_HAIR_BLOCK`)."""
+    several) over each `hair` part, with C on (`ARTPASS_HAIR_BLOCK`); E (2.4): each part of `torso_sweep_ids(ids)`
+    on the teen and adult bases with E at 3 and 4 pieces (`torso_block`; the parts only, as 2.4 says)."""
     out = [("artpass", pid, base_id, ties) for pid in ids for base_id in BASE_IDS]
     masses = [pid for pid in ids if pid.split("/")[0] == "hair_mass"]
     combos = [(m,) for m in masses] + ([tuple(masses)] if len(masses) > 1 else [])
     out += [("artpass_hair", combo, hair_id, base_id, ties) for combo in combos for hair_id in part_ids(["hair/*"])
             for base_id in BASE_IDS]
+    out += [("artpass_torso", pid, base_id, n, ties) for pid in torso_sweep_ids(ids) for base_id in TORSO_BASES
+            for n in TORSO_PIECES]
     if outfits:
         out += [("artpass", o, base_id, ties) for o in load_outfits() for base_id in BASE_IDS]
     return out

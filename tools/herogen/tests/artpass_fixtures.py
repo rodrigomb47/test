@@ -14,6 +14,9 @@ helmet waiver of section 4, negative test 11) and `inline_helmet`.
 Step 3 (D, 2.3): `D_PARTS` and `D_TAGS` (the kit of eight trims/ and props/ parts and their `occupies` tags),
 `d_entry`, `d_hero` (the test hero wearing D parts; with all eight, test 9's hero), `inline_fringe` (an in-memory
 trims part with `fringes` groups, for the generator's tests) and `d_neg2_heroes` (negative test 2 of section 4).
+
+Step 4 (E, 2.4): `E_BASES`, `e_block`, `e_hero` (the test hero with `torso`, bare or in the parts given) and
+`WRAP_TOP` (test 4's outfit); `d_neg2_heroes` now builds the hero as written (E is built).
 """
 import copy
 import dataclasses
@@ -188,10 +191,36 @@ def inline_fringe(*groups, pid="inline/test_fringe"):
 def d_neg2_heroes(base="adult_f"):
     """Negative test 2 of section 4 (a test hero with every option except `tones`): (source, buildable). The source
     turns on C (the hair block with the three hair_mass parts at volume 1, heavy bangs: C met on every base), D
-    (trims/hem_fringe, front only, and props/pouch: 13 or more cubes, 1 LOD) and E (`torso`). E is not built until step
-    4, so `buildable` is the same hero without `torso`: the rule reads the block from the source and measures C, D and
-    the budgets on the build of `buildable`."""
+    (trims/hem_fringe, front only, and props/pouch: 13 or more cubes, 1 LOD) and E (`torso`). Until step 4 built E,
+    `buildable` was the same hero without `torso`; since step 4 it is the source itself (E builds), so the rule
+    measures C, D, E and the budgets on the hero as written."""
     extra = [d_entry("trims/hem_fringe", {"edge": 0}), d_entry("props/pouch")]
     source = c_hero(base, "artpass_neg2_" + base, block=c_block(1.0, "heavy", torso={}), extra=extra)
-    buildable = c_hero(base, "artpass_neg2_" + base, block=c_block(1.0, "heavy"), extra=extra)
-    return source, buildable
+    return source, copy.deepcopy(source)
+
+
+# ------------------------------------------------------------------ step 4: E (a tapered torso, 2.4)
+
+# the bases E changes (chibi keeps the box)
+E_BASES = ("teen_f", "teen_m", "adult_f", "adult_m")
+# test 4's outfit: the wrap top in the outfit colours the base layer does not use (main primary, trim trim; the bare
+# torso's base_top is the style fixtures' secondary)
+WRAP_TOP = {"part": "outfit_top/wrap_top", "color": "primary", "trim": "trim", "alt": "accent", "detail": "accent"}
+
+
+def e_block(pieces=3, tones=None, **torso):
+    """An art.artpass block with E on (`torso` with `pieces` and any other knob given) and A's `tones` when given."""
+    b = {"version": 1, "torso": dict(torso, pieces=pieces)}
+    if tones is not None:
+        b["tones"] = dict(tones)
+    return b
+
+
+def e_hero(base="adult_f", pieces=3, parts=None, hero_id=None, tones=None, build_name="standard", **torso):
+    """The test hero on `base` with E on (`e_block`), in the build `build_name` (standard by default: style_wren is
+    slim and style_tobin large): bare (short hair only) unless `parts` (entries) is given."""
+    parts = [{"part": "hair/short_crop", "color": "hair"}] if parts is None else parts
+    hero = make_hero(base, hero_id or "artpass_e_%s_%d" % (base, pieces), block=e_block(pieces, tones, **torso),
+                     parts=parts)
+    hero["art"]["build"] = build_name
+    return hero

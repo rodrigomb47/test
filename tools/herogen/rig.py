@@ -154,6 +154,8 @@ class Cube:
     stamp: Optional[dict] = None                  # G6c: an emblem stamped on one face {emblem, rows, slot, slot2, face}
     uv: dict = field(default_factory=dict)        # face -> (u, v, w, h) in whole texels, net orientation
     order: int = 0
+    alias: Optional[str] = None                   # art pass E (artpass-ae.md 2.4): a torso piece answers to the
+    #                                               name of the base box it was cut from (chest_lo as "chest")
 
     @property
     def box(self):
@@ -273,7 +275,10 @@ class Model:
         raise KeyError(name)
 
     def cubes_matching(self, patterns):
-        return [c for c in self.cubes if any(fnmatch.fnmatchcase(c.name, p) for p in patterns)]
+        """The cubes whose name, or alias (art pass E's torso pieces, 2.4: `chest_lo` answers to "chest"), matches a
+        glob of `patterns`. Without an alias (every cube off the art pass) only the name counts, as before."""
+        return [c for c in self.cubes if any(fnmatch.fnmatchcase(c.name, p) for p in patterns)
+                or (c.alias is not None and any(fnmatch.fnmatchcase(c.alias, p) for p in patterns))]
 
     def _add_base_cubes(self):
         for spec in self.base["cubes"]:

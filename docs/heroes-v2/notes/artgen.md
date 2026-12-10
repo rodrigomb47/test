@@ -6852,3 +6852,245 @@ checks; the hero previews), started at once on the frozen files, so the times in
   the demo keeps 5.4's pitches (or edge 0 on the hem). Section 5 is step 6's to update.
 - The look of D on a hero is for step 7 and the owner; the kit sheet is the tool's view.
 - The in-game cost of D's cubes and bones is the Java round's 1/16/64-hero render measurement (section 7).
+
+### Step 4: E, tapered torso (agent 4, 2026-12-10)
+
+**What exists.** A hero whose `art.artpass` has `torso` gets, on a teen or adult base, 3 or 4 stepped pieces in
+place of the base boxes `chest` and `waist` (the plan's 2.4), from `herosrc/artpass/torso.json` (expressions in the
+style of `bases/_template.json`), built by the new `tools/herogen/torso.py` right after `Model(...)` in
+`build.assemble`, before any part. The pieces keep the boxes' bones (`chest`, `waist`), slot (`base_top`) and
+material (cloth); no new bone. They carry the part id `artpass/torso`, a label and not a part file, so `uvpack` puts
+them in the parts area; elsewhere they are the base body (`artpass.is_body`). Chibi keeps the box (a no-op, with a
+NOTE). The E rule of section 4 exists since step 0b and did not change; E is off `artpass.NOT_BUILT`, which is now
+empty. No made source, part, base, rig or preview changes: the made set builds byte for byte (`herogen frozen`).
+
+**The pieces as built** (standard build, defaults taper 0.5 and depth_taper 0.25; y range, width x depth; test 1 pins
+them):
+
+| base | chest | chest_lo (alias chest) | waist (3 pieces) | waist (4 pieces) | waist_lo (alias waist, 4 pieces) |
+|---|---|---|---|---|---|
+| teen_f | 27.5-32.5, 6.5 x 4 | 25.5-27.5, 5.5 x 3.75 | 22.5-25.5, 5 x 3.25 | 23.375-25.5 | 22.5-23.375, 5.5 x 3.5 |
+| teen_m | 28-32.5, 7.5 x 4 | 25.5-28, 6.5 x 3.75 | 22.5-25.5, 6 x 3.25 | 23.375-25.5 | 22.5-23.375, 6.5 x 3.5 |
+| adult_f | 33.5-39.5, 7.5 x 4.5 | 31-33.5, 6.5 x 4.25 | 27.5-31, 5.5 x 3.75 | 28.375-31 | 27.5-28.375, 6 x 4 |
+| adult_m | 34-39.5, 9 x 5 | 31-34, 8 x 4.75 | 27.5-31, 7 x 4.25 | 28.375-31 | 27.5-28.375, 7.5 x 4.5 |
+
+`waist_lo` is 0.875 px tall, not the plan's 1 px (decision 1). The widths and depths are the plan's table.
+
+**Resuming a cut-off draft.** A first attempt at this step was cut off by a usage limit before it committed. Its
+draft (`torso.py`, `torso.json`, `test_torso.py` with 16 tests, the edits under `tools/herogen`) was checked against
+the brief and kept, with these changes: `waist_lo` at 0.875 px (its 1 px failed the E sweep, below); the sample
+outfits taken out of the E sweep (2.4 names the parts; one outfit is at the LOD cap); `test_unbuilt_options_are_refused`
+tests the refusal on a patched `NOT_BUILT` (the list is empty now, so the loop no longer ran); a test of the bust's
+bottom row; test 9 also checks the parts' `order` shift. The draft's own probes were rerun on the final files.
+
+**Code**:
+
+- `torso.py`: `apply_torso(model, spec)` puts the pieces into `model.cubes` at the index of the box each replaces and
+  renumbers every `order` 0..n-1; `pieces` (pure), `base_boxes`, `applies` (not chibi), `CHIBI_NOTE`,
+  `covering_parts` and `clip_problems` (the sweep's clipping check). It never touches `model.parts_used`.
+- `rig.py`: `Cube.alias` (None by default); `Model.cubes_matching` matches the name or the alias, so a paint op naming
+  `chest` or `waist` (`outfit_top/wrap_top`'s `["chest", "bust", "waist"]`) paints `chest_lo` and `waist_lo`.
+- `build.py`: `assemble` calls `apply_torso` when `model.artpass.torso` is set; `source_paths` (split out of
+  `source_hash`, same paths in the same order) appends `herosrc/artpass/torso.json` for a hero with `torso`, chibi too
+  (1.3 says "when the hero opts into E"). The made heroes' path lists do not change (`build --check --all`, frozen).
+- `paint.py`: with E on, `resolve` groups the pieces by slot like the base boxes (no outline or occlusion row inside
+  the torso); without E the old expression runs.
+- `artpass.py`: `is_body` (part `base` or the label), used by A's `in_scope`, `grips.measure` and
+  `anim/skeleton.Skeleton.from_model`; `e_notes` (the chibi NOTE and the covered NOTE, through `problems` with the
+  build, so `herogen check` prints them); E off `NOT_BUILT`.
+- `lint.py`: `torso_sweep_ids`, `TORSO_BASES`, `TORSO_PIECES`, `torso_block`, the `artpass_torso` job, `full_check`'s
+  `model_checks`; `cli.py`: docstring and `--artpass` help.
+
+**Greps of the brief** (each hit and what was done):
+
+1. `part_path(` and `load_part(`: `lint.py` 97 (`torso_sweep_ids`, new), 140, 312, 403; `parts.py` 60-67, 447
+   (`_check_tags` loads every id of `parts_used`), 538, 786, 928, 988; `artpass.py` 339-342 (a worn part's
+   `helmet`); `render/partsheet.py` 120, 559; `build.py` 242 (`source_paths` over `parts_used`). Each takes part ids
+   from part files, art entries or `parts_used`, never from `cube.part`, and `parts_used` never holds the label
+   (test 8). Nothing to change.
+2. `split("/")` for a category: `gen.py` 171 (the part being applied); `lint.py` 94, 138, 162, 211, 424 (part ids);
+   `hairmass.py` 54 (`cube.part`: "artpass" is no hair category, so the pieces are not hair); `artpass.py` 220 (art
+   entries), 325 (`counts`: the label is counted as E by name), 464 (`parts_used`); `render/partsheet.py` 436, 445,
+   452 (part ids); the `[-1]` splits of weapon ids (`partsheet.py` 248, `sheet.py` 354 and 357, `style_preview.py`
+   86, `loco_preview.py` 248). None sees the label as a category. Nothing to change.
+3. Other lookups keyed on `cube.part`: `lint.py` 339 (`c.part != pid`), `parts.py` 553 and 964 (`== ctx.pid`),
+   `render/partsheet.py` 122, 211, 555 (`== pid`: the parts sheets), `visual.py` 120 (parts under `mount`),
+   `artpass.py` 367 (helmets), 617-623 and 754 (A's mass steps and offsets, `in_scope` cubes only), `grips.py` 114
+   and 240 (the `weapons/` prefix). Each compares with a real part id or prefix, so the label never matches. Nothing to
+   change.
+4. `part == "base"`:
+   - `uvpack.py` 158-159 (base cubes to the fixed base area): the label keeps the pieces out of it, as intended
+     (test 1).
+   - `paint.py` `resolve` (the outline group): the pieces grouped by slot with E on (test 7).
+   - `artpass.in_scope` (A's scope): `not is_body(c)`. Without it A would paint the pieces flat with jitter, the only
+     body cubes it paints (`test_A_paints_the_pieces_as_the_base_boxes`).
+   - `grips.measure` (the body a held prop must clear): `is_body`. Without it the chest and waist would drop out of
+     the weapon check (`test_weapon_check_counts_the_pieces`).
+   - `anim/skeleton.Skeleton.from_model` (the body corners for the floor, contact and tail checks): `is_body`
+     (`test_skeleton_body_points`).
+   - `parts.settle_leg_shells` (skips base cubes): the pieces are on `chest` and `waist`, not leg bones, so
+     `_leg_side` drops them. Unchanged.
+   - `rig.py` 138, 295, 302 and `torso.py` itself set or read the base part.
+5. Name lookups of `chest` or `waist`:
+   - The paint ops (`Painter.op_cubes` through `cubes_matching`, and `parts.py` 433, "paint op matches no cube"): the
+     alias; `chest` and `waist` keep their names (test 4).
+   - `validate.py`: no lookup of `chest`, `waist` or a part (it checks the geometry file). Unchanged.
+   - The painter's `_rests_on_body`, `_ao_differs`, `_ao_top`, `_cube_above`, `_cube_below` and `_outline`: geometric
+     over every solid cube, no names. With the pieces grouped by slot there is no row inside the torso (test 7). Two
+     side effects, below: the bust's bottom row, and the ledge outline at a taper over 0.6 px.
+   - Part offsets that read the chest: the mounts of `parts.py` 687-701 (`hip`, `obi`, `back`, `back_up`,
+     `back_flat`, `waist_back`) and `weapon_back` (722-727) read the base's dims from `env`, not the chest cube; the
+     pieces lie inside the base boxes, so every mount stays where it was and clears the narrower pieces by more.
+   - Bones named `chest` and `waist` (`anim/primitives.py`, `recipes.py`, `quality.py`, `grips.BODY_BONES`): the
+     pieces keep the bones. `lint.py` 70 (`markings/crest`'s `chest` param) and `render/partsheet.py` 338 (a swatch on
+     the `chest` bone) are not the cube. Unchanged.
+
+**Measured** (probes in the scratchpad; in-memory copies of the style fixtures, never a file):
+
+- **Cost**: +1 cube (3 pieces) or +2 (4), all LOD, on the four bases; the texture stays 256 x 128. The pieces take
+  288 / 318 texels against the two boxes' 266 on teen_f (3 / 4 pieces), 396 / 456 against 354 on teen_m, 486 / 534
+  against 442 on adult_f, 560 / 644 against 526 on adult_m.
+- **Other cubes**: on the four style fixture copies with E against the same hero without E, every other cube paints
+  the same, except the bust (6 texels on teen_f) and the parts' per-face hash: adult_f's `back/cape_long` fur, 167
+  texels (3 pieces) and 155 (4) on 13 cubes. The reason: the pieces go in before the parts, so every part cube comes
+  `pieces - 2` later in `order`, and `Painter.material_tone` keys fur tufts, a big cloth face's fold line and bone
+  flecks on `order` (test 9 pins the shift). 2.4's "only base cubes are renumbered" holds for the renumbering, not
+  for the orders that follow.
+- **The bust's bottom row**: `chest_lo`'s top now lies at the bust's bottom, and the painter treats a cube below
+  within 0.6 px as a ledge (`_cube_below`), so the bust's bottom row can lose its outline. Swept over teen_f and
+  adult_f, the three builds, depth_taper 0, 0.25 and 0.5, taper 0.25, 0.5 and 1.0, 3 pieces, bare and in the wrap
+  top: only that row changes. The hidden back face loses it always. The front loses it only where `bust_d + depth_taper / 2 <= 0.6`: at
+  depth_taper 0 on teen_f standard and slim, never at the default 0.25 or above. The one-texel sides lose it on
+  teen_f standard and slim at every depth_taper, teen_f large and adult_f slim up to 0.25, adult_f standard at 0.
+  `test_bust_bottom_row` pins all of it (open item).
+- **The chest's fold line**: on adult bases the bare chest's front and back carry one soft fold line (a cloth face of
+  8 rows or more); E's `chest` is 5.5-6 px tall, so the fold goes. Teen chests (7 px) have none either way.
+- **Who hides E** (the 13 parts that occupy `torso`, on the four bases with 3 pieces): only `armour/breastplate` has a
+  cube that encloses `chest_lo` (its plate). The tops and the robes paint the base boxes, and so the pieces through
+  their alias: E shows under them. The bands cover part of the waist (`robes/court_robe` 2.5 of its 3.5 px,
+  `outfit_top/scale_bodice`'s girdle and `wrap_top`'s hem 0.75, `robes/priest_robe`'s cord 0.6). So the covered NOTE
+  is geometric (decision 2).
+- **The E sweep at 1 px** (the draft's `waist_lo`): `lint --artpass 'outfit_bottom/flared_skirt'` failed on the four
+  bases with 4 pieces, "coplanar faces of different colour (they z-fight in game): skirt/waist", 14-18 pixels at 6x
+  over six views at the default taper, 39-78 at taper 1.0. The skirt's band runs from waist_y - 0.25 to waist_y + 1,
+  so `waist_lo`'s top ring (outside the narrower `waist`) lay in the band top's plane, both facing up. The garment
+  planes over the waist footprint on the four bases, every part of the sweep: waist_y + 0, 0.1, 0.15, 0.25, 0.4, 0.5,
+  0.58, 0.73, 0.75, 1, 1.1, 1.15, 1.2, 1.25, 1.28, 1.43, 1.55, 1.6, 1.88. At 0.875 (between the wrap top's hem, the
+  pleated skirt's band and the scale bodice's girdle at 0.75 and the flared skirt's band at 1) the whole sweep passes;
+  `waist_lo`'s texel rows are the same as at 1 px.
+- **The sample outfits with E** (not in the sweep; a probe with the sweep's checks): the eight outfits of
+  `herosrc/style/outfits.json` on the four bases, 3 and 4 pieces, with lint's checks and the clipping check: no tie,
+  no clipping, no other problem, except the LOD budget on `kagenori`. Its LOD cubes without E / with 3 / with 4
+  pieces: 130 / 131 / 132 on teen_f and adult_f, 129 / 130 / 131 on teen_m and adult_m (cap 130): E fails it on
+  the female bases and with 4 pieces on the male. `yugen` reaches the cap exactly (128 / 129 / 130 on the female
+  bases); the others stay at 125 or below (`ilsabet` 122-125, `ambrose` 111-114, the rest under 100). So a hero
+  near the cap pays for E with one or two LOD cubes elsewhere (open item). Probe `outfits_e.py` in the scratchpad
+  (`art/step4/`), 1767 s in one process.
+- **Question 19, taper 1.0**: E's sweep (the 288 torso jobs of `lint --artpass`, lint's checks and
+  the clipping check) at taper 1.0 on the final files: "taper 1: 288 builds and checks, 0 problems" (1898 s, two
+  workers; probe `sweep_t1.py` in the scratchpad). The draft's 1 px `waist_lo` had failed it on the flared skirt
+  (above). So the fallback default of question 19 builds and checks clean; at a taper over 0.6 px a side the chest's
+  bottom row gets the ledge outline (open item).
+- **Look** (renders at 6x in the scratchpad, E off, 3, 4 and 3 at taper 1.0, bare and in the wrap top, the four
+  bases): the pieces sit flush, with no gap and the bust on the upper piece. At rest the arms hang over the torso's
+  sides, so from the front the step shows little; it shows from the back and between arm and body, more at taper 1.0.
+  Whether it reads at 1x is the review gate's (question 19).
+
+**Tests** (`test_torso.py`, 17; 2.4's tests 1-9 by number in the names): 1 the pieces as the table, their part,
+slot, material, bone, alias and UV outside the base area; 2 the envelope over 288 cases (and the raw width without the
+`min`, 5.75 and 6.5); 3 the bust against the upper piece (swept); 4 the alias paint (3 and 4 pieces, A off and on); 5
+chibi a no-op; 6 the off path (`apply_torso` patched to raise: `_fallback` builds to its golden, every made id
+assembles without the label or torso.json); 7 no outline inside the torso; 8 the label never in `parts_used`, and
+torso.json last in `source_paths` once; 9 the order in place, and the parts' shift. Then: the bust's bottom row, A on
+the pieces, the skeleton's and the weapon check's body, the chibi and covered NOTEs, the sweep's list and its clipping
+check (without the `min`: "torso piece waist_lo pokes 0.100 px through outfit_bottom/long_skirt#band").
+`test_artpass_rule.py`: E builds; the refusal tested on a patched `NOT_BUILT`; negative test 2 builds its hero as
+written (E included). Unit tests: 719 before, 736 after (`python3 -m unittest discover tools/herogen/tests`:
+"Ran 736 tests", OK).
+
+**Sabotage** (the worktree at HEAD with the step's 13 files, on the final files, each change undone and checked
+byte for byte; `test_torso.py` each time):
+
+1. Split 0.5 px above the bust's bottom: test 3 fails ("('teen_f', 'slim', 3, 0.25, 0.0)": the bust's y range leaves
+   the upper piece), with test 1 and the bust's bottom row.
+2. `waist_lo` without the `min`: test 2 fails (teen_f slim, `waist_lo` 5.375 px wide in a 5 px waist), with test 1
+   and the clipping test; and `lint --artpass 'outfit_bottom/long_skirt'` fails, "14 builds and checks, 3
+   problems": "torso piece waist_lo lies outside the base box waist it replaces" (teen_f, adult_f) and "torso piece
+   waist_lo pokes 0.100 px through outfit_bottom/long_skirt#band, which covered the base waist" (adult_f, the case the
+   `min` exists for). `chest_lo` 1.5 px wider than the plan: test 2 fails (with tests 1 and 7, the clip and covered
+   tests).
+3. No alias: test 4 fails (`chest_lo`'s front in the bare torso's three colours), with tests 1 and 2 and the clipping
+   test.
+4. Pieces as part `"base"`: test 1 fails (no cube carries the label; the base UV area does not overflow, as 2.4 said),
+   with the covered NOTE and the clipping test.
+5. E on chibi: test 5 fails (chibi_f and chibi_m: the chest moves), with the chibi NOTE test.
+6. Pieces grouped by name in `resolve`: test 7 fails (an outline row at the chest's bottom, 24 of 32 texels of the
+   north face), with the bust's bottom row.
+7. The label appended to `parts_used` in `apply_torso`: 2.4 says nothing raises; it does. The first part applied
+   raises "herosrc/parts/artpass/torso.json: file not found" (`parts._check_tags` loads every worn id), so test 8
+   errors with every test that builds parts (65 errors). Appended after the parts (in `assemble`), nothing raises and
+   test 8's own assertion fails: "'artpass/torso' unexpectedly found in ['hair/short_crop', 'outfit_top/wrap_top',
+   'artpass/torso']" (ten cases), and no other test fails.
+8. Remove and append instead of in place: test 9 fails on the four bases with 3 and 4 pieces (duplicate orders, "[0,
+   1, 3, 5, ..., 19, 20, 19, 20, 21]").
+
+**Checks** (the full set, on the final files, in five parallel streams on four cores, 2026-12-10 19:38-21:12 UTC;
+the 13 files' SHA-256 the same at the start and at the end; all exit 0; times are wall times under that load):
+
+- `python3 -m unittest discover tools/herogen/tests`: "Ran 736 tests", OK (2363 s).
+- `herogen lint`: "OK: 3022 builds and checks, 0 problems" (4352 s).
+- `herogen lint --artpass`: "OK: 1434 builds and checks, 0 problems" (4888 s; 1146 + E's 288).
+- `herogen frozen`: "OK, the 18 made ids, their sources, outputs and previews and the libraries match the golden"
+  (153 s).
+- `herogen build --check --all`: every id OK, "committed files match a fresh build" (165 s).
+- `herogen check --all --style`: OK, NOTEs only (518 s).
+- `herogen parts-previews --check`, `render-previews --check`, `icons --check`, `icons sheet --check`,
+  `artpass-previews --a --check`, `artpass-previews --kit --check`, `anim-previews --core --check`, `--styles --check`,
+  `--locomotion --check`: each "the committed ... match a fresh render" (764, 418, 1, 4, 83, 650, 598, 838, 260 s).
+- `herogen previews --out <scratch>` then `diff -r` against `docs/heroes-v2/previews/style`: no difference (87 s).
+- `herogen hero-previews <id> --check` for the ten heroes and `hero-previews --lineup --check`: each OK (114-678 s).
+- The save check after every save under `tools/herogen/`: "problems 0". The tripwire (both commands): nothing,
+  before the work, before the commit and after it.
+- HEAD moved from `833ab53` to `59dfda4` during the step (other rounds' commits: big moves and no mercy);
+  `git log 833ab53..HEAD -- tools/herogen herosrc` and the checked preview folders is empty, so the baselines
+  hold.
+
+**Decisions**:
+
+1. `waist_lo` is 0.875 px tall with 4 pieces (the plan: 1). At 1 px its top lay in the plane of
+   `outfit_bottom/flared_skirt`'s band top and the E sweep failed; 0.875 lies between the garment edges at waist_y +
+   0.75 and + 1, keeps the same texel rows, and the sweep passes. A data change only (`lo_h` in torso.json).
+2. The covered NOTE is geometric: the part that occupies `torso` and has an unrotated cube enclosing `chest_lo`
+   (today only `armour/breastplate`). 2.4 also named the category `robes`, but the robes paint the pieces, so E shows
+   under them and the NOTE would be wrong. A phase part that takes `torso` over from the base look's top is not seen
+   (`model.occupied` keeps the first).
+3. The NOTEs come from `herogen check`, with the rule's other NOTEs (`artpass.problems` with the build), not from
+   `herogen build`, which prints only palette notes; no E hero has a source file yet.
+4. The pieces are the base body everywhere but `uvpack` (`artpass.is_body`): the painter's groups, A's scope, the
+   weapon check, the skeleton's body points. Off the art pass no cube has the label, so each is the old
+   `part == "base"`.
+5. The E sweep takes the parts only (36: the 34 part files that mention `waist_y` and the two `outfit_top` parts
+   that do not; 288 builds and checks); the draft's sample outfits are out (2.4 names the parts; see the outfits above).
+6. The bust's bottom row and the parts' `order` shift are accepted and pinned, not worked around in the painter.
+
+**Where the code and the plan differ** (2.4 now says what is built):
+
+- `waist_lo` 0.875 px, `waist` (4 pieces) from waist_y + 0.875 (decision 1).
+- The covered NOTE is geometric, without the category `robes`, and printed by `check` (decisions 2 and 3).
+- Every cube after the pieces, the parts' too, comes 1 or 2 later in `order` (2.4 said only base cubes are
+  renumbered); the parts' fur tufts and fold lines differ from the same hero without E.
+- `grips.py` and `anim/skeleton.py` changed too (`is_body`), beyond the brief's file list (greps 4).
+- Sabotage 7 as written raises (the plan: nothing raises); the variant after the parts shows test 8's own failure.
+- Tests beyond 2.4's nine: the bust's bottom row, A on the pieces, the body checks, the NOTEs, the sweep and its
+  clipping check.
+
+**Open items**:
+
+- Step 7 (look): at depth_taper 0 the bust's front loses its bottom outline row on teen_f standard and slim; at taper
+  over 0.6 px a side (0.75 and 1.0) the chest's bottom row gets the ledge outline the bare chest has over its waist
+  (test 7 holds at the default only); with 4 pieces `waist_lo`'s top shows 0.125 px above the hems at waist_y + 0.75
+  (wrap top, pleated skirt, scale bodice). Whether the step reads at 1x is question 19.
+- Step 6 (the demo): its twin test ("differs only in ...") has to allow the parts' `material_tone` shift (every part
+  cube 1 or 2 later in `order`) and the bust's bottom row, besides the pieces and the tones; and E's 1-2 LOD cubes need
+  headroom (the `kagenori` sample outfit is at the cap).
+- The in-game cost of E's cubes is the Java round's 1/16/64-hero render measurement (section 7).

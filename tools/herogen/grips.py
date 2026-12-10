@@ -187,7 +187,9 @@ def measure(model, hero, pose_chans, sides=("r", "l")):
     weapon = hero["art"]["weapon"]
     d = weapon_defaults(weapon["prop"])
     hand = weapon.get("hand", d["hand"])
-    body = [c for c in model.cubes if c.part == "base" and c.bone in BODY_BONES]
+    import artpass
+    # the base body (with art pass E the torso pieces that replace its chest and waist, artpass-ae.md 2.4)
+    body = [c for c in model.cubes if artpass.is_body(c) and c.bone in BODY_BONES]
     out = {"body": {}, "low": None, "grip2": None}
     for side in sides:
         other = "l" if side == "r" else "r"

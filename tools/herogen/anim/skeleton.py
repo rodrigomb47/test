@@ -42,7 +42,9 @@ class Skeleton:
     @classmethod
     def from_model(cls, model):
         """Every rig bone of a model's catalogue (pivots resolved for its base), plus the bones its parts declared,
-        and the corners of its base body cubes (not the face planes)."""
+        and the corners of its base body cubes (not the face planes; with art pass E its torso pieces, which replace
+        the base's chest and waist: artpass.is_body)."""
+        import artpass
         names = list(model.rig_order) + list(model.extra_order)
         bones = []
         for n in names:
@@ -50,7 +52,7 @@ class Skeleton:
             bones.append((n, b.parent, b.pivot, b.rotation))
         body = {}
         for c in model.cubes:
-            if c.part != "base" or c.bone in FACE_PLANES:
+            if not artpass.is_body(c) or c.bone in FACE_PLANES:
                 continue
             x0, y0, z0, x1, y1, z1 = c.box
             body.setdefault(c.bone, []).extend((x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1))

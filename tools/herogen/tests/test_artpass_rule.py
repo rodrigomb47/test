@@ -193,16 +193,26 @@ class ParseTest(unittest.TestCase):
         self.assertNotIn("D", artpass.NOT_BUILT)         # built in step 3: a worn trims or props part builds
         used = build.assemble(fx.d_hero("adult_m", parts=("trims/hem_fringe", "props/pouch"))).parts_used
         self.assertTrue({"trims/hem_fringe", "props/pouch"} <= set(used))
-        for opt, step in sorted(artpass.NOT_BUILT.items()):
-            for how, what in turn_on[opt]:
-                with self.subTest(option=opt, by=what):
-                    hero = fx.make_hero("adult_m", block=what if how == "block" else None)
-                    if how == "part":
-                        hero["art"]["parts"].append({"part": what})
-                    with self.assertRaises(HerogenError) as cm:
-                        build.assemble(hero)
-                    self.assertIn("art pass option %s is not built yet (step %d)" % (opt, step), str(cm.exception))
-                    self.assertIn("artpass_test_adult_m", str(cm.exception))
+        self.assertNotIn("E", artpass.NOT_BUILT)         # built in step 4: the block's torso builds the pieces
+        model = build.assemble(fx.make_hero("adult_m", block=block(torso={})))
+        self.assertEqual(artpass.Torso(), model.artpass.torso)
+        self.assertEqual(3, sum(1 for c in model.cubes if c.part == artpass.TORSO_PART))
+        self.assertEqual({}, artpass.NOT_BUILT)          # every option of the pass is built
+        # since step 4 the list is empty, so the refusal is tested on a patched list: every option put back on it
+        # (at a step number no step has) is refused by each way of turning it on
+        with mock.patch.dict(artpass.NOT_BUILT, {opt: 99 for opt in turn_on}):
+            for opt, step in sorted(artpass.NOT_BUILT.items()):
+                for how, what in turn_on[opt]:
+                    with self.subTest(option=opt, by=what):
+                        hero = fx.make_hero("adult_m", block=what if how == "block" else None)
+                        if how == "part":
+                            hero["art"]["parts"].append({"part": what})
+                        with self.assertRaises(HerogenError) as cm:
+                            build.assemble(hero)
+                        self.assertIn("art pass option %s is not built yet (step %d)" % (opt, step),
+                                      str(cm.exception))
+                        self.assertIn("artpass_test_adult_m", str(cm.exception))
+        self.assertEqual({}, artpass.NOT_BUILT)
 
     def test_preview_tools_are_not_D(self):
         """The preview tools of anim/core_preview.py and anim/style_preview.py are inline parts with category "props";
@@ -244,8 +254,8 @@ class RuleTest(unittest.TestCase):
 
     def test_2_every_option_except_tones(self):
         """Negative test 2 (step 3, once D's parts exist): a test hero with every option except `tones` gets one error,
-        naming A only. E is not built until step 4, so the hero is built without `torso` and the rule reads the source
-        that has it (artpass_fixtures.d_neg2_heroes); C and D are measured on the build, D on the real parts."""
+        naming A only. Since step 4 the hero builds as written, `torso` included (artpass_fixtures.d_neg2_heroes); C,
+        D and E are measured on the build, D on the real parts, E on the torso pieces (3: one cube more)."""
         for base in ("adult_f", "teen_m"):
             source, buildable = fx.d_neg2_heroes(base)
             with self.subTest(base=base):
@@ -260,6 +270,7 @@ class RuleTest(unittest.TestCase):
                 cubes, lod = artpass.counts(model)["D"]
                 self.assertTrue(artpass.D_MIN_CUBES <= cubes <= artpass.D_MAX_CUBES, cubes)
                 self.assertEqual(1, lod)                     # the pouch's body
+                self.assertEqual((1, 1), artpass.counts(model)["E"])     # three pieces for two base boxes
                 # the same hero with tones meets the pass; without the D parts it gets the D error too
                 tones = copy.deepcopy(source)
                 tones["art"]["artpass"]["tones"] = {}

@@ -138,3 +138,7 @@ as a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
     cuff, collar, boot) and four props (knotted cord, pouch, bead string, lacing) on `fine_` bones: 4-26 cubes a
     part, 1 LOD cube (the pouch's body), six bones for the whole kit; the hem fringe hangs from a wrap top's hem line
     so the legs stay clear in the walk and the run.
+  - E: built in the tool (2026-12-10, step 4); measurement owed (the same render measurement); the review gate
+    judges whether it reads (step 7, question 19). On teen and adult bases the chest and waist boxes become 3 or 4
+    pieces narrowing to the waist inside the base's envelope (+1 or +2 LOD cubes, no bone); chibi keeps the box;
+    the tops and robes paint the pieces, so it shows under them, and only the breastplate hides it.
