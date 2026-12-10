@@ -417,12 +417,12 @@ are 34.7 from the centre) with room to spare. The struck base's alarm is describ
 | yard | at most 0.5 ms on its busiest tick | at most 1 ms a frame | one payload a phase |
 | base | at most 2 ms on a volley tick, 0.1 ms on others | at most 3 ms a frame | at most 2 KB a volley a player |
 
-All PROPOSED and measured as section 9 says. The picture for the owner (`tiers_plan.png`, made with this revision
-and handed to the lead with it; BM0 redraws it from 2.4's model if it is lost) draws the tiers over a starting
-settlement at true scale: the walls box shaded as the base area, where a base caster stands (inside it), the personal
-and squad circles round a hero in the plaza, a yard circle of 17 at the east gate (19% of the box: allowed) and one of
-24 from the plaza drawn dotted (75%: refused, a base move's job), the five roofed buildings, the worst yard cell's walk
-to cover, and the lair's ground beside it.
+All PROPOSED and measured as section 9 says. The picture for the owner
+(`docs/heroes-v2/previews/big_moves/tiers_plan.png`, drawn by `python3 -I tools/bigmoves/tiers_plan.py OUT.png`) draws
+the tiers over a starting settlement at true scale: the walls box shaded as the base area, where a base caster stands
+(inside it), the personal and squad circles round a hero in the plaza, a yard circle of 17 at the east gate (19% of the
+box: allowed) and one of 24 from the plaza drawn dotted (75%: refused, a base move's job), the five roofed buildings,
+the worst yard cell's walk to cover, and the lair's ground beside it.
 
 ### 2.7 Every proposed number, and how it is measured
 
@@ -1924,5 +1924,7 @@ This round edits only this file. These follow from it; the ones marked BM11 land
 - **Code notes** (no change this round): the alarm box ignores `testHalf` (FactionDirector.java:477); the 16-nearest
   cut starves today's waves and cones in a crowd (8.4); Kagenori's visual bolt powers rods and strips copper (4.6);
   `heroes.summons`' comment says "at most 3 a hero" (FCConfig.java:293, BM11).
-- **Scripts**: the walk model (2.4), the overlap count (2.1) and the channel table (B6) were scratch scripts; the lead
-  may commit them under `tools/` so BM0 can rerun them as written.
+- **Scripts** (committed by the lead, 2026-12-10, each run with `python3 -I`): the walk model (2.4) is
+  `tools/bigmoves/leave.py`, the overlap count (2.1) `tools/bigmoves/overlap.py`, the channel table (B6) and the damage
+  by level (10.1) `tools/bigmoves/numbers.py`, and the picture of 2.6 `tools/bigmoves/tiers_plan.py`. Rerun on
+  2026-12-10, they print the numbers this file quotes, and the picture redraws pixel for pixel.
