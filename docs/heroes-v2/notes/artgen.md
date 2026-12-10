@@ -6215,12 +6215,14 @@ adult +0.161 / +0.147 / +0.171. Mean L step between neighbouring hair pixels at 
    noise: the jitter is one value per cube and every coplanar group shares one; with `root_light: false` every hair
    side face has at most two colours (max 2, mean 1.63-1.85, against max 4, mean 2.73-3.23 off), and with
    `root_light: true` every hair face keeps exactly A off's colour classes at jitter 1 (chibi 508 of 508 faces, adult
-   502 of 502). At 1x the per-cube tones raise the share of isolated pixels a little with `root_light: true` (adult
-   back 11.2% to 15.1%, teen back at jitter 2 20.2% to 23.0%, chibi 10.6% to 11.2%), and mostly lower it with `false`
-   (adult front 26.7% to 19.5%; the teen's front goes up, 26.4% to 31.8%). The jitter also moves a strand's hem row:
-   on a cube with +1 the hem is half a step lighter, while -1 cannot darken a hem already at the darkest tone, so the
-   mean step between neighbouring hair pixels is a little lower than A off in five of the six 1x views with `true`.
-   Neither reads as noise on the sheet; step 7 looks at the demo for it.
+   502 of 502); at jitter 2 (the teen) 432 of 454 do, and 22 faces of 13 cubes lose one class where an offset of 2
+   (the cube's jitter, or its coplanar group's) pushes the lit root or the dark band against the end of the ramp. At
+   1x the per-cube tones raise the share of isolated pixels a little with `root_light: true` (adult back 11.2% to
+   15.1%, teen back at jitter 2 20.2% to 23.0%, chibi 10.6% to 11.2%), and mostly lower it with `false` (adult front
+   26.7% to 19.5%; the teen's front goes up, 26.4% to 31.8%). The jitter also moves a strand's hem row: on a cube
+   with +1 the hem is half a step lighter, while -1 cannot darken a hem already at the darkest tone, so the mean step
+   between neighbouring hair pixels is a little lower than A off in five of the six 1x views with `true`. Neither
+   reads as noise on the sheet; step 7 looks at the demo for it.
 3. *Do cloth folds and fur tufts survive?* Yes at jitter 1: every face of every cloth, fur and leather cube A paints
    keeps A off's colour classes (chibi cloth 390 of 390, fur 12 of 12; adult cloth 138 of 138, fur 78 of 78, leather
    66 of 66), and test 8 (`test_8_material_terms_are_whole_tones`) asserts the fold one whole tone below its
@@ -6264,7 +6266,10 @@ rig's lunge NOTE, as before), `render-previews --check` 243 s, `parts-previews -
 ten heroes 211-412 s each, `hero-previews --lineup --check` 122 s, `icons --check` 0 s, `icons sheet --check` 3 s,
 `previews --out` and `diff -r` against `previews/style` 77 s (no difference), `lint` 2948 s (2720 builds and checks,
 0 problems), `artpass-previews --a --check` 49 s (the committed sheet matches), the full suite 3311 s (670 tests,
-OK). Before them: the save check after each save (problems 0) and the art-pass tests (54, OK, 36 s).
+OK). Before them: the save check after each save (problems 0) and the art-pass tests (54, OK, 36 s). The checks ran
+on `0f03c90` with the step's files; the step's commit `e238f20` has the parent `4bdbf2a`, because the docs round's
+two commits of `notes/big_moves.md` came in between (they touch nothing else). A docs-only follow-up added the teen's
+jitter-2 hair numbers to answer 2 and the open items.
 
 **Decisions**:
 
@@ -6283,7 +6288,8 @@ OK). Before them: the save check after each save (problems 0) and the art-pass t
   keep `true`; the owner compares the two A columns of `a_before_after.png`.
 - `lint --artpass` now covers the `true` path only; a hero that sets `false` is checked for ties by its own
   `herogen check`, and the unit tests and the sheet cover the `false` path.
-- Jitter 2 on a dark cloth or leather cube can clip a fold, band or hem against the end of the ramp (the teen's
-  boots). Remedies: `tones.no_jitter` for that part (exists), or a painter change that keeps a face's tone span inside
-  the ramp; for step 7 to judge on the demo (jitter 1 by default, where nothing merged).
+- Jitter 2 can clip a tone against the end of the ramp: a fold, band or hem on a dark cloth or leather cube (the
+  teen's boots), and, with `root_light: true`, the lit root or the dark band of a hair face (the teen: 22 of 454 hair
+  faces). Remedies: `tones.no_jitter` for that part (exists), or a painter change that keeps a face's tone span
+  inside the ramp; for step 7 to judge on the demo (jitter 1 by default, where nothing merged).
 - If the owner wants `false` for long hair at step 7: a design change is owed (above), with its own look check.
