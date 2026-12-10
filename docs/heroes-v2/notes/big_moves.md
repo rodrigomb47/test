@@ -937,8 +937,9 @@ an enemy yard, and GameTests 3 and 20 measure them.
 ### B11. No kill-feed noise
 
 - NPC and monster deaths from a big move are not in the kill feed (HANDOFF item 13); a hero's death is, once, as any
-  hero's. No text of any kind goes out before a strike's first hit (B4): the caster's speech comes with that hit, and
-  the launch line goes to the server log only.
+  hero's. No text of any kind goes out before a yard or base move's first damage (B4): the caster's speech (its line, or
+  the slot's default) comes with that hit, and nothing else the caster would say is sent before it; the launch line goes
+  to the server log only.
 
 ### B12. Priced, not capped
 
