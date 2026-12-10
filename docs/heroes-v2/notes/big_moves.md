@@ -2,42 +2,56 @@
 
 ## In short (for the owner)
 
-- **Both of your examples become possible.** A hero can call a storm of many thunderbolts at once over a whole base
+- **Both of your examples become possible.** A hero can call a storm of many thunderbolts over a whole base
   (example E1: 32 bolts a volley, 4 volleys), and a hero can hit the entire area of a base with one move (example
   E2). Both are written out as hero data in section 11, and a test checks that they load exactly as written.
 - **Two new sizes on top of today's.** Today a hero's areas reach about 8 blocks (personal) or 16 (squad). New:
-  **yard**, up to 24 blocks round the hero, and **base**, one whole base: everything inside and on a settlement's
-  walls (49 x 49 blocks), or a lair's ground (a circle of 28). Picture: section 2.6.
-- **What keeps it fair.** A base move takes at least 8 seconds from its first warning to its first damage, enough to
-  walk from anywhere in the yard to a roof. The warning comes from the base itself, not only from the hero: a dark
-  wheel of cloud over the base, an outline on the ground, a loud cue heard across the base and one line of text to
-  every player inside. Roofs shelter. The hero must stand in or at the edge of the base, on the ground, and can be
-  stopped: kill it, stun it, push it out, or have enough archers and swordsmen hurt it by half its health during the
-  move. Bolts already marked still land, so stopping it late saves only what has not been called yet.
-- **Same for everyone.** A player in the open takes exactly what an NPC in the open takes. A hero never hurts its own
-  side. Animals and villagers are never touched.
+  **yard**, a circle of 17-24 blocks round the hero, for any hero; and **base**, one whole base: everything inside a
+  settlement's walls and the walls themselves (49 x 49 blocks). A yard move that would cover more than a quarter of a
+  base is refused, so striking a base takes a base move. Lairs wait until their monsters can take cover. Picture:
+  section 2.6.
+- **A thunder move in play (E1).** An enemy hero stands in your yard and counts aloud for 7 seconds. Then rings
+  appear under the people still in the open, a second later the bolts fall, and so on for four volleys, one a second.
+  A bolt does 12 at level 1: no armour dies to the second, iron to the third, diamond lives. Under a roof: nothing.
+- **A whole-base move in play (E2).** The same warning for 6.5 seconds, the outline glows for 1.5 more, and then
+  every enemy in the open anywhere inside the walls takes 20 at once: no armour dies, iron lives.
+- **The warning and the counterplay.** At least 8 seconds from the first warning to the first hit; from the worst
+  spot in a yard a sprint reaches a roof in 5.3. The warning comes from the base itself, not only from the hero: a
+  dark wheel of cloud over the base, an outline on the ground, a loud cue, one line of text to every player inside,
+  and the base's alarm. Roofs shelter. The hero must stand inside the base, on the ground, where the guards can reach
+  it: kill it, stun it, push it out, or take 65% of its health before the first bolts are called (6.5-7 seconds). The
+  guards that see it or can reach it go at it, the rest take cover. At level 1 a full garrison of nine, or six
+  archers, stops it in time; four or five soldiers do not, and they are struck where they stand. What is already
+  called still lands, unless the hero dies.
+- **Same for everyone.** A player in the open takes exactly what an NPC in the open takes, and an NPC takes cover or
+  keeps fighting by the same choice a player has. A hero never hurts its own side. Animals and villagers are never
+  touched.
 - **The thunder is the mod's own.** It looks like vanilla lightning but sets no fires, breaks nothing, turns no pig
-  or villager into anything, and lightning rods do nothing to it. Fire and blocks stay as you decided for breaching.
-- **Rare, not routine.** A base move belongs to an epic or legendary hero's ultimate, lands at most once a day for
-  each hero, and each base can be struck at most once a day. The war council and the scouts learn to price such a
-  hero; nothing caps it back down.
+  or villager into anything, and lightning rods do nothing to it. Fire and blocks stay as the breaching and hazard
+  rules already settle them (HEROES_V2 6.17, 6.18).
+- **Rare, and priced, not capped.** A base move belongs only to an epic or legendary hero's ultimate, with at most two
+  such heroes in each batch. Each hero lands at most one a day and each base is struck at most once a day (a day is
+  24000 ticks; sleeping does not reset it). That still means that once heroes choose these moves themselves, any raid
+  on a base whose base hero is home may meet a strike. So home strikes and raiding strikes arrive in the same step,
+  with the leaders' raids, and the war council and the scouts learn to price such a hero.
 - **The heroes already made keep their kits.** This is for heroes designed from now on.
-- **Until heroes can choose these moves themselves, only an operator command fires them.** First a defending hero
-  will use one at home, then raiding heroes once heroes join raids.
+- **When it is built.** After the weapons round's code and the art pass, before the first new hero is designed.
+  Until heroes choose these moves themselves, only an operator command fires them.
 - **Five questions for you** (section 14), each with the answer the build uses if you just say ok.
 
 ## 0. Status and the owner's request
 
-Designer round, 2026-12-10, first draft. **Status: design, docs only. Nothing in this file is built.** An earlier
-draft of 2026-12-03 was lost before it was committed; its four critics' findings are designed out from the start
-(0.6). It is built with the weapon rule's round (`weapons.md` 8): its Java tasks after the Java round, its `herogen`
-task after the art pass A-E round, all before any new hero is designed (batch 1's first kit). Section 12 gives the
-order. Baseline: commit `0f03c90`, read and not built; the lair energy round, finished at `26ebd72`, is part of it.
+Designer round, 2026-12-10: the draft, then its revision after four critics (war, engine, the owner's intent,
+consistency; section 15). **Status: design, docs only. Nothing in this file is built.** An earlier draft of
+2026-12-03 was lost before it was committed; its four critics' findings are designed out from the start (0.6). It is
+built with the weapon rule's round (`weapons.md` 8): its Java tasks after the Java round, its `herogen` task after the
+art pass A-E round, all before any new hero is designed (batch 1's first kit). Section 12 gives the order. Baseline:
+commit `0f03c90`, read and not built; the lair energy round, finished at `26ebd72`, is part of it.
 
 Paths: **S** is `src/main/java/com/factionclash`; **MC** is the vanilla 1.21.1 source (`net/minecraft/...`), read
 from an extracted copy; **H2** is `docs/heroes-v2/HEROES_V2.md`; **MW** is `docs/heroes-v2/MOBILITY_AND_WORK.md`.
-A reference "(study, not re-read)" is a study report's reading that this round did not open again; every other code
-and source line was opened for this draft.
+A reference "(study, not re-read)", or "study" in a table, is a study report's reading that this round did not open
+again; every other code and source line was opened for this draft or its revision.
 
 ### 0.1 The owner's words and what they settle
 
@@ -115,8 +129,8 @@ at most 8; S/logic/hero/HeroCatalogue.java:1246-1247).
 - **Tier**: the size class of a move: personal, squad, yard or base (section 2). Distances are measured to the
   nearest point of a body's box, as `HeroForms.distance` does; a body counts as inside an area when any part of its
   box is in it.
-- **Area**: the ground a yard or base move covers, fixed when its wind-up starts. **Rim**: the band round the area
-  where its caster may also stand (B3).
+- **Area**: the ground a yard or base move covers, fixed when its wind-up starts, from the area's ground 12 blocks
+  down to 17 up (2.2). The caster stands inside it (B3).
 - **Covered**: a body whose column (the column of its block position) holds a motion-blocking block or a fluid above
   the top of its box: the vanilla `MOTION_BLOCKING` heightmap there is higher than its head. Under a roof, a gate's
   lintel or a tree's leaves, or wholly under water. A slab, farmland or a path under its feet, or water to its
@@ -124,8 +138,14 @@ at most 8; S/logic/hero/HeroCatalogue.java:1246-1247).
 - **Volley**: the bolts of a `storm` that land together. **Aimed bolt**: one that follows an exposed enemy's mark and
   strikes it where it stands when it lands. **Pattern bolt**: one that lands on a fixed mark laid on a pattern that
   covers the area.
+- **Called**: a volley is called when its marks appear (`delay` before it lands); an expanse is called when its final
+  tell starts (the wind-up's end, `delay` before it lands). What is called lands after any stop but death (B3), so a
+  defence must stop the move before the first call.
 - **Time to first damage**: from the start of the wind-up (the first warning) to the moment the first hit can land.
-- **Dodge**: what a receiver does to take nothing: get covered, hop, step off a fixed mark or leave the area (B5).
+- **Dodge**: what a receiver does to take nothing: get covered, step off a fixed mark or leave the area (B5). A hop
+  is a dodge only once NPCs have a jump reaction (2.1).
+- **Fighting**: in melee with an enemy (within 3.5 blocks of one it attacks), or an archer shooting a target it sees.
+  The cover reaction (8.9) uses it the same way for every faction NPC.
 
 ### 0.6 The lost draft's pitfalls, and where this draft answers them
 
@@ -135,27 +155,30 @@ at most 8; S/logic/hero/HeroCatalogue.java:1246-1247).
 | P2 | Volleys had no schedule (`MovePlan` spreads rain impacts one a tick) | 4.3, 8.5 |
 | P3 | "No option turns the warning off" was false | B4 |
 | P4 | Impacts landing after the hero's death broke "the hero is present" | B3 |
-| P5 | The caster's place disagreed between the rules and the counterplay | B3 |
-| P6 | The only shelter from an inward wave was a hop | B5, 5.4 |
+| P5 | The caster's place disagreed between the rules and the counterplay | B3, B6 |
+| P6 | The only shelter from an inward wave was a hop | 2.1, B5, 5.4 |
 | P7 | No measure of how often base strikes happen | B8, 9.4 |
 | P8 | Who fires a strike before the AI can | B13 |
-| P9 | Two base strikes could land in one raid | B8 |
-| P10 | Hops, walking off marks, four archers and rods each voided the move | B6, B7, 4.4 |
+| P9 | Two base strikes could land in one raid | B8, 2.1, 2.2 |
+| P10 | Hops, walking off marks, four archers and rods each voided the move | B6, B7, 4.4, 5.7 |
 | P11 | "Rods attract hero bolts" voided the storm for players who build rods | 4.5 |
 
 In one line each: a storm is priced as one bolt per receiver per volley, and the test asserts 12 a bolt (P1); a
 volley is one plan hit whose bolts land together (P2); section 3 lists what each option removes and what is left
 with all of them off (P3); death clears every mark and bolt, as today's code does (P4); the caster stands on the
-ground inside the area or its rim, checked every tick (P5); every big move names its dodge and the reader checks the
-time it needs (P6); a launch log line feeds strikes per day in `tools/sim.py` (P7); the operator command fires
-strikes until the selector task (P8); one landed base strike per base per in-game day (P9); aimed bolts follow their
-mark, the base channel breaks at 50% and marks already shown land (P10); vanilla rods divert only natural storms
-and hero bolts are not vanilla bolts (P11).
+ground inside the area, within its defenders' reach, checked every tick (P5); every damaging big move names a dodge
+other than a hop, no tier move is a wave until NPCs can jump, and the reader checks the time a sprint to cover needs
+(P6); a launch log line feeds strikes per day in `tools/sim.py` (P7); the operator command fires strikes until the
+selector task (P8); one landed damaging base strike per base per 24000 ticks, and no yard or open-circle move strikes
+most of a base around that lock (P9); aimed bolts follow their mark, the base channel breaks at 65% with the guards
+sent at the caster, what is already called lands, and 5.7 says what a strike achieves against a warned base (P10);
+vanilla rods divert only natural storms and hero bolts are not vanilla bolts (P11).
 
 The minor findings are answered where they arise: knockback from the move's own origin (8.6), zones and novas at
-scale (6.2, 8.5), the per-use summon counts (6.3), `look` keys (4.6), a presence interrupt (B3), the playback clamp
-(2.4), `testHalf` in GameTests (13.2), decal heights (7.2), a client config (7.6), performance instruments (9.3), task
-order (12), the owner's decisions not reopened (0.4) and the lead's reading attributed to the lead (0.1).
+scale (6.2, 8.5), the per-use summon counts (6.3), `look` keys (4.6), the `OUT_OF_AREA` interrupt (B3), the playback
+clamp (2.4), `testHalf` in GameTests (13.2), decal heights (7.2), a client config (7.6), performance instruments
+(9.3), task order (12), the owner's decisions not reopened (0.4) and the lead's reading attributed to the lead (0.1,
+10.2).
 
 ## 1. Today's limits
 
@@ -169,16 +192,16 @@ made heroes), "tier" (a yard or base move has its own value, section 2), or a se
 
 | Limit | Today | Where | For | Here |
 |---|---|---|---|---|
-| Receivers of one query | 16 nearest, cut before the shape | `HeroForms.java:38`, :103-108 | P | tier 64 (2.3) |
+| Receivers of one query | 16 nearest, cut before the shape | `HeroForms.java:38`, :103-108 | P | tier 64, 128 (2.3) |
 | "Queries capped at radius 12" | prose only; no clamp in code | H2:1954; HeroForms.java:37 | P | doc fix (BM11) |
-| Wave | radius 6-16, speed 6-12, waves 1-3 | Catalogue:1210-1211 | R, P | kept; yard 17-24 |
+| Wave | radius 6-16, speed 6-12, waves 1-3 | Catalogue:1209-1210 | R, P | kept; yard waits (2.1) |
 | Rain | range 24, count 3-12, radius 3-8, delay 0.75-1 | Catalogue:1212-1214 | R, P | kept; `storm` (4) |
 | Nova, zone, allies | radius 2-8, 2-6, 4-12 | Catalogue:794-800 | R | kept; tier `zone` (6.2) |
 | Effect and passive radius | 2-12 | Catalogue:170-171, :223 | R | kept |
 | Rain schedule | at most one impact a tick | `MovePlan.java:164-167` | - | kept; volleys (4.3) |
 | Rain placement | round the target; ground +2..-4 | Combat:1885-1907 | - | kept; heightmap (4.2) |
-| Zones a hero | 2; a new one ends the oldest | Combat:108 | P | kept (6.2) |
-| Summons | per use 3/2/1; alive 3 a hero, 12 a faction | Catalogue:204, :612-614 | P, F | 6 (6.3) |
+| Zones a hero | 2; a new one ends the oldest | Combat:108, :1187-1193 | P | kept (6.2) |
+| Summons | per use 3/2/1; alive 3 a hero, 12 a faction | Catalogue:204; `SummonRules.java`:15-28 | P, F | 6 (6.3) |
 | Explosive | power 2 or 4; 6 blasts; total 8 | Catalogue:1246-1247 | T, D | kept (B10) |
 | No new hazards | no lava, fire or water | H2:1451-1452 | T | kept (B10) |
 | Chunk reads | no loaded check in `ground()` | Combat:1897-1907 | P | tier: loaded only (B14) |
@@ -197,8 +220,8 @@ made heroes), "tier" (a yard or base move has its own value, section 2), or a se
 | Hit on a hero | 12% of max health; the rest to poise | `BossRules.java:91`, :104-110 | F | kept |
 | Skill cooldown | 2-120 s; floor (2 + w/2) x charges | Catalogue:1589; Balance:228 | F | yard skill 30+ |
 | Ultimate | 100 energy at the start; gap 20-60 s | `HeroRules.java:211`; Balance:239 | F | tier gap; day charge |
-| Channel | 5-30% of max health | Catalogue:1608; MoveTiming:162 | F | base 30-60% (B6) |
-| Ultimate wind-up | never staggered | H2:1119-1120; Combat:614-615 | R | kept |
+| Channel | 5-30% of max health | Catalogue:1608; MoveTiming:162 | F | base 30-80% (B6) |
+| Ultimate wind-up | never staggered | H2:1119-1120; Combat:758-761 | R | kept |
 
 ### 1.3 Warning, look and AI
 
@@ -208,19 +231,20 @@ made heroes), "tier" (a yard or base move has its own value, section 2), or a se
 | "48 decals a level" | prose only; its test name does not exist either | H2:1955 | - | doc fix |
 | Decal height | one per shape, from its centre | Telegraphs:181-200 | - | tier per piece |
 | Boss bars | 3, within 32 of the hero | `BossRules.java:967-969` | R | kept |
-| Warning cues | area 24 blocks, ultimate 48 | `hero_sfx.json` (study) | R | tier 64, 96 (7.4) |
+| Warning cues | area 24 blocks, ultimate 48 | `hero_sfx.json`:1834-1906 | R | tier 64, 96 (7.4) |
 | Particles | unforced, seen within 32 | MC `ServerLevel.java:1277-1289` | P | tier payload (7.1) |
 | `look.lightning` | ultimates; one vanilla bolt at the target | Combat:1779-1787 | - | kept (4.6) |
 | Knockback | away from the hero | `HeroEffects.java:401-422` | - | tier origin (8.6) |
-| Selector | target in sight and reach; 16 within 16 | `MoveSelector.java:572-577` | F | operator (B13) |
-| Raids | heroes not drafted | `HeroRaid.java:44-46` | D | kept |
+| Selector | target in sight and reach; 16 within 16 | `MoveSelector.java:572-577` | F | gated until BM12 (B13) |
+| Raids | heroes not drafted | `HeroRaid.java:44-46` | D | kept; L4 drafts them (10.2) |
 | War power | health and level; heroes at most 1.5x soldiers | `HeroRules.java:519`, :535 | D | plan term (10) |
 | Kit size | 12 moves, 3 states, 3 phases, strings of 4 | Catalogue:1072-1075 | R | kept (6.1) |
 
 `HeroForms` and `Telegraphs` (`HeroTelegraphs.java`) are in `hero/`; `MoveSelector`, `MoveTiming`, `MovePlan`,
 `Decals`, `UseLedger`, `BossRules`, `HeroRules` and `HeroDef` are in `logic/hero/`. The real decal test is
-`telegraphDecalsGrowAndClean` (`gametest/HeroBossGameTests.java:664`). The cue ranges come from a study report and
-were not re-read. The rows marked "doc fix" are reported to the lead; this round edits only this file.
+`telegraphDecalsGrowAndClean` (`gametest/HeroBossGameTests.java:664`). The cue ranges are read from
+`src/main/resources/assets/factionclash/sounds/hero_sfx.json` (area and heavy 24, light 16, ultimate 48, all in the
+Hostile category). The rows marked "doc fix" are reported to the lead (15.2); this round edits only this file.
 
 ## 2. Scale tiers
 
@@ -230,49 +254,75 @@ were not re-read. The rows marked "doc fix" are reported to the lead; this round
 |---|---|---|---|---|
 | personal | up to 8 round the hero or its target | every form of today | any move | today |
 | squad | radius up to 16, range up to 24 | every form of today | any move | today |
-| yard | a circle of 17-24 round the hero | wave, zone, storm, expanse | any ultimate; an epic's skill | new |
-| base | one whole base (2.2) | zone, storm, expanse | an epic or legendary's ultimate | new |
+| yard | a circle of 17-24 round the hero | zone, storm, expanse | any skill or ultimate, any rarity | new |
+| base | one whole base (2.2) | zone, storm, expanse | an epic or legendary hero's ultimate | new |
 
 - **Authored, never inferred.** A move is yard or base only when its file says `"tier": "yard"` or `"tier":
-  "base"`. Without the key, every range of section 1 holds as today, so no made hero changes. An artifact's kit mod
-  never raises a tier (`ARTIFACTS.md`:1592-1593: a mod never changes a move's class, wind-up or telegraph).
+  "base"`. Without the key, every range of section 1 holds as today, so no made hero changes.
 - **The new forms.** `storm` (volleys of bolts over an area, section 4) and `expanse` (one hit over the whole area,
-  section 5) exist only at the yard and base tiers. `wave` and `zone` get tier ranges.
-- **"Ultimate"** means the `ultimate` or the `awakened` ultimate. A hero has at most one base move. "An epic's skill"
-  means one skill of an epic or legendary hero.
-- **No base-tier wave.** A ground wave across a whole base can only be dodged by a hop timed to a front crossing 35
-  blocks in 3-6 s, and no NPC has a jump reaction yet (8.9). It can be added once that reaction is built and measured.
+  section 5) exist only at the yard and base tiers. `zone` gets tier ranges.
+- **"Ultimate"** means the `ultimate` or the `awakened` ultimate. A hero has at most one base move and at most two
+  yard moves (6.1).
+- **Over a base, only a base move.** A yard move whose circle covers more than a quarter (PROPOSED) of a
+  settlement's walls box or of a lair's ground is refused at its start ("over a base: only a base move strikes
+  there"), whoever's base it is. From the plaza a yard circle of 17 covers 38% of the walls box, one of 20 52% and one
+  of 24 75% (a count of the box's 2401 block centres inside the circle). A yard circle of 17 is allowed from
+  Chebyshev 20 out along an axis (at a gate it covers 19%) or 16 out toward a corner; one of 24 only from 31 out along
+  an axis (outside the walls) or 22 toward a corner. So yard moves are for fights in the field, at the gates and on a
+  lair's approach; striking most of a base takes a base move, with its rarity, channel, day charge and lock (2.4, B8).
+  Measured by `BigMoveArea`'s unit tests and the refusals in the campaign's launch lines.
+- **No damaging tier move whose only dodge is a hop.** A ground wave can be dodged only by a hop timed to its front,
+  it passes through house walls (FormGeometry.java:290-294 tests only `onGround` and height; `HeroForms.near` has no
+  line-of-sight test, HeroForms.java:103-108), and no NPC has a jump reaction yet (8.9). So `wave` has no yard or
+  base tier, and `cover: ground` alone is refused (`TIER_RULE`) on any tier move that damages, stuns, pushes or pulls
+  enemies. Both open once a jump reaction is built and measured (task BM13): a tier wave then routes its front
+  through the area query (8.4) and states its shelter.
+- **No lair strikes yet.** A base move over a lair's ground is refused until task BM0 gives lair monsters a shelter
+  rule (into the hall or the nests) or measures one: today they are vanilla zombies and skeletons
+  (S/campaign/LairRuntime.java:396-397) that no cover reaction reaches. The same gate keeps a lair's own heroes from
+  carrying a base move (5.4, 10.4).
+- **Artifacts never carry a tier.** An artifact's active is a move (`ARTIFACTS.md`:432-445); the artifact reader
+  refuses `tier`, `storm` and `expanse` on one (PART LEFT OUT). A kit mod never raises a tier and never takes a tier
+  move past its tier's ranges (`ARTIFACTS.md`:1592-1593: a mod never changes a move's class, wind-up or telegraph).
 - **Roster budget** (PROPOSED): at most two base-tier heroes in each batch of `ROSTER_PLAN.md`, so they stay rare;
-  measured by the roster check of task BM10.
+  measured by the roster check of task BM10. This, the epic or legendary rarity and the day charge (B8) are what keep
+  base moves rare.
 
 ### 2.2 What "the whole base" covers
 
 The base area is fixed when the wind-up starts, from where the caster stands:
 
-1. **A settlement** whose rim holds the caster (Chebyshev distance from the centre at most half + 4, with half from
-   `BaseZones.half`, which honours a GameTest's `testHalf`: S/campaign/BaseZones.java:19-21): the area is the walls
-   box, Chebyshev at most half, the walls themselves included. For a real settlement, half is 24
-   (S/structure/BaseLayout.java:29): 49 x 49 blocks, 2401 blocks², its outer corners 34.65 from the centre.
-2. **A lair** whose rim holds the caster (within 32 of its centre): the lair's ground, a circle of 28
+1. **A settlement** whose walls box holds the caster (Chebyshev distance from the centre at most half, with half
+   from `BaseZones.half`, which honours a GameTest's `testHalf`: S/campaign/BaseZones.java:18-21): the area is the
+   walls box, the walls themselves included. For a real settlement, half is 24 (S/structure/BaseLayout.java:29): 49 x
+   49 blocks, 2401 blocks², its outer corners 34.65 from the centre.
+2. **A lair** whose ground holds the caster (within 28 of its centre): the lair's ground, a circle of 28
    (`LairRules.GROUND`, S/logic/campaign/LairRules.java:289). Not `BaseZones.half`, which is 7 at a lair (the hall,
-   S/structure/LairLayout.java:12).
+   S/structure/LairLayout.java:12). Refused until BM0's lair shelter rule (2.1).
 3. **Neither** (a fight in the open, a player's build, a village): a circle round the caster with the move's
-   `radius`, 25-35.
+   `radius`, 25-35, only where no settlement's walls box and no lair's ground lies inside the circle at all; where
+   one does, the cast is refused ("a base is in reach: stand inside it"). So an open circle never strikes part of a
+   base without the base's lock, charge and alarm (B8, B9).
 
-Why a square for a settlement, not a circle of 35: the square is exactly the base, walls and corners included, with
-nothing spilled outside; a circle that reaches the corners covers 3771 blocks² against 2401 and reaches z ±35, past
-the forced box's z ±25 (BaseLayout.java:56-57), where reading blocks would load chunks (B14). The work belt round a
-settlement (fields, groves and mines, x -58 to +78, S/campaign/BaseBuilder.java:110-114, study) is not part of the
-base area: question 1 (section 14).
+- **Height.** The area runs from 12 blocks under its ground to 17 above it, the box of today's alarm
+  (FactionDirector.java:474-478: inflated by 12 and capped at the centre + 1 + `ALARM_UP` 16). A body above it, a
+  flyer high over the walls among them, is not in the area and takes nothing; one in a cellar more than 12 down is
+  covered anyway. PROPOSED; measured by `BigMoveArea`'s unit tests.
+- **Why a square for a settlement**, not a circle of 35: the square is exactly the base, walls and corners included,
+  with nothing spilled outside; a circle that reaches the corners covers 3771 blocks² against 2401 and reaches z ±35,
+  past the forced box's z ±25 (BaseLayout.java:56-57), where reading blocks would load chunks (B14).
+- **The work belt** round a settlement (fields, groves and mines, x -58 to +78, S/campaign/BaseBuilder.java:110-114,
+  study) is not part of the base area: question 1 (section 14).
 
 ### 2.3 Receivers at scale
 
 - **Who**: every enemy (`HeroForms.enemy`, unchanged) inside the area, tested against the shape and the move's cover
-  rule first, cut afterwards. Today's query cuts to the 16 nearest before the shape test (HeroForms.java:103-108).
+  rule first, cut afterwards (`HeroForms.inArea`, 8.4). Today's query cuts to the 16 nearest before the shape test
+  (HeroForms.java:103-108); every tier form, a tier zone's allies included, uses the new query instead (8.5).
 - **Ceiling** (PROPOSED): 64 a storm volley (its bolts are at most 64 anyway) and 128 an expanse hit or a zone pulse.
   Over it, those nearest the area's centre come first; a storm's next volley starts with the ones left out. Measured
-  by the performance smoke (13.2) with 100 dummies. A settlement holds at most 30 people by its beds (study), plus
-  raiders, so the ceiling is a guard, not a cap anyone meets in a campaign.
+  by the performance smoke (9.5): E1 over 100 dummies, and E2 over 130 to reach the ceiling of 128. A settlement holds
+  at most 30 people by its beds (study), plus raiders, so the ceiling is a guard, not a cap anyone meets in a campaign.
 - **A flat ledger, no crowd rule.** Each receiver's total is held by the use's ledger (S/logic/hero/UseLedger.java:
   46-70), the same for everyone. A crowd-dependent soft cap (each of n receivers takes amount x sqrt(16 / n)) was
   considered and not taken: it makes what one receiver takes depend on how many others stand in the open, which no
@@ -282,8 +332,8 @@ base area: question 1 (section 14).
 
 | Tier | Least wind-up | Least recovery | Least time to first damage (`cover: sky`) | Channel | Stance |
 |---|---|---|---|---|---|
-| yard | 3.0 s | 1.5 s | 8.0 s | optional, 5-30% | on the ground |
-| base | 6.0 s | 3.0 s | 8.0 s | required, 30-60% (50) | on the ground |
+| yard | 3.0 s | 1.5 s | 8.0 s | optional, 5-30% | on the ground, inside its circle |
+| base | 6.0 s | 3.0 s | 8.0 s | required, 30-80% (65) | on the ground, inside the base |
 
 - **On top of the class.** The least wind-up is the larger of the class's and the tier's; a shorter one is raised
   with `FRAMES_RAISED` naming the tier, as today (HeroBalance.java:761-776). All numbers PROPOSED.
@@ -292,20 +342,35 @@ base area: question 1 (section 14).
 - **The 30 s plan.** A tier move's wind-up, active part and recovery add up to at most 15 s, so it still fits
   `MovePlan.MAX_TICKS` 600 (MovePlan.java:45) at the slowest playback, 0.5 (`MoveTiming.playback`,
   MoveTiming.java:94-104). Over 15 s the reader reports `TIER_RULE` and shortens the active part.
-- **Never faster than written.** Today a hasted hero plays a move faster, down to its class minimum
-  (`MoveTiming.playback` and `scale`, :94-104, :117-135): an ultimate's 7.0 s wind-up could shrink to 1.5 s. A tier
-  move's playback is held at 1.0 at most (slower, under Slowness, stays allowed), so its time to first damage is
-  never under what the file says.
+- **Never faster than written.** Today a hasted hero plays a move faster, at a playback of up to 2.0
+  (`HeroActions.MAX_SPEED`, S/logic/hero/HeroActions.java:27-28; `MoveTiming.clamp`, MoveTiming.java:64-69), down to
+  its class minimum (`MoveTiming.playback` and `scale`, :94-104, :117-135): an ultimate's 7.0 s wind-up could shrink
+  to 3.5 s. A tier move's playback is held at 1.0 at most (slower, under Slowness, stays allowed), so its time to
+  first damage is never under what the file says.
 - **The clip cannot shorten it.** Today a move's frames come from its clip's timing file when there is one
   (`HeroCombat.timingFor`, HeroCombat.java:441-463). For a tier move the runtime keeps the longer of the file's and
-  the clip's wind-up, and `herogen`'s check (BM8) reports a tier clip whose wind-up differs from the file.
-- **Why 6 and 8 seconds.** A starting settlement's worst open yard cell is 24.1 blocks from cover (a building's door
-  or a gate's covered door cell), 5.6 s at a walking 4.3 blocks a second; the median is 10.4 blocks and 90% are within
-  17.7 (scratch script `leave.py`, the yard of BaseLayout.java's buildings, :134-315). Add 1.0 s to react and 1.4 s
-  for doors and crowding: 8.0 s from the first warning to the first hit. The base wind-up's 6.0 s leaves a storm its
-  mark delay and an expanse its final tell inside those 8 s.
-- **Why 3 seconds for a yard.** A yard move's dodges are a hop or a step (B5) when it lands sooner than 8 s; 3.0 s is
-  three times an area move's minimum and long enough to see the outline and the hero's pose.
+  the clip's wind-up, and `herogen`'s check (BM8) reports a tier clip whose wind-up differs from the file. A tier
+  move's authored `frames` are a floor that `herogen` builds the clip to, the one exception to H2 12.7's rule that
+  `frames` are authored only with `animations.source: manual` (H2:2074; a change for the lead, 15.2).
+- **Why 6 and 8 seconds.** A starting settlement's worst open yard cell is 24.1 blocks from cover; the median is 10.4
+  blocks and 90% are within 17.7. Walking at 4.3 blocks a second, the worst takes 5.6 s; add 1.0 s to react and 1.4 s
+  for doors and crowding: 8.0 s from the first warning to the first hit. NPCs take cover at a player's sprint (1.3
+  times the walk, 5.6 blocks a second, 8.9), so for them the worst is 1.0 + 4.3 = 5.3 s and the walk is the margin.
+  The base wind-up's 6.0 s leaves a storm its mark delay and an expanse its final tell inside those 8 s.
+- **How the walk was measured** (rerun by BM0; the script was a scratch file): a grid of the walls box's inner cells
+  (Chebyshev at most 23), with the five starting buildings' footprints (BaseLayout.java:134-315: x -6..6 and -21..-12
+  and 12..21 at z -21..-13; x -21..-13 and 13..21 at z 12..20) and the fenced pen (x -20..-10, z 3..9, its gap at
+  (-15, 3)) blocked; a shortest path over the 8 neighbours (diagonals 1.41, no corner cutting) from every open cell to
+  the nearest cover cell, the five door steps ((0,-12), (-16,-12), (16,-12), (-17,11), (17,11)) and the cells just
+  inside the two gates ((±23, -1), (±23, 0)); leaving the box is the same search to the gate cells plus 1 block. The
+  door positions are the scratch model's reading of BaseLayout and are checked by BM0.
+- **An open circle** (2.2 case 3) has no buildings it can count on, so its shelter is leaving: its time to first
+  damage is at least 1.0 + radius / 4.3 + 1.4 s (PROPOSED; 10.5 s at radius 35, 8.0 s at 24), raised by
+  `SHELTER_TIME` like the 8.0 s.
+- **Why 3 seconds for a yard.** A yard move that damages, stuns, pushes or pulls still waits 8.0 s for its first hit
+  (`cover: sky`), and leaving its circle of at most 24 fits the same 8.0 s. Its 3.0 s least wind-up, three times an
+  area move's minimum, only shortens a move that harms no one, a heal field for instance, and the rest of the 8.0 s
+  goes into a storm's `delay` or a field's wind-up.
 
 Who is warned, by tier (the channels are in B4):
 
@@ -314,10 +379,11 @@ Who is warned, by tier (the channels are in B4):
 | yard | within the area + 16 | within the area + 32 | 64 blocks | within the area + 16 |
 | base | within the area + 16 | within the area + 32 | 96 blocks | within the area + 16; the alarm |
 
-A cue's range is at least the area's widest span plus 16 (a study's rule of thumb): 48 + 16 = 64 for a yard, and
-the walls box's diagonal 69 + 16, rounded up to 96, for a base. It is played at the area's centre, not at the hero,
-so it reaches the whole area and its rim (the rim's corners are 40.3 from the centre) with room to spare. The
-struck base's alarm is described in B4.
+Perception is continuous through the wind-up and the active part: a player or NPC that comes within the area + 16
+later gets the text line and perceives the strike on entry (B1). A cue's range is at least the area's widest span
+plus 16 (a study's rule of thumb): 48 + 16 = 64 for a yard, and the walls box's diagonal 69 + 16, rounded up to 96,
+for a base. It is played at the area's centre, not at the hero, so it reaches the whole area (the walls box's corners
+are 34.7 from the centre) with room to spare. The struck base's alarm is described in B4.
 
 ### 2.5 Cost and damage shape
 
@@ -327,28 +393,36 @@ struck base's alarm is described in B4.
 | base | ultimate cap x 2: 60 damage, 48 over time, 28 heal, 24 shield; stun 3 s | at most 40 | see below | none |
 
 - **Base cost**: 100 energy, spent at the start as for any ultimate (HeroCombat.java:504-505); at least 120 s after
-  the hero's last ultimate; one landed base strike a day for the hero and one a day for the struck base (B8).
+  the hero's last ultimate; one base move per hero in any 24000 ticks (the day charge), and one landed damaging
+  strike per base in any 24000 ticks (the lock, B8).
 - **The caps** are today's level-1 slot caps (HeroCatalogue.java:1012-1013) times the factor; a stun is not
-  multiplied, so it stays at the ultimate's 3 s.
+  multiplied, so it stays at the ultimate's 3 s. They grow with the caster's ability power as every cap does
+  (UseLedger.java:46-70), so the level rows of 10.1 stay under them.
 - **The tier factor** (1.5 or 2) replaces the zone and combo factors for a tier move, at load and in the runtime
   ledger (8.3). `heroes.maxHit` (40) and the 12% cap on a hero hold for every hit.
-- **Falloff** (optional `falloff`: `{ "from": "centre" | "rim", "floor": 40-100 }`): strength falls in a straight
-  line to the floor at the far edge. The floor is at least 40% (PROPOSED) so no part of "the entire area" is nearly
-  safe. Measured by a GameTest with dummies at the centre, half-way and the corner. None of section 11's examples
+- **Falloff** (optional `falloff`: `{ "from": "centre" | "edge", "floor": 40-100 }`): strength falls in a straight
+  line to the floor at the far side. The floor is at least 40% (PROPOSED) so no part of "the entire area" is nearly
+  safe. Measured by GameTest 14 with dummies at the centre, half-way and the corner. None of section 11's examples
   uses it.
-- **Terrain and fire**: as B10. Storm and expanse are not explosive forms; a tier zone keeps 6.18's zone rule.
+- **Terrain and fire**: as B10. Storm and expanse are not explosive forms; `explosive` is refused at the base tier,
+  and a yard zone keeps H2 6.18's zone rule and its own-side test.
+- **Recharge never shortens a tier.** An artifact's recharge and `cooldown_cut` (`ARTIFACTS.md`:299, :555) never
+  shorten a tier move's gap (45 or 120 s), the day charge or a yard skill's 30 s floor (a change for the lead to
+  write into `ARTIFACTS.md` 4.4, 15.2).
 
 ### 2.6 Budgets and the picture
 
-| Tier | Server | Client (effects only) | Network |
+| Tier | Server (the move's own time) | Client (effects only) | Network |
 |---|---|---|---|
 | yard | at most 0.5 ms on its busiest tick | at most 1 ms a frame | one payload a phase |
 | base | at most 2 ms on a volley tick, 0.1 ms on others | at most 3 ms a frame | at most 2 KB a volley a player |
 
-All PROPOSED and measured as section 9 says. The picture sent to the owner with this draft (`tiers_plan.png`)
-draws the four tiers over a starting settlement at true scale: the walls box shaded as the base area, the rim, the
-yard, squad and personal circles round a hero in the plaza, the five roofed buildings, the worst yard cell's walk to
-cover, and the lair's ground beside it.
+All PROPOSED and measured as section 9 says. The picture for the owner (`tiers_plan.png`, made with this revision
+and handed to the lead with it; BM0 redraws it from 2.4's model if it is lost) draws the tiers over a starting
+settlement at true scale: the walls box shaded as the base area, where a base caster stands (inside it), the personal
+and squad circles round a hero in the plaza, a yard circle of 17 at the east gate (19% of the box: allowed) and one of
+24 from the plaza drawn dotted (75%: refused, a base move's job), the five roofed buildings, the worst yard cell's walk
+to cover, and the lair's ground beside it.
 
 ### 2.7 Every proposed number, and how it is measured
 
@@ -357,31 +431,35 @@ the GameTests are 13.2's, the unit tests 13.1's, and "campaign" is BM9's run wit
 
 | Number | Value | Measured by |
 |---|---|---|
-| Yard circle; open-ground base circle | 17-24; 25-35 | GameTests 2, 14; the owner's look in the campaign |
-| Rim | settlement half + 4; lair 32 | GameTest 4; strikes refused for their place, in the campaign |
-| Airborne before `PRESENCE` | 10 ticks | GameTest 4 (a 1-block knock-up does not end the move) |
+| Yard circle; open-ground base circle | 17-24; 25-35 | unit tests; GameTests 2, 14 (a test radius); the campaign |
+| Share of a base a yard move may cover | a quarter | unit tests; refusals in the campaign's launch lines |
+| Area height | ground -12 to +17 | unit tests |
+| Out of the area or airborne before `OUT_OF_AREA` | 10 ticks | GameTest 4 (a 1-block knock-up does not end the move) |
+| Caster's stance | at most 1 block above ground an enemy can stand on | GameTest 4 |
 | Least wind-up, recovery | yard 3.0, 1.5 s; base 6.0, 3.0 s | GameTest 3; the covered share at the first hit (9.4) |
-| Time to first damage (`sky`) | 8.0 s | GameTest 3 (reaction, pace); the worst cell in the campaign |
-| NPC reaction; heroes' cover | 1.0 s; unless fighting within 8 | GameTest 8 |
+| Time to first damage (`sky`); open circle | 8.0 s; 1.0 + r / 4.3 + 1.4 s | GameTest 3; the worst cell (campaign) |
+| NPC reaction; cover pace | 1.0 s; 1.3 (a sprint) | GameTests 3, 8 |
 | Tier frames; total | 0-10, 0-12, 0-6 s; 15 s | unit tests (the plan fits 600 ticks at 0.5) |
 | Caps | yard x1.5; base x2; stun 3 s | unit tests; deaths per landed strike (campaign) |
 | Gaps; yard skill cooldown | 45 s, 120 s; 30-180 s | unit tests; launches per hero per day (campaign) |
-| Base channel | 30-60%, default 50% | GameTest 5 against B6's table |
+| Base channel | 30-80%, default 65% | GameTest 5 against B6's table |
 | Falloff floor | 40% | GameTest 14 |
 | Receivers a volley; a hit or pulse | 64; 128 | GameTest 15 (the smoke) |
-| Storm fields | volleys 1-8; count 1-64; interval 0.5-3; radius 1-3; delay 0.75-2 | unit tests; the smoke's budget |
+| Storm fields | volleys 1-8; count 1-64; interval 0.5-3; radius 1-3; delay 0.75-2 and at most interval | unit tests |
 | Expanse delay; tier zone | 1-3 s; duration 4-30, interval 1-4 s | unit tests; GameTest 2 |
 | Text line; decals; payload | area + 16; + 32; + 64 | GameTest 12 (who receives what) |
 | Cue ranges | 64; 96, at the area's centre | heard across a full base in the owner's play session |
-| Sky wheel; tint | ground + 40; 30% over 2 s | seen from inside and outside in the owner's play session |
+| Sky wheel; tint | ground + 40; 30% over 2 s | seen inside and outside, by day and night, in the owner's session |
 | Thunder cracks a volley | 6 | BM5's count of sounds started; the owner's listening |
 | Late arrival of the payload | within 2 s | GameTest 12 |
 | Detail distances (7.5) | 16, 32, 64 | the 1/16/64 extension (7.7) |
-| Summons a use; alive | wolf 6, snow golem 4, iron 1; 6 a hero | GameTest 13 |
-| Day charge; base lock | 1 a hero; 1 a base, a day | GameTest 6; strikes per day (campaign) |
+| Summons a use; alive; gap | wolf 6, snow golem 4, iron 1; 6 a hero; lifetime or 2 x weight | GameTest 13; unit tests |
+| Day charge; base lock | 1 base move a hero, 1 landed strike a base, in 24000 ticks | GameTest 6; strikes per day |
+| A refused start's wait | 30 s | GameTest 11 |
 | Kit and roster | 1 base move, 2 yard moves; 2 base heroes a batch | the roster check (BM10) |
-| Selector | 3 enemies seen in the area | BM12's GameTest; launches and outcomes (campaign) |
-| Plan term | 25% of the hero's war power | raids sent and won against flagged bases (10.3) |
+| Selector | enemies in the area unlikely to reach cover: at least 3 | BM12's GameTest; launches and outcomes |
+| What a landed strike achieves | 5.7's bands | the campaign's launch lines (9.4) |
+| Plan term | from 10.3's model; `war.bigMoveWeight` 25% to start | repeated operator raids, then the campaign (10.3) |
 | Budgets | 2.6 | the smoke (9.5), the 1/16/64 extension (7.7), the scaling leg (9.6) |
 
 ## 3. Rules for big moves
@@ -393,48 +471,70 @@ Each rule holds for every yard and base move; the reader, the balance or the run
 - Every receiver, player, NPC or hero, is hit by the same test: the area, the cover test, the aimed-bolt order (the
   longest since it was last struck first, then the nearest to the area's centre), the ledger. Nothing reads whether
   a receiver is a player.
-- **Perception.** An NPC perceives a big move when the always-on text line reaches a player at its place (the area +
-  16, at the wind-up's start) and reacts 1.0 s later (PROPOSED: a player's reaction time; measured by GameTest 8).
-  The cover reaction (8.9) moves it at a player's walking pace. A player gets no help from AI; both read the same
-  warning at the same moment.
-- A factionless player is never a receiver (the enemy test needs a hostile faction; study); creative and spectator
-  players never are (H2 6.14 rule 6).
+- **Perception**, continuous through the wind-up and the active part. An NPC perceives a big move when it is where
+  the always-on text line reaches a player (the area + 16), at the start or when it comes in later, and reacts 1.0 s
+  after (PROPOSED: a player's reaction time; measured by GameTest 8). The cover reaction (8.9) moves it at a player's
+  sprint, 1.3 times its walk, as `CivilianFleeGoal` already flees (S/combat/CivilianFleeGoal.java:109, :115). A player
+  gets no help from AI; both read the same warning at the same moment.
+- **Fighting is the same choice for both.** An NPC that is fighting (0.5) when the warning reaches it keeps fighting
+  and stays exposed, as a player who keeps fighting does; defenders and raiders follow the same rule (8.9).
+- A factionless player is never a receiver: `HeroForms.enemy` asks `CombatRules.isEnemyPlayer` for a player
+  (HeroForms.java:61-63; S/combat/CombatRules.java:80-86), which needs a faction hostile to the hero's
+  (`Diplomacy.hostile` is false when either has none, S/campaign/Diplomacy.java:19-21), and returns before the
+  target clause at :71. Creative and spectator players never are (H2 6.14 rule 6).
 
 ### B2. The own side
 
 - The own-side check stays per receiver (HeroEffects.java:100-101): the caster's faction, its heroes and its summons
   are never hit, at any size. Bystanders (animals, villagers, golems, armour stands, display copies;
-  HeroForms.java:48-51) are never hit.
-- A hero may cast over its own base: only the enemies inside are hit (the defence case, 10.2). An explosive tier zone
-  keeps 6.18's own-side score (H2:1517-1520).
+  HeroForms.java:48-51) are never hit, so no animal or villager is ever hurt or turned into anything (4.1).
+- A hero may cast over its own base: only the enemies inside are hit, and the strike takes the base's lock (B8).
+- No base move is explosive (B10); a yard explosive zone keeps 6.18's own-side test (H2:1517-1520), which the
+  operator command also runs (8.8).
 
 ### B3. The hero is present
 
-- **Where**: inside the area or its rim. The rim is Chebyshev half + 4 round a settlement (the size of today's alarm
-  box, S/campaign/FactionDirector.java:477, but computed from `BaseZones.half` so a GameTest's `testHalf` holds), 32
-  from a lair's centre, and the circle itself for an area round the caster.
-- **How**: on the ground through the wind-up and the active part. No tier move is wound up in the air: MW 5.1 rule
-  5's aerial rain and rule 6's reach exemption (MW:700-706) do not apply to tier moves (a change to MW, task BM11). A
-  knock-up of at most 1 block (H2 6.14 rule 2) is not leaving the ground.
+- **Where**: inside the area. A settlement's walls box (Chebyshev at most `BaseZones.half` from the centre, the gate
+  openings included), a lair's ground (once lair strikes open, 2.1), or, for a yard move or an open circle, the
+  circle itself, centred where it stood at the start. There is no band outside the walls: behind a 5-high wall
+  (BaseLayout.java:59-71; the gates at x ±half, z -1..1, are the only openings, :72-76) no defender sees or reaches the
+  caster, archers shoot only what they see (S/combat/NpcRangedAttackGoal.java:140, :152) within 16 or 20 (:18-20),
+  and B6's counterplay would not exist.
+- **Stance**: on the ground through the wind-up and the active part, at most 1 block above a cell an enemy on foot
+  can stand on (the perch rule of `BOSS_HEROES.md`:1969-1972: an NPC's melee reaches about 2 blocks up), so never on
+  a roof (4 above the yard, BaseLayout.java:280-291) or on the wall. MW 5.1 rule 15's allowance for winding up a
+  telegraphed move on ground no enemy can reach (MW:727-735), rule 5's aerial rain and rule 6's reach exemption
+  (MW:700-706) do not apply to tier moves (changes to MW, 15.2). A knock-up of at most 1 block (H2 6.14 rule 2) is
+  not leaving the ground.
 - **When checked**: at the start (no start, or the command says why), every tick of the wind-up and the active part,
-  and at each volley's call. Outside the rim, or airborne by its own take-off for more than 10 ticks: a new interrupt,
-  `PRESENCE`, ends the move.
+  and at each call. Out of the area, above the stance, or airborne by its own take-off, for more than 10 ticks: a new
+  interrupt, `OUT_OF_AREA`, ends the move (not `PRESENCE`, which already names the guard and court talents,
+  S/logic/hero/WorkMastery.java:514).
+- **Its own goals.** The hero's move goal sits under goals it inherits (lava escape at 0, creeper evade at 1,
+  FactionNpc.java:181-185; `HeroAbilityGoal` at 2, HeroEntity.java:224, :233), and a goal that takes over stops the
+  run (HeroAbilityGoal.java:50-52; HeroCombat.java:587-600). During a tier move's wind-up and active part the creeper
+  evade is held off (the hero accepts the creeper, as a player channelling would); lava escape still wins and ends
+  the move like an escape.
 - **What ends**:
 
-| Event | The wind-up | Volleys or pulses not called | Marks already shown | Outline and sky wheel |
+| Event | The wind-up | Not yet called | Already called | Outline and sky wheel |
 |---|---|---|---|---|
 | Death | ends | never come | cleared; never land | cleared |
-| Stun, broken channel, `PRESENCE`, escape | ends | never come | land on time | gone when they land |
-| Stagger (only after the wind-up) | (none) | never come | land on time | gone when they land |
-| Knockback | goes on (an ultimate's armour) | go on | land | stay |
+| Stun, broken channel, `OUT_OF_AREA`, escape, lava escape | ends | never come | land on time | gone when they land |
+| Stagger (an ultimate: only after its wind-up) | ends | never come | land on time | gone when they land |
+| Knockback over 0.5: an ultimate or a `super_armor` move | goes on | go on | land | stay |
+| Knockback over 0.5 in the wind-up: a yard skill without `super_armor` | ends | never come | (none yet) | cleared |
 | A save and reload | lost | lost | lost | lost |
 
-Marks already shown are at most one volley, landing within its `delay` (1.0 s in E1). Today's code already does the
-death row (`reset`, HeroCombat.java:642-654; the wave ends at :1272, a rain impact at :1316-1320) and the interrupt
-row for rain impacts (an interrupt ends the run, not what is in flight, HeroCombat.java:608-639). Knockback does not
-stop an ultimate (HeroCombat.java:614-615), and nothing staggers an ultimate's wind-up (H2:1119-1120). A base field
-ends at the caster's death (HeroZone discards itself, study) and at `PRESENCE` (new). Flights are not saved today,
-so a strike cut by a save and reload is lost; its day charge stays spent only if something landed.
+What is already called is at most one volley (`delay` is at most `interval`, 4.3) or an expanse's final tell,
+landing within its `delay` (1.0 s in E1, 1.5 s in E2). Today's code already does the death row (`reset`,
+HeroCombat.java:642-654; the wave ends at :1272, a rain impact at :1316-1320) and the interrupt row for rain impacts
+(an interrupt ends the run, not what is in flight, HeroCombat.java:608-639). A knock-back does not stop an ultimate's
+or a `super_armor` move's wind-up (HeroCombat.java:615; MoveTiming.java:169), and nothing staggers an ultimate's
+wind-up (`HeroCombat.protectedFromStagger`, :758-761; H2:1119-1120). A base field ends at the caster's death (HeroZone
+discards itself when its hero is dead or gone, S/hero/entity/HeroZone.java:84-86) and at `OUT_OF_AREA` (new). Flights
+are not saved today, so a strike cut by a save and reload is lost; its day charge stays spent only if something
+landed, and the lock's reservation is not saved (B8).
 
 ### B4. The warning scales with size
 
@@ -442,19 +542,24 @@ so a strike cut by a save and reload is lost; its day charge stays spent only if
 |---|---|---|
 | The hero's body and cast pose | as far as the client draws the hero | nothing |
 | The wind-up's length | everyone | nothing |
-| One line of text on the action bar | players within the area + 16, at the start | nothing (question 4) |
+| One line of text on the action bar | players within the area + 16, at the start or on entry | nothing (question 4) |
 | The sky wheel over the area | players the area payload reaches (the area + 64) | nothing in the mod |
 | The ground outline and the marks | players within the area + 32 | `boss.telegraphDecals` |
 | The tier cue, captioned | 64 or 96 blocks from the area's centre | `heroes.soundVolume` 0; `telegraphCues` |
-| The struck base's alarm (NPCs take cover) | the base's own people | nothing |
+| The struck base's alarm (NPCs take cover) | the base's people within the area + 16 (B1) | nothing |
 | A fog tint | players within the area + 16 | the new client option `bigMoveTint` |
 | Boss bar and darkening | within 32 of the hero, 3 bars | `boss.bossBars` |
 | Thunder and the flash of a bolt | (they come with the hit) | not a warning |
 
 - **With everything off.** With every server option off (S/config/FCConfig.java:305-312, :340-345) and every
   client slider down, four channels remain: the hero's body, the wind-up's length, the text line and the sky wheel.
-- **The cue's caption** survives the Master slider at 0, because the subtitle is shown before the master volume is
-  checked. It does not survive the Hostile slider at 0 (MC `client/sounds/SoundEngine.java:355-368`; study).
+  A player who hides the whole HUD (F1) also hides the text line, which is drawn in a layer gated by `hideGui` (MC
+  `client/gui/Gui.java:214-221`, in the merged NeoForge source); the other three stay.
+- **At night.** The outline and the marks are drawn full-bright, as today's decals are (H2:1018;
+  `HeroDecalRenderer`), and the sky wheel has a lit rim and a slow inner flicker, so it reads on a dark sky (7.3).
+- **The cue's caption** survives the Master slider at 0, because the subtitle listeners are told before the master
+  volume is checked; it does not survive the Hostile slider at 0, which is checked first (MC
+  `client/sounds/SoundEngine.java:355-368`).
 - **Thunder never counts as a warning.** It plays in the Weather category (MC `world/entity/LightningBolt.java:89-110`)
   and comes with the hit; the flash is hidden by the accessibility option "Hide Lightning Flashes" (study).
 - **Particles.** Client mods that cap particles may drop the decor; the outline and the sky wheel are drawn as quads
@@ -467,75 +572,122 @@ so a strike cut by a save and reload is lost; its day charge stays spent only if
 Every tier move that damages, stuns, pushes or pulls enemies names its dodge with `cover`; the reader checks the
 time it needs and raises the wind-up when it is short (`SHELTER_TIME`, ADJUSTED, like `FRAMES_RAISED`):
 
-- **`sky`**: a covered receiver takes nothing. The time to first damage is at least 8.0 s (2.4).
+- **`sky`**: a covered receiver takes nothing. The time to first damage is at least 8.0 s (2.4), and at least 1.0 +
+  radius / 4.3 + 1.4 s for an open circle, whose shelter is leaving it.
 - **`ground`**: a receiver in the air, or standing more than 1.5 blocks above the move's ground, takes nothing (the
-  wave's rule, FormGeometry.java:290-294, study). A hop dodges, at any time; the front or the final tell must be in
-  sight. Yard tier only (2.1).
+  wave's rule, FormGeometry.java:290-294). Never on its own until NPCs have a jump reaction (2.1, task BM13): until
+  then the reader refuses it (`TIER_RULE`).
 - **Fixed marks**: a storm's pattern bolts land on marks shown `delay` before; stepping off dodges. Never the only
-  dodge of a damaging tier move, so a storm is always `sky` as well.
+  dodge of a damaging tier move (no NPC steps off a mark), so a storm is always `sky` as well.
 - **Leaving the area** is always open and never counted: from the yard to a gate is 20.1 blocks at the median and
-  36.6 at worst (8.5 s), so it does not always fit in 8 s.
+  36.6 at worst, 4.6 s and 7.5 s at a sprint with the reaction, 9.5 s at a walk.
 
 Each example of section 11 states its dodge, the worst distance and the time, for a defender at home and for a
 raider in an enemy yard, and GameTest 3 measures it.
 
 ### B6. Stopping the caster
 
-- **A base move** is channelled: 30-60% of the caster's maximum health in damage, default 50%, over the wind-up and
-  the active part, breaks it (the field `channel.interrupt` gets this tier range). A stun, `PRESENCE`, an escape and
-  death also stop it. Knockback does not (an ultimate's armour), nor a stagger in the wind-up (H2:1119-1120).
-- **What 50% means** (an estimate from the study's assumptions: an arrow 8.5 at 75% after armour, 80% landing, one
-  shot in 2 s; a swordsman 3.7 a second; PROPOSED until GameTest 5 measures it):
+- **A base move** is channelled: 30-80% of the caster's maximum health in damage, default 65%, over the wind-up and
+  the active part, breaks it (the field `channel.interrupt` gets this tier range). A stun, `OUT_OF_AREA`, an escape
+  and death also stop it. Knockback does not (an ultimate's armour), nor a stagger in the wind-up (H2:1119-1120).
+- **The deadline is the first call**: what is called lands anyway (B3), so the defence must break the channel by
+  7.0 s against E1 and 6.5 s against E2. Damage after that saves only what is not called yet.
+- **Who goes at the caster** (8.9): every guard of the struck base that sees the winding-up caster or has a path to
+  it is sent at it by the alarm, as every guard is sent at an intruder at the heart (FactionDirector.java:511), and
+  does not take cover; an archer keeps the caster as its focus through the wind-up, as it keeps an airborne hero
+  (NpcRangedAttackGoal.java:41-45). Every other NPC takes cover. A defence that fails to break the channel is struck
+  where it stands: that is the price of trying.
+- **The model** (PROPOSED until GameTest 5 measures it; the study's rates): an arrow 8.5 at 75% after armour, 80%
+  landing, one shot in 2 s, so 2.55 a second an archer; a swordsman 3.7 a second; archers start 1.0 s after the
+  warning (the reaction), swordsmen 2.0 s later (about 11 blocks at a sprint). Health is H2 6.2's: (the role's base +
+  its growth x (level - 1)) x the rarity's scale x the role factor (HeroCatalogue.java:714-741, :1095-1105;
+  H2:934-936): E1's legendary controller has 130 at level 1, 148 at level 10 and 188 at level 30; E2's epic vanguard
+  119, 144 and 200.
 
-| Caster's health | 4 archers | 6 archers | 4 archers + 2 swords | 2 archers + 3 swords |
-|---|---|---|---|---|
-| 160 | 7.8 s | 5.2 s | 4.6 s | 4.4 s |
-| 200 | 9.8 s | 6.5 s | 5.7 s | 5.4 s |
+| Caster, 65% channel | 4 archers | 6 archers | 2 archers + 2 swords | 2 archers + 3 swords | 4 archers + 5 swords |
+|---|---|---|---|---|---|
+| E1, level 1 | 9.3 s: 3 volleys | 6.5 s: stopped | 8.9 s: 2 volleys | 7.6 s: 1 volley | 5.2 s: stopped |
+| E1, level 10 | 10.5 s: 4 volleys | 7.3 s: 1 volley | 9.9 s: 3 volleys | 8.3 s: 2 volleys | 5.6 s: stopped |
+| E1, level 30 | 13.0 s: 4 volleys | 9.0 s: 2 volleys | 12.0 s: 4 volleys | 10.0 s: 3 volleys | 6.5 s: stopped |
+| E2, level 1 | 8.6 s: lands | 6.1 s: stopped | 8.4 s: lands | 7.1 s: lands | 5.0 s: stopped |
+| E2, level 10 | 10.2 s: lands | 7.1 s: lands | 9.7 s: lands | 8.2 s: lands | 5.6 s: stopped |
+| E2, level 30 | 13.8 s: lands | 9.6 s: lands | 12.6 s: lands | 10.5 s: lands | 6.8 s: lands |
 
-  Against a first hit at 8.0 s: four archers alone let one volley land on a 160-health caster and two or three on a
-  200-health one; a committed defence (six archers, or archers and swords together) stops the move before anything
-  lands. Health by rarity: H2 6.2 (:936).
-- **A yard move** keeps today's optional channel (5-30%).
+  Each cell is when the channel breaks and what was called by then (E1's volleys are called at 7.0, 8.0, 9.0 and 10.0
+  s; E2 at 6.5 s). Campaign garrisons hold 2-9 soldiers (`knowledge.md`:379-381), about 40% of them archers
+  (`rangedShare` 0.4, FCConfig.java:181-182), so the middle columns are the usual case.
+- **What that means.** At level 1, a full garrison of nine that goes at the caster stops either move before anything
+  is called, and so do six archers. A garrison of four or five does not stop it by damage alone: E2 lands and one or
+  two of E1's volleys do. Then what stops it is a stun (a hero's, or anything else that stuns), pushing the caster out
+  of the base, or more damage (a player joining in counts like any attacker); otherwise the garrison's choice is to
+  fight the caster and be struck if it fails, or take cover and leave the walls empty for the move's length (5.7). A
+  higher-level caster is harder to stop; it is priced by the war council, which reads its level (B12, 10.3), not
+  capped. At 50% four archers alone stopped E1 and five soldiers stopped E2 at level 1 before anything was called (the
+  lost draft's P10), which is why the default is 65%. If GameTest 5 finds the break times more than 1 s off this
+  table, the share moves, never the damage.
+- **A yard move** keeps today's optional channel (5-30%), and a yard skill's wind-up is stopped by a knock-back over
+  0.5 unless it is `super_armor` (B3).
 
 ### B7. A landed strike does what it says
 
 - **Pricing per receiver.** The balance prices what one receiver can take in one use: a storm, its volleys times one
-  bolt (a receiver is struck at most once a volley); an expanse, one hit; a tier zone, its pulses; a tier wave, its
-  waves. That total is held to the tier cap (2.5). Over it, `SLOT_CAP` scales the amounts down as today, so an author
-  sees at once whether the move loads as written; the acceptance test asserts it does (13.3).
+  bolt (a receiver is struck at most once a volley); an expanse, one hit; a tier zone, its pulses. That total is held
+  to the tier cap (2.5). Over it, `SLOT_CAP` scales the amounts down as today, so an author sees at once whether the
+  move loads as written; the acceptance test asserts it does (13.3).
 - **Aimed bolts follow their mark.** A mark (a ring) sits under an exposed enemy's feet and follows it; the bolt
-  strikes it where it stands when the volley lands, if it is still exposed. Walking does not dodge an aimed bolt;
-  cover does.
-- **Marks already shown land** after any stop but death (B3).
+  strikes it where it stands when the volley lands, if it is still exposed and still in the area. Walking does not
+  dodge an aimed bolt; cover or leaving the area does.
+- **What is called lands** after any stop but death (B3).
 - **Rods do nothing** (4.5). **Shields** block a bolt by where it lands (8.6): one landing beside a receiver is blocked
   by a shield facing it; one on its own head is not, since vanilla blocks by the horizontal direction only (MC
-  `world/entity/LivingEntity.java:1331-1349`).
+  `world/entity/LivingEntity.java:1331-1349`). An expanse and a tier zone come down onto every receiver, so no shield
+  stops them, as no shield stops a zone today (HeroEffects.java:150-155, through `HeroDamage.dealUnblockable`,
+  HeroDamage.java:210-217).
 - **So**: every enemy that stays exposed through a whole storm takes volleys times the bolt (E1: 4 x 12 = 48 before
-  armour); GameTest 3 measures it in the open and under a roof.
+  armour); GameTest 1 measures it on receivers with health enough to live through it, GameTest 3 in the open and
+  under a roof. What a strike achieves against a warned base is 5.7.
 
 ### B8. How often
 
-- **A hero**: one landed base strike per in-game day (the day charge). It is spent when the first hit lands; a move
-  stopped before anything landed keeps it (its 100 energy is spent all the same).
-- **A base**: one landed base strike per struck base per in-game day, whoever casts it, the base's own heroes
-  included (the per-base lock). The lock is reserved at the wind-up's start and released if nothing lands, so two
-  heroes cannot wind up on one base together. It is a rule of the world, like a cooldown; reading it is not knowledge.
+- **The clock** is game time (`getGameTime`), rolling: one per 24000 ticks (an in-game day), counted from the last
+  one, so no bed skip or midnight resets it (stricter than the boss intro's calendar day, `BossRules.day` of the day
+  time, HeroEndGameTests.java:527). The hero's charge and the base's lock use the same clock.
+- **A hero**: one base move per 24000 ticks (the day charge), kept in `HeroState` (S/campaign/HeroState.java, beside
+  `lastEscapeAt` at :63-67, which outlives a death and a restart), because a revival spawns a fresh entity
+  (S/hero/HeroManager.java:320) about 600 s later (`heroes.reviveSeconds`, FCConfig.java:252-254). It is spent when
+  the first hit or pulse lands; a move stopped before anything landed keeps it (its 100 energy is spent all the same).
+- **A base**: one landed damaging base strike per 24000 ticks, whoever casts it, the base's own heroes included (the
+  lock). A base move that deals no damage (a heal or slow field, E4) does not take it. A home strike on raiders takes
+  it too, so the two sides race: whoever winds up first reserves it, and the other's start is refused until 24000
+  ticks after the strike that landed (GameTest 6). The lock is reserved at the wind-up's start and released if
+  nothing lands. The reservation is transient (never saved, cleared on load); only the game time of the last landed
+  strike is saved with the base.
 - **Heroes on one target** stay unlimited (H2 6.14 rule 4): the lock limits strikes, not heroes.
-- **Counted**: each launch writes one server log line, `[BigMove] day, hero, faction, move, area, outcome, receivers,
-  struck, covered, ms`, and `tools/sim.py` reports strikes per day (9.4).
+- **The lock is not knowledge.** The selector (BM12) never reads it (`knowledge.md`:8-10). A hero whose start is
+  refused, by the lock or any other check, knows only that its own move failed, as a player sees a refused command,
+  and waits 30 s (PROPOSED) before trying that move again.
+- **Counted**: every move with a `tier` key writes one server log line at its start, `[BigMove] game time, hero,
+  faction, move, tier, area, outcome, receivers, struck, covered, fighting struck, summons not called, ms`, and
+  `tools/sim.py` reports strikes per day (9.4).
 
 ### B9. Knowledge
 
 - The caster's area is the base it stands in: it sees the walls round it. Casting needs no recon and reads nothing
   else. The future selector (BM12) may weigh only what the hero itself sees in the area.
-- The struck faction learns of the strike through its own people at home who perceived the warning, at once, as the
-  witness rule tells an enemy hero's fall (`knowledge.md`:146-148). Other factions learn only through their own
-  witnesses. Recon keeps it as a flag on the hero's entry (10.3).
+- The struck faction learns of the strike through its own people who perceived it: those at home at once, as the
+  witness rule tells an enemy hero's fall (`knowledge.md`:146-148), one away when it comes home. A strike perceived
+  at home also records `struckBy[the caster's faction]`, as an enemy soldier noticed inside the walls does
+  (`recon.md`:1257-1260), so it opens the same counter-attack window. Other factions learn only through their own
+  witnesses.
+- The faction keeps it as a flag on that hero's entry among its known heroes (`Sightings.Known`,
+  S/logic/campaign/Sightings.java:81; `recon.md`:870-871), learnt from the sighting sources of `recon.md`'s table
+  (:885-890): members at home, scouts on trips and the recon watch (10.3).
 
 ### B10. Terrain and fire
 
-- No tier move breaks a block or starts a fire, except an explosive tier zone within 6.18's limits, unchanged
-  (HeroCatalogue.java:1246-1247). `storm` and `expanse` are not explosive forms.
+- No tier move breaks a block or starts a fire. `explosive` is refused at the base tier (`TIER_RULE`); a yard zone may
+  be explosive within H2 6.18's limits, unchanged (at most 6 blasts a use, powers adding up to at most 8,
+  HeroCatalogue.java:1246-1247). `storm` and `expanse` are not explosive forms.
 - Hero thunder is not a vanilla bolt (4.1): no fire, no copper change, no powered rod. Crops, doors and dropped items
   are untouched.
 
@@ -551,10 +703,17 @@ raider in an enemy yard, and GameTest 3 measures it.
 
 ### B13. The operator command first
 
-- Until the selector task (BM12) lands, no hero casts a yard or base move on its own. Only `/fc admin hero strike
-  <hero> <move>` fires one, after every check of B3 and B8, and it says why when it refuses (8.8).
-- The order in which they reach a campaign: the operator command; then defence (a home hero, once the cover reaction
-  BM7 is in); then offence (raiding heroes, with the leaders' raids, L4).
+- Until the selector task (BM12) lands, no hero casts a yard or base move on its own. The gate is built in BM1, the
+  task that makes tier moves loadable: `MoveSelector` skips every move with a yard or base tier and
+  `HeroEntity.readyFrom` (HeroEntity.java:695-698) ignores them, so a yard zone, a form `EffectRouting.FORMS` already
+  runs (EffectRouting.java:82-84), is never picked once it loads. A unit test holds it (13.1).
+- Only `/fc admin hero strike <hero> <move>` fires one before BM12, through a variant of `forceMove`
+  (HeroCombat.java:571-579) that passes the gate and runs every check of B3 and B8 (8.8).
+- **Batch smokes.** H2 14.4 gate 5 wants every move cast at least once in a batch's 3-day smoke (H2:2961-2962); until
+  BM12 a tier move counts when the command fires it in the smoke, by its `[BigMove]` line (a change for the lead,
+  15.2).
+- **Then both sides at once.** BM12 lifts the gate for heroes at home and heroes on raids in the same step, with the
+  leaders' raids (L4), so the hard defence and the attack change together (10.2).
 
 ### B14. Loaded ground only
 
@@ -598,8 +757,8 @@ for a thunder hero). Nothing vanilla is spawned. Why:
 
 It looks like lightning: a jagged white-blue trunk from the sky wheel to the ground with a few short branches, a
 flash of the ground round it for 2 ticks, and a crack. Its colour and branching come from the move's `look`
-(`look.storm`, 7.1). Rods, copper, sculk and fire are settled (no block changes, `breaching.md`); question 2 asks
-only whether the owner wants vanilla's mob conversions anyway, and the default is no.
+(`look.storm`, 7.1). Rods, copper, sculk and fire are settled (no block changes, `breaching.md`), and no mob is
+converted: animals and villagers are bystanders, never receivers (B2).
 
 ### 4.2 Where a bolt lands
 
@@ -620,14 +779,17 @@ only whether the owner wants vanilla's mob conversions anyway, and the default i
 ### 4.3 The volley schedule
 
 - **One plan hit per volley.** `MovePlan` gets `volleys` hits, the first at the active part's start and the others
-  `interval` apart. Each hit calls one volley: the server picks its marks (aimed first, then pattern), sends one
-  payload with all of them, and lands them together `delay` later, on one tick, as a flight (`StormFlight`, beside
-  `RainFlight`, HeroCombat.java:1297-1333). Today's rain, one impact a tick (MovePlan.java:164-167), is kept for
-  `rain`.
+  `interval` apart. A storm's `delay` is at most its `interval` (the reader raises the interval with `TIER_RULE`
+  otherwise), so at most one volley's marks are ever in flight: the volley that lands is the one called `delay`
+  before, and the next is called on the same tick at the latest. Each hit calls one volley: the server picks its
+  marks (aimed first, then pattern), sends one payload with all of them, and lands them together `delay` later, on
+  one tick, as a flight (`StormFlight`, beside `RainFlight`, HeroCombat.java:1297-1333). Today's rain, one impact a
+  tick (MovePlan.java:164-167), is kept for `rain`.
 - **Aimed bolts first.** Up to `aimed` of a volley's `count` bolts follow exposed enemies in the area, one each, in
   B1's order (the longest since last struck, then the nearest to the centre). The rest go to the pattern.
 - **One bolt per receiver per volley.** A receiver within reach of an aimed bolt and a pattern bolt takes one. That
-  is what the balance prices (B7).
+  is what the balance prices (B7). An aimed bolt whose receiver is covered or out of the area when it lands strikes
+  the ground where the mark is and hits no one.
 - **At most 64 bolts a volley** and at most 8 volleys (PROPOSED), so a volley's payload stays under 2 KB (2.6) and
   the receivers of one volley under the ceiling of 2.3.
 - **The time to first damage** is the wind-up plus the first volley's `delay`: E1's 7.0 + 1.0 = 8.0 s.
@@ -643,9 +805,10 @@ only whether the owner wants vanilla's mob conversions anyway, and the default i
   `heroes.maxHit`, the 12% on a hero, the ledger.
 - **Sound.** Per volley, each client plays one rolling thunder from the area's centre and the cracks of at most 6
   bolts, the nearest to the listener (PROPOSED; heard in the Weather category, like vanilla thunder, since thunder is
-  not a warning, B4). The client plays them from the payload: no sound packet per bolt. The cap keeps a storm from
-  crowding out the cues: the client mixes only so many sounds at once (247 is the number the studies give for
-  vanilla's pool; unverified, 9.2).
+  not a warning, B4). The client plays them from the payload: no sound packet per bolt, and a tier form skips the
+  per-apply `HeroSounds.impact` that today plays where a move struck (HeroEffects.java:113-115; HeroSounds.java:
+  475-484), which would otherwise send up to 64 impact sounds a volley. The cap keeps a storm from crowding out the
+  cues: the client mixes only so many sounds at once (9.2).
 - **Afterwards.** A scorch decal of 2 seconds where a bolt struck ground; nothing is placed or changed.
 
 ### 4.5 Lightning rods
@@ -673,9 +836,9 @@ move that is not an ultimate (HeroReader.java:1704-1708), stays as it is.
 
 ### 5.1 The shape
 
-The area is the base of 2.2: a settlement's walls box (49 x 49 at half 24), a lair's ground (a circle of 28), or a
-circle of 25-35 round the caster where there is no base. It is fixed at the wind-up's start and never follows the
-hero. The caster stands inside it or on its rim, on the ground (B3). A base move is one of three forms:
+The area is the base of 2.2: a settlement's walls box (49 x 49 at half 24), a lair's ground (a circle of 28, once
+lair strikes open), or a circle of 25-35 round the caster where no base is in reach. It is fixed at the wind-up's
+start and never follows the hero. The caster stands inside it, on the ground (B3). A base move is one of three forms:
 
 | Form | What lands | Priced as (per receiver) | Example |
 |---|---|---|---|
@@ -685,15 +848,19 @@ hero. The caster stands inside it or on its rim, on the ground (B3). A base move
 
 ### 5.2 A strike from start to end (E1)
 
-- **0.0 s.** The wind-up starts and the struck base reserves its day lock (B8). At once: the text line, the sky
-  wheel, the outline, the cue (96 blocks), the fog tint and the struck base's alarm. The channel starts counting.
-- **1.0 s.** The struck base's NPCs that perceived it start walking to cover (B1, 8.9).
-- **7.0 s.** The wind-up ends. Volley 1 is called: 32 marks appear, the aimed ones under exposed enemies.
-- **8.0 s.** Volley 1 lands: the time to first damage. The hero's and the base's day charges are spent. Volley 2 is
-  called.
+- **0.0 s.** The wind-up starts and the struck base's lock is reserved (B8). At once: the text line, the sky wheel,
+  the outline, the cue (96 blocks), the fog tint and the struck base's alarm. The channel starts counting, and every
+  guard that sees the caster or can reach it is sent at it (B6).
+- **1.0 s.** Every other NPC of the struck base that perceived it starts for cover at a sprint (B1, 8.9); most are
+  under a roof by about 3 s, the farthest by 5.3 s (5.4).
+- **7.0 s.** The wind-up ends. Volley 1 is called: 32 marks appear, the aimed ones under exposed enemies. From here a
+  stop saves only what is not called yet.
+- **8.0 s.** Volley 1 lands: the time to first damage. The hero's day charge is spent and the base's lock is taken.
+  Volley 2 is called.
 - **9.0 and 10.0 s.** Volleys 2 and 3 land; volleys 3 and 4 are called.
 - **11.0 s.** Volley 4 lands and the active part ends. The sky wheel clears over 1 s; the channel stops counting.
-- **11.0-14.0 s.** Recovery: the hero stands spent, and every hit on it lands in full.
+- **11.0-14.0 s.** Recovery: the hero stands spent, and every hit on it lands in full. The cover hold ends with the
+  move, and the base's people go back to what they were doing.
 
 ### 5.3 Who is hit
 
@@ -706,39 +873,68 @@ hero. The caster stands inside it or on its rim, on the ground (B3). A base move
 | The caster's side: faction, heroes, summons | never | B2 |
 | Animals, villagers, golems, armour stands, display copies | never | bystanders (HeroForms.java:48-51) |
 | A factionless, creative or spectator player | never | B1 |
+| Anyone above the area's height (a flyer high over the walls) | no | not in the area (2.2) |
 | Blocks, crops, doors, items on the ground | untouched | B10 |
 
 ### 5.4 The shelter check, at home and away
 
-The numbers of 2.4 are for a starting settlement (`leave.py`); 8.0 s gives 6.6 s for a walking body (1.0 s to react,
-then 5.6 s at 4.3 blocks a second) to reach cover from the worst open cell, 24.1 blocks away.
+The numbers of 2.4 are for a starting settlement. 8.0 s is sized for a walking body (1.0 s to react, 5.6 s at 4.3
+blocks a second from the worst open cell, 24.1 blocks from cover, and 1.4 s for doors and crowding); NPCs and a
+player who sprints make it with more to spare. Times below are at a sprint (5.6 blocks a second), with the reaction.
 
 | Who | Where they shelter | Median | Worst | In time? |
 |---|---|---|---|---|
-| A defender at home | its own buildings and gate lintels | 10.4 blocks, 3.4 s | 24.1 blocks, 6.6 s | yes, everywhere |
-| A raider inside enemy walls, if cover AI enters buildings | the enemy's buildings | 10.4, 3.4 s | 24.1, 6.6 s | yes |
-| A raider who only leaves | out of a gate | 20.1, 5.7 s | 36.6, 9.5 s | not from the far corners |
+| A defender at home | its own buildings and gate lintels | 10.4 blocks, 2.9 s | 24.1 blocks, 5.3 s | yes, everywhere |
+| A raider inside enemy walls | the enemy's buildings, through open doors | 10.4, 2.9 s | 24.1, 5.3 s | yes |
+| A raider who only leaves | out of a gate | 20.1, 4.6 s | 36.6, 7.5 s | yes, at a sprint (9.5 s walking) |
 | A player | the same as any of the above | | | the same |
 
-Times include the 1.0 s reaction. A raider in a far corner with no building to enter is out at 9.5 s and takes up to two
-volleys first (E1: 2 x 12, or 15.4 on iron armour). Whether raiders' cover AI may enter enemy buildings is part of task
-BM7 (8.9): the recommendation is yes, through open doors only, as a player can. A lair's ground (a circle of 28 round
-its hall) was not measured: task BM0 measures it, and no lair hero may carry a base move until the measurement shows
-8.0 s is enough there (question 1 covers what "the entire area" means for a lair as well).
+A body that is fighting (0.5) does not take cover, by its own choice or the cover rule's (8.9); 5.7 says what a
+strike does to them. Raiders may enter an enemy building through an open door, as a player can (8.9); a closed door is
+a door a player could open too, so the cover search treats it as open. The shelter is checked by the reader for every
+damaging tier move (`SHELTER_TIME`, B5) and measured on a real settlement by BM9's campaign. A lair's ground (a circle
+of 28 round its hall) was not measured: task BM0 gives lair monsters a shelter rule or measures one, and until then no
+base move is cast over a lair and no lair hero carries one (2.1).
 
 ### 5.5 Several heroes, several bases
 
-- Two heroes cannot strike one base on one day: the second is refused at its start, the lock already reserved (B8).
+- Two heroes cannot strike one base within 24000 ticks: the second is refused at its start, the lock already
+  reserved or taken (B8).
 - A hero may strike its own base's attackers at home: only enemies inside are hit (B2), and its own people take
-  cover from nothing (their alarm is only for an enemy's strike).
-- A strike over a base that is neither the caster's own nor an enemy's is refused (8.8): it would hit only hostile
-  monsters and passing enemies. The future selector never picks it either.
+  cover from nothing (their alarm is only for an enemy's strike). Its strike takes the base's lock, so an attacking
+  hero's strike on that base is refused for 24000 ticks after it: whoever winds up first strikes (B8).
+- One hero cannot strike two bases within 24000 ticks: the day charge (B8).
 
 ### 5.6 What is left after a strike
 
 Wounded people, spent energy and a log line. No block, crop, door or roof is changed; no fire burns; no entity is
 converted. Wounded NPCs recover as after any fight. The struck faction remembers the strike through its witnesses
 (B9) and the war council prices the hero from then on (10.3).
+
+### 5.7 What a landed strike achieves
+
+A warned base hides, and a covered body takes nothing, so a strike's yield is not "everyone in the base". This is
+what it does, and the campaign measures it (9.4):
+
+- **Who is still exposed at the first hit.**
+  - *A raiding hero's strike on an enemy settlement*: the guards that went at the caster and did not break the
+    channel (B6: with a garrison of four or five, all of them), defenders fighting raiders in the open, and anyone
+    who perceived it late (came within the area + 16 after about 3 s) or found its cover cell taken.
+  - *A home hero's strike on raiders in its walls*: raiders fighting defenders or the caster, raiders breaking a
+    door or at the heart, and raiders with no open door in reach.
+  - *An open circle*: everyone in it who neither leaves nor finds a roof; in a field fight most bodies are fighting.
+  - *A lair*: refused until BM0 (2.1).
+- **What it does to everyone else.** Every enemy who is not fighting stops, takes cover and holds it until the move
+  ends (E1: from 1-5 s to 14 s; E2: to 11 s). For that long the struck side's walls and gates stand unmanned and its
+  work stops, while the caster's own side, never hit, has the yard: raiders can reach the heart or a door, defenders
+  can re-form and pick off raiders who leave cover. That window is the strike's floor: it happens whenever the move
+  is not stopped.
+- **The bands** (PROPOSED, per landed strike, the median over BM9's campaign and BM12's): at least a quarter of the
+  enemy fighters in the area (soldiers, heroes and players) struck at the first hit; at least three quarters of the
+  enemies who were not fighting covered at the first hit (the fairness check: the warning works); and the struck
+  side's people held in cover for at least the active part. If the first band is missed, a timing moves (the 1.4 s
+  margin of 2.4, or what counts as fighting), never the damage or the area; if the second is missed, the warning
+  grows (2.4, B4).
 
 ## 6. Kits
 
@@ -751,49 +947,64 @@ moves, phases and summons, not a new kit system.
 |---|---|---|---|
 | Moves, states, phases, strings | 12, 3, 3, 4 | kept | Catalogue:1072-1075 |
 | Base moves | none | at most 1, an epic or legendary hero's ultimate (2.1) | (new) |
-| Yard moves | none | at most 2 | (new) |
-| Summons a use: wolf, snow and iron golem | 3, 2, 1 | 6, 4, 1: an epic's tiered ultimate | Catalogue:204, :612 |
-| Summons alive | 3 a hero (iron 1); 12 a faction | 6 a hero while that pack lives; 12 | `SummonRules.java:15` |
-| Zones a hero | 2; a new one ends the oldest | 2; a tier zone is never the one ended | Combat:108 |
+| Yard moves | none | at most 2, skills or ultimates, any rarity | (new) |
+| Summons a use: wolf, snow and iron golem | 3, 2, 1 | 6, 4, 1: an epic or legendary tiered ultimate | Catalogue:204 |
+| Summons alive | 3 a hero (iron 1); 12 a faction | 6 a hero while that pack lives; 12 | `SummonRules.java:15`, :40-58 |
+| Zones a hero | 2; a new one ends the oldest | 2; a tier zone is never the one ended | Combat:108, :1187-1193 |
 | Wind-up over 4 s | never | tier moves only (2.4) | Catalogue:1604-1605 |
+| An artifact's active | a move under the skill row | never a tier move (2.1) | `ARTIFACTS.md`:432-445 |
 
 - **The opt-in.** Nothing in this section applies to a move without a `tier` key. Writing `"tier": "personal"` or
-  `"tier": "squad"` changes no range of section 1; it only opts the move into this section's summon rule (6.3).
+  `"tier": "squad"` changes no range of section 1; it only opts the move into this section's summon rule (6.3) and
+  the launch line (B8).
 - **Two yard moves at most** keeps a kit from reading as a storm machine: the hero still fights with its ordinary
-  moves between them. Measured by the roster check (BM10): every kit sheet of a batch lists its tier moves.
+  moves between them. Any rarity may have them: with the overlap rule (2.1) a yard move never strikes most of a
+  base, and the 30 s cooldown floor and the x1.5 cap price it. Measured by the roster check (BM10): every kit sheet of
+  a batch lists its tier moves.
 
 ### 6.2 Fields and zones at scale
 
 - **The area.** A tier `zone` covers the yard circle (17-24) round where the caster stood at the wind-up's start, or
   the base area (2.2). It does not follow the hero.
-- **Fields** (PROPOSED): `duration` 4-30 s, `interval` 1-4 s, the effects of one pulse. Enemies are struck by the
+- **Fields** (PROPOSED): `duration` 4-30 s, `interval` 1-4 s, the effects of one pulse, and no `delay`: as for every
+  format-2 zone, the field is laid as the wind-up ends and pulses at once (HeroBalance.java:784-791 folds a zone's
+  delay into its wind-up), `1 + floor(duration / interval)` times (HeroDef.java:756-758). Enemies are struck by the
   move's `cover` rule; allies are reached anywhere in the area, roofs or not (a healing field heals the people in
   their houses).
-- **Its own query.** Each pulse asks the area for its receivers (2.3, a ceiling of 128), not today's 16 nearest.
+- **Its own query.** Each pulse asks the area for its receivers (2.3, a ceiling of 128), enemies and allies alike.
+  Today a zone's `to: allies` effects go to `alliesNear` round a circle, cut to 16 (EffectRouting.java:45;
+  HeroEffects.java:89-90; HeroForms.java:107), and a use stores only a circle (`HeroUse.area`, HeroUse.java:40-42,
+  :66-70); a tier use carries its `BigMoveArea` instead (8.5).
 - **Priced by its pulses**, per receiver (B7), against the tier cap; a heal or shield field is priced on its allies.
 - **One tier zone a hero.** It counts as one of the hero's two zones (HeroCombat.java:108); a newer ordinary zone
-  ends the older ordinary one, never the tier zone. It ends at the caster's death and at `PRESENCE` (B3), so the
-  caster must stay in the area or its rim while it lasts.
+  ends the older ordinary one, never the tier zone (`zoneStarted`, HeroCombat.java:1187-1193). It ends at the caster's
+  death and at `OUT_OF_AREA` (B3), so the caster must stay in the area while it lasts.
 - **No tier nova or allies form.** A yard `expanse` round the hero is the big nova; a tier zone with effects on
   allies is the big allies form. Today's ranges for nova (2-8), zone (2-6) and allies (4-12) stay
   (HeroCatalogue.java:794-800).
-- **Explosive tier zones** keep H2 6.18 as it is: at most 6 blasts a use and powers adding to at most 8
-  (HeroCatalogue.java:1246-1247), so no field can level a base (B10).
+- **Explosive** only at the yard tier, within H2 6.18 as it is: at most 6 blasts a use and powers adding to at most 8
+  (HeroCatalogue.java:1246-1247), so no field can level a base (B10). A base zone is never explosive.
 
 ### 6.3 Summons
 
 - **The rule** (PROPOSED): a tiered ultimate (any `tier` key) of an epic or legendary hero may call up to 6 wolves or
-  4 snow golems in one use; iron golems stay at 1. "Epic" here means epic or legendary. Every other move keeps 3, 2,
-  1: the reader's range (1-3, HeroCatalogue.java:204) and the balance's `SUMMON_COUNT` (HeroBalance.java:409-418)
-  stay as today for it.
-- **Alive.** That hero may have 6 summons alive while the pack lives (today 3, `SummonRules.MAX_PER_HERO`); a
-  faction keeps 12 (`MAX_PER_FACTION`). When a use would pass 12, the extra summons are not called and the launch
-  line says how many.
+  4 snow golems in one use; iron golems stay at 1. Every other move keeps 3, 2, 1: the reader's range (1-3,
+  HeroCatalogue.java:204) and the balance's `SUMMON_COUNT` (HeroBalance.java:409-418) stay as today for it.
+- **At runtime too.** Today the runtime clamps every call to 3 wolves a use and 3 alive a hero
+  (`SummonRules.perUse` and `plan`, S/logic/hero/SummonRules.java:22-28, :40-58, whose `min(want, MAX_PER_HERO)` is at
+  :50), and `HeroSummons` calls it with no tier or rarity (S/hero/HeroSummons.java:124), so a 6-wolf move would load
+  and then call 3. `perUse` and the per-hero cap take the move's tier and the hero's rarity, and `HeroSummons` passes
+  them (BM4b).
+- **Alive.** That hero may have 6 summons alive while that pack lives (today 3, `SummonRules.MAX_PER_HERO`); when it
+  ends, the hero is back to 3. A faction keeps 12 (`MAX_PER_FACTION`): when a use would pass 12, the extra summons
+  are not called and the launch line says how many (B8).
 - **Price.** A summon weighs count x seconds / 10 x the creature's factor (HeroBalance.java:177; wolves 1.0, snow
-  golems 0.5, iron golems 3.0, HeroCatalogue.java:612-614): 6 wolves for 30 s weigh 18, so the ultimate's gap is 20 s
-  (E5).
+  golems 0.5, iron golems 3.0, HeroCatalogue.java:612-614). A tiered summon's ultimate gap is at least the larger of
+  the pack's lifetime and twice its weight (PROPOSED; derived, so no report), so a bigger pack is paid for: 6 wolves
+  for 30 s weigh 18 and wait 36 s, where 3 untiered wolves wait today's floor of 20 s (E5).
 - **Kept.** The leash of 16 and the vanishing at 48 (SummonRules.java:16-17), so a pack fights round its hero, and
-  `heroes.summons` (FCConfig.java:294) turns them off on a server.
+  `heroes.summons` (FCConfig.java:293-294) turns them off on a server; its comment's "at most 3 a hero" is corrected
+  by BM11.
 
 ### 6.4 Phases, states and the big move
 
@@ -807,13 +1018,15 @@ moves, phases and summons, not a new kit system.
 ### 7.1 Drawn from one payload
 
 - **The payload.** A new `BigMovePayload` carries a tier move to the clients:
-  - at the wind-up's start: the area (kind, centre, half or radius, ground height), the rim, the look and the
-    timings;
+  - at the wind-up's start: the area (kind, centre, half or radius, ground height and the height band), the look
+    and the timings;
   - for each volley or pulse: its marks (each an offset from the centre in quarter blocks, a height, aimed or
     pattern, and for an aimed mark the receiver's entity id so the ring follows it);
   - at a stop or the end: which marks still land and what clears.
 - **Who gets it**: players within the area + 64 (B4), and a player who comes into that range later gets the current
-  state within 2 s (PROPOSED).
+  state within 2 s (PROPOSED); one who comes within the area + 16 also gets the text line then (B1). A server-side
+  record of what was sent to whom, like `HeroTelegraphs.Sent` (HeroTelegraphs.java:57-65), lets GameTest 12 check it
+  without a client.
 - **Size**: a volley of 64 marks at about 10 bytes each is under 1 KB; the 2 KB budget of 2.6 leaves room.
 - **Drawing.** A new `BigMoveRenderer` draws the sky wheel, the outline, the marks, the bolts and an expanse's sweep as
   quads in the world render, as `HeroDecalRenderer` draws today's decals. None of it is particles, so a particle
@@ -829,6 +1042,7 @@ moves, phases and summons, not a new kit system.
 
 - **Their own budget.** Tier outlines and marks are not pieces of `Decals` (12 a hero, Decals.java:31), so a big move
   never takes a hero's ordinary decals away.
+- **Full-bright**, as today's decals are (H2:1018), so they read at night and in caves.
 - **A height per piece.** The outline is cut into 4-block segments, each drawn on the top of its own column from the
   client's heightmap (4.2); a 49 x 49 outline is about 49 segments in one mesh. It climbs over walls and roofs, where
   today's decal takes one height for the whole shape from its centre (HeroTelegraphs.java:181-200). Each mark carries
@@ -840,8 +1054,10 @@ moves, phases and summons, not a new kit system.
 
 - **The sky wheel**: a slow ring of cloud over the area, at the area's ground + 40 (below the build limit), as wide as
   the area, darkening through the wind-up and clearing after the last hit. It is the warning seen through any window
-  or door and from outside the walls, so no option turns it off (B4). A starting settlement's roofs are at y 4 above
-  its ground (BaseLayout.java:280-291), far below it.
+  or door and from outside the walls, so no option of the mod turns it off (B4). A starting settlement's roofs are at
+  y 4 above its ground (BaseLayout.java:280-291), far below it. At night a dark ring does not read on a dark sky, so
+  the wheel has a lit rim and a slow inner flicker in the move's colour (drawn full-bright); the owner's play session
+  checks it by day and by night.
 - **The world's weather does not change**: no rain or thunder starts, the sky light is untouched.
 - **The tint**: for players within the area + 16, the fog colour eases up to 30% toward the move's colour over 2 s
   and back after (PROPOSED). Brightness and gamma are untouched. The client option `bigMoveTint` turns it off.
@@ -849,9 +1065,9 @@ moves, phases and summons, not a new kit system.
 ### 7.4 Sound
 
 - **Tier cues**: two new shared cues, `hero.cue.telegraph.yard` and `hero.cue.telegraph.base`, in the Hostile
-  category like today's telegraph cues, captioned, with ranges 64 and 96, played at the area's centre and timed to
-  end on the first hit (as `heroes.telegraphCues` cues are, FCConfig.java:310-312). `HeroSounds` registers each event
-  at its fixed range (HeroSounds.java:45-48, :88-89).
+  category like today's telegraph cues (`hero_sfx.json`:1834-1906: area 24, ultimate 48, Hostile), captioned, with
+  ranges 64 and 96, played at the area's centre and timed to end on the first hit (as `heroes.telegraphCues` cues
+  are, FCConfig.java:310-312). `HeroSounds` registers each event at its fixed range (HeroSounds.java:45-48, :88-89).
 - **A low bed** under the wind-up for players in the area: a client loop like `HeroLoopSounds`, ending at a stop.
 - **Thunder** as 4.4: one roll and at most 6 cracks a volley, in the Weather category. An expanse: one gust from the
   centre and at most 6 thuds near the listener.
@@ -897,45 +1113,68 @@ a file that does not exist yet. Nothing here touches a made hero's file.
 
 - `logic/hero/HeroDef.java`: a `Tier` enum (personal, squad, yard, base) on a move, apart from `MoveClass` (:879),
   whose `atLeast` compares by order and stays untouched; the forms `STORM` and `EXPANSE`; records for the storm's
-  fields, `cover`, `falloff` and the look keys `look.storm`, `look.expanse` and `look.field` (7.1).
-- `logic/hero/HeroCatalogue.java`: the tier ranges (2.1, 2.4); the fields below; frames 0-10, 0-12 and 0-6 s for tier
-  moves; `channel.interrupt` 30-60 at the base tier; the summon counts of 6.3; the look keys.
-- `logic/hero/HeroSchemaGen.java`: the new keys in the generated schema.
+  fields, `cover`, `falloff` and the look keys `look.storm`, `look.expanse` and `look.field` (7.1). A storm's or an
+  expanse's class, when the file gives none, is `area`, or `ultimate` in an ultimate slot, never lighter (H2 6.4
+  infers the class from the form, H2:999-1003; its list gains the two forms, a change for the lead, 15.2).
+- `logic/hero/HeroCatalogue.java`: a new `TIER_FIELDS` table keyed by form and tier. Today `FORM_FIELDS` is keyed by
+  form alone (HeroCatalogue.java:1201-1227; a wave's radius 6-16 at :1209), a zone's radius sits in its `FormSpec`
+  (2-6, :796), and `duration` (0-10) and `interval` (0.15-3) are fields shared by every form (:1587), so without the
+  table E4's radius and duration would be clamped. The reader reads `tier` first; for a yard or base move a
+  `TIER_FIELDS` row overrides `FORM_FIELDS`, the form's preset and the shared fields. Its rows are the table below,
+  the frames 0-10, 0-12 and 0-6 s, and `channel.interrupt` 30-80 at the base tier. Also the summon counts of 6.3 and
+  the look keys.
+- **The selector gate** (B13): `logic/hero/MoveSelector.java` skips every move with a yard or base tier, and
+  `HeroEntity.readyFrom` (HeroEntity.java:695-698) ignores them, until BM12 lifts the gate.
+- `logic/hero/HeroSchemaGen.java` and its committed output `docs/heroes-v2/hero2.schema.json`, rewritten with
+  `./gradlew heroSchema` (HeroSchemaGen.java:18, :67), since `HeroSchemaGenTest` fails on a stale file
+  (src/test/java/com/factionclash/logic/hero/HeroSchemaGenTest.java:28).
 
 The new fields (PROPOSED ranges; each clamped with `CLAMPED` as today):
 
 | Key | Where | Range |
 |---|---|---|
 | `tier` | any move | `personal`, `squad`, `yard`, `base` |
-| `cover` | yard and base moves | `sky` or `ground` (2.1, B5) |
-| `radius` | yard moves; base moves with no base | 17-24; 25-35 |
+| `cover` | yard and base moves | `sky`; `ground` only once BM13 lands (2.1, B5) |
+| `radius` | yard moves; base moves with no base in reach | 17-24; 25-35 |
 | `volleys`, `interval` | `storm` | 1-8; 0.5-3 s |
 | `count`, `aimed`, `bolt_radius` | `storm` | 1-64; 0 to `count`; 1-3 |
-| `delay` | `storm`; `expanse` | 0.75-2 s; 1-3 s |
+| `delay` | `storm`; `expanse` | 0.75-2 s and at most `interval`; 1-3 s |
 | `pattern` | `storm` | `rings`, `grid` or `scatter` |
-| `duration`, `interval` | tier `zone` | 4-30 s; 1-4 s |
-| `falloff` | `expanse`, tier `zone` | `from`: `centre` or `rim`; `floor` 40-100 |
+| `duration`, `interval` | tier `zone` (no `delay`, 6.2) | 4-30 s; 1-4 s |
+| `falloff` | `expanse`, tier `zone` | `from`: `centre` or `edge`; `floor` 40-100 |
+
+**Authored frames.** A tier move's `frames` in its hero file are a floor that `herogen` (BM8) builds its clip to, and
+the runtime keeps the longer wind-up (2.4); that is an exception to H2 12.7's "authored only with `animations.source:
+manual`" (H2:2074), for the lead to write in (15.2). Test fixtures author `frames` with `animations.source: manual`
+as today.
 
 ### 8.2 The reader (BM1)
 
-- `logic/hero/HeroReader.java` and `HeroReader2.java` read the keys of 8.1.
+- `logic/hero/HeroReader.java` and `HeroReader2.java` read the keys of 8.1, `tier` first.
 - **`TIER_RULE`** (an error; the move falls back to no tier and is reported): a tier the hero's rarity or slot may
   not carry (2.1); a second base move or a third yard move (6.1); a form not allowed at the yard or base tier (the
-  personal and squad tiers allow every form of today); a tier move's frames over 15 s (shortened, 2.4).
+  personal and squad tiers allow every form of today); `cover: ground` alone on a move that harms enemies, until BM13
+  (2.1); `explosive` at the base tier (B10); a storm's `delay` over its `interval` (the interval is raised to it); a
+  tier move's frames over 15 s (shortened, 2.4).
 - **`SHELTER_TIME`** (ADJUSTED, like `FRAMES_RAISED`): a damaging `cover: sky` move whose time to first damage is
-  under 8.0 s gets its wind-up raised to fit (B5).
+  under 8.0 s, or under 1.0 + radius / 4.3 + 1.4 s for a base move's open circle, gets its wind-up raised to fit (B5).
 - **`look.lightning` on a tier move** is ignored with a `TIER_RULE` note (4.6). Today's `LIGHTNING_ULTIMATE` note
   (HeroReader.java:1704-1708) stays as it is.
+- **Artifacts.** `ArtifactReader` (`ARTIFACTS.md` 16.5, not built yet) refuses `tier`, `storm` and `expanse` on an
+  active (PART LEFT OUT), and a kit mod's `count`, `radius` or `duration` never takes a tier move past its tier's
+  ranges (2.1). Written into `ARTIFACTS.md` 4.4 and 16.5 by the lead (15.2); built with the artifact rounds.
 
 ### 8.3 Balance and the ledger (BM2)
 
 - `logic/hero/HeroBalance.java`:
   - **per-receiver pricing** for the tier forms (B7): a storm is `volleys` x one bolt, an expanse one hit, a tier zone
-    its pulses, a tier wave its waves; never rain's count / 3 (:844-849), which stays for `rain`;
+    its pulses; never rain's count / 3 (:844-849), which stays for `rain`;
   - **the tier factor** (1.5 or 2) in place of the zone and combo factors in `capMany` (:909-935);
-  - **the tier's least wind-up and recovery** in the raising of frames (:737-776), naming the tier in the message;
+  - **the tier's least wind-up and recovery** in the raising of frames (:737-776), naming the tier in the message; a
+    tier zone's delay folded into its wind-up as every format-2 zone's is (:784-791);
   - **gaps and cooldowns**: a yard ultimate's gap at least 45 s and a base ultimate's at least 120 s, over today's
-    weight gap (:239-241); a yard skill's cooldown 30-180 s, over today's floor (:862-876);
+    weight gap (:239-241); a yard skill's cooldown 30-180 s, over today's floor (:862-876); a tiered summon's gap at
+    least the larger of the pack's lifetime and twice its weight (6.3). All derived, so none is a report;
   - **summons** (6.3) in the count check (:409-418).
 - `logic/hero/UseLedger.java`: the tier factor in the runtime cap (:46-70), so what a receiver takes at runtime is
   held to what the balance priced.
@@ -944,53 +1183,79 @@ The new fields (PROPOSED ranges; each clamped with `CLAMPED` as today):
 ### 8.4 Areas and pure rules (BM3)
 
 - **New `logic/hero/BigMoveArea.java`** (pure): the area from where the caster stands (2.2): a settlement's walls box
-  from `BaseZones.half` (so `testHalf` holds), a lair's ground circle of `LairRules.GROUND`, or a circle; the rim; the
-  inside test by a body's box; the outline's segments.
+  from `BaseZones.half` (so `testHalf` holds), a lair's ground circle of `LairRules.GROUND`, or a circle; its height
+  (ground -12 to +17); the inside test by a body's box; the caster's stance (B3); the share of a walls box or a lair
+  ground a circle covers (2.1) and whether an open circle reaches one (2.2); the outline's segments.
 - **New `logic/hero/BigMoveRules.java`** (pure): the cover test from heightmap values; B1's aimed order; the pattern
   marks and their turn from volley to volley; the volley schedule; the receivers' ceiling; falloff; the day charge and
-  the base lock as arithmetic over days; the shelter time of B5.
+  the base lock as arithmetic over game time (24000 ticks); the shelter times of B5 and 2.4.
 - `hero/HeroForms.java`: a new `inArea` query that tests the shape and the cover first and cuts to the ceiling after
   (2.3). Today's `near` (:103-108) stays for the other forms. Its cut to the 16 nearest before the shape test also
-  starves today's waves and cones in a crowd: noted for the lead, not changed here.
+  starves today's waves and cones in a crowd (a wave's front asks `enemiesNear` for the whole disc, HeroCombat.java:
+  1276, and gets the 16 nearest, most already hit): noted for the lead, not changed here. A tier wave, when BM13 opens
+  it, tests the ring at its front inside `inArea` before the cut, with a ceiling of 64.
 
-### 8.5 The runtime (BM4)
+### 8.5 The runtime (BM4a, BM4b)
+
+BM4 is split in two, each with its own GameTests (12.1).
+
+**BM4a: the strike itself** (GameTests 1, 2, 10, 14, 16):
 
 - `logic/hero/MovePlan.java`: a storm's volleys as plan hits at `interval` (4.3); a tier zone's pulses; the 600-tick
   plan (:45) holds.
-- `logic/hero/MoveTiming.java`: a new interrupt `PRESENCE`, stopping a move in its wind-up or active part, beside
-  today's stops (:162-173). `TARGET_LOST` does not stop a tier move: its area is fixed, not its target. A tier move's
-  playback is held at 1.0 at most (2.4).
-- `HeroCombat.timingFor` (:441-463): for a tier move, the longer of the file's and the clip's wind-up (2.4).
-- `hero/HeroCombat.java`:
-  - `StormFlight` and `ExpanseFlight`, flights like `RainFlight` (:1297-1333): marks shown, landing on one tick;
-  - the presence check every tick of the wind-up and the active part (B3);
-  - `reset` (:642-654) clears them at death as it clears rain today; `interrupt` (:608-639) leaves marks already shown
-    to land;
-  - the launch log line `[BigMove] ...` (B8), the receivers struck and covered counted;
-  - loaded-only reads for marks and bolts (B14).
-- `hero/entity/HeroZone.java`: a tier zone asks the area for its receivers and ends at `PRESENCE`.
-- `hero/HeroEntity.java`: the hero's day charge, saved with it.
-- `campaign/BaseState.java`: the base lock (the day of its last landed strike, and a reservation while a strike
-  winds up), saved with the base.
+- `hero/HeroCombat.java`: `StormFlight` and `ExpanseFlight`, flights like `RainFlight` (:1297-1333): marks shown,
+  landing on one tick; loaded-only reads for marks and bolts (B14); `reset` (:642-654) clears them at death as it
+  clears rain today, and `interrupt` (:608-639) leaves what is called to land.
+- `logic/hero/EffectRouting.java`: `STORM` and `EXPANSE` in `FORMS` (:82-84), so `runs` accepts them (the selector
+  gate of BM1 still keeps them from being picked), and their receivers in `receivers` (:40-48).
+- `hero/HeroUse.java` and `hero/HeroEffects.java`: a tier use carries its `BigMoveArea` beside today's circle
+  (HeroUse.java:40-42, :66-70); `ALLIES_IN_AREA` asks it through `inArea` (ceiling 128) instead of `alliesNear`
+  (HeroEffects.java:89-90); an expanse's and a tier zone's hits go through `HeroDamage.dealUnblockable` as a zone's do
+  (HeroEffects.java:150-155); a tier form skips the per-apply `HeroSounds.impact` (HeroEffects.java:113-115).
+- `hero/entity/HeroZone.java`: a tier zone asks the area for its receivers; `HeroCombat.zoneStarted` (:1187-1193)
+  never ends a tier zone to make room.
+- The damage's origin and knockback (8.6).
 
-### 8.6 Hits: where they come from (BM4)
+**BM4b: presence, limits and the record** (GameTests 4, 6, 9, 13):
+
+- `logic/hero/MoveTiming.java`: a new interrupt `OUT_OF_AREA`, stopping a move in its wind-up or active part, beside
+  today's stops (:162-173). `TARGET_LOST` does not stop a tier move: its area is fixed, not its target. A tier move's
+  playback is held at 1.0 at most (2.4). `HeroCombat.timingFor` (:441-463): for a tier move, the longer of the file's
+  and the clip's wind-up (2.4).
+- `hero/HeroCombat.java`: the presence and stance check every tick of the wind-up and the active part (B3); the
+  creeper evade held off during a tier move (B3); the 30 s wait after a refused start (B8); the launch log line
+  `[BigMove] ...` (B8), the receivers struck, covered and fighting counted.
+- `campaign/HeroState.java`: the hero's day charge, the game time of its last base move, saved with the hero's state
+  beside `lastEscapeAt` (:63-67), so a death and a revival do not reset it.
+- `campaign/BaseState.java`: the base lock: the game time of its last landed damaging strike, saved with the base
+  (its save path, BaseState.java:275), and a reservation while a strike winds up, held in memory only.
+- `logic/hero/SummonRules.java` and `hero/HeroSummons.java`: `perUse` and the per-hero cap take the move's tier and
+  the hero's rarity (SummonRules.java:22-28, :40-58), and `HeroSummons` passes them (HeroSummons.java:124) (6.3).
+
+### 8.6 Hits: where they come from (BM4a)
 
 - **Knockback from the move's origin.** Today knockback pushes away from the hero (`HeroEffects.java:401-422`). A tier
-  move pushes from its own origin: a wave's centre, a bolt's landing point, an expanse's centre. For a hero's ordinary
+  move pushes from its own origin: a bolt's landing point, an expanse's centre, a zone's centre. For a hero's ordinary
   moves nothing changes.
 - **The damage's position.** A hero's damage source today names the hero as what struck (`HeroDamage.source`,
   `HeroDamage.java:70-72`), so its position is the hero's. A bolt's source adds its landing point, through vanilla's
   four-argument constructor (MC `world/damagesource/DamageSource.java:37`; `getSourcePosition` prefers it, :117-123).
-  Shields then block by where the bolt lands (B7).
+  Shields then block by where the bolt lands (B7). The same position also moves vanilla's own small hurt knock (0.4)
+  to the landing point (MC `world/entity/LivingEntity.java:1213-1225`), which agrees with the knockback's origin.
+- **Unblockable from above.** An expanse's and a tier zone's hits come down onto each receiver: they go through
+  `HeroDamage.dealUnblockable` (HeroDamage.java:210-217), as a zone's already do, so a shield raised toward the caster
+  does not stop E2 (B7; GameTest 10).
 - **Armour applies** to the hit damage types (only `hero_arcane` bypasses it:
   `src/main/resources/data/minecraft/tags/damage_type/bypasses_armor.json`).
 
 ### 8.7 Warnings and drawing (BM5)
 
-- **New `net/BigMovePayload.java`**: the payload of 7.1, registered in `net/FCNetwork.java` (:20-24).
-- **New `client/hero/BigMoveRenderer.java`**: the wheel, the outline, the marks, the bolts and the sweep; installed
-  by `client/ClientSetup`.
-- `hero/HeroTelegraphs.java`: sends the payload to the players in reach, and the text line on the action bar.
+- **New `net/BigMovePayload.java`**: the payload of 7.1, registered in `net/FCNetwork.java` (:20-24), with a
+  server-side record of what was sent to whom, like `HeroTelegraphs.Sent` (HeroTelegraphs.java:57-65), for GameTest 12.
+- **New `client/hero/BigMoveRenderer.java`**: the wheel (with its lit rim at night), the outline, the marks, the bolts
+  and the sweep, full-bright; installed by `client/ClientSetup`.
+- `hero/HeroTelegraphs.java`: sends the payload to the players in reach, at the start and on entry, and the text line
+  on the action bar.
 - `hero/HeroSounds.java`, `assets/factionclash/sounds/hero_sfx.json`, `sounds.json` and the lang file: the tier cues,
   the thunder and gust sounds, their captions (7.4).
 - `config/FCConfig.java`: `heroes.bigMoves` (7.6). **New `config/FCClientConfig.java`**: `bigMoveTint` and
@@ -999,49 +1264,70 @@ The new fields (PROPOSED ranges; each clamped with `CLAMPED` as today):
 
 ### 8.8 The operator command (BM6)
 
-- `command/HeroCommands.java`: `/fc admin hero strike <hero> <move>`. The hero must be loaded and on the ground; the
-  move must be a tier move of its kit. Every check of B3 (place, ground) and B8 (energy, gap, day charge, base lock)
-  runs as for a hero's own cast, and the command prints the first that fails in plain words ("the hero has 40 of
-  100 energy", "this base was struck today", "this base is neither the hero's own nor an enemy's"). On success it
-  prints the area and the time to first damage.
+- `command/HeroCommands.java`: `/fc admin hero strike <hero> <move>`, through a variant of `HeroCombat.forceMove`
+  (HeroCombat.java:571-579) that passes the selector gate (B13) and nothing else. The hero must be loaded, on the
+  ground and fighting (an enemy it sees in the area; moves run only in fights, H2:1514), and the opening gap of a
+  fight holds as for any ultimate (H2 6.3). The move must be a tier move of its kit. Every check of B3 (place,
+  stance), 2.1 and 2.2 (the share of a base, a base in reach, a lair) and B8 (energy, gap, day charge, base lock)
+  runs as for a hero's own cast, plus H2 6.18's own-side test for a yard explosive zone (B10). The command prints the
+  first that fails in plain words ("the hero has 40 of 100 energy", "this base was struck 6000 ticks ago",
+  "over a base: only a base move strikes there", "the opening gap has 3 s left"). On success it prints the area and
+  the time to first damage.
 - The command does not skip the wind-up or any warning; it only chooses the moment.
 
 ### 8.9 The cover reaction (BM7)
 
 - **New `combat/TakeCoverGoal.java`** (beside `CivilianFleeGoal`) and **new pure `logic/combat/CoverRules.java`**:
-  the nearest covered standing cell an NPC can walk to (a building's floor through an open door, a gate's covered
-  cell, a tree's shade), shared out so no cell takes more than one body; walked at the NPC's walking speed, never
-  run, starting 1.0 s after the warning (B1); held until the move ends, then back to work.
-- **Who uses it**: every faction NPC in the area that perceives the warning (B1): workers, guards not in melee, and
-  raiders. A raider may enter an enemy building through an open door, as a player can (the recommendation of 5.4).
-  Heroes use the same rules when not fighting within 8 blocks.
-- `campaign/FactionDirector.java`: the struck base's alarm in a cover mode (B4). Today's alarm box is
-  `BaseLayout.HALF + 4` (:477), which ignores a GameTest's `testHalf`; the cover mode uses `BaseZones.half` (2.2).
-  The gap in today's alarm is noted for the lead.
-- **No jump reaction.** No NPC hops a wave front today; that is why there is no base-tier wave (2.1). Yard waves'
-  ground dodge stays a player's and a hero's until a jump reaction is built and measured.
+  the nearest covered standing cell an NPC can reach (a building's floor through a door, a gate's covered cell, a
+  tree's shade), shared out so no cell takes more than one body; moved to at a player's sprint, 1.3, as
+  `CivilianFleeGoal` flees (CivilianFleeGoal.java:109, :115), starting 1.0 s after the NPC perceives the move (B1);
+  held until the move ends, then back to work. Cells with a lethal edge behind them are skipped while a pusher is
+  near, as `breaching.md` 8.1 asks of every cover spot (`EdgeSafety`, S/logic/combat/EdgeSafety.java;
+  `breaching.md`:300-306).
+- **Who takes cover, who fights** (one rule for every faction NPC, defenders and raiders alike):
+  - an NPC that is fighting (0.5) when it perceives the move keeps fighting and stays exposed;
+  - a guard of the struck base that sees the winding-up caster or has a path to it is sent at it by the alarm and
+    does not take cover; an archer keeps that caster as its focus through the wind-up (as it keeps an airborne hero,
+    NpcRangedAttackGoal.java:41-45) rather than switch to a weaker enemy;
+  - every other NPC in the area + 16 that perceives the move takes cover: workers, guards with no fight and no way to
+    the caster, and raiders, who may enter an enemy building through any door, as a player can;
+  - heroes follow the same rule: a hero that is fighting (0.5; a hero using a move on an enemy it sees counts as an
+    archer shooting) fights on, any other takes cover.
+- **The alarm and the cover hold.** `campaign/FactionDirector.java` gets a cover mode for the struck base's alarm
+  (B4). A winding-up tier caster inside the walls is handed to every guard that sees or can reach it, as an intruder
+  at the heart is (`want = atHeart ? guards.size() : 2`, FactionDirector.java:511); those guards are exempt from the
+  cover hold, and every other guard holds cover (the heart alarm does not pull them out). Today's alarm box is
+  `BaseLayout.HALF + 4` (:477), which ignores a GameTest's `testHalf`; the cover mode uses `BaseZones.half` (2.2), and
+  the gap in today's alarm is noted for the lead.
+- **No jump reaction yet.** No NPC hops a wave front today; that is why there is no yard or base wave and no
+  `cover: ground` on its own (2.1). Task BM13 builds and measures one; until then the ground dodge is a player's and a
+  hero's only, and no tier move relies on it.
 
 ### 8.10 The selector and the war (BM12)
 
-- `logic/hero/MoveSelector.java`: tier moves become eligible. Today a move needs a target in sight and reach
-  (:572-577, :742-753). A tier move needs instead: the hero inside the area or its rim, at least 3 enemies (PROPOSED)
-  in the area that the hero itself sees, and every check of 8.8. Defence first (a home hero, once BM7 is in), then
-  offence (raiding heroes, with the leaders' raids, L4).
+- `logic/hero/MoveSelector.java`: the gate of BM1 is lifted, for heroes at home and on raids together (B13). Today a
+  move needs a target in sight and reach (:572-577, :742-753). A tier move needs instead: the hero inside the area,
+  at least 3 enemies (PROPOSED) in the area that the hero itself sees and that are unlikely to reach cover by the
+  first hit (fighting, or farther from cover than the time allows, by `CoverRules`), and every check of 8.8. It never
+  reads the base lock (B8); a refused start waits 30 s.
 - `hero/HeroRaid.java` and `logic/hero/WallEntry.java`: a raiding hero with a base move may take a `STRIKE` goal
   inside the target's walls (L4).
-- `campaign/FactionDirector.java` and `logic/campaign/Intel.java`: the recon flag and the plan term (10.3).
+- `logic/campaign/Sightings.java`, `campaign/FactionDirector.java` and `logic/campaign/Reserve.java`: the flag on a
+  known hero and the plan term (10.3).
 
 ### 8.11 Saving
 
-Flights are not saved today; a tier move cut by a save and reload is lost (B3). The day charge (on the hero) and the
-base lock (on the base) are saved, so a restart never grants a second strike that day.
+Flights are not saved today; a tier move cut by a save and reload is lost (B3). The day charge (in `HeroState`) and
+the base lock's last landed strike (in `BaseState`) are saved, so neither a restart nor a revival grants a second
+strike within 24000 ticks. The lock's reservation is not saved and is clear after a load, so it never holds a base
+with no strike behind it.
 
 ## 9. Performance
 
 ### 9.1 Budgets
 
-The budgets of 2.6 (server: 0.5 ms a yard move's busiest tick, 2 ms a base volley's tick, 0.1 ms its other ticks;
-client: 1 and 3 ms a frame; network: 2 KB a volley a player). What makes them reachable:
+The budgets of 2.6 (server, the move's own time: 0.5 ms a yard move's busiest tick, 2 ms a base volley's tick,
+0.1 ms its other ticks; client: 1 and 3 ms a frame; network: 2 KB a volley a player). What makes them reachable:
 
 - one area query per volley or pulse, shape and cover first (2.3), at most 64 or 128 receivers;
 - heightmap reads only, one per bolt and one per receiver, in loaded chunks only (B14);
@@ -1050,96 +1336,144 @@ client: 1 and 3 ms a frame; network: 2 KB a volley a player). What makes them re
 
 ### 9.2 Sounds and particles on the client
 
-- A volley plays one roll and at most 6 cracks a listener (4.4). The client mixes a fixed number of sounds at once;
-  the studies give 247 for vanilla's pool, not re-read in this round. BM0 reads it in the client source and BM5's
-  GameTest counts the sounds started per volley.
+- A volley plays one roll and at most 6 cracks a listener (4.4). The client mixes a fixed number of sounds at once:
+  `com/mojang/blaze3d/audio/Library.init` (in the merged NeoForge jar, not under `net/minecraft`) takes the device's
+  mono sources (30 when the device does not say), subtracts a clamp of their square root to 2-8 and clamps the
+  result to 8-255. This round saw those constants and calls in the bytecode, not the order of the arithmetic; read in
+  that order it gives 247 at OpenAL Soft's 255 sources and 25 at the fallback of 30. Six cracks and a roll fit
+  either. BM0 confirms the order, and BM5's GameTest counts the sounds started per volley.
 - Warnings are quads, not particles (7.1), so a full particle buffer never hides one.
 
 ### 9.3 Instruments
 
-- **Server**: the launch line (B8) carries the milliseconds the move took on its busiest tick; `HeroEntity.tickStats`
-  (the sixteen-hero tick timing of the A3-A6 review, HANDOFF:446) is read during a strike.
+- **Server**: the launch line (B8) carries the move's own time on its busiest tick, taken with `System.nanoTime`
+  round the flight's step, as `HeroEntity.tickStats` (HeroEntity.java:1168-1172; the sixteen-hero tick timing of the
+  A3-A6 review, HANDOFF:962-963) times a hero's tick and its fight runtime; tickStats is read during a strike too.
 - **Client**: the effect line of `heroRenderStats` (7.7) and the F3 screen's count of sounds playing (vanilla's
   debug line, MC `client/sounds/SoundEngine.java:492-493`).
 - **Network**: the payload's size is logged at the debug level with the launch line.
 
-### 9.4 How often, in a campaign
+### 9.4 How often, and what it does, in a campaign
 
-`tools/sim.py` reads the `[BigMove]` lines and reports per in-game day: launches, outcomes (landed, stopped, refused),
-receivers struck and covered, and the busiest tick. Before the selector (BM12) the number is whatever the operator
-fires; after it, the expected ceiling is one landed strike per base-tier hero per day and one per base per day
-(B8). The measure that matters is how many are stopped and how many receivers were covered: the dodge works when most
-of a base's people are covered at the first hit.
+`tools/sim.py` reads the `[BigMove]` lines and reports per in-game day: launches, outcomes (landed, stopped,
+refused, with the refusal's reason), receivers struck, covered and struck while fighting, deaths, and the busiest
+tick. Before the selector (BM12) the number is whatever the operator fires; after it, the expected ceiling is one
+base move per base-tier hero and one landed strike per base in any 24000 ticks (B8), and a base raided every few
+days (a faction raids at most every 36000 ticks, FCConfig.java:198-199) meets a strike at most once a raid. The
+measures that matter are 5.7's bands: the fighters struck (the strike does something) and the non-fighters covered
+(the warning works). Coverage is the fairness check, not the goal.
 
 ### 9.5 The GameTest smoke
 
-GameTest 13.2's performance test: 100 dummies inside a `testHalf` 8 base (scaled), E1 cast by the operator command's
-code path; it asserts each volley's server tick under 2 ms on the test machine's mean, at most 64 receivers a volley,
-one payload a volley, and no entity added but the dummies. A slow machine fails loudly rather than flakily: the
-assertion uses the mean of the four volleys.
+GameTest 15 (13.2) casts E1 by the operator command's code path over 100 dummies inside a `testHalf` 8 base, then
+E2 over 130 to reach the ceiling of 128. The dummies have no AI and health enough to live through every volley, so
+the measure is the move, not 64 deaths in one tick (the death path can be timed apart if wanted). It asserts the
+move's own nanoTime on each volley's tick (the launch line's number, or tickStats' fight part on that tick, as
+`HeroReviewGameTests` asserts per-tick limits on tickStats, HeroReviewGameTests.java:713-744) under 2 ms, averaged
+over the volleys so one slow tick of a shared machine does not fail it; at most 64 receivers a volley and 128 for the
+hit; one payload a volley; no entity added but the dummies. The whole server tick, which the dummies' own ticks and
+collisions dominate, is measured by the scaling leg instead (9.6).
 
 ### 9.6 The scaling leg
 
-HANDOFF section 6 already plans it (HANDOFF:1728-1730: "The leg also runs one base-scale hero move ... on a full
-base: tick time during the strike and the client frame time"). This design gives it its move and its pass: E1 and
-E2 cast by the operator command on a full settlement during the leg; the server tick during a volley within 2.6's
-budget above the leg's mean for that base count, and the client's effect line within 3 ms.
+HANDOFF section 6 already plans it (HANDOFF:1726-1730: "The leg also runs one base-scale hero move ... on a full
+base: tick time during the strike and the client frame time"), after the lair round. Casting E1 and E2 needs the
+operator command (BM6), so the leg's big-move pass runs inside BM9, after BM6, on a full settlement: the server tick
+during a volley within 2.6's budget above the leg's mean for that base count, and the client's effect line within 3
+ms. The rest of the leg is unchanged (the lead rewords HANDOFF:1729-1730, 15.2). The plan term (10.3) is measured in
+BM12's campaign, not in the leg.
 
 ## 10. Balance and the war
 
 ### 10.1 What a base move costs its hero
 
 - 100 energy, spent at the start; at least 120 s since the hero's last ultimate (2.5).
-- One landed strike a day for the hero, and one a day for the struck base (B8).
-- A channel that six archers, or archers and swords together, break before anything lands (B6).
-- 6.0 s or more of wind-up on the ground, in the area or on its rim (B3), and 3.0 s or more of recovery after.
-- Per receiver at most 60 damage at level 1 (2.5), each hit at most 40, each hit on a hero at most 12% of its health.
+- One base move per 24000 ticks for the hero, and one landed damaging strike per 24000 ticks on the struck base (B8).
+- A channel of 65% that a full garrison going at the caster, or six archers, breaks before anything is called at
+  level 1, and a smaller garrison does not (B6).
+- 6.0 s or more of wind-up on the ground inside the base, in reach of its defenders (B3), and 3.0 s or more of
+  recovery after.
+- Per receiver at most 60 damage at level 1 (2.5), growing with ability power; each hit at most 40, each hit on a
+  hero at most 12% of its health.
 
-What it can do in the open, at level 1 (vanilla's armour rule, MC `world/damagesource/CombatRules.java:16-29`, no
-enchantments; a player has 20 health, as has a faction NPC without the vitality affix, S/npc/FactionNpc.java:144):
+What it can do in the open, by the caster's level (vanilla's armour rule, MC `world/damagesource/CombatRules.java:
+16-29`, no enchantments; a player has 20 health, as has a faction NPC without the vitality affix, S/npc/FactionNpc.java:
+144). Ability power grows 2% a level for E1's controller (`MYSTIC`) and 0.5% for E2's vanguard (`TOUGH`)
+(HeroCatalogue.java:714, :735-738, :1103; HeroRules.java:58-60):
 
-| Armour | E1: one bolt | E1: four bolts | E2: the hit |
+| Armour | E1 a bolt: level 1 / 10 / 30 | E1: the bolt that kills, 1 / 10 / 30 | E2 the hit: level 1 / 10 / 30 |
 |---|---|---|---|
-| none | 12 | 48: dead at the second bolt | 20: dead |
-| leather | 11.3 | 45.3: dead at the second | 18.9 |
-| iron | 7.7 | 30.7: dead at the third | 16 |
-| diamond | 3.8 | 15.4: alive | 8 |
-| netherite | 3.6 | 14.2: alive | 7.2 |
+| none | 12.0 / 14.2 / 19.0 | 2nd / 2nd / 2nd | 20.0 / 20.9 / 22.9: dead at every level |
+| leather | 11.3 / 13.4 / 17.9 | 2nd / 2nd / 2nd | 18.9 / 19.7 / 21.6: dead at level 30 |
+| iron | 7.7 / 9.7 / 14.8 | 3rd / 3rd / 2nd | 16.0 / 17.1 / 19.6 |
+| diamond | 3.8 / 4.8 / 7.4 | alive / alive / 3rd | 8.0 / 8.5 / 9.8 |
+| netherite | 3.6 / 4.4 / 6.7 | alive / alive / 3rd | 7.2 / 7.7 / 8.8 |
 
-Under a roof: nothing. A hero hit by E2 takes at most 12% of its health; the rest goes to poise.
+Under a roof: nothing. A hero hit by E2 takes at most 12% of its health; the rest goes to poise. So an exposed body
+without armour dies to E1's second bolt or to E2 at any level; an iron-armoured one survives E2 and dies to E1's third
+bolt, its second at level 30; a diamond-armoured player survives E1 until the caster is near level 30.
 
-### 10.2 Who it favours first: the defence
+### 10.2 Who it favours
 
-A hero's base move is strongest at home: the base's own people know their houses and are warned by their own
-alarm, and the raiders inside the walls are in the open, farther from cover they may enter (5.4). With the order of
-B13 (operator, then defence, then offence), the hard defence gets harder before attacks get stronger. That is the
-owner's own expectation of item 14 ("as more tools and hero presence are introduced things will change"), and the
-answer is to price it (B12), not cap it.
+A hero's base move is strongest at home: the base's own people know their houses and are warned by their own alarm,
+and the raiders inside the walls are in the open, farther from cover they may enter (5.4). With the base's lock and
+the hero's charge running on 24000 ticks and each base raided only every few days (9.4), neither limit binds in
+defence: once heroes choose these moves, every raid on a base whose base-tier hero is home with its charge may meet a
+strike.
+
+So this design ships the two halves together (B13): BM12 lets heroes at home and heroes on raids choose tier moves in
+the same step, with the leaders' raids (L4), and no home hero strikes on its own before raiding heroes can. That is
+this design's choice, so the big moves do not make the hard defence harder on their own. The owner kept the hard
+defence for now and said only that "as more tools and hero presence are introduced things will change" (HANDOFF item
+14); reading that as "the change comes with heroes on both sides" is the lead's and this design's reading, not the
+owner's words. Two things price it, and none caps it (B12):
+
+- **A gate for BM12** (PROPOSED): in BM12's campaign, settlement raids launched per day and won per day stay at or
+  above the last campaign's (1-2 of 11-15 taken, `knowledge.md`:362-370; HANDOFF:1909-1910). If they fall, the
+  selector's threshold for a home strike rises (more enemies in the area unlikely to reach cover, 8.10), never the
+  damage.
+- **The plan term** (10.3), so a council stops sending parties a strike will break.
 
 ### 10.3 What the council and the scouts learn
 
-- **The recon flag.** A scout or a witness who saw a hero cast a base move marks that hero's entry with `bigMove`
-  (the recon file's hero map, `logic/campaign/Intel.java:82`). Nothing else marks it: a faction knows of a base move
-  only by seeing one (B9).
-- **The plan term.** When a target's recon has a flagged hero, the council adds to the target's estimated defence a
-  share of that hero's war power: 25% (PROPOSED, `war.bigMoveWeight`, 0-100), in the party rules (`twoThirds`,
-  `threeToTwo`, Intel.java:42-54). Measured in the scaling leg and the next campaign: raids sent and won against
-  flagged bases against others, from `sim.py`'s council lines.
-- **Hero power is unchanged.** `HeroRules.heroPower` (HeroRules.java:535) is not raised for a base move: the backbone
-  rule (at most 1.5 x soldiers, :519) would cap it anyway, and the plan term prices the strike where it applies.
-- **Offence** (after L4): a council may count its own hero's unspent day charge as part of a party. Its term waits
-  for BM12's offence half and is designed there, with the leaders' raids.
+- **The flag.** A faction's known heroes (`Sightings.Known`, S/logic/campaign/Sightings.java:81: kept by hero id,
+  never aged out, at most 64, saved as `knownHeroes`; `recon.md`:870-871) gain a saved field: the game time this
+  faction's people last saw that hero cast a base move. It is learnt as every hero sighting is (`recon.md`:885-890):
+  a member at home sees it at once, a scout or another member away carries it home, a recon watch reports it. Nothing
+  else sets it: a faction knows of a base move only by seeing one (B9). Not the recon's hero map (`Intel.Recon.heroes`,
+  S/logic/campaign/Intel.java:82), which holds one watch's heroes and is replaced by the next (`recon.md`:658-662).
+- **The term.** When the plan against a target holds a flagged hero, counted by the watch or "known, assumed home"
+  (`recon.md`:857-870), the council expects a landed strike to take a share of its party: the plan's power gains that
+  share of the party's power (`war.bigMoveWeight`, PROPOSED 25%, 0-100), added after the soldier backbone
+  (`HeroRules.countedPower`, Reserve.java:185-192), so a thin garrison does not cap it and a hero alone, which the
+  backbone counts at nothing (Reserve.java:86-89; `recon.md`:879-880), still prices its strike. That is a named
+  exception to H2 8.1 rule 1 (H2:1806) and to `recon.md` 5.5's backbone line (:798), for the lead to write in (15.2).
+- **Where 25% comes from**: 5.7's first band, a quarter of the fighters in the area struck, and struck nearly means
+  killed for a soldier (10.1). **How it is measured**: repeated `/fc admin raid` against a base whose home hero
+  carries E1 and against the same base without it, once BM12 lets the hero choose it; the share of the party lost to
+  the strike sets the weight; then BM12's campaign checks it with the councils' own raids, by `sim.py`'s council and
+  big-move lines.
+- **Hero power is unchanged.** `HeroRules.heroPower` (HeroRules.java:527-537) is not raised for a base move; the term
+  prices the strike where it applies.
+- **Offence.** A council may count its own hero's unspent day charge as part of a party; that term is designed with
+  BM12, with the leaders' raids.
 
-### 10.4 Against the boss heroes
+### 10.4 Against the boss heroes, and the Hollow
 
-The Wither and the Ender Dragon are made heroes (`MADE_IDS`) and keep their kits. A new legendary hero with a base
-move reaches farther than either. That is noted for the lead, not changed here.
+- The Wither and the Ender Dragon are made heroes (`MADE_IDS`) and keep their kits. A new legendary hero with a base
+  move reaches farther than either. That is noted for the lead, not changed here.
+- Lair raids already win: both lair raids of the knowledge campaign won without a loss (`knowledge.md`:369-370), and
+  the recon campaign's lair raid won (HANDOFF:1515). A strike over a lair's ground would make lairs weaker still,
+  since their monsters have no cover reaction; that is why lair strikes wait for BM0's shelter rule (2.1), and BM0
+  states their effect on the Hollow's defence before they open.
 
 ## 11. Example moves
 
 Five original moves, written as hero data under the rules above. E1 and E2 are the owner's two examples and the
 acceptance test (0.2). Each names the hero that would carry it only by rarity and role: these are examples of the
-format, not roster rows. All numbers are at level 1, with `heroes.powerScale` 100.
+format, not roster rows. All numbers are at level 1, with `heroes.powerScale` 100 (10.1 gives levels 10 and 30). The
+`frames` written here are the floor `herogen` builds each clip to (8.1); the load test reads them in test heroes with
+`animations.source: manual` (13.3).
 
 ### E1. Tally of the Open Sky (the many thunderbolts)
 
@@ -1162,7 +1496,7 @@ three as a tally is closed. The sky wheel is a low ring of cloud.
   "bolt_radius": 2,
   "delay": 1.0,
   "pattern": "rings",
-  "channel": { "interrupt": 50 },
+  "channel": { "interrupt": 65 },
   "frames": { "windup": 7.0, "active": 4.0, "recovery": 3.0 },
   "effects": [ { "type": "damage", "amount": 12, "element": "shock" } ],
   "look": { "storm": { "color": "pale_violet", "branch": "straight", "wheel": "cloud" } },
@@ -1175,13 +1509,14 @@ three as a tally is closed. The sky wheel is a low ring of cloud.
 | Loads as written | no report: 32 bolts a volley, 4 volleys, 12 a bolt |
 | Per receiver | 4 volleys x 12 = 48, under the base cap of 60 |
 | Weight and gap | 12 x 1.5 x 4 = 72; the weight gap 60 s, raised to the base tier's 120 s |
-| Timing | wind-up 7.0 s; first damage at 8.0 s; 14.0 s in all (28 s at playback 0.5, inside 30) |
-| Dodge | `sky`: under a roof. Defender's worst 6.6 s; a raider who only leaves, 9.5 s from the far corners (5.4) |
-| Stopping it | 50% of its health over 11 s: six archers break it before the first volley (B6) |
+| Timing | wind-up 7.0 s; volleys called at 7.0-10.0 s (`delay` 1.0 = `interval` 1.0); first damage at 8.0 s; 14.0 s |
+| Dodge | `sky`: under a roof. At a sprint a defender's worst is 5.3 s; a raider who only leaves, 7.5 s (5.4) |
+| Stopping it | 65% of 130 health by 7.0 s: nine soldiers or six archers do; four or five let 1-2 volleys land (B6) |
 | Reaches | up to 32 exposed enemies a volley, a different 32 each volley in a crowd; spare bolts on the rings |
 
-Originality: not a ring of drums or of crystals round a town, not one bolt on every enemy of the map, not a dragon
-of lightning, not a summoned storm god's judgment. The look is a counting gesture and straight strokes.
+The 14.0 s in all is 28 s at the slowest playback of 0.5, inside the 30 s plan. Originality: not a ring of drums or
+of crystals round a town, not one bolt on every enemy of the map, not a dragon of lightning, not a summoned storm god's
+judgment. The look is a counting gesture and straight strokes.
 
 ### E2. The Sky Leans Down (the whole base in one hit)
 
@@ -1198,7 +1533,7 @@ the open: one downburst over the whole base, dust rising from every exposed bloc
   "tier": "base",
   "cover": "sky",
   "delay": 1.5,
-  "channel": { "interrupt": 50 },
+  "channel": { "interrupt": 65 },
   "frames": { "windup": 6.5, "active": 1.5, "recovery": 3.0 },
   "effects": [
     { "type": "damage", "amount": 20, "element": "physical" },
@@ -1214,53 +1549,55 @@ the open: one downburst over the whole base, dust rising from every exposed bloc
 | Loads as written | no report: one hit of 20 over the whole base; Slowness II for 4 s (slowness allows III and 8 s) |
 | Per receiver | 20, under 60 |
 | Weight and gap | 20 x 1.5 + 2 x 4 / 4 x 1.5 = 33; the gap raised to 120 s |
-| Timing | wind-up 6.5 s; the final tell 1.5 s; first damage at 8.0 s; 11.0 s in all |
-| Dodge | `sky`, as E1 |
-| Stopping it | 50% over 8 s: four archers just in time on a 160-health hero (7.8 s), not on a 200 (9.8 s) |
+| Timing | wind-up 6.5 s; called at 6.5 s (the final tell, 1.5 s); first damage at 8.0 s; 11.0 s in all |
+| Dodge | `sky`, as E1. No shield stops it: it comes down onto each receiver (8.6) |
+| Stopping it | 65% of 119 health by 6.5 s: a garrison of nine or six archers do; four or five soldiers do not (B6) |
 | Reaches | every exposed enemy in the base (ceiling 128) |
 
 Originality: not a hovering caster pushing a village flat from its centre, not a giant ball dropped from above, not
 a falling moon or meteors. Nothing is pushed: the hit comes straight down and only on the open sky's side of roofs.
 
-### E3. Threshing Rings (a yard skill)
+### E3. Winnowing Hail (a yard skill, any rarity)
 
-An epic striker's skill, yard tier. The hero whirls a flail and beats the ground three times; each beat sends a ring
-of chaff and grain-dust out to 24 blocks.
+A rare controller's skill, yard tier. The hero opens a broad paper fan and beats it upward three times, as grain is
+winnowed; each beat throws a fistful of chaff into a pale wheel overhead, and two seconds later it comes back down as
+hail on the circle of 20 round where the hero stood.
 
 ```json
 {
-  "id": "threshing_rings",
-  "name": "Threshing Rings",
-  "form": "wave",
+  "id": "winnowing_hail",
+  "name": "Winnowing Hail",
+  "form": "storm",
   "class": "area",
   "tier": "yard",
-  "cover": "ground",
-  "radius": 24,
-  "speed": 8,
-  "waves": 3,
-  "interval": 1.0,
+  "cover": "sky",
+  "radius": 20,
+  "volleys": 3,
+  "interval": 2.0,
+  "count": 24,
+  "aimed": 8,
+  "bolt_radius": 2,
+  "delay": 2.0,
+  "pattern": "grid",
   "cooldown": 45,
-  "frames": { "windup": 3.0, "active": 5.0, "recovery": 1.5 },
-  "effects": [
-    { "type": "damage", "amount": 8 },
-    { "type": "knockback", "strength": 2 }
-  ]
+  "frames": { "windup": 6.0, "active": 6.0, "recovery": 1.5 },
+  "effects": [ { "type": "damage", "amount": 7, "element": "frost" } ],
+  "look": { "storm": { "color": "ice_white", "branch": "straight", "wheel": "petal" } }
 }
 ```
 
 | Check | Value |
 |---|---|
-| Loads as written | no report; radius 24 is the yard range (today's wave stops at 16) |
-| Per receiver | 3 waves x 8 = 24, exactly the yard skill cap (16 x 1.5) |
-| Weight and cooldown | 8 x 1.5 x 3 + 2 / 2 x 1.5 x 3 = 40.5; floor 22.25 s, under its 45 s |
-| Timing | wind-up 3.0 s; the third ring reaches 24 blocks at 8.0 s; 9.5 s in all |
-| Dodge | `ground`: a hop as each front passes, or standing over 1.5 blocks above the hero's ground (a roof, a wall) |
-| Knockback | from the rings' centre, where the hero stood (8.6) |
+| Loads as written | no report; a yard storm skill, which any rarity may carry (2.1) |
+| Per receiver | 3 volleys x 7 = 21, under the yard skill cap of 24 (16 x 1.5) |
+| Weight and cooldown | 7 x 1.5 x 3 = 31.5; floor 17.75 s, under its 45 s (yard skills 30-180 s) |
+| Timing | wind-up 6.0 s; volleys called at 6.0, 8.0, 10.0 s (`delay` = `interval` = 2.0); first damage 8.0 s; 13.5 s |
+| Dodge | `sky`: under a roof, or out of the circle: 20 blocks from its centre is 4.7 s walking, 3.6 s at a sprint |
+| Where | a field fight, or a gate from outside: from 26 out along an axis it covers at most a quarter of a base |
+| Stopping it | no channel; a stun, a knock-back over 0.5 in its wind-up (it is not `super_armor`), or death (B3) |
 
-NPCs do not hop today (8.9), as with today's waves; a player and a hero can. Cast from a settlement's plaza, E3
-covers about 1810 of the base's 2401 blocks² with that hop as its only dodge, no day lock and a 45 s cooldown: close
-to the base-tier wave that 2.1 rules out. Whether yard waves should wait for an NPC jump reaction is left to the
-critique. Originality: no fissure, no totem, no echo that grows with the crowd; a farm tool's beat.
+Originality: not a rain of arrows, not a blizzard or an ice storm called down, no wind blade or whirlwind from the fan;
+chaff tossed up from a winnowing fan comes back as hail.
 
 ### E4. Sunshower Over the Eaves (a base field)
 
@@ -1276,10 +1613,9 @@ streaks off every eave: the caster's people are healed wherever they stand, and 
   "tier": "base",
   "cover": "sky",
   "radius": 30,
-  "delay": 2.0,
   "duration": 16,
   "interval": 2,
-  "channel": { "interrupt": 50 },
+  "channel": { "interrupt": 65 },
   "frames": { "windup": 6.0, "active": 2.0, "recovery": 3.0 },
   "effects": [
     { "type": "heal", "amount": 3, "to": "allies" },
@@ -1294,9 +1630,10 @@ streaks off every eave: the caster's people are healed wherever they stand, and 
 | Loads as written | no report; `radius` 30 is used only away from any base |
 | Per receiver | 9 pulses x 3 heal = 27, under the base heal cap of 28 |
 | Weight and gap | 3 x 1.25 x 1.5 x 9 + 1 x 2 / 4 x 1.5 x 9 = 57.4; gap raised to 120 s |
-| Timing | wind-up 6.0 s; the first pulse at 8.0 s; the field lives to 24.0 s |
-| Dodge | slowed only in the open (`sky`); it deals no damage |
-| Presence | the field ends if the caster dies or leaves the rim (6.2) |
+| Timing | wind-up 6.0 s; the field is laid as it ends and pulses at 6.0, 8.0, ..., 22.0 s (9 pulses, 6.2) |
+| Dodge | slowed only in the open (`sky`); it deals no damage, so no shelter time applies and it takes no lock (B8) |
+| Limits | it spends the hero's day charge at its first pulse; it ends if the caster dies or leaves the base (6.2) |
+| Reaches | allies anywhere in the base, indoors too, through the area query (ceiling 128, not today's 16) |
 
 Originality: no umbrella, no idol's song, no water creatures, no spirits; a summer rain on a roofer's eaves.
 
@@ -1319,12 +1656,14 @@ side for 30 s.
 
 | Check | Value |
 |---|---|
-| Loads as written | no report under 6.3 (6 wolves on an epic's tiered ultimate); today it would be clamped to 3 |
-| Weight and gap | 6 x 30 / 10 x 1.0 = 18; the gap is 20 s |
-| Alive | 6 for this hero while the pack lives; 12 a faction, the rest not called and logged |
+| Loads as written | no report under 6.3 (6 wolves on an epic's tiered ultimate); today: 3 at load and 3 at runtime |
+| Weight and gap | 6 x 30 / 10 x 1.0 = 18; the gap is the larger of the pack's 30 s and twice the weight: 36 s (6.3) |
+| Alive | 6 for this hero while the pack lives; 12 a faction, the rest not called and in the launch line (B8) |
 | Tell | the ultimate's 1.5 s wind-up with today's warnings: it is a squad move |
 
-Originality: the hero does not become a wolf and the wolves are not spirits: vanilla wolves, called by a horn.
+Today the reader would clamp the count to 3 (HeroCatalogue.java:204) and the runtime would call 3
+(SummonRules.java:50). Originality: the hero does not become a wolf and the wolves are not spirits: vanilla wolves,
+called by a horn.
 
 ## 12. Build plan
 
@@ -1332,60 +1671,81 @@ Originality: the hero does not become a wolf and the wolves are not spirits: van
 
 This design is built with the weapon rule's round (`weapons.md` 8): its Java tasks after the Java round (`weapons.md`
 8.3), its `herogen` task after the art pass A-E round, and BM0-BM11 before batch 1's first kit, so that kits may use
-tier moves from the first batch. The lair energy round, which this design also waited for, is done (0). BM12 has two
-halves: defence once BM11 is in, offence with the leaders' raids (L4). One task at a time, each from the commit the
-one before pushed, except BM8 and BM10, which touch only `tools/` and may run beside BM2-BM7.
+tier moves from the first batch. The lair energy round, which this design also waited for, is done (0). BM12 lands
+both halves at once (heroes at home and on raids), with the leaders' raids (L4). BM13 (the NPC jump reaction) is not
+needed for the acceptance test and may come any time after BM7.
+
+One task at a time, each from the commit the one before pushed. BM8 and BM10 go on the weapon round's queue, since
+its tasks edit the same tools under the same one-at-a-time rule (`weapons.md` 8.1, :1106-1121): BM8 after T12 (which
+edits the kit template BM8 edits) and after the art pass A-E; BM10 after T6 (which edits `roster_data.py` and
+`check_roster.py`). BM8 is not tools-only: its tier-clip check lands in `tools/herogen/assets.py` and in its Java
+mirror, `HeroAssetCheck` (src/test/java/com/factionclash/logic/hero/HeroAssetCheck.java, run by `./gradlew
+verifyHeroAssets`), so it also waits for BM1.
 
 | Task | What | Main files | Starts after | Size |
 |---|---|---|---|---|
-| BM0 | re-verify this plan on the code; a lair's shelter; the client's sound pool | this file | the Java round | S |
-| BM1 | the format and the reader: `tier`, forms, fields, `TIER_RULE`, `SHELTER_TIME` | HeroDef, readers | BM0 | M |
+| BM0 | re-verify this plan; lair shelter; the sound pool; the walk model, the picture | this file | Java round | S |
+| BM1 | format, reader, `TIER_FIELDS`, `TIER_RULE`, `SHELTER_TIME`; the selector gate | HeroDef, readers | BM0 | M |
 | BM2 | balance and the ledger; the acceptance test's load half (13.3) | HeroBalance, UseLedger | BM1 | M |
 | BM3 | the area and the pure rules; `inArea` | BigMoveArea, BigMoveRules, HeroForms | BM2 | M |
-| BM4 | the runtime: volleys, flights, presence, day charge, lock, launch line, origins | HeroCombat (8.5) | BM3 | L |
-| BM5 | warnings and drawing; the client config; the sounds | payload, renderer, sounds | BM4 | L |
+| BM4a | the strike: volleys, flights, routing, areas, origins, unblockable | HeroCombat, HeroEffects | BM3 | M |
+| BM4b | presence, goals, day charge, lock, summons at runtime, launch line | MoveTiming, HeroState | BM4a | M |
+| BM5 | warnings and drawing; the client config; the sounds | payload, renderer, sounds | BM4b | L |
 | BM6 | the operator command | HeroCommands | BM5 | S |
-| BM7 | the cover reaction | TakeCoverGoal, CoverRules | BM6 | M |
-| BM8 | herogen: kit template, tier clips (long wind-ups), checks, previews | `tools/herogen` | art pass A-E; BM1 | M |
-| BM9 | performance: the smoke, the 1/16/64 extension, `sim.py`; the campaign check | `tools/sim.py` | BM7 | M |
-| BM10 | the roster check: tier moves per batch, rarity, the originality list | `tools/roster` | BM8 | S |
-| BM11 | docs: MW 5.1, H2's prose, README, BALANCE, the config file, the jar, ROADMAP | docs | BM9, BM10 | S |
-| BM12 | the selector, defence then offence; the recon flag, the plan term | MoveSelector, Intel | BM11; L4 | M + M |
+| BM7 | the cover reaction and the alarm's cover mode | TakeCoverGoal, CoverRules | BM6 | M |
+| BM8 | herogen: kit template, tier clips, checks and Java mirror, previews | `tools/herogen` | T12, A-E, BM1 | M |
+| BM9 | performance: smoke, 1/16/64, the leg's big-move pass, `sim.py`; the campaign | `tools/sim.py` | BM7 | M |
+| BM10 | the roster check: tier moves per batch, rarity, the originality list | `tools/roster` | T6; BM8 | S |
+| BM11 | docs: MW 5.1, H2, README, BALANCE, the config file, the jar, ROADMAP (15.2) | docs | BM9, BM10 | S |
+| BM12 | the selector, both halves; the flag and the plan term; the gate | MoveSelector, Sightings | BM11, L4 | M |
+| BM13 | the NPC jump reaction; then tier waves and `cover: ground` | a jump goal, FormGeometry | BM7 | M |
 
 ### 12.2 What each task must show
 
-- **BM0**: every file:line of this draft still holds, or the draft is corrected first; `leave.py` run on a lair's
-  ground; the number of sounds the client mixes, read in its source.
+- **BM0**: every file:line of this draft still holds, or the draft is corrected first; a shelter rule for lair
+  monsters, or a measurement of their cover, and the effect of a lair strike on the Hollow's defence (2.1, 10.4); the
+  sound pool's formula read in order (9.2); the walk model of 2.4 rerun, its door cells checked against BaseLayout,
+  and the owner's picture redrawn if it was lost (2.6).
 - **BM1-BM3**: the unit tests of 13.1 for their files; every made hero's file loads with exactly today's numbers
-  (`HeroBalanceV2Test` and `BuiltinHeroesTest` unchanged).
-- **BM4-BM7**: the GameTests of 13.2 for their parts, in their own batches.
-- **BM9**: the smoke, the 1/16/64 extension and a campaign of at least three in-game days on a dedicated server
-  (`docs/HANDOFF.md`, "Campaign verification"), with E1 and E2 fired by the operator command through an operator
-  override hero; `sim.py`'s big-move lines in the report.
-- **BM10**: no batch with more than two base-tier heroes; a base move only on an epic or legendary hero; the
-  originality list (11) checked against each tier move's description.
-- **BM11**: MW 5.1 rules 5 and 6 gain the tier exception (B3); H2's "radius 12" (:1954) and "48 decals a level"
-  (:1955) corrected; README and BALANCE list the new rules and keys; `docs/factionclash-common.toml` regenerated;
-  the jar rebuilt and its SHA-256 on README line 13; ROADMAP's status column.
-- **BM12**: a home hero with E1 strikes raiders inside its walls on its own in a GameTest and in a campaign; the
-  offence half waits for L4 and gets its own short design there.
+  (`HeroBalanceV2Test` and `BuiltinHeroesTest` unchanged); the schema golden file rewritten.
+- **BM4a-BM7**: the GameTests of 13.2 for their parts, in their own batches.
+- **BM9**: the smoke, the 1/16/64 extension, the scaling leg's big-move pass and a campaign of at least three in-game
+  days on a dedicated server (`docs/HANDOFF.md`, "Campaign verification"), with E1 and E2 fired by the operator
+  command through an operator override hero; `sim.py`'s big-move lines and 5.7's bands in the report.
+- **BM10**: no batch with more than two base-tier heroes; a base move only on an epic or legendary hero; at most two
+  yard moves a kit; the originality list (11) checked against each tier move's description.
+- **BM11**: the edits of 15.2 that belong to the build (MW 5.1 rules 5, 6 and 15; H2's prose; the summons comment);
+  README and BALANCE list the new rules and keys; `docs/factionclash-common.toml` regenerated; the jar rebuilt and its
+  SHA-256 on README line 13; ROADMAP's status column.
+- **BM12**: a home hero with E1 strikes raiders inside its walls on its own, and a raiding hero with E1 strikes a
+  defended base, in GameTests and in a campaign; the BM12 gate of 10.2 holds; the plan term measured as 10.3 says.
+- **BM13**: NPCs hop a wave front at least as often as a player reacting at 1.0 s would (PROPOSED: measured by a
+  GameTest of fronts at speeds 6-12); then a yard wave's GameTest with a worker indoors at floor level (houses do not
+  stop a ground wave, so the wave's shelter must be stated before it opens).
 
 ## 13. Tests
 
 ### 13.1 Unit tests (pure logic, `src/test/java/com/factionclash/logic`)
 
-- **The area**: a settlement's box at half 24 and at a `testHalf` of 8; the rim; a lair's circle of 28; a circle in
-  the open; a body inside by any part of its box.
+- **The area**: a settlement's box at half 24 and at a `testHalf` of 8; a lair's circle of 28; a circle in the open;
+  a body inside by any part of its box; the height range; the caster's stance; the share of a walls box a yard
+  circle covers (38% from the plaza at 17, 19% at the gate) and the quarter rule; an open circle that reaches a base.
 - **Cover and aim**: the cover test on heightmap values (a roof, a lintel, leaves, open sky; a slab, farmland or a
   path under the feet and water to the waist do not cover; wholly under water does); B1's aimed order;
   one bolt per receiver per volley; the pattern's turn; the ceilings of 64 and 128.
-- **Falloff**: the floor of 40% at the far edge; the centre at full strength.
-- **The day charge and the lock**: across a day's boundary; released when nothing landed; one per base.
-- **The reader**: each `TIER_RULE` case of 8.2, `look.lightning` on a tier move among them; `SHELTER_TIME`
-  raising a short wind-up; the 15 s cap.
-- **The balance**: a storm priced per receiver, not as rain; the tier factor; the gaps and cooldowns; the summon
-  rule; the ledger's tier factor.
-- **Timing**: `PRESENCE` stops the wind-up and the active part; `TARGET_LOST` does not stop a tier move; a hasted
+- **Falloff**: the floor of 40% at the far side; the centre at full strength.
+- **The day charge and the lock**: 24000 ticks of game time, not the calendar day; released when nothing landed; one
+  per base; a home strike's lock refuses an attacker's; a support field takes none; the reservation not saved.
+- **The reader**: each `TIER_RULE` case of 8.2 (`cover: ground` alone, `explosive` at the base tier, a storm's delay
+  over its interval and `look.lightning` among them); `TIER_FIELDS` overriding the form's ranges; `SHELTER_TIME`
+  raising a short wind-up, for a base and for an open circle; the 15 s cap.
+- **The balance**: a storm priced per receiver, not as rain; the tier factor; the gaps and cooldowns; the summon rule
+  and a tiered summon's gap; the ledger's tier factor.
+- **Summons at runtime**: `SummonRulesTest` cases for an epic's tiered ultimate (6 wolves called, 6 alive, back to 3
+  when the pack ends) and for every other move (3, as today).
+- **The selector gate**: a kit with a yard zone and a base storm never gets a tier move picked by `MoveSelector` or
+  readied by `readyFrom`, whatever enemies are near.
+- **Timing**: `OUT_OF_AREA` stops the wind-up and the active part; `TARGET_LOST` does not stop a tier move; a hasted
   tier move plays at 1.0, never faster; a clip's shorter wind-up does not shorten a tier move.
 - **The made heroes**: no made hero's file has a `tier` key; their tests pass unchanged.
 - **The acceptance test's load half** (13.3).
@@ -1393,58 +1753,176 @@ one before pushed, except BM8 and BM10, which touch only `tools/` and may run be
 ### 13.2 GameTests
 
 Each test that runs a move has its own `batch`; each base is registered with `GameTestBases.register` at a
-`testHalf` of 8 (a 17 x 17 box) and cleaned up; a player is a survival `FakePlayer` in a faction, built as
-`ArrowGameTests.java:1066-1067` builds one. A test of a big move runs alone in its batch, so no other test's bodies
-stand in its area. The worst walk of 2.4 (24.1 blocks) does not fit a test base; test 3 checks the reaction and the
-pace, and BM9's campaign checks the worst cell on a real settlement.
+`testHalf` of 8 (a 17 x 17 box) and cleaned up. A test that reads the cover heightmap sets `skyAccess = true`, since
+without it the test structure gets a barrier ceiling (MC `gametest/framework/StructureUtils.java:131-146`) and every
+body reads as covered: tests 1-3, 7, 10, 14-16 and 18. A player is built with `HeroAbilityGameTests.player`
+(HeroAbilityGameTests.java:170-200: a survival player in a faction, in the level so areas find it, with its own
+health), not a `FakePlayer` kept out of the level. Receivers whose damage a test adds up get health enough to live
+through the move (a 20-health body dies at E1's second bolt). What a player was sent is checked through
+`BigMovePayload`'s server-side record (8.7). A test of a big move runs alone in its batch, so no other test's bodies
+stand in its area; an open circle of 25-35 reaches the neighbouring platforms 29 blocks away, which are never
+cleared, so it is checked by a unit test and in game with a transient test radius (like `testHalf`) of 8. The worst
+walk of 2.4 (24.1 blocks) does not fit a test base; test 3 checks the reaction and the pace, and BM9's campaign checks
+the worst cell on a real settlement.
 
 | # | Test | Shows |
 |---|---|---|
-| 1 | `bigMoveStormStrikesMany` | E1 lands on 24 exposed enemies, NPCs and a player: each takes 4 x 12 before armour |
-| 2 | `bigMoveExpanseWholeBase` | E2 hits every exposed enemy in the box, corners included; nobody outside or covered |
-| 3 | `bigMoveShelter` | a worker 12 out covered in time, walking; a roof shelters, a slab or puddle not; aims follow |
-| 4 | `bigMovePresence` | pushed past the rim: `PRESENCE`, the marks shown land; death clears everything |
-| 5 | `bigMoveChannel` | archers break the 50% channel; the time against B6's table |
-| 6 | `bigMoveDayLock` | a second strike on the base that day is refused, also after a reload; released if none landed |
+| 1 | `bigMoveStormStrikesMany` | E1 lands on 24 exposed enemies, NPCs and players: each takes 4 x 12 before armour |
+| 2 | `bigMoveExpanseWholeBase` | E2 hits every exposed enemy in the box, corners too; none outside, above or covered |
+| 3 | `bigMoveShelter` | a worker 12 out covered in time; a roof shelters, a slab or puddle not; fighters exposed |
+| 4 | `bigMovePresence` | pushed out: `OUT_OF_AREA`, the called lands; death clears all; outside or on a roof: refused |
+| 5 | `bigMoveChannel` | archers and swords break the 65% channel; the times against B6's table |
+| 6 | `bigMoveDayLock` | a second strike in 24000 ticks refused, after a reload and a revival too; the race |
 | 7 | `bigMoveNoTerrain` | after E1: no rod powered, copper as it was, crops whole, no fire, pig and villager kept |
-| 8 | `bigMovePerception` | an NPC within the area + 16 starts for cover 1.0 s after the warning; one farther does not |
+| 8 | `bigMovePerception` | an NPC in the area + 16 takes cover 1.0 s after; one farther not; one coming in later does |
 | 9 | `bigMoveLoadedOnly` | a circle over unloaded chunks drops those marks and loads nothing |
-| 10 | `bigMoveShieldByLanding` | a shield blocks a bolt beside its bearer, facing it, and not one on its head |
-| 11 | `bigMoveCommand` | each refusal of 8.8 in words; a success prints the area and the time |
-| 12 | `bigMovePayload` | one payload a volley, under 2 KB, its marks matching the server's |
-| 13 | `bigMoveSummonPack` | E5 calls 6 wolves; at the faction's 12 the rest are not called and logged |
+| 10 | `bigMoveShields` | a shield blocks a bolt beside its bearer, facing it, not one on its head; it never blocks E2 |
+| 11 | `bigMoveCommand` | each refusal of 8.8 in words; a success prints the area and the time; the 30 s wait |
+| 12 | `bigMovePayload` | one payload a volley, under 2 KB, its marks matching the server's; a late arrival within 2 s |
+| 13 | `bigMoveSummonPack` | E5 calls 6 wolves at runtime; at the faction's 12 the rest are not called and logged |
 | 14 | `bigMoveFalloff` | dummies at the centre, half-way and the corner take full, between and the floor |
 | 15 | `bigMoveSmoke` | the performance smoke of 9.5 |
+| 16 | `bigMoveCrowd` | E2 over 40 bodies in the area, more than 16: every exposed one struck (the area query) |
+| 17 | `bigMoveOverBase` | a yard storm from the plaza refused, outside a gate allowed; an open circle near a base too |
+| 18 | `bigMoveCoverChoices` | a guard that sees the caster goes at it; archers keep it in focus; raiders enter houses |
+| 19 | `bigMoveGoals` | a creeper near does not stop a tier wind-up; lava under the caster ends it like an escape |
 
 ### 13.3 The acceptance test
 
 - **Load half (unit, BM2)**: `BigMoveExamplesTest` reads E1 inside a legendary test hero and E2 inside an epic one, as
-  written in section 11, and asserts: no `CLAMPED` or `LIGHTNING_ULTIMATE` from the reader; no `SLOT_CAP`,
-  `FRAMES_RAISED`, `CLASS_RAISED`, `COOLDOWN_FLOOR`, `EXPLOSIVE_RULE` or `SUMMON_COUNT` from the balance (in fact no
-  report at all); E1's loaded amount 12, count 32 and volleys 4; E2's loaded amount 20. E3-E5 load with no report too.
-- **Game half (GameTests 1 and 2, BM4)**: each move lands on more than 16 receivers (today's cap), players and NPCs
-  alike, each taking what the move says.
+  written in section 11, in test heroes with `animations.source: manual` (so their `frames` are authored as H2 12.7
+  allows today), and asserts: no `CLAMPED` or `LIGHTNING_ULTIMATE` from the reader; no `SLOT_CAP`, `FRAMES_RAISED`,
+  `CLASS_RAISED`, `COOLDOWN_FLOOR`, `EXPLOSIVE_RULE` or `SUMMON_COUNT` from the balance (in fact no report at all);
+  E1's loaded amount 12, count 32 and volleys 4; E2's loaded amount 20. E3 (in a rare test hero), E4 and E5 (in epic
+  ones) load with no report too, which needs `TIER_FIELDS` (8.1) and the summon rule (6.3).
+- **Game half (GameTests 1 and 2, BM4a)**: each move lands on more than 16 receivers (today's cap), players and NPCs
+  alike, each taking what the move says; E2 also through a raised shield (GameTest 10).
 - The owner's two examples are possible when both halves pass.
 
 ## 14. Questions for the owner
 
 Each has the default the build uses if the owner just says ok. Not asked: whether the made heroes change (they do
-not), and fire and blocks (settled with `breaching.md`).
+not), and fire and blocks (settled with `breaching.md` and H2 6.17-6.18).
 
-1. **"The entire area of a base"**: inside the walls (and a lair's ground), or also the fields, groves and mines
-   round the walls? *Default: inside the walls, the walls included, and a lair's ground. The work belt would make a
-   strike reach people who cannot see it coming and load ground far from the base.*
-2. **Vanilla lightning's mob conversions**: a vanilla bolt turns a pig into a zombified piglin, a villager into a
-   witch and a creeper into a charged creeper. Should hero thunder do that too? *Default: no. Hero thunder only hurts
-   those it strikes (4.1). It changes no block either: no fire, no powered rod, no copper change, as decided for
-   breaching.*
-3. **How often**: at most one landed base strike a day for each hero, and each base struck at most once a day?
-   *Default: yes (B8).*
+1. **"The entire area of a base"**: inside the walls, or also the fields, groves and mines round the walls?
+   *Default: inside the walls, the walls included (and, once lair strikes open, a lair's ground). The work belt would
+   make a strike reach people who cannot see it coming and load ground far from the base.*
+2. **What a strike does to a warned base**: a base strike can be escaped completely by getting under a roof, so its
+   power is in emptying the yard and the walls for its length and in hitting whoever stays out: the defenders who
+   fight the hero, anyone fighting, late arrivals (5.7). Is that what you meant by a skill that hits the entire area
+   of a base? *Default: yes.*
+3. **How often**: at most one base move a day for each hero, and each base struck at most once a day, a day being
+   24000 ticks that sleeping does not reset? *Default: yes (B8).*
 4. **The text line**: every player inside a base about to be struck gets one line on the action bar ("A storm
    gathers over this base: get under a roof"), with no option to turn it off. *Default: yes (B4).*
-5. **Who may have one**: base moves only for epic and legendary heroes, and at most two such heroes in each batch?
-   *Default: yes (2.1, 6.1).*
+5. **Who may have one**: base moves only for epic and legendary heroes and only as the hero's ultimate, and at most
+   two such heroes in each batch; smaller yard moves, which never cover most of a base, for any hero? *Default: yes
+   (2.1, 6.1).*
 
 ## 15. Critique
 
-Filled by the reviser.
+### 15.1 The four critics' findings
+
+The reviser checked each finding against the code and the docs before acting on it. Tags: W the war critic, E the
+engine critic, O the owner's-intent critic, C the consistency critic; a finding several raised is one row.
+
+| Finding | Verdict | What changed |
+|---|---|---|
+| W, O, C: E3's yard wave, dodged only by a hop NPCs cannot make (P6) | accepted | no tier wave till BM13; E3 a storm |
+| W: yard moves and the open circle get round the base's limits (P9) | accepted | over a quarter: refused (2.1, 2.2) |
+| W: an open circle needs its own shelter time (P6) | accepted | 1.0 + r / 4.3 + 1.4 s (2.4, B5, 8.2) |
+| W, C: caster on the rim behind the wall, or on a roof (P5) | accepted | inside the walls box; perch rule (B3) |
+| W, O, C: archers hide; level-1 health; wrong deadline (P10) | accepted | B6 redone; channel 65%; who fights (8.9) |
+| W, O: no floor on what a landed strike achieves (P10) | accepted | 5.7 with bands; 9.4 measures them |
+| W: equal cover rule for raiders in melee | accepted | one fighting rule for every NPC (0.5, B1, 8.9) |
+| W: B6's mixed columns were miscomputed | accepted | the table is replaced (B6) |
+| W: defence first with no gate | accepted | both halves together with L4; BM12 gate (10.2) |
+| W, O, C: the lead's reading put in the owner's mouth (10.2) | accepted | 10.2 reworded; In short too |
+| W, C: plan term inside or after the backbone; too small | accepted | after the backbone, a named exception (10.3) |
+| W: plan term's value and measure | accepted | from 5.7's band; operator raids, then BM12 (10.3) |
+| C: the flag stored on one watch's recon | accepted | on `Sightings.Known`, three sources (10.3, B9) |
+| E, O, W: summons clamped at runtime; a doubled pack is free | accepted | runtime in BM4b; a longer gap (6.3) |
+| E, C: no selector gate before BM12; batch gate 5 | accepted | gate in BM1 with a unit test; command counts (B13) |
+| E, W: day charge on the entity; which clock; calendar day | accepted | `HeroState`; rolling 24000 ticks (B8) |
+| E, C: a shield facing the caster stops E2 | accepted | expanse and tier zone unblockable (8.6, B7) |
+| E: tier wave starved by the 16-cut | accepted | waits for BM13, then tests its ring in `inArea` (8.4) |
+| E: overlapping volleys | accepted | `delay` at most `interval` (4.3, 8.2) |
+| E: the smoke measured the whole server tick | accepted | the move's own time; E2 over 130 (9.5) |
+| E: no per-tier field table | accepted | `TIER_FIELDS`, `tier` read first (8.1) |
+| E, O: E4's pulse times and its undefined `delay` | accepted | no `delay`; pulses 6.0-22.0 s (6.2, E4) |
+| E: a tier zone's allies cut to 16 in a circle | accepted | the use carries its area (6.2, 8.5) |
+| E: an impact sound packet per bolt | accepted | tier forms skip `HeroSounds.impact` (4.4) |
+| E: creeper evade or lava escape preempts the move | accepted | creeper held off, lava ends it (B3); GameTest 19 |
+| E: GameTest set-up (sky access, in-level player, record) | accepted | 13.2's set-up; payload record (8.7) |
+| E, C: order against the weapon round; schema file; BM4's size | accepted | BM8, BM10 queued; BM4a, BM4b (12.1) |
+| E: the lock's reservation saved | accepted | transient, cleared on load (B8, 8.11) |
+| E: the area has no height | accepted | ground -12 to +17 (2.2) |
+| E: fact fixes (haste floor, stagger cite, cues, pool, zone, Intel) | accepted | 2.4, 1.2, 1.3, 9.2, B3, 10.3 |
+| E: scratch script and picture only in the scratchpad | in part | method in 2.4; picture to the lead; scripts 15.2 |
+| E: the 4-argument source moves vanilla's hurt knock | accepted | 8.6 |
+| W: lair strikes unpriced; monsters have no cover | accepted | refused until BM0 (2.1, 10.4) |
+| W: support field takes the lock; home strike race | accepted | damaging moves only; the race stated (B8) |
+| W: damage table at level 1 only | in part | levels 10, 30 added; E2 grows 0.5% (vanguard) (10.1) |
+| W, O, C: In short says marks land after the caster's death | accepted | "except when it dies" (In short) |
+| W: perception only at the wind-up's start | accepted | continuous, on entry (B1, 2.4, 7.1) |
+| O: "as you decided" credited breaching's rules to the owner | accepted | reworded (In short, 14) |
+| O: question 2 not open; the roof question missing; "a skill" | accepted | new question 2; 5 says ultimate (14) |
+| O: yard skills epic-only with no reason | accepted | any rarity; the overlap rule is the reason (2.1, 6.1) |
+| C: cover AI walks while players sprint | accepted | 1.3, as `CivilianFleeGoal` (8.9); 5.4 redone |
+| C: artifact actives could carry a tier; recharge | accepted | refused; recharge never shortens tiers (2.1, 2.5) |
+| C: the scaling leg cannot cast before BM6 | accepted | its big-move pass inside BM9 (9.6) |
+| C: the selector reading the lock is knowledge | accepted | never read; a refused start waits 30 s (B8) |
+| C: a strike and `struckBy` | accepted | recorded as a noticed intruder (B9) |
+| C: the sky wheel at night | accepted | lit rim, full-bright marks (B4, 7.2, 7.3) |
+| C: an explosive base zone over its own base | accepted | no `explosive` at the base tier (B10) |
+| C: class of the new forms; authored `frames` | accepted | `area` or `ultimate`; the frames floor (8.1) |
+| C: knockback row wrong for yard skills | accepted | the row split (B3) |
+| C: "a base neither own nor enemy" cannot exist | accepted | dropped (5.5, 8.8) |
+| C: `PRESENCE` names talents; alarm row; cover edges | accepted | `OUT_OF_AREA`; B4 row; `EdgeSafety` (8.9) |
+| C: E3's flail is no weapon class | accepted | E3's fan is a class of `weapons.md` 2.7 |
+| C: cue ranges unverified | accepted | cited from `hero_sfx.json` (1.3, 7.4) |
+| C: the command and fights | accepted | must be fighting; opening gap holds (8.8) |
+| C: a factionless player as the hero's target is hit | rejected | the player branch returns first (B1) |
+| C: BM11's doc list too short | accepted | 15.2 |
+
+Why the one rejection: `HeroForms.enemy` returns from its `Player` branch (HeroForms.java:61-63) with
+`CombatRules.isEnemyPlayer`, false for a player with no faction (CombatRules.java:80-86; Diplomacy.java:19-21),
+before the target clause at :71 is reached. The engine critic read it the same way.
+
+**After the revision.** P1-P11 and the minor pitfalls were checked again against the revised text (0.6). The
+acceptance test still passes: E1 (32 bolts a volley, 4 volleys, 12 a bolt, 48 a receiver under 60, `delay` 1.0 =
+`interval` 1.0, first damage at 8.0 s, 14 s in all) and E2 (one hit of 20 over the 49 x 49 walls box, first damage at
+8.0 s) load with no report under 8.1-8.3; the channel's move to 65% stays in the new range of 30-80 and changes no
+amount. No finding added a cap on damage, count or area: every fix is a gate, a timing or a price.
+
+### 15.2 Edits other documents need (for the lead)
+
+This round edits only this file. These follow from it; the ones marked BM11 land with the build.
+
+- **`HEROES_V2.md`**: :1954-1955 ("radius 12" and "48 decals a level" are prose only); 6.4's class list
+  (:999-1003) gains `storm` and `expanse`; 6.5 the two forms and the tier key; 6.9 the base channel's range of 30-80
+  and the unblockable expanse; 6.11 a tiered pack of 6 and its gap; 6.18 no `explosive` at the base tier; 8.1 rule 1
+  (:1806) the plan term's exception; 10.2 and 10.4 (:1945) the big-move payload of up to 2 KB a volley against
+  "under 100 bytes/s per hero"; 11 (:1954) a volley's 2 ms against 0.05 ms a hero; 12.1 the `strike` command;
+  12.7 (:2074) the tier `frames` exception and 12.8 the 45 and 120 s gaps beside "20-60 s"; 14.1, 14.4 gate 5
+  (:2961-2962, the command counts until BM12) and 14.5; :1531 "Heaven Split is a harmless flash" is not true of the
+  visual bolt's rod and copper side effects (4.6). (BM11)
+- **`MOBILITY_AND_WORK.md`** 5.1: rules 5 and 6 (:700-706) and rule 15 (:727-735) do not apply to tier moves. (BM11)
+- **`ARTIFACTS.md`**: 4.4 (:371-380, the "20-60 s minimum gap") gains the tier gaps, the day charge and the yard
+  skill floor, which recharge never shortens; 16.5 `ArtifactReader` refuses `tier`, `storm` and `expanse` on an
+  active, and a kit mod never takes a tier move past its tier's ranges.
+- **`BOSS_HEROES.md`**:1740 "4.6 s of warning, the longest of any ultimate" is not true once base moves exist (8.0 s).
+- **`docs/design/recon.md`** 5.5 (:798, :857-880): the plan term added after the backbone, and `Sightings.Known`'s
+  new field; :1257-1261 a perceived strike records `struckBy`.
+- **`docs/HANDOFF.md`**: :1729-1730, the scaling leg's big-move pass moves into BM9 after BM6; item 22's "area queries
+  capped at radius 12" is the H2 prose, not code. A new item when the owner answers section 14.
+- **`docs/ROADMAP.md`**: rows for BM0-BM13 with their status.
+- **`notes/weapons.md`**: no edit; no contradiction found (W7, :630-636, keeps weapons player-like and puts a big
+  effect in a move, which is what this design does). BM8 and BM10 join its task queue (12.1).
+- **`docs/design/breaching.md`**: no edit needed (no block or fire changes); 8.1's cover spots now include the cover
+  reaction's cells.
+- **Code notes** (no change this round): the alarm box ignores `testHalf` (FactionDirector.java:477); the 16-nearest
+  cut starves today's waves and cones in a crowd (8.4); Kagenori's visual bolt powers rods and strips copper (4.6);
+  `heroes.summons`' comment says "at most 3 a hero" (FCConfig.java:293, BM11).
+- **Scripts**: the walk model (2.4), the overlap count (2.1) and the channel table (B6) were scratch scripts; the lead
+  may commit them under `tools/` so BM0 can rerun them as written.
