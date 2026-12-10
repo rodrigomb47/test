@@ -1568,7 +1568,8 @@ its four files) is removed; git history keeps it (commit 85971cf).
   any length and any interrupt are exact, and a late joiner hears the right moment. Its costs (PROPOSED, checked in
   BM5): the Java port (`GatherSynth`, 8.4) held to the script by a golden test (13.1); one streaming channel a circle
   from a pool of 5-8 that every other streamed sound shares (9.2); and the synthesis, which the numpy sketch does in
-  35 ms a second of sound, with a Java budget of 20 ms a second of sound a circle on a background thread.
+  33-35 ms a second of sound (runs vary), with a Java budget of 20 ms a second of sound a circle on a background
+  thread.
 - **How the game plays it** (BM5, PROPOSED):
   - **The events.** `hero.bigmove.gather` and `hero.bigmove.break` name one silent placeholder Ogg with `"stream":
     true` (a sound's file must exist, MC `client/sounds/SoundManager.java:141-144`; the stream flag sends a play
