@@ -1274,7 +1274,7 @@ anime, game or manga. Sketches (`tools/bigmoves/magic_circle.py`, rerun 2026-12-
 in-game effect"): `docs/heroes-v2/previews/big_moves/circle_strip.png` (the countdown, sky and ground, second by
 second), `circle_shatter.png` (an interrupt), `circle_world.png` (both origins in the world at 6.5 s), `circle_sky.gif`
 (10 s, looping), `circle_preview.mp4` (the full countdown, then an interrupted one, with the sound) and
-`circle_readability.png`.
+`circle_readability.png`. In every sketch the caster stands in the south yard, 20 blocks from the aim at the centre.
 
 - **Layout** (units are fractions of the radius R): a double rim line with 144 tick marks; four outer glyph rings at
   0.93, 0.865, 0.80 and 0.735 R, each 0.05 R wide; a star polygon inscribed at 0.69 R with its inner polygon, a small

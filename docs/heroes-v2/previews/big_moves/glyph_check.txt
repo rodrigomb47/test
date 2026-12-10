@@ -1,0 +1,13 @@
+reference letters: Latin 62, Greek 49, Cyrillic 64, kana 176, runic 81, game alt font (enchanting table) 52, game illager font 67
+same Latin letter in another font (DejaVu Sans vs FreeSans), similarity: min 0.097, 5th percentile 0.679, median 0.944
+threshold (a glyph more like a real letter than this is rejected): 0.679
+glyphs kept 224; rejected as near-duplicates 0; rejected as too like a letter 67
+kept glyphs' best match to any letter: max 0.679, median 0.575
+  nearest script Latin: 43 glyphs, max 0.679
+  nearest script Cyrillic: 13 glyphs, max 0.644
+  nearest script runic: 57 glyphs, max 0.678
+  nearest script game illager font: 38 glyphs, max 0.679
+  nearest script game alt font (enchanting table): 26 glyphs, max 0.674
+  nearest script kana: 29 glyphs, max 0.645
+  nearest script Greek: 18 glyphs, max 0.657
+circle_atlas.png 236280 bytes (1024 x 1024 RGBA); its glow 249388 bytes; the same atlas as grey+alpha 180419 bytes
