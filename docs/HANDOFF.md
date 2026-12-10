@@ -400,6 +400,12 @@ commits, language and testing are in `/CLAUDE.md`.
       may instead come from the ground, where whoever is above the spell's level is safe; the move has a cooldown of
       about a day; no warning text: the warning is a well-animated magic circle and a sound that grows more intense
       every second; the lead chooses which heroes get these moves. The design is revised to match.
+    - The owner on the warning sound (2026-12-10, after the revised design's previews, verbatim, typos and spacing
+      kept): "One thing i would like you to change is the magic circle sound, instead of a music note playing each
+      second (thats whats sounds to me) it should be a constsnt  magic gathering sound, i dont know how to explain
+      very well, and each hero that has it should have their own unique sound". What it settles: no per-second
+      pulses; the warning sound is one continuous gathering sound that grows through the countdown, and every hero
+      with a circle move has a sound of its own. The design is revised to match.
 23. **The Hollow's energy: lairs that gather and spend** (owner, 2026-11-25, answering the first recon design's question
     on the Hollow's 300-block sense, `docs/design/recon.md` 14; numbered here when it was built): "monster lairs can
     automatically gather energy and spend energy. Its energy can be spent on extra buildings nearby, more monsters or
@@ -444,6 +450,17 @@ commits, language and testing are in `/CLAUDE.md`.
       of the owner the same day, each default standing until they answer: LC1 (does this end item 14's hard defence;
       default no), LC3 (raid a base no scout has seen; default no) and LC14 to LC18 (a leader's prudence that reads
       the scouted defence; default keep). Tasks NM-T1 to NM-T9 wait for the art round.
+    - The owner's answers to those three questions (2026-12-10, verbatim, typos and spacing kept): "1 they can still
+      build the defenses  and traps with what they have, and the attackers may use any tool to invade the base / 2 no
+      attack without knowledge / 3 yes". The questions as sent: 1, does the rule also end item 14's hard defence
+      (LC1); 2, may a faction attack a base none of its scouts has ever seen (LC3); 3, may a leader still weigh its
+      chances before a raid, comparing its force with the defence its scouts saw (LC14 to LC18). What they settle:
+      item 14's hard defence ends and the pairing of items 17.4 and 19 with it: defenders build their defences and
+      traps at once with what they have, at the main base too, with no wait for an attacker's counter; attackers may
+      use any tool to invade, so raiders may break a base's planned blocks at player speed and every attack-side
+      tactic is allowed, the lead choosing the build order (that lairs may then buy any kind of monster is the lead's
+      reading); no faction attacks a base it has no scout's knowledge of (item 15 stands); a leader keeps weighing its
+      chances. `docs/design/no_mercy.md` is revised to match.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
