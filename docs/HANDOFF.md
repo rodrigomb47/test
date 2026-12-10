@@ -423,6 +423,21 @@ commits, language and testing are in `/CLAUDE.md`.
       stay PROPOSED (BALANCE, "The Hollow's energy"). The hard defence is kept (item 14): a lair buys only zombies and
       skeletons. `war.lairEnergy` false gives the lair of before. The live check (T9, `lair_energy.md` 7.4) comes with
       the combined round, beside the arrows' T13 (section 6).
+24. **No mercy mechanics** (owner, 2026-12-10, after answering the big-moves questions of item 22): "Also i dont want
+    any mercy mechanics, like waitibg for someone to be ready for defense to use something, any battle resource should
+    be used regardless of enemy dense condition and readiness" (verbatim, typos kept; "dense" is read as "defense").
+    What it settles (the lead's reading where marked):
+    - A standing rule for every fight, NPCs, heroes, lairs and bosses alike: no rule holds back, delays, softens or
+      refuses a battle resource (an attack, a raid, a siege tool, a hero's move, a big move, a lair's monsters) because
+      of the enemy's state: not ready, not warned, not sheltered, unable to dodge, asleep, away, newly started or weak.
+    - What stays (lead's reading): fixed properties of a resource that are the same whatever the enemy does: a move's
+      cast time and its visible tell (the owner asked for the magic circle and the rising sound as the warning, item
+      22), costs and cooldowns (the owner asked for a day's cooldown), the player-like rules (walking, breaking at
+      player speed, line of sight, knowing only what was seen) and equal treatment. A leader weighing its own chance
+      of winning before it commits is its own interest, not mercy, and stays.
+    - The big-moves design drops its refusals that spared targets unable to dodge (lair strikes until lair monsters
+      take cover, ground strikes until NPCs can climb or jump); NPC climbing and jumping are still built, as
+      player-like abilities, not as gates. The code and every design doc are audited for other such rules.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
