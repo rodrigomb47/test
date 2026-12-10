@@ -31,8 +31,9 @@
   enemy in the open anywhere under it takes 20 at once: no armour dies, iron lives.
 - **Stopping the caster.** It must stay on the ground within 24 blocks of where it aims, where people on foot can reach
   it: kill it, stun it, push it out of range, or take 65% of its health before the first bolts are called (6.5-7
-  seconds). Inside the base or in its gateway, a full garrison of nine, or six archers, stops it at level 1; four or
-  five soldiers do not. A hero outside the walls aiming at the wall's foot stands where no defender sees it, and nothing
+  seconds). Inside the base, a full garrison of nine, or six archers, stops it at level 1; four or five soldiers do not.
+  A hero standing in the base's open gateway is stopped only by defenders already at that gate; a garrison coming from
+  the yard is too late. A hero outside the walls aiming at the wall's foot stands where no defender sees it, and nothing
   stops it in time; its price is that it covers two thirds of the base, not all of it. What is already called still
   lands, unless the hero dies.
 - **No mercy.** As you asked, nothing holds a big move back because its targets are not ready, not warned, under a roof,
@@ -768,16 +769,17 @@ an enemy yard, and GameTests 3 and 20 measure them.
   at any level. By 6.5 s a garrison of nine has dealt 86% of the channel to a caster in the plaza, 39% to one in the
   gateway and nothing to one outside. A hero 32 or more out on the road axis, possible only with a longer range, is
   stopped by no garrison (15.3).
-- **What that means.** At level 1, a full garrison of nine that goes at a caster inside the walls or in its gateway
-  stops either move before anything is called, and so do six archers. A garrison of four or five does not stop it by
-  damage alone: E2 lands and one or two of E1's volleys do. Then what stops it is a stun (a hero's, or anything else
-  that stuns), pushing the caster out of range, or more damage (a player joining in counts like any attacker); otherwise
-  the garrison's choice is to fight the caster and be struck if it fails, or take cover and leave the walls empty for
-  the move's length (5.7). A caster outside the walls is not stopped in time by a garrison on foot; it pays by covering
-  two thirds of the base at most. A higher-level caster is harder to stop; it is priced by the war council, which reads
-  its level (B12, 10.3), not capped. At 50% four archers alone stopped E1 and five soldiers stopped E2 at level 1 before
-  anything was called (the lost draft's P10), which is why the default is 65%. If GameTest 5 finds the break times more
-  than 1 s off these tables, the share moves, never the damage.
+- **What that means.** At level 1, a full garrison of nine that goes at a caster inside the walls stops either move
+  before anything is called, and so do six archers; at a caster in the gateway only defenders already at that gate's
+  posts do. A garrison of four or five does not stop it by damage alone: E2 lands and one to three of E1's volleys do.
+  Then what stops it is a stun (a hero's, or anything else that stuns), pushing the caster out of range, or more damage
+  (a player joining in counts like any attacker); otherwise the garrison's choice is to fight the caster and be struck
+  if it fails, or take cover and leave the walls empty for the move's length (5.7). A caster outside the walls is not
+  stopped in time by a garrison on foot; it pays by covering two thirds of the base at most. A higher-level caster is
+  harder to stop; it is priced by the war council, which reads its level (B12, 10.3), not capped. At 50% four archers
+  alone stopped E1 and five soldiers stopped E2 at level 1 before anything was called (the lost draft's P10), which is
+  why the default is 65%. If GameTest 5 finds the break times more than 1 s off these tables, the share moves, never the
+  damage.
 - **A raiding party struck from a gateway.** A defending hero in its open gateway aiming at raiders 24 out: a party of
   eight (3 archers, 5 swords) breaks E1 after one volley (7.4 s); smaller parties let three or four land, and E2 lands
   on any party (`numbers.py` part C).
@@ -1777,9 +1779,9 @@ BM12's campaign, not in the leg.
 
 - 100 energy, spent at the start; at least 120 s since the hero's last ultimate (2.5).
 - One base move per 24000 ticks for the hero: the day cooldown (B8).
-- A channel of 65% that a full garrison going at a caster inside the walls or in its gateway, or six archers, breaks
-  before anything is called at level 1, and a smaller garrison does not (B6). A caster outside the walls is not reached
-  in time, and covers at most two thirds of a base.
+- A channel of 65% that a full garrison going at a caster inside the walls, or six archers, breaks before anything is
+  called at level 1 (at a caster in the gateway, only the guards at that gate's posts), and a smaller garrison does not
+  (B6). A caster outside the walls is not reached in time, and covers at most two thirds of a base.
 - 6.0 s or more of wind-up on the ground within 24 of an aim it sees, with its mark showing where it stands (B3), and
   3.0 s or more of recovery after.
 - Per receiver at most 60 damage at level 1 (2.5), growing with ability power; each hit at most 40, each hit on a hero
@@ -1911,8 +1913,8 @@ stroke, and the fourth volley lands across the first three as a tally is closed.
 | Aimed at | a base's centre from its yard or gateway (the whole base); a wall's foot from outside (62-64%); the field |
 | Dodge | `sky`: under a roof; at a sprint a defender's worst is 5.3 s, a raider's who only leaves 7.5 s (5.4) |
 | Leaving | out of the disc from its centre, 7.2 s at a sprint (5.4) |
-| Stopping it | 65% of 130 health by 7.0 s; inside the walls or in the gateway, nine soldiers or six archers do (B6) |
-| Not stopped | by four or five soldiers (1-2 volleys land), nor from outside the walls: no garrison in time (B6) |
+| Stopping it | 65% of 130 health by 7.0 s: inside the walls, nine soldiers or six archers do (B6) |
+| Not stopped | by four or five (1-3 volleys land); in the gateway, by a garrison from the yard; outside, by any |
 | Reaches | up to 32 exposed enemies a volley, a different 32 each volley in a crowd; spare bolts on the rings |
 
 The 14.0 s in all is 28 s at the slowest playback of 0.5, inside the 30 s plan. Originality: not a ring of drums or of
@@ -1954,8 +1956,8 @@ block.
 | Timing | wind-up 6.5 s; called at 6.5 s (the final tell, 1.5 s); first damage at 8.0 s; 11.0 s in all |
 | Where | as E1: aimed at a base's centre, the whole walls box and up to 11 blocks past it along each side |
 | Dodge | `sky`, as E1. No shield stops it: it comes down onto each receiver (8.6) |
-| Stopping it | 65% of 119 health by 6.5 s; inside the walls or in the gateway, nine soldiers or six archers do (B6) |
-| Not stopped | by four or five soldiers, nor from outside the walls: no garrison in time (B6) |
+| Stopping it | 65% of 119 health by 6.5 s: inside the walls, nine soldiers or six archers do (B6) |
+| Not stopped | by four or five; in the gateway, by a garrison from the yard; outside the walls, by any (B6) |
 | Reaches | every exposed enemy in the disc (ceiling 128) |
 
 Originality: not a hovering caster pushing a village flat from its centre, not a giant ball dropped from above, not a
@@ -2105,7 +2107,8 @@ mark stays dry.
 | Dodge | height or leaving: out of the disc from its centre, 7.2 s at a sprint |
 | Height | in a starting settlement only roofs and wall tops (5) are above the level; nothing reaches them today |
 | Pillars | a player with 3 blocks pillars out in 2.5 s; no NPC climbs yet (5.4); BM14 gives them the player's pillar |
-| Stopping it | as E2 (same health and call): 65% of 119 by 6.5 s, inside or in the gateway; none from outside (B6) |
+| Stopping it | as E2 (same health and call): 65% of 119 by 6.5 s; inside the walls, nine soldiers or six archers do |
+| Not stopped | as E2: by four or five; in the gateway, by a garrison from the yard; outside the walls, by any (B6) |
 | Reaches | every enemy under the level in the disc, indoors too (ceiling 128); no shield stops it (8.6) |
 
 Today E6 strikes every NPC that stays under it, roof or not, while a player who carries blocks can climb out: the gap is

@@ -1,8 +1,9 @@
 # Draws tiers_plan.png: the four scale tiers and three aimed base discs with their casters' ranges over a starting
 # settlement at true scale, for big_moves.md 2.6. Run: python3 -I tiers_plan.py OUT.png (PIL only)
-# Geometry from the code: BaseLayout.java (walls HALF 24 :29, gates z -1..0 :74-91, buildings :135/156/184/250-251),
-# BaseBuilder.java:50-57 (pads), the loaded edges of overlap.py part D, the walks of leave.py parts A-B, the shares of
-# overlap.py parts B and E, LairRules.java:289 (a lair's ground, 28). Block (x, z) covers [x, x+1).
+# Geometry from the code: BaseLayout.java (walls HALF 24 :29, gates z -1..0 :74-91, roads :103-118, pen :214-226,
+# farm :228-247, buildings :135/156/184/250-251, lots :253-258), BaseBuilder.java:50-57 (pads), the loaded edges of
+# overlap.py part D, the walks of leave.py parts A-B, the shares of overlap.py parts B and E, LairRules.java:289 (a
+# lair's ground, 28). Block (x, z) covers [x, x+1).
 import math
 import sys
 
@@ -98,12 +99,13 @@ ring(0.5, 0.5, 35, RED + (255,), 3)
 ring(0.5, -24.5, 35, ORANGE + (255,), 3, dot=True)
 ring(85.5, 5.5, 35, TEAL + (255,), 3)
 # the settlement: roads, plaza, pen, farm, lots, roofed buildings, walls and gates
-box(-23, -1, 23, 0, fill=(205, 180, 135))
-box(-1, -23, 0, 23, fill=(205, 180, 135))
+box(-23, -1, 23, 1, fill=(205, 180, 135))
+box(0, -12, 0, -6, fill=(205, 180, 135))
+box(0, 6, 0, 11, fill=(205, 180, 135))
 box(-5, -5, 5, 5, fill=(185, 185, 185))
 box(-20, 3, -10, 9, fill=(225, 205, 150), outline=(120, 90, 40))
 box(8, 3, 22, 9, fill=(170, 200, 110), outline=(90, 120, 40))
-for lx, lz in [(-11, 13), (3, 13)]:
+for lx, lz in [(-20, -9), (14, -9), (-3, 13), (-11, 13), (5, 13)]:
     box(lx, lz, lx + 6, lz + 6, fill=(232, 220, 196), outline=(170, 150, 120))
 for x1, z1, x2, z2 in [(-6, -21, 6, -13), (-21, -21, -12, -13), (12, -21, 21, -13), (-21, 12, -13, 20),
                        (13, 12, 21, 20)]:

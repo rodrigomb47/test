@@ -736,7 +736,7 @@ def strip(c, path, element="shock"):
     rows = [("sky", "SKY ORIGIN", ["circle 24 above,", "drawn over roofs;", "rings light outer", "to inner; strike",
                                    "falls on all open", "ground (roofs too:", "under them is safe)"]),
             ("ground", "GROUND ORIGIN", ["circle on the", "ground, hidden by", "roofs and walls;", "rings light inner",
-                                         "to outer; strike", "rises to the spell", "level: roofs dark"])]
+                                         "to outer; strike", "rises to the spell", "level: roof tops", "safe, under them", "struck"])]
     for ri, (origin, title, lines) in enumerate(rows):
         y = top + ri * (S + 34)
         d.text((10, y + 4), title, fill=(255, 230, 150), font=font(15, True))
