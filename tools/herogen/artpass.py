@@ -26,6 +26,8 @@ What this module holds (step 0b):
   hair); `BANGS_MIN` is None until the lead accepts a number (bangs is in the NOTE only). The helmet waiver (section
   4, owner 2026-12-03: "There can be helmet"): a look whose visible cubes include a helmet (`HELMETS`, or a part that
   declares `"helmet": true`) is exempt from C's thresholds, with one NOTE naming the waiver.
+- D (step 3, 2.3): counted from the worn `trims/` and `props/` parts (`gen.fringes` and the kit of eight parts); the
+  rule here did not change.
 - `off_twin` (5.3): the same hero with the pass taken off, built in memory for the before/after previews.
 
 Options are parsed before they are built: until the step that builds an option is done, a build of a hero that
@@ -90,7 +92,8 @@ TORSO_PART = "artpass/torso"
 TORSO_REPLACES = ("chest", "waist")
 
 # Options not built yet: letter -> the step of artpass-ae.md 6 that builds it. Each step removes its letter.
-NOT_BUILT = {"D": 3, "E": 4}      # A: built in step 1 (2.1, flat tones); C: built in step 2 (2.2, fuller hair)
+NOT_BUILT = {"E": 4}      # A: built in step 1 (2.1, flat tones); C: built in step 2 (2.2, fuller hair); D: built
+#                           in step 3 (2.3, the fringes generator and the trims/props kit)
 
 # C's hair thresholds (2.2, measured by hairmass.py from step 2); constants, not per hero, so a hero cannot lower them.
 MASS_MIN = 1.8

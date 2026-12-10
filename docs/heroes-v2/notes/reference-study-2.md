@@ -134,3 +134,7 @@ as a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
     HEROES_V2 14.7). By the study's own measure the three `hair_mass` parts take a hero's hair to at least 1.84 head
     widths and its far silhouette to 1.45 (the made heroes: 1.34-1.99, 15 of 18 under 1.8, and 1.15-1.72); helmets
     are waived (owner, 2026-12-03).
+  - D: built in the tool (2026-12-10, step 3); measurement owed (the same render measurement). Four fringes (hem,
+    cuff, collar, boot) and four props (knotted cord, pouch, bead string, lacing) on `fine_` bones: 4-26 cubes a
+    part, 1 LOD cube (the pouch's body), six bones for the whole kit; the hem fringe hangs from a wrap top's hem line
+    so the legs stay clear in the walk and the run.

@@ -1,0 +1,52 @@
+{
+  "_comment": "Art pass D (docs/heroes-v2/notes/artpass-ae.md 2.3): a ragged fringe hanging round the hips from a hem line, rows of thin pieces on fine_ bones (hidden beyond 20 blocks; gen.fringes). `edge` 0 the front, 1 the front and both sides, 2 the whole ring; `material` 0 cloth (frayed), 1 fur, 2 paper; `pitch` px between pieces. The edge is `lift` px above the hips' lower edge (hip_y) and `standoff` px out from the hips' faces: by default 1.75 and 0.25, the line of a wrap top's hem on an adult (waist_y - 1.25, 0.25 out), so the pieces (1-2 px, starting 0.25 px above the edge and 0.05-0.25 px out from it) end at hip_y at the lowest and clear a trouser shell. Hung lower, at the hips' lower edge (lift 0), the thighs pass through the front pieces in the walk and the run (step 3's look, question 11: up to 0.8 px walking and 1.8 px running over trousers), because the legs hang from the root and the fringe from the hips.",
+  "id": "trims/hem_fringe",
+  "category": "trims",
+  "slots": {"main": "secondary"},
+  "params": {
+    "edge": {"default": 1, "max": 2, "min": 0},
+    "material": {"default": 0, "max": 2, "min": 0},
+    "pitch": {"default": 1, "max": 1.5, "min": 0.75},
+    "lift": {"default": 1.75, "max": 2, "min": 0},
+    "standoff": {"default": 0.25, "max": 1, "min": 0}
+  },
+  "vars": {
+    "fx": "hips_w / 2 + standoff",
+    "fz": "hips_d / 2 + standoff",
+    "fy": "hip_y + lift"
+  },
+  "occupies": ["trim_hem"],
+  "fringes": [
+    {
+      "name": "front",
+      "when": "1 - min(1, round(edge))",
+      "bone": "body",
+      "from": ["-fx", "fy", "-fz"],
+      "to": ["fx", "fy", "-fz"],
+      "pitch": "pitch",
+      "len": [1.0, 2.0],
+      "material": {"pick": "material", "from": ["cloth", "fur", "paper"]},
+      "tone": [0, -1, 1]
+    },
+    {
+      "name": "sides",
+      "when": "1 - abs(round(edge) - 1)",
+      "bone": "body",
+      "points": [["-fx", "fy", "fz"], ["-fx", "fy", "-fz"], ["fx", "fy", "-fz"], ["fx", "fy", "fz"]],
+      "pitch": "pitch",
+      "len": [1.0, 2.0],
+      "material": {"pick": "material", "from": ["cloth", "fur", "paper"]},
+      "tone": [0, -1, 1]
+    },
+    {
+      "name": "ring",
+      "when": "max(0, round(edge) - 1)",
+      "bone": "body",
+      "points": [["-fx", "fy", "fz"], ["-fx", "fy", "-fz"], ["fx", "fy", "-fz"], ["fx", "fy", "fz"], ["-fx", "fy", "fz"]],
+      "pitch": "pitch",
+      "len": [1.0, 2.0],
+      "material": {"pick": "material", "from": ["cloth", "fur", "paper"]},
+      "tone": [0, -1, 1]
+    }
+  ]
+}

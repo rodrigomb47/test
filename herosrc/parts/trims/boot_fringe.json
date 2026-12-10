@@ -1,0 +1,31 @@
+{
+  "_comment": "Art pass D (docs/heroes-v2/notes/artpass-ae.md 2.3): a ragged fringe round the top of each boot, rows of thin pieces on fine_ bones (gen.fringes), on the front and the outer side of each shin (never the inner side, where the legs pass each other; the front stops 0.9 px short of the centre line, so the two legs' pieces never meet). The edge is the top of a boot of height `boot` (as legwear/boots: its cuff's top, 0.5 px above the boot line) and `standoff` px out from the shin (0.6: just outside the boots' cuff, 0.55 out); the pieces start 0.25 px above it and 0.05-0.25 px out from it. `material` 0 cloth (frayed), 1 fur, 2 paper; `pitch` px between pieces.",
+  "id": "trims/boot_fringe",
+  "category": "trims",
+  "slots": {"main": "secondary"},
+  "params": {
+    "boot": {"default": 0.75, "max": 1.0, "min": 0.3},
+    "standoff": {"default": 0.6, "max": 1, "min": 0},
+    "material": {"default": 0, "max": 2, "min": 0},
+    "pitch": {"default": 1, "max": 1.5, "min": 0.75}
+  },
+  "vars": {
+    "lw": "leg_w / 2 + standoff",
+    "ld": "leg_d / 2 + standoff",
+    "by": "min(ankle_y + (knee_y - ankle_y) * boot + 0.5, knee_y)",
+    "bin": "min(-hip_x + leg_w / 2 + standoff, -0.9)"
+  },
+  "occupies": ["trim_boot"],
+  "fringes": [
+    {
+      "name": "top",
+      "bone": "shin_r",
+      "points": [["-hip_x - lw", "by", "ld"], ["-hip_x - lw", "by", "-ld"], ["bin", "by", "-ld"]],
+      "pitch": "pitch",
+      "len": [1.0, 2.0],
+      "material": {"pick": "material", "from": ["cloth", "fur", "paper"]},
+      "tone": [0, -1, 1],
+      "mirror": true
+    }
+  ]
+}

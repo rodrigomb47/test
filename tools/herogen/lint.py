@@ -24,7 +24,10 @@ ground rule, the hand poses and the coplanar-face rule. A gives each cube its ow
 pair the tone groups miss would show. The build and param extremes and the static checks do not depend on the paint
 and are left to the plain `herogen lint`. Art pass C (step 2, 2.2) adds each `hair_mass` part over each `hair` part on
 the six bases, and all the `hair_mass` parts together over each `hair` part, with C on at its widest
-(`ARTPASS_HAIR_BLOCK`: A's default tones, hair volume 1.5, heavy bangs), the same checks.
+(`ARTPASS_HAIR_BLOCK`: A's default tones, hair volume 1.5, heavy bangs), the same checks. Art pass D (step 3, 2.3)
+needs no job of its own: its `trims` and `props` parts are parts, so each is built on the six bases with A on like any
+other (the coplanar-face rule and the tie check catch a fringe piece on its garment's plane), and the plain `herogen
+lint` gives them the static rules (each declares its `occupies` tag) and the param extremes.
 """
 import copy
 import fnmatch
@@ -373,7 +376,8 @@ def jobs(ids, ties=True, outfits=True, builds=True, params=True):
 
 
 def artpass_jobs(ids, ties=True, outfits=True):
-    """`lint --artpass`: each part's mannequin and each sample outfit on the six bases, painted with A on; C (2.2):
+    """`lint --artpass`: each part's mannequin (D's trims/ and props/ parts too) and each sample outfit on the six
+    bases, painted with A on; C (2.2):
     each `hair_mass` part among `ids` over each `hair` part on the six bases, and those parts together (when there are
     several) over each `hair` part, with C on (`ARTPASS_HAIR_BLOCK`)."""
     out = [("artpass", pid, base_id, ties) for pid in ids for base_id in BASE_IDS]

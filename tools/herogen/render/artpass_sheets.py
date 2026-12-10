@@ -6,6 +6,9 @@
   front three-quarter and the back, at 4 screen pixels per model pixel: A off | A on (`root_light: false`) | A on
   (`root_light: true`). Below each hero the same six views at 1 screen pixel per model pixel (`raster.View` scale 1),
   then those 1x pixels repeated 4 times so the eye can judge them.
+- `kit.png` (step 3, option D of 2.3): the trims/ and props/ parts on the six bases (render/partsheet.py
+  `kit_sheet`: the parts sheets' mannequin, columns and crops, each part in its own default colours), one row per part
+  at its defaults and then its other codes (`edge`, `ring`, `at`, `material`).
 
 The test heroes are copies of the style fixtures under ids of their own (`SHEET_HEROES`), built in memory only: never
 a made hero (their look is frozen, artpass-ae.md 1.5) and never a file. `tests/artpass_fixtures.py` wraps
@@ -23,6 +26,7 @@ from util import ROOT
 
 OUT_DIR = os.path.join(ROOT, "docs", "heroes-v2", "previews", "artpass")
 A_SHEET = "a_before_after.png"
+KIT_SHEET = "kit.png"
 FRONT = -34.0                      # the front three-quarter of the parts sheets
 BACK = 180.0
 BIG = 4                            # screen pixels per model pixel of the main rows
@@ -154,27 +158,35 @@ def a_before_after(path):
     return sheet
 
 
-def write_all(out=OUT_DIR, a=True):
-    """Write the sheets (step 1: `a_before_after.png`). Returns {name: path}."""
+def write_all(out=OUT_DIR, a=True, kit=False):
+    """Write the sheets named (step 1: `a_before_after.png`; step 3: `kit.png`). Returns {name: path}."""
     written = {}
     if a:
         path = os.path.join(out, A_SHEET)
         a_before_after(path)
         written[A_SHEET] = path
+    if kit:
+        from render import partsheet
+        path = os.path.join(out, KIT_SHEET)
+        os.makedirs(out, exist_ok=True)
+        partsheet.kit_sheet(path)
+        written[KIT_SHEET] = path
     return written
 
 
-def check(out=OUT_DIR, a=True):
-    """Render the sheets in a temporary folder and list the committed ones that differ (stale) or are missing."""
+def check(out=OUT_DIR, a=True, kit=False):
+    """Render the sheets named in a temporary folder and list the committed ones that differ (stale) or are
+    missing."""
     import tempfile
     problems = []
     with tempfile.TemporaryDirectory() as tmp:
-        for name, path in sorted(write_all(tmp, a).items()):
+        for name, path in sorted(write_all(tmp, a, kit).items()):
             have = os.path.join(out, name)
             if not os.path.exists(have):
                 problems.append("%s: missing" % name)
                 continue
             with open(path, "rb") as f1, open(have, "rb") as f2:
                 if f1.read() != f2.read():
-                    problems.append("%s: differs from a fresh render (run herogen artpass-previews --a)" % name)
+                    problems.append("%s: differs from a fresh render (run herogen artpass-previews --%s)" % (
+                        name, "a" if name == A_SHEET else "kit"))
     return problems

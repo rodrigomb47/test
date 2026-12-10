@@ -1,0 +1,332 @@
+{
+  "_comment": "Art pass D (docs/heroes-v2/notes/artpass-ae.md 2.3): `count` beads (5-9, large wooden ones alternating with small stones) on a short cord, all on fine_ bones: count + 1 cubes. `at` 0 up the outer side of the right forearm from the wrist, 1 across the chest front below the chest top, 2 hanging beside the right side of the head from 3.75 px above the chin, below a short crop's side strands (on the head, so fine_head; the beads shrink so the string ends 0.5 px below the chin). Beads grow with the form (0.45 px on chibi, 0.75 on adult); `standoff` px between the body (the short crop's cap in the hair) and the beads. Each bead is sized by its `at` switch and by count (skip_if_empty).",
+  "id": "props/bead_string",
+  "category": "props",
+  "slots": {"main": "leather", "alt": "trim", "detail": "accent"},
+  "params": {
+    "count": {"default": 7, "max": 9, "min": 5},
+    "at": {"default": 0, "max": 2, "min": 0},
+    "standoff": {"default": 0.3, "max": 1.5, "min": 0.1}
+  },
+  "vars": {
+    "on0": "max(0, 1 - abs(round(at)))",
+    "on1": "max(0, 1 - abs(round(at) - 1))",
+    "on2": "max(0, 1 - abs(round(at) - 2))",
+    "f": "clamp((head_y - 25) / 17, 0, 1)",
+    "n": "round(count)",
+    "bb": "0.45 + 0.3 * f",
+    "sb": "0.7 * (0.45 + 0.3 * f)",
+    "tot": "ceil(round(count) / 2) * (0.45 + 0.3 * f) + floor(round(count) / 2) * 0.7 * (0.45 + 0.3 * f)",
+    "cd": "0.2",
+    "wx": "-shoulder_x - arm_w / 2 - standoff - (0.45 + 0.3 * f) / 2",
+    "wy": "wrist_y + 0.3",
+    "ny": "chest_top - 1",
+    "nz": "-chest_d / 2 - standoff - (0.45 + 0.3 * f) / 2",
+    "bh": "min(0.45 + 0.3 * f, 4.25 / (ceil(round(count) / 2) + 0.7 * floor(round(count) / 2)))",
+    "shh": "0.7 * min(0.45 + 0.3 * f, 4.25 / (ceil(round(count) / 2) + 0.7 * floor(round(count) / 2)))",
+    "toth": "min(0.45 + 0.3 * f, 4.25 / (ceil(round(count) / 2) + 0.7 * floor(round(count) / 2))) * (ceil(round(count) / 2) + 0.7 * floor(round(count) / 2))",
+    "hx": "-5.3 - standoff - min(0.45 + 0.3 * f, 4.25 / (ceil(round(count) / 2) + 0.7 * floor(round(count) / 2))) / 2",
+    "hy": "head_y + 3.75",
+    "hz": "1"
+  },
+  "occupies": ["prop_beads"],
+  "cubes": [
+    {
+      "name": "wrist0",
+      "bone": "forearm_r",
+      "origin": ["wx - bb / 2", "wy + 0 * bb + 0 * sb", "-bb / 2"],
+      "size": ["(bb) * on0 * clamp(n - 0, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "wrist1",
+      "bone": "forearm_r",
+      "origin": ["wx - sb / 2", "wy + 1 * bb + 0 * sb", "-sb / 2"],
+      "size": ["(sb) * on0 * clamp(n - 1, 0, 1)", "sb", "sb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "wrist2",
+      "bone": "forearm_r",
+      "origin": ["wx - bb / 2", "wy + 1 * bb + 1 * sb", "-bb / 2"],
+      "size": ["(bb) * on0 * clamp(n - 2, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "wrist3",
+      "bone": "forearm_r",
+      "origin": ["wx - sb / 2", "wy + 2 * bb + 1 * sb", "-sb / 2"],
+      "size": ["(sb) * on0 * clamp(n - 3, 0, 1)", "sb", "sb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "wrist4",
+      "bone": "forearm_r",
+      "origin": ["wx - bb / 2", "wy + 2 * bb + 2 * sb", "-bb / 2"],
+      "size": ["(bb) * on0 * clamp(n - 4, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "wrist5",
+      "bone": "forearm_r",
+      "origin": ["wx - sb / 2", "wy + 3 * bb + 2 * sb", "-sb / 2"],
+      "size": ["(sb) * on0 * clamp(n - 5, 0, 1)", "sb", "sb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "wrist6",
+      "bone": "forearm_r",
+      "origin": ["wx - bb / 2", "wy + 3 * bb + 3 * sb", "-bb / 2"],
+      "size": ["(bb) * on0 * clamp(n - 6, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "wrist7",
+      "bone": "forearm_r",
+      "origin": ["wx - sb / 2", "wy + 4 * bb + 3 * sb", "-sb / 2"],
+      "size": ["(sb) * on0 * clamp(n - 7, 0, 1)", "sb", "sb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "wrist8",
+      "bone": "forearm_r",
+      "origin": ["wx - bb / 2", "wy + 4 * bb + 4 * sb", "-bb / 2"],
+      "size": ["(bb) * on0 * clamp(n - 8, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "neck0",
+      "bone": "chest",
+      "origin": ["-tot / 2 + 0 * bb + 0 * sb", "ny - bb / 2", "nz - bb / 2"],
+      "size": ["(bb) * on1 * clamp(n - 0, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "neck1",
+      "bone": "chest",
+      "origin": ["-tot / 2 + 1 * bb + 0 * sb", "ny - sb / 2", "nz - sb / 2"],
+      "size": ["(sb) * on1 * clamp(n - 1, 0, 1)", "sb", "sb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "neck2",
+      "bone": "chest",
+      "origin": ["-tot / 2 + 1 * bb + 1 * sb", "ny - bb / 2", "nz - bb / 2"],
+      "size": ["(bb) * on1 * clamp(n - 2, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "neck3",
+      "bone": "chest",
+      "origin": ["-tot / 2 + 2 * bb + 1 * sb", "ny - sb / 2", "nz - sb / 2"],
+      "size": ["(sb) * on1 * clamp(n - 3, 0, 1)", "sb", "sb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "neck4",
+      "bone": "chest",
+      "origin": ["-tot / 2 + 2 * bb + 2 * sb", "ny - bb / 2", "nz - bb / 2"],
+      "size": ["(bb) * on1 * clamp(n - 4, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "neck5",
+      "bone": "chest",
+      "origin": ["-tot / 2 + 3 * bb + 2 * sb", "ny - sb / 2", "nz - sb / 2"],
+      "size": ["(sb) * on1 * clamp(n - 5, 0, 1)", "sb", "sb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "neck6",
+      "bone": "chest",
+      "origin": ["-tot / 2 + 3 * bb + 3 * sb", "ny - bb / 2", "nz - bb / 2"],
+      "size": ["(bb) * on1 * clamp(n - 6, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "neck7",
+      "bone": "chest",
+      "origin": ["-tot / 2 + 4 * bb + 3 * sb", "ny - sb / 2", "nz - sb / 2"],
+      "size": ["(sb) * on1 * clamp(n - 7, 0, 1)", "sb", "sb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "neck8",
+      "bone": "chest",
+      "origin": ["-tot / 2 + 4 * bb + 4 * sb", "ny - bb / 2", "nz - bb / 2"],
+      "size": ["(bb) * on1 * clamp(n - 8, 0, 1)", "bb", "bb"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "hair0",
+      "bone": "head",
+      "origin": ["hx - bh / 2", "hy - (0 * bh + 0 * shh) - bh", "hz - bh / 2"],
+      "size": ["(bh) * on2 * clamp(n - 0, 0, 1)", "bh", "bh"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "hair1",
+      "bone": "head",
+      "origin": ["hx - shh / 2", "hy - (1 * bh + 0 * shh) - shh", "hz - shh / 2"],
+      "size": ["(shh) * on2 * clamp(n - 1, 0, 1)", "shh", "shh"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "hair2",
+      "bone": "head",
+      "origin": ["hx - bh / 2", "hy - (1 * bh + 1 * shh) - bh", "hz - bh / 2"],
+      "size": ["(bh) * on2 * clamp(n - 2, 0, 1)", "bh", "bh"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "hair3",
+      "bone": "head",
+      "origin": ["hx - shh / 2", "hy - (2 * bh + 1 * shh) - shh", "hz - shh / 2"],
+      "size": ["(shh) * on2 * clamp(n - 3, 0, 1)", "shh", "shh"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "hair4",
+      "bone": "head",
+      "origin": ["hx - bh / 2", "hy - (2 * bh + 2 * shh) - bh", "hz - bh / 2"],
+      "size": ["(bh) * on2 * clamp(n - 4, 0, 1)", "bh", "bh"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "hair5",
+      "bone": "head",
+      "origin": ["hx - shh / 2", "hy - (3 * bh + 2 * shh) - shh", "hz - shh / 2"],
+      "size": ["(shh) * on2 * clamp(n - 5, 0, 1)", "shh", "shh"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "hair6",
+      "bone": "head",
+      "origin": ["hx - bh / 2", "hy - (3 * bh + 3 * shh) - bh", "hz - bh / 2"],
+      "size": ["(bh) * on2 * clamp(n - 6, 0, 1)", "bh", "bh"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "hair7",
+      "bone": "head",
+      "origin": ["hx - shh / 2", "hy - (4 * bh + 3 * shh) - shh", "hz - shh / 2"],
+      "size": ["(shh) * on2 * clamp(n - 7, 0, 1)", "shh", "shh"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "detail",
+      "material": "gem"
+    },
+    {
+      "name": "hair8",
+      "bone": "head",
+      "origin": ["hx - bh / 2", "hy - (4 * bh + 4 * shh) - bh", "hz - bh / 2"],
+      "size": ["(bh) * on2 * clamp(n - 8, 0, 1)", "bh", "bh"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "wood"
+    },
+    {
+      "name": "wrist_cord",
+      "bone": "forearm_r",
+      "origin": ["wx - cd / 2", "wy - 0.3", "-cd / 2"],
+      "size": ["(cd) * on0", "tot + 0.6", "cd"],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    },
+    {
+      "name": "neck_cord",
+      "bone": "chest",
+      "origin": ["-tot / 2 - 0.3", "ny - cd / 2", "nz - cd / 2"],
+      "size": ["(tot + 0.6) * on1", "cd", "cd"],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    },
+    {
+      "name": "hair_cord",
+      "bone": "head",
+      "origin": ["hx - cd / 2", "hy - toth - 0.3", "hz - cd / 2"],
+      "size": ["(cd) * on2", "toth + 0.6", "cd"],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    }
+  ]
+}

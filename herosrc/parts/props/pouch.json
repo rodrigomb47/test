@@ -1,0 +1,146 @@
+{
+  "_comment": "Art pass D (docs/heroes-v2/notes/artpass-ae.md 2.3): a box pouch with a flap, a toggle and a strap. The body is LOD (its bone itself: the one LOD cube D allows a prop); flap, toggle and strap are fine_. `at` 0 on the front of the right hip, 1 of the left hip (on the body, from 1 px above the hip line, clear of the thighs in the walk and the run; the strap is a loop up to the belt line), 2 on the chest, hung from a strap that runs at 40 degrees from the right shoulder (on the chest, in front of a bust). No hinge bone: the flap is a fixed cube. 4 cubes.",
+  "id": "props/pouch",
+  "category": "props",
+  "slots": {"main": "leather", "alt": "leather", "trim": "trim"},
+  "params": {
+    "at": {"default": 0, "max": 2, "min": 0}
+  },
+  "vars": {
+    "on0": "max(0, 1 - abs(round(at)))",
+    "on1": "max(0, 1 - abs(round(at) - 1))",
+    "on2": "max(0, 1 - abs(round(at) - 2))",
+    "f": "clamp((head_y - 25) / 17, 0, 1)",
+    "pw": "2 + 0.75 * f",
+    "ph": "1.75 + 0.75 * f",
+    "pd": "1 + 0.25 * f",
+    "yb": "hip_y + 1",
+    "zh": "-hips_d / 2 - 0.45",
+    "cxr": "-(hips_w / 2 - (2 + 0.75 * f) / 2 - 0.25)",
+    "zc": "-chest_d / 2 - bust_d",
+    "tx": "-(chest_w / 2 - 0.75)",
+    "ty": "chest_top - 0.3",
+    "yc": "chest_y + 0.5",
+    "dy": "chest_top - 0.3 - (chest_y + 0.5 + 1.75 + 0.75 * f)",
+    "cxc": "-(chest_w / 2 - 0.75) + 0.8391 * (chest_top - 0.3 - (chest_y + 0.5 + 1.75 + 0.75 * f))"
+  },
+  "occupies": ["prop_pouch"],
+  "cubes": [
+    {
+      "name": "hip_r_body",
+      "bone": "body",
+      "origin": ["cxr - pw / 2", "yb", "zh - pd"],
+      "size": ["(pw) * on0", "ph", "pd"],
+      "skip_if_empty": true,
+      "fine": false,
+      "material": "leather"
+    },
+    {
+      "name": "hip_r_flap",
+      "bone": "body",
+      "origin": ["cxr - pw / 2 - 0.1", "yb + 0.45 * ph", "zh - pd - 0.15"],
+      "size": ["(pw + 0.2) * on0", "0.55 * ph + 0.15", "pd + 0.05"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "leather"
+    },
+    {
+      "name": "hip_r_toggle",
+      "bone": "body",
+      "origin": ["cxr - 0.25", "yb + 0.45 * ph - 0.25", "zh - pd - 0.4"],
+      "size": ["0.5 * on0", 0.5, 0.3],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "trim",
+      "material": "wood"
+    },
+    {
+      "name": "hip_r_strap",
+      "bone": "body",
+      "origin": ["cxr - 0.4", "yb + ph", "zh - 0.3"],
+      "size": ["0.8 * on0", 0.75, 0.25],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "leather"
+    },
+    {
+      "name": "hip_l_body",
+      "bone": "body",
+      "origin": ["-cxr - pw / 2", "yb", "zh - pd"],
+      "size": ["(pw) * on1", "ph", "pd"],
+      "skip_if_empty": true,
+      "fine": false,
+      "material": "leather"
+    },
+    {
+      "name": "hip_l_flap",
+      "bone": "body",
+      "origin": ["-cxr - pw / 2 - 0.1", "yb + 0.45 * ph", "zh - pd - 0.15"],
+      "size": ["(pw + 0.2) * on1", "0.55 * ph + 0.15", "pd + 0.05"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "leather"
+    },
+    {
+      "name": "hip_l_toggle",
+      "bone": "body",
+      "origin": ["-cxr - 0.25", "yb + 0.45 * ph - 0.25", "zh - pd - 0.4"],
+      "size": ["0.5 * on1", 0.5, 0.3],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "trim",
+      "material": "wood"
+    },
+    {
+      "name": "hip_l_strap",
+      "bone": "body",
+      "origin": ["-cxr - 0.4", "yb + ph", "zh - 0.3"],
+      "size": ["0.8 * on1", 0.75, 0.25],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "leather"
+    },
+    {
+      "name": "chest_body",
+      "bone": "chest",
+      "origin": ["cxc - pw / 2", "yc", "zc - 0.4 - pd"],
+      "size": ["(pw) * on2", "ph", "pd"],
+      "skip_if_empty": true,
+      "fine": false,
+      "material": "leather"
+    },
+    {
+      "name": "chest_flap",
+      "bone": "chest",
+      "origin": ["cxc - pw / 2 - 0.1", "yc + 0.45 * ph", "zc - 0.4 - pd - 0.15"],
+      "size": ["(pw + 0.2) * on2", "0.55 * ph + 0.15", "pd + 0.05"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "leather"
+    },
+    {
+      "name": "chest_toggle",
+      "bone": "chest",
+      "origin": ["cxc - 0.25", "yc + 0.45 * ph - 0.25", "zc - 0.4 - pd - 0.4"],
+      "size": ["0.5 * on2", 0.5, 0.3],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "trim",
+      "material": "wood"
+    },
+    {
+      "name": "chest_strap",
+      "bone": "chest",
+      "origin": ["tx - 0.3", "ty - 1.3054 * dy", "zc - 0.35"],
+      "size": ["0.6 * on2", "1.3054 * dy", 0.25],
+      "skip_if_empty": true,
+      "fine": true,
+      "rotation": [0, 0, -40],
+      "pivot": ["tx", "ty", "zc - 0.35"],
+      "material": "leather"
+    }
+  ]
+}

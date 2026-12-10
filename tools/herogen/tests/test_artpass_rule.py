@@ -1,9 +1,9 @@
 """Art pass A-E, step 0b (docs/heroes-v2/notes/artpass-ae.md 1.1, 1.6, 4 and 5.3): the art.artpass block, the
 new-hero rule, the write guards and the off twin.
 
-Negative tests 1, 3-11 of section 4 (3, 5 and 11, C's thresholds and the helmet waiver, from step 2; step 3 adds 2,
-once the parts it needs exist), `test_every_source` (the rule on every source, so it holds where nobody runs the CLI)
-and the block's parse errors.
+Negative tests 1-11 of section 4 (3, 5 and 11, C's thresholds and the helmet waiver, from step 2; 2 from step 3, once
+D's trims/ and props/ parts exist), `test_every_source` (the rule on every source, so it holds where nobody runs the
+CLI) and the block's parse errors.
 The heroes here are in-memory copies of the style fixtures (artpass_fixtures.py), assembled (0.2 s each), never
 files. The write guards run with `build.write_files` and `icons.write` patched to raise, so nothing is written even
 when a guard regresses.
@@ -190,6 +190,9 @@ class ParseTest(unittest.TestCase):
         self.assertIsNotNone(build.assemble(fx.make_hero("adult_m", block=block(hair={}))).artpass.hair)
         self.assertIn("hair_mass/side_swell",
                       build.assemble(fx.c_hero("adult_m", mass=("hair_mass/side_swell",))).parts_used)
+        self.assertNotIn("D", artpass.NOT_BUILT)         # built in step 3: a worn trims or props part builds
+        used = build.assemble(fx.d_hero("adult_m", parts=("trims/hem_fringe", "props/pouch"))).parts_used
+        self.assertTrue({"trims/hem_fringe", "props/pouch"} <= set(used))
         for opt, step in sorted(artpass.NOT_BUILT.items()):
             for how, what in turn_on[opt]:
                 with self.subTest(option=opt, by=what):
@@ -238,6 +241,32 @@ class RuleTest(unittest.TestCase):
         # the same with the build (build.Built) instead of the model
         self.assertEqual(letters(artpass.missing("style_newcomer", hero, model)),
                          letters(artpass.missing("style_newcomer", hero, mock.Mock(model=model))))
+
+    def test_2_every_option_except_tones(self):
+        """Negative test 2 (step 3, once D's parts exist): a test hero with every option except `tones` gets one error,
+        naming A only. E is not built until step 4, so the hero is built without `torso` and the rule reads the source
+        that has it (artpass_fixtures.d_neg2_heroes); C and D are measured on the build, D on the real parts."""
+        for base in ("adult_f", "teen_m"):
+            source, buildable = fx.d_neg2_heroes(base)
+            with self.subTest(base=base):
+                model = build.assemble(buildable)
+                self.assertEqual([("A", "A: art.artpass has no tones")], artpass.missing(source["id"], source, model))
+                errors, _ = artpass.problems(source["id"], source, model)
+                self.assertEqual(1, len(errors), errors)
+                self.assertTrue(errors[0].startswith(source["id"] + ": " + NEW_HERO), errors[0])
+                self.assertIn("A:", errors[0])
+                for opt in ("C:", "D:", "E:"):
+                    self.assertNotIn(opt, errors[0])
+                cubes, lod = artpass.counts(model)["D"]
+                self.assertTrue(artpass.D_MIN_CUBES <= cubes <= artpass.D_MAX_CUBES, cubes)
+                self.assertEqual(1, lod)                     # the pouch's body
+                # the same hero with tones meets the pass; without the D parts it gets the D error too
+                tones = copy.deepcopy(source)
+                tones["art"]["artpass"]["tones"] = {}
+                self.assertEqual([], artpass.missing(tones["id"], tones, model))
+                bare = copy.deepcopy(buildable)
+                bare["art"]["parts"] = [p for p in bare["art"]["parts"] if p["part"] not in fx.D_PARTS]
+                self.assertEqual({"A", "D"}, letters(artpass.missing(source["id"], source, build.assemble(bare))))
 
     def test_4_made_hero_with_a_block(self):
         hero = build.load_hero("natsuho_komezaki")

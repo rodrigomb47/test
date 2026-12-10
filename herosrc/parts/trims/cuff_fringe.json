@@ -1,0 +1,46 @@
+{
+  "_comment": "Art pass D (docs/heroes-v2/notes/artpass-ae.md 2.3): a ragged fringe hanging from a sleeve's cuff, both arms, rows of thin pieces on fine_ bones (gen.fringes). Worn over outfit_top/wrap_top (`requires`): the edge is the lower edge of its cuff (set `sleeve` to the top's own), 0.3 px out from the forearm; the pieces start 0.25 px above it and 0.22-0.42 px out from the cuff (0.22: clear of the fist in the combat stance, and off the quarter-pixel planes of the hips and the wrap top's hem, which the cuff passes in the rest pose). `ring` 0 the front half (the front and the outer side), 1 the full cuff less its inner side (front, outer side and back: the inner side faces the hips, and on chibi it passes 0.4-0.6 px through a wrap top's hem in the idle stance and the walk); `material` 0 cloth (frayed), 1 fur, 2 paper; `pitch` px between pieces.",
+  "id": "trims/cuff_fringe",
+  "category": "trims",
+  "slots": {"main": "secondary"},
+  "params": {
+    "sleeve": {"default": 1, "max": 1, "min": 0.4},
+    "ring": {"default": 0, "max": 1, "min": 0},
+    "material": {"default": 0, "max": 2, "min": 0},
+    "pitch": {"default": 1, "max": 1.5, "min": 0.75}
+  },
+  "vars": {
+    "cx": "shoulder_x",
+    "hw": "arm_w / 2 + 0.3",
+    "hd": "arm_d / 2 + 0.3",
+    "cy": "elbow_y - (elbow_y - wrist_y) * sleeve - 0.1"
+  },
+  "occupies": ["trim_cuff"],
+  "requires": ["outfit_top/wrap_top"],
+  "fringes": [
+    {
+      "name": "half",
+      "when": "1 - round(ring)",
+      "bone": "forearm_r",
+      "points": [["-cx - hw", "cy", "hd"], ["-cx - hw", "cy", "-hd"], ["-cx + hw", "cy", "-hd"]],
+      "pitch": "pitch",
+      "len": [1.0, 2.0],
+      "offset": 0.22,
+      "material": {"pick": "material", "from": ["cloth", "fur", "paper"]},
+      "tone": [0, -1, 1],
+      "mirror": true
+    },
+    {
+      "name": "ring",
+      "when": "round(ring)",
+      "bone": "forearm_r",
+      "points": [["-cx + hw", "cy", "hd"], ["-cx - hw", "cy", "hd"], ["-cx - hw", "cy", "-hd"], ["-cx + hw", "cy", "-hd"]],
+      "pitch": "pitch",
+      "len": [1.0, 2.0],
+      "offset": 0.22,
+      "material": {"pick": "material", "from": ["cloth", "fur", "paper"]},
+      "tone": [0, -1, 1],
+      "mirror": true
+    }
+  ]
+}

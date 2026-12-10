@@ -42,6 +42,9 @@ hand would make 250-cube heroes unmaintainable, so a part can carry generators n
     tail costs one bone (it keeps its shape and sways as one piece).
 `groups` (a list): {"rotation", "pivot", "cubes": [...]}: plain cubes that share one rotation about one pivot (an
   ear's stacked slabs tilted as one piece).
+`fringes` (art pass D, docs/heroes-v2/notes/artpass-ae.md 2.3; only the parts of `trims/` and `props/` use it): ragged
+  rows of thin pieces along an edge, hanging from a hem or a cuff or lying out from a collar, every piece on a `fine_`
+  bone (`fringes` below).
 Every generator may carry "when": <expression>; it is skipped when that is 0 (an optional ahoge).
 All coordinates are part coordinates (the part's offset is added, so head parts stay head-local) and expressions
 over the part's params and the base dims.
@@ -345,6 +348,152 @@ def strands(ctx, add_cube):
             spec = dict(base, tone=int(_cycle(tones, i)), fine=g.get("fine", True))
             name = "%s#%s%d" % (ctx.pid, g.get("name", "s%d_" % gi), i)
             add_cube(spec, origin, size, angles, tuple(p), bone, name, bool(g.get("mirror")))
+
+
+# ------------------------------------------------------------------ art pass D: fringes (artpass-ae.md 2.3)
+
+FRINGE_PITCH = (0.75, 1.5)     # px between pieces along the edge
+FRINGE_LEN = (0.75, 3.0)       # px, each end of a piece's length range
+FRINGE_WIDTH = (0.5, 1.0)
+FRINGE_DEPTH = (0.25, 0.5)
+FRINGE_TILT = (0.0, 25.0)      # degrees
+FRINGE_MAX = (1, 24)
+FRINGE_OFFSET_MIN = 0.05       # px off the surface (the face planes' 0.05 px rule)
+FRINGE_LEN_STEP = 0.25         # piece lengths are drawn in steps of this
+FRINGE_ROOT = 0.25             # px a hanging piece reaches up over its edge (in front of the garment: no gap shows)
+# extra px off the surface, cycled along the edge: pieces one to four apart never share a plane, so two pieces that
+# swing into each other do not z-fight (nor merge into one tone under A); five apart they are too far to meet
+FRINGE_LAYERS = (0.0, 0.1, 0.2, 0.05, 0.15)
+FRINGE_HANGS = ("down", "out")
+FRINGE_CUBE_KEYS = ("slot", "shade", "outline", "density", "pattern", "tip")
+
+
+def fringe_count(length, pitch, most):
+    """Pieces on an edge `length` px long: min(most, floor(length / pitch) + 1); an edge shorter than `pitch` gets
+    one."""
+    return int(min(int(most), math.floor(length / pitch + 1e-9) + 1))
+
+
+def _fringe_edge(ctx, g):
+    """[(start point, unit direction, length, outward unit (x, z))] of the group's edge: `points` (a polyline) or
+    `from`, `to`. Outward is (dz, 0, -dx) of each segment: an edge drawn from the hero's right to the left faces the
+    front, so a ring runs from the back of the right side forward, across the front, back along the left side and
+    across the back."""
+    pts = g["points"] if "points" in g else [g["from"], g["to"]]
+    pts = [np.array(ctx.at(p), dtype=float) for p in pts]
+    if len(pts) < 2:
+        raise HerogenError("%s: fringe %r needs an edge of two points or more" % (ctx.where, g.get("name")))
+    out = []
+    for a, b in zip(pts, pts[1:]):
+        d = b - a
+        ln = float(np.linalg.norm(d))
+        flat = math.hypot(d[0], d[2])
+        if flat < 1e-6:
+            raise HerogenError("%s: fringe %r has an edge segment with no horizontal length" % (ctx.where, g["name"]))
+        out.append((a, d / ln, ln, (d[2] / flat, -d[0] / flat)))
+    return out
+
+
+def _fringe_range(ctx, g, key, default, lo, hi):
+    """A group's number (an expression), checked against its range (2.3)."""
+    v = float(ctx.ev(g.get(key, default)))
+    if not lo - 1e-9 <= v <= hi + 1e-9:
+        raise HerogenError("%s: fringe %r %s = %g is outside %g..%g" % (ctx.where, g["name"], key, v, lo, hi))
+    return v
+
+
+def _fringe_material(ctx, g):
+    """A group's material: a name, or {"pick": <expression>, "from": [names]} (a part param chooses: cloth, fur or
+    paper), the expression rounded and clamped to the list."""
+    m = g.get("material", "cloth")
+    if isinstance(m, dict):
+        names = m["from"]
+        i = int(round(float(ctx.ev(m["pick"]))))
+        return names[max(0, min(len(names) - 1, i))]
+    return m
+
+
+def fringes(ctx, add_cube):
+    """Art pass D (artpass-ae.md 2.3): the part's `fringes` groups, ragged rows of thin pieces along an edge, each
+    piece on `fine_<bone>` (hidden beyond 20 blocks), passed to add_cube(spec, origin, size, rotation, pivot, bone,
+    name, mirror) like a strand.
+
+    A group: `name`, `bone` (required); the edge `from`, `to` (or `points`, a polyline; outward as `_fringe_edge`
+    says); `pitch` (0.75-1.5, default 1), `len` ([lo, hi] in 0.75-3, default [1, 2], drawn in 0.25 steps), `width`
+    (0.5-1, 0.75), `depth` (0.25-0.5, 0.25), `tilt` (0-25 degrees, 12), `hang` ("down" from a lower edge, "out" from a
+    collar), `offset` (px off the surface, at least 0.05), `max` (1-24, 24), `seed`, `mirror`, `when`, and the cube
+    fields `slot`, `material` (a name or {"pick", "from"}), `tone` (cycled), `shade`, `outline`, `density`, `pattern`,
+    `tip`. Every number may be an expression over the part's params and the base dims.
+
+    Pieces: `fringe_count(edge length, pitch, max)`, `pitch` apart and centred on the edge (spread evenly over it when
+    `max` cuts them). Each takes from the seed `seed_of(part id) ^ the hero entry's seed ^ the group's seed`, the
+    group's name and its index along the edge (never the order of anything else) a length in `len` and a tilt in
+    [-tilt, +tilt]. "down": the piece hangs from FRINGE_ROOT px above the edge, `offset` (plus FRINGE_LAYERS) px out
+    from the surface, turned by its tilt about the surface's normal, so it swings sideways and stays exactly that far
+    off the surface. "out": the piece lies `offset` px above the surface (a chest top) and points outward along the
+    edge's normal, turned by its tilt about the vertical. A part file with no `fringes` builds as before."""
+    base_seed = seed_of(ctx.pid) ^ int(ctx.entry.get("seed", 0))
+    for g in ctx.part.get("fringes", []):
+        if not _wanted(ctx, g):
+            continue
+        name = g["name"]
+        if g.get("fine", True) is not True:
+            raise HerogenError("%s: fringe %r: fringe pieces are always fine (on fine_ bones)" % (ctx.where, name))
+        hang = g.get("hang", "down")
+        if hang not in FRINGE_HANGS:
+            raise HerogenError("%s: fringe %r hang %r is unknown (down, out)" % (ctx.where, name, hang))
+        pitch = _fringe_range(ctx, g, "pitch", 1.0, *FRINGE_PITCH)
+        lo, hi = (float(ctx.ev(v)) for v in g.get("len", [1.0, 2.0]))
+        if not (FRINGE_LEN[0] - 1e-9 <= lo <= hi + 1e-9 and hi <= FRINGE_LEN[1] + 1e-9):
+            raise HerogenError("%s: fringe %r len [%g, %g] must lie in %g..%g, low end first" % (
+                ctx.where, name, lo, hi, FRINGE_LEN[0], FRINGE_LEN[1]))
+        width = _fringe_range(ctx, g, "width", 0.75, *FRINGE_WIDTH)
+        depth = _fringe_range(ctx, g, "depth", 0.25, *FRINGE_DEPTH)
+        tilt = _fringe_range(ctx, g, "tilt", 12.0, *FRINGE_TILT)
+        most = _fringe_range(ctx, g, "max", 24, *FRINGE_MAX)
+        offset = float(ctx.ev(g.get("offset", FRINGE_OFFSET_MIN)))
+        if offset < FRINGE_OFFSET_MIN - 1e-9:
+            raise HerogenError("%s: fringe %r offset %g is under %g px (a piece on the surface z-fights)" % (
+                ctx.where, name, offset, FRINGE_OFFSET_MIN))
+        seed = base_seed ^ int(ctx.ev(g.get("seed", 0)))
+        salt = seed_of(name)
+        edge = _fringe_edge(ctx, g)
+        total = sum(seg[2] for seg in edge)
+        n = fringe_count(total, pitch, most)
+        if n == fringe_count(total, pitch, FRINGE_MAX[1] * 100):
+            step, first = pitch, (total - (n - 1) * pitch) / 2.0
+        else:                                           # cut by `max`: spread over the whole edge
+            step = total / n
+            first = step / 2.0
+        steps = int(math.floor((hi - lo) / FRINGE_LEN_STEP + 1e-9))
+        spec_base = {k: v for k, v in g.items() if k in FRINGE_CUBE_KEYS}
+        spec_base["material"] = _fringe_material(ctx, g)
+        spec_base["fine"] = True
+        tones = g.get("tone", 0)
+        for i in range(n):
+            t = first + i * step
+            for a, u, ln, o_xz in edge:
+                if t <= ln + 1e-9 or (a is edge[-1][0]):
+                    break
+                t -= ln
+            p = a + u * min(t, ln)
+            L = lo + FRINGE_LEN_STEP * min(steps, int(hash_unit(seed, salt, i, 0) * (steps + 1)))
+            side = tilt * (2.0 * hash_unit(seed, salt, i, 1) - 1.0)
+            off = offset + FRINGE_LAYERS[i % len(FRINGE_LAYERS)]
+            beta = math.degrees(math.atan2(-o_xz[0], -o_xz[1]))
+            if hang == "down":
+                # local frame before the yaw: x along the edge, -z outward; hang from FRINGE_ROOT above the edge
+                origin = (p[0] - width / 2.0, p[1] + FRINGE_ROOT - L, p[2] - off - depth)
+                size = (width, L, depth)
+                m = ry(beta) @ rz(side)
+            else:
+                # lying on the surface (a chest top), pointing outward (-z before the yaw), `off` above it
+                origin = (p[0] - width / 2.0, p[1] + off, p[2] - L)
+                size = (width, depth, L)
+                m = ry(beta + side)
+            spec = dict(spec_base, tone=int(_cycle(tones, i)))
+            add_cube(spec, origin, size, file_angles(m), tuple(float(c) for c in p), g["bone"],
+                     "%s#%s%d" % (ctx.pid, name, i), bool(g.get("mirror")))
 
 
 def groups(ctx):

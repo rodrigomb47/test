@@ -6581,3 +6581,274 @@ include waiting for each other and for the plain lint running beside them):
   `test_every_source`) bangs is not checked; `herogen check` checks it.
 - The look of C (thicker rings, the swells and the heavy bangs) is for step 7 and the owner; nothing here judges it.
 - The in-game cost of C's cubes is the Java round's 1/16/64-hero render measurement (section 7).
+
+### Step 3: D, fringes and props (agent 3, 2026-12-10)
+
+**What exists.** A part file may carry `fringes` (the plan's 2.3): groups of thin pieces along an edge, built by
+`gen.fringes` from `parts._add_cubes` after the strands, every piece on a `fine_` bone (hidden beyond 20 blocks). Eight
+new parts use it or plain cubes: `trims/hem_fringe`, `cuff_fringe`, `collar_fringe`, `boot_fringe` and
+`props/knot_cord`, `pouch`, `bead_string`, `lacing`, each with its `occupies` tag (`cuff_fringe` requires
+`outfit_top/wrap_top`). A hero who wears them gets D's credit from the rule of step 0b, unchanged; negative test 2 of
+section 4 now exists. `herogen artpass-previews --kit [--check]` writes and checks
+`docs/heroes-v2/previews/artpass/kit.png`. `lint --artpass` already builds every part of the library on the six
+bases with A on, so the eight parts join it with no new job. No existing part file, sheet or made hero changes: the
+made set builds byte for byte (`herogen frozen` passes), and `trims` and `props` are on no committed parts sheet.
+
+**The generator as built** (2.3 now says so):
+
+- A group's edge is `from`, `to` or `points` (a polyline: a hem's front and sides, a ring). Outward is (dz, -dx) of each
+  segment, so an edge drawn from the hero's right to the left faces the front: a ring runs from the back of the right
+  side forward, across the front, back along the left side and across the back.
+- Pieces: `min(max, floor(length / pitch) + 1)`, `pitch` apart and centred on the edge; when `max` cuts them they
+  spread over the whole edge. Lengths in `len` in 0.25 px steps, tilts in [-tilt, tilt].
+- Seed: `seed_of(part id) ^ the hero entry's seed ^ the group's seed`, then the group's name and the piece's index
+  along the edge (`hash_unit`): never the order of anything else, so a part's fringe is the same whatever else is
+  worn (test 2).
+- `hang: "down"`: a piece hangs from 0.25 px above its edge (`FRINGE_ROOT`: it overlaps the garment's edge, no gap
+  shows), `offset` px out, turned by its tilt about the surface normal, so it swings sideways and stays exactly that
+  far off the surface. `hang: "out"`: it lies `offset` px above a top surface and points out along the edge's normal,
+  turned about the vertical.
+- `FRINGE_LAYERS` (0, 0.1, 0.2, 0.05, 0.15) px are added to `offset`, cycled along the edge: two pieces up to four
+  apart never share a plane, so pieces that swing into each other do not z-fight or merge into one tone under A.
+- `material` may be `{"pick": <expression>, "from": [names]}`, so a numeric part param picks cloth, fur or paper;
+  `tone` cycles per piece. Every number may be an expression; out-of-range numbers, an unknown `hang`, `"fine":
+  false`, an `offset` under 0.05 and an edge with no horizontal length are errors (test `test_parse_errors`).
+
+**The eight parts.** Part params are numbers, so 2.3's named choices are codes:
+
+| part | params (default) | as built | `occupies` | bones |
+|---|---|---|---|---|
+| `trims/hem_fringe` | `edge` 0 front, 1 front and sides, 2 ring (1); `material` 0 cloth, 1 fur, 2 paper (0); `pitch` (1); `lift` 0-2 (1.75); `standoff` 0-1 (0.25) | the hem line is `lift` px above the hips' lower edge and `standoff` px out (by default a wrap top's hem line on an adult), so the pieces end at hip_y at the lowest (the look below) | `trim_hem` | `fine_body` |
+| `trims/cuff_fringe` | `sleeve` 0.4-1 as the wrap top's (1); `ring` 0 front half, 1 the cuff less its inner side (0); `material`; `pitch` | on the wrap top's cuff, 0.3 px out from the forearm, `offset` 0.22, mirrored | `trim_cuff` | `fine_forearm_r/l` |
+| `trims/collar_fringe` | `material`; `pitch` (1.25); `standoff` 0.15-1 (0.25); `lift` 0-1 (0) | a closed ring round the neck on the chest top, `hang: "out"`, depth 0.5 | `trim_collar` | `fine_chest` |
+| `trims/boot_fringe` | `boot` 0.3-1 (0.75: the height on the shin); `standoff` 0-1 (0.6: just outside `legwear/boots`' cuff); `material`; `pitch` | the outer side and the front of each shin, mirrored (no inner side, where the legs pass each other; the front stops 0.9 px short of the centre line) | `trim_boot` | `fine_shin_r/l` |
+| `props/knot_cord` | `at` 0 neck, 1 right wrist, 2 hair (0); `standoff` 0.1-1.5 (0.3) | a cord round the neck with a knot and two tails (7 cubes), round the wrist (6), or a hair tie below the short crop's side strands (5) | `prop_cord` | `fine_chest`, `fine_forearm_r`, `fine_head` |
+| `props/pouch` | `at` 0 right hip, 1 left hip, 2 chest strap (0) | body (the one LOD cube), flap, toggle and strap; at 2 the strap runs at 40 degrees from the right shoulder; no hinge bone | `prop_pouch` | `body` + `fine_body`, `chest` + `fine_chest` |
+| `props/bead_string` | `count` 5-9 (7); `at` 0 right wrist, 1 neck, 2 hair (0); `standoff` | big wooden and small gem beads alternating, touching, plus the cord; at 2 they hang beside the right of the face and shrink so the string ends 0.5 px below the chin | `prop_beads` | `fine_forearm_r`, `fine_chest`, `fine_head` |
+| `props/lacing` | `rows` 2-5 (3); `at` 0 chest, 1 forearms, 2 shins (0); `standoff` | two bars per row at ±50 degrees, staggered 0.1 px in depth row to row and 0.05 between a row's two bars; on the forearms on the outer side, on the shins on the front, both mirrored | `prop_lacing` | `fine_chest`, `fine_forearm_r/l`, `fine_shin_r/l` |
+
+The props are plain cubes, not fringes: `at` picks a variant by `skip_if_empty` (each variant's sizes times 0 or 1),
+since a cube group needs one rotation for all its cubes.
+
+**Cubes as built** (each part alone on the lint mannequin, at its other defaults; chibi_f, chibi_m, teen_f, teen_m,
+adult_f, adult_m; test `test_every_code_on_every_base` pins them):
+
+| part and code | cubes |
+|---|---|
+| hem, edge 0 (front) | 8, 8, 8, 9, 9, 10 |
+| hem, edge 1 (front and sides) | 17, 17, 17, 18, 19, 20 |
+| hem, edge 2 (ring) | 24 on every base (`max`) |
+| cuff, ring 0 (both arms) | 14, 14, 14, 16, 16, 18 |
+| cuff, ring 1 (both arms) | 20, 22, 22, 22, 22, 26 |
+| collar | 9, 9, 9, 10, 10, 12 |
+| boot (both legs) | 16, 16, 16, 18, 18, 20 |
+| knot_cord at 0 / 1 / 2 | 7 / 6 / 5 |
+| pouch, any `at` | 4 (1 LOD) |
+| bead_string | `count` + 1 |
+| lacing | 2 per row at 0; 4 per row at 1 and 2 (both sides) |
+
+2.3's estimates were lower (hem front 7-9, front and sides 15-18, cuff half 6-8 per arm, ring 11-15) because the edges
+stand off the body (0.25 px round the hips, 0.3 px round the forearm), which lengthens them. The budget per form of
+2.3 (chibi 28, teen 36, adult 40) is not in the rule, which holds 40 cubes and 2 LOD on every form: a chibi with the
+hem (edge 1) and the cuff (ring 0) at their defaults has 31.
+
+**Bones.** The kit at its defaults uses six: `fine_body` (2.3 said `fine_hips`; the rig has no hips bone, the hips
+cube is on `body`), `fine_forearm_r/l`, `fine_chest`, `fine_shin_r/l`; a hero whose garments already have them adds
+none. A prop at 2 (hair) adds `fine_head`, a seventh at most (test 9 builds the defaults).
+
+**Look (question 11): legs through the hem fringe.** Walk and run (8 frames each) of the lint mannequin with
+`trims/hem_fringe` at edge 2 (the ring), bare on adult_m, teen_f and chibi_f and over `outfit_bottom/trousers` on
+adult_m, with the preview renderer (the frames and 6x zooms are in the scratchpad), and the worst overlap per frame
+measured from the posed cubes (each piece against the thighs):
+
+- Hung at the hips' lower edge (lift 0, standoff 0, the first draft): the thighs pass through the front pieces. Bare:
+  walk 0.20-0.44 px, run 1.13-1.40 (chibi_f, teen_f, adult_m); over trousers on adult_m: walk 0.79, run 1.75. The
+  worst frames are the stride's ends (frames 0 and 4 of 8); on the 6x side zoom of the run the swinging thigh cuts
+  across the lower ends of the front pieces there.
+- As built (lift 1.75, standoff 0.25: the pieces end at hip_y at the lowest), re-measured on the final part on the six
+  bases, 12 frames per animation (`hem_legs.py`): bare, walk and run 0.00 everywhere; over trousers (a demo-like
+  outfit: wrap top, trousers, tabi boots, sash) walk 0.01-0.07 and run 0.08-0.33 (adult_m 0.33, a piece's tip on the
+  trouser thigh at the stride's end). On the 6x zoom of adult_m's run over trousers the pieces hang clear above the
+  thighs in every frame.
+- The combat stance is the worst: it spreads the legs and holds them there all fight. Combat idle: bare 0-0.34
+  (adult_m), over trousers 0.25-0.46 (adult_f 0.46, a front piece's tip in the trouser thigh). Attack 1: 0 everywhere.
+- So no rule is written (question 11's default): every number is under half a pixel, and the hem's comment says why
+  it sits where it does. That is not "the legs never touch": a tip sinks up to 0.46 px into a trouser thigh in the
+  combat stance, which step 7 looks at in game-scale renders. A longer fringe (len up to 3) or a hem at lift 0 clips
+  more; a skirt bone that swings the fringe with the legs is the way to a long one, left to the lead.
+
+**Posed overlaps of the whole kit** (the final parts: each part on the six bases at its defaults and its other codes,
+the bead string at 9 beads and the lacing at 5 rows, in the bind pose and in idle, walk, run, combat idle, attack 1
+and work chop, 12 frames each; the deepest interpenetration of a piece with any other cube of the hero, from the posed
+cubes; `probe_d.py` in the scratchpad):
+
+- hem (edges 1 and 2): idle, walk, run and attack 0.14 px at most (chibi_f, the hands); combat idle 0.17-0.34 against
+  a thigh on teen_m, adult_f and adult_m (the stance spreads the legs); work chop 0.10-0.81 against a hand or forearm;
+  the bind pose (arms straight down) 0.45-1.00 against the hands.
+- cuff, ring 0: idle, walk and run 0.16 at most (chibi_f, the wrap top's hem), combat idle and attack 0.08 at most,
+  work chop 0.11-0.28 (the hand). Ring 1: idle, walk and run 0.23 at most (chibi_f, the wrap top's hem), combat and
+  attack 0.18 at most (adult_m, the hand), work chop 0.87-1.44 (a back piece against the hand). Ring 1 at sleeve
+  0.4: combat idle up to 0.78 (chibi_m, the chest), attack up to 1.08 (the upper arm), work chop 1.31-1.54.
+- collar: idle 0.17, combat idle 0.25, attack 0.39 and work chop 0.36 at most (adult_m, against the neck); walk and
+  run 0.11 on chibi_f (the upper arm).
+- boot: 0 in every pose on every base.
+- knot cord: at the neck 0.29 at most (adult_m, attack); at the wrist 0 except work chop (up to 1.11) and the bind
+  pose (0.25, the hips); in the hair 0 everywhere.
+- pouch: 0 in every pose but work chop: right hip 1.36-1.99 (the right hand and forearm sweep over the flap), chest
+  1.01-2.08 (the strap), left hip 0.49 at most.
+- bead string: 0 except work chop: wrist 0.36-1.72 (against the chest), neck 0.23-0.60 (the upper arm); hair 0.
+- lacing: 0 except work chop (chest 0.80-1.89, forearms 0.89-1.52), 0.06 on adult_f's chest in every pose (a bar
+  where the bust starts) and 0.06 on teen_m's shins running.
+
+Work chop's arms sweep through the body's front, so anything worn there is passed; the made library's accessories do
+the same (`accessories/prayer_beads` 1.31-1.97 px, `gourd` 1.22). No rule checks posed overlaps except a weapon's
+(`grips.animation_problems`), and none is added.
+
+**Under A** (every code of every part on chibi_f, adult_f and teen_m with `tones` on): no coplanar group (faces of one
+direction in one plane that overlap, which A would give one tone) and no tie in any stance. The first run found two:
+the cuff's ring 1 at `offset` 0.2 shared the hips' plane on chibi_f and adult_f (hips_d - arm_d = 1.5 there; now
+0.22) and the hair beads overlapped (missing parentheses in the bead stack's expression; fixed). `test_worst_case`
+builds the widest group the generator allows (24 pieces at pitch 0.75 round the hips, all 3 px long and 1 px wide,
+tilt 25) on chibi_f and adult_m, and `test_the_kit_under_A` every part at its defaults on chibi_m and adult_f plus the
+cuff's ring 1 on chibi_f and adult_f: at most one piece of a part in any coplanar group, and no tie.
+
+**The hair props and C.** `hairmass` counts `hair` and `hair_mass` cubes only, so a cord or beads at 2 give no C
+credit: the hair numbers with either are those without (mass 1.840, rot 1.969, body 1.848, lod 1.450 on chibi_f and
+adult_m with the three hair_mass parts; `test_hair_props_give_no_C_credit`).
+
+**Files**:
+
+- `tools/herogen/gen.py`: `fringes`, `fringe_count`, the `FRINGE_*` ranges; `parts.py`: `_add_cubes` calls it.
+- `tools/herogen/artpass.py`: D no longer in `NOT_BUILT`.
+- `herosrc/parts/trims/{hem,cuff,collar,boot}_fringe.json`,
+  `herosrc/parts/props/{knot_cord,pouch,bead_string,lacing}.json`.
+- `tools/herogen/render/partsheet.py`: `KIT_ROWS`, `kit_hero`, `kit_sheet` (after `check`; `write_all` and the
+  committed sheets unchanged); `render/artpass_sheets.py`: `kit.png` in `write_all` and `check` (`kit=True`).
+- `tools/herogen/cli.py`: `artpass-previews --kit`; `lint.py`: docstrings only (D's parts are parts).
+- `tools/herogen/tests/test_fringes.py` (new, 26 tests), `test_artpass_rule.py` (negative test 2; D builds),
+  `artpass_fixtures.py` (`D_PARTS`, `D_TAGS`, `d_entry`, `d_hero`, `inline_fringe`, `d_neg2_heroes`).
+- `docs/heroes-v2/previews/artpass/kit.png`: 20 rows (each part at its defaults with its params, then its other
+  codes) by eight columns (the six bases from the front right, then the teen (f) from behind and from the right),
+  cropped to where the part is worn, on the sheet mannequin in a red shirt so cream and gold pieces show.
+
+**Tests** (`test_fringes.py`; 2.3's tests 1-9 by number in the names, then the as-built ones):
+
+1. `fringe_count` for edges of 0.5, 1, 7.5 and 30 px with and without `max`; the generator's count on in-memory
+   edges; the as-built counts above.
+2. Two builds are equal byte for byte; every piece is the same with the kit's parts worn in reverse order (seeds
+   from names, not order), and an entry's `seed` changes the hem's lengths and tilts.
+3. Every piece of the kit is on a `fine_` bone; the LOD count is unchanged by a fringe; `"fine": false` is refused.
+4. Every length in `len` and every tilt in ±`tilt` (from the built cube's rotation); every piece at least `offset` off
+   its surface: in-memory front and side edges, `hang: "out"` above the chest top, and the trims parts against the
+   cubes their edges run along (the collar at `standoff` 0.15 as well).
+5. `mirror` gives mirrored pairs (in memory and on the kit).
+6. `trims`, `props`, `hair_mass` are on no committed parts sheet; the kit sheet's rows cover the eight parts.
+7. `lint.static_check` clean on the eight parts, each with its tag (and the cuff's `requires`).
+8. The part ids outside `hair_mass`, `trims`, `props` equal the golden's.
+9. The lint mannequin wearing the whole kit at its defaults adds exactly the six fine bones above on every base; the
+   style fixtures teen_f, teen_m, adult_f, adult_m with the kit add at most 6. (On chibi_f the fixture with all eight
+   parts passes 300 cubes, so chibi runs on the mannequin only.)
+
+Then: every code of every part on the six bases (`test_every_code_on_every_base`: builds, the counts, the bones), the
+worst case and the kit under A, the hair props and C, a part worn from a phase on (`test_a_phase_worn_part_builds`),
+the material pick and the parse errors.
+
+**Tests**: 692 -> 719 (`test_fringes.py` 26, `test_artpass_rule.py` +1).
+
+**Sabotage** (a throwaway worktree at HEAD with the step's files copied in, each change undone after):
+
+1. Pieces on a non-`fine_` bone (the generator's spec `"fine": false`): test 3 fails on every trims part on every
+   base (`trims/hem_fringe#sides0 on body`, `cuff_fringe#half0 on forearm_r`, ...).
+2. `random.random()` with no seed for the lengths and tilts: both tests 2 fail (two builds differ in the geometry
+   file; the kit worn in reverse order gives other pieces).
+3. `offset` 0 (the offset, its layers and the 0.05 px floor dropped): the four tests 4 fail (in-memory `down` pieces
+   on their surface, in-memory `out` pieces on the chest top instead of 0.1 px above it, `trims/cuff_fringe#half0`
+   within 0.05 px of the wrap top's cuff on chibi_f), and `lint --artpass 'trims/*'` fails: "24 builds and checks,
+   6 problems", the hem on all six bases, "coplanar faces of different colour (they z-fight in game):
+   fine_body/weapon_back" (4-29 pixels at 6x over six views: with no offset, hem pieces share a plane with the lint
+   mannequin's sheathed sword on `weapon_back`).
+4. `props/pouch` copied into `accessories/`: test 8 fails (a part id outside the art pass categories that the
+   golden's inputs lack), and `parts-previews --only details_accessories.png --check` exits 1: "DIFF
+   details_accessories.png: differs from a fresh render".
+5. `max` ignored: tests 1 fail (`test_1_generator`: 8 pieces for 5 on a 7.5 px edge, 31 for 24 and for 5 on a 30 px
+   edge; `test_1_measured_counts_of_2_3`: the hem's ring 25-29 pieces for 24 on teen and adult).
+6. `occupies` removed from `props/pouch`: test 7 fails ("declares no occupies tags"), and
+   `test_partslib.test_static_lint_rules` fails on the same part.
+7. Each piece on a bone of its own (`fine_f<n>_<bone>`): test 9 errors on every base, because `assemble` refuses the
+   kit first ("101 bones (budget 100)" on the mannequin, the same on the four fixtures). Given only to
+   `trims/collar_fringe` (in a second worktree), which stays under the cap, test 9's own assertions fail: the six
+   mannequins gain other bones than the six, and the teen_f fixture gains 14 bones for at most 6.
+
+**Checks** (2026-12-10, all on the step's final files):
+
+The check set ran in five parallel streams (unit tests; the parts and animation sheets; the two lints; the other
+checks; the hero previews), started at once on the frozen files, so the times include waiting for each other.
+
+- `python3 -m unittest discover tools/herogen/tests`: 719 tests OK (2073 s); HEAD had 692.
+- `herogen frozen`: OK, the 18 made ids, their sources, outputs and previews and the libraries match the golden
+  (160 s).
+- `herogen build --check --all`: every committed file matches a fresh build (158 s).
+- `herogen check --all --style`: exit 0 (465 s); the hair NOTE on all 18 ids as in step 2.
+- `herogen render-previews --check` (347 s), `icons --check` (1 s), `icons sheet --check` (3 s),
+  `parts-previews --check` (3128 s), `anim-previews --core --check` (560 s), `--styles --check` (910 s),
+  `--locomotion --check` (282 s), `artpass-previews --a --check` (61 s): all match a fresh render.
+- `herogen artpass-previews --kit --check` (new in this step): the committed `kit.png` matches a fresh render (532 s).
+- `herogen previews --out <scratch>` then `diff -r` against `previews/style`: no difference (99 s).
+- `herogen hero-previews <id> --check` for the ten made heroes with previews (225-565 s each) and `--lineup --check`
+  (120 s): all match.
+- `herogen lint`: "OK: 3022 builds and checks, 0 problems" (3667 s; step 2 had 2774, the 248 more are the eight new
+  parts on the six bases).
+- `herogen lint --artpass`: "OK: 1146 builds and checks, 0 problems" (1664 s; step 2 had 1098, the 48 more are the
+  eight new parts on the six bases with A on).
+- Before the check set, on the same files: `lint 'trims/*' 'props/*'` "OK: 248 builds and checks, 0 problems" (178
+  s), `lint --artpass 'trims/*' 'props/*'` "OK: 48 builds and checks, 0 problems" (174 s), and `test_artpass_rule`
+  (42), `test_artpass_tones` (12), `test_hairmass` (17), `test_style` (12), `test_partslib` (14), `test_parts` (13),
+  `test_artpass_frozen` (6) and `test_fringes` (26) all OK.
+- The tool files', the eight parts' and `kit.png`'s hashes were the same at the start and the end of the check set.
+  The save check printed `problems 0` after every save under `tools/herogen`; the tripwire printed nothing before the
+  work and before the commit.
+
+**Decisions**:
+
+1. The hem hangs from a wrap top's hem line (lift 1.75, standoff 0.25 by default), not the hips' lower edge, so the
+   legs stay clear in the walk and the run (the look above); no leg-clipping rule.
+2. The cuff's ring 1 has no inner side: on chibi a full ring's inner side passed through the wrap top's hem (sleeve 1:
+   1.2-1.4 px in the rest pose, 0.3-0.7 px in idle, walk and run) and the waist (sleeve 0.4: 0.7 px at rest). Its
+   offset is 0.22, which keeps it off the hips' quarter-pixel planes (0.2 shared them under A) and clear of the fist.
+3. The collar's `standoff` is 0.15 at least: a tilted piece's inner corner swings up to 0.08 px toward the neck, so
+   at 0.1 it came within 0.05 px.
+4. The hair props sit below the short crop's side strands (they clipped them by 0.23-0.82 px higher up), and the bead
+   string at the hair shrinks its beads to end 0.5 px under the chin (at 9 beads it hit the shoulder on adult_m).
+5. The forearm lacing is on the outer side (on the front it passed the upper arm by up to 1.7 px when the elbow bent);
+   the shin lacing's rows are shorter (on chibi it touched the foot).
+6. The kit sheet uses the parts' own default colours on a red shirt (in the sheet's colours the cream collar did not
+   show on the cream shirt).
+
+**Where the code and the plan differ** (2.3 now says what is built):
+
+- `points` polylines and the winding rule for outward; `FRINGE_LAYERS`, `FRINGE_ROOT` and lengths in 0.25 px steps
+  (2.3 named none of them); `material` picked by a param; the group's `seed` xor the entry's.
+- The parts' choices are numeric codes (`edge`, `ring`, `at`, `material`), with extra params the plan did not list
+  (`lift` and `standoff` on the hem, `standoff` on the boot, collar and props, `boot` on the boot fringe).
+- The hem hangs from a wrap top's hem line by default, not from the hips' lower edge (question 11).
+- The cuff's ring 1 is the cuff less its inner side, not a full ring; its offset is 0.22.
+- The hem's bone is `fine_body` (2.3: `fine_hips`; the rig has none); no flap hinge bone; a hair prop adds `fine_head`.
+- The counts are higher than 2.3's table (the edges stand off the body); the per-form budget is not enforced.
+- Sabotage 3 (offset 0) fails `lint --artpass` through the hem only (against the mannequin's sheathed sword): the cuff,
+  collar and boot at offset 0 pass the tie check, which flags coplanar faces of different colours; test 4 catches the
+  cuff on the wrap top's cuff. Sabotage 7 trips `assemble`'s 100-bone cap before test 9's assertion (the collar-only
+  variant shows the assertion failing).
+- Tests beyond 2.3's nine: the kit sweep (every code on every base), the worst case and the kit under A, the hair
+  props and C, a phase-worn part, the material pick and the parse errors.
+
+**Open items**:
+
+- The lead: whether a long hem fringe gets a skirt bone (question 11 answered for the hem as built); step 7 looks at
+  the combat stance, where a hem piece's tip sinks up to 0.46 px into a trouser thigh.
+- 2.3's per-form budget (chibi 28) is not enforced; a chibi with hem and cuff at their defaults has 31 of the rule's 40.
+- The demo's D set of 5.4 (adult_m: the cuff's front half at pitch 1.25, the hem's front and sides at pitch 1.5, the
+  pouch on the chest strap, lacing at the chest in 2 rows) measures 14 + 13 + 4 + 4 = 35 cubes, 1 LOD, under the
+  rule's 40 (5.4's budget row says 32). At the parts' default pitches the same set is 18 + 20 + 4 + 4 = 46, over 40, so
+  the demo keeps 5.4's pitches (or edge 0 on the hem). Section 5 is step 6's to update.
+- The look of D on a hero is for step 7 and the owner; the kit sheet is the tool's view.
+- The in-game cost of D's cubes and bones is the Java round's 1/16/64-hero render measurement (section 7).

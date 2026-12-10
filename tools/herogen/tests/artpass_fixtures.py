@@ -10,6 +10,10 @@ render/artpass_sheets.py). Every A hero writes `root_light` out, both values, so
 
 Step 2 (C, 2.2): `hair_entry`, `c_block`, `c_hero` (a hair part with C's hair_mass parts over it), `helmet_hero` (the
 helmet waiver of section 4, negative test 11) and `inline_helmet`.
+
+Step 3 (D, 2.3): `D_PARTS` and `D_TAGS` (the kit of eight trims/ and props/ parts and their `occupies` tags),
+`d_entry`, `d_hero` (the test hero wearing D parts; with all eight, test 9's hero), `inline_fringe` (an in-memory
+trims part with `fringes` groups, for the generator's tests) and `d_neg2_heroes` (negative test 2 of section 4).
 """
 import copy
 import dataclasses
@@ -148,3 +152,46 @@ def inline_helmet(helmet=True):
     if helmet:
         part["helmet"] = True
     return part
+
+
+# ------------------------------------------------------------------ step 3: D (fringes and props, 2.3)
+
+D_TAGS = {"trims/hem_fringe": "trim_hem", "trims/cuff_fringe": "trim_cuff", "trims/collar_fringe": "trim_collar",
+          "trims/boot_fringe": "trim_boot", "props/knot_cord": "prop_cord", "props/pouch": "prop_pouch",
+          "props/bead_string": "prop_beads", "props/lacing": "prop_lacing"}
+D_PARTS = tuple(D_TAGS)
+D_SLOTS = {"color": "primary", "trim": "trim", "alt": "secondary", "detail": "accent"}
+
+
+def d_entry(pid, params=None, **extra):
+    """An art.parts entry of a trims/ or props/ part (an id or an in-memory part) in the lint colours."""
+    e = dict(D_SLOTS, part=copy.deepcopy(pid), **extra)
+    if params:
+        e["params"] = dict(params)
+    return e
+
+
+def d_hero(base="adult_m", parts=D_PARTS, hero_id=None, block=None):
+    """The test hero on `base` wearing the D parts `parts` (ids or entries) after its own; with every part of the kit
+    (the default) it is test 9's hero. Its cube count is over D's budget: it is for bones and builds, not the rule."""
+    hero = make_hero(base, hero_id or "artpass_d_" + base, block=block)
+    hero["art"]["parts"] += [d_entry(p) if isinstance(p, str) else copy.deepcopy(p) for p in parts]
+    return hero
+
+
+def inline_fringe(*groups, pid="inline/test_fringe"):
+    """An in-memory trims part with the `fringes` groups given (each a dict; "name" and "bone" required)."""
+    return {"id": pid, "category": "trims", "slots": {"main": "secondary"}, "occupies": ["trim_test"],
+            "fringes": [copy.deepcopy(g) for g in groups]}
+
+
+def d_neg2_heroes(base="adult_f"):
+    """Negative test 2 of section 4 (a test hero with every option except `tones`): (source, buildable). The source
+    turns on C (the hair block with the three hair_mass parts at volume 1, heavy bangs: C met on every base), D
+    (trims/hem_fringe, front only, and props/pouch: 13 or more cubes, 1 LOD) and E (`torso`). E is not built until step
+    4, so `buildable` is the same hero without `torso`: the rule reads the block from the source and measures C, D and
+    the budgets on the build of `buildable`."""
+    extra = [d_entry("trims/hem_fringe", {"edge": 0}), d_entry("props/pouch")]
+    source = c_hero(base, "artpass_neg2_" + base, block=c_block(1.0, "heavy", torso={}), extra=extra)
+    buildable = c_hero(base, "artpass_neg2_" + base, block=c_block(1.0, "heavy"), extra=extra)
+    return source, buildable

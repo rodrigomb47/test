@@ -2,8 +2,8 @@
 
 Designer round, 2026-12-03; revised the same day after a critic's review (section 9 lists every finding and what
 was done with it). **This file is a plan. Built so far: steps 0a, 0b and 1 (2026-12-03), the A look check of
-step 1r (2026-12-10: outcome (b), `root_light: true` by default) and step 2, C (2026-12-10); a section that is built
-says so at its top.**
+step 1r (2026-12-10: outcome (b), `root_light: true` by default), step 2, C (2026-12-10) and step 3, D (2026-12-10);
+a section that is built says so at its top.**
 Baseline: the art tree of commit `c4f62b1` on
 `claude/minecraft-mod-build-9amjyg`. HEAD was `5b428cd` when this was written (two Java-round commits later);
 `git diff c4f62b1 5b428cd -- herosrc tools/herogen docs/heroes-v2/previews` is empty, so both name the same art tree.
@@ -547,6 +547,14 @@ reaches lod 1.45.*
 
 ### 2.3 D: fringe and props
 
+*Built in step 3 (2026-12-10); as built: `artgen.md`, "Art pass A-E", step 3. The text below now says what is built
+where it changed: an edge may be a polyline (`points`), with outward set by its winding; pieces stand off in five
+layers (`FRINGE_LAYERS`) so no two neighbours share a plane, and hang from 0.25 px above the edge; `material` may be
+picked by a param; the parts' choices are numeric codes; the hem hangs from a wrap top's hem line by default (question
+11: the legs pass through a fringe hung lower); the cuff's ring 1 has no inner side; the hem's bone is `fine_body` (the
+rig has no hips bone); the props are plain cubes; the counts are measured (higher than the first estimates, the edges
+stand off the body).*
+
 **What.** A fringe generator (ragged rows of thin pieces along an edge) and a small props kit, all on `fine_` bones.
 
 **Generator**: `gen.fringes(ctx, add_cube)`, driven by a new **part-file** key `"fringes"` (a list of groups, next
@@ -557,7 +565,8 @@ chains. Only the new parts in `trims/` and `props/` use it, so no existing part 
 |---|---|---|---|
 | `name` | piece name prefix | | required |
 | `bone` | body bone | | required |
-| `from`, `to` | the edge's end points (expressions over base dims) | | required |
+| `from`, `to` | the edge's end points (expressions over base dims) | | required (or `points`) |
+| `points` | the edge as a polyline (built: a hem's front and sides, a ring); outward is (dz, -dx) per segment, so an edge drawn from the hero's right to the left faces the front | | |
 | `pitch` | spacing along the edge, px | 0.75-1.5 | 1.0 |
 | `len` | piece length range, px | 0.75-3.0 each end | [1.0, 2.0] |
 | `width` | piece width, px | 0.5-1.0 | 0.75 |
@@ -566,16 +575,25 @@ chains. Only the new parts in `trims/` and `props/` use it, so no existing part 
 | `hang` | `"down"` from a lower edge, `"out"` from a collar | | `"down"` |
 | `offset` | out from the surface, px | ≥ 0.05 | 0.05 |
 | `max` | most pieces | 1-24 | 24 |
-| `seed` | per entry | int | 0 |
+| `seed` | per group, xor the hero entry's `seed` | int | 0 |
 | `mirror` | also on the other side | bool | false |
+| `material`, `tone`, `slot`, ... | the pieces' cube fields; `material` may be `{"pick": <expression>, "from": [names]}` (built), `tone` a list cycled per piece | | `cloth` |
 
-- Pieces = `min(max, floor(edge length / pitch) + 1)`. An edge shorter than `pitch` gets one piece.
-- Seed: `seed_of(ctx.pid) ^ entry.seed`, then the piece's index along the edge (stable, since the part defines the
-  edge).
+- Pieces = `min(max, floor(edge length / pitch) + 1)`. An edge shorter than `pitch` gets one piece. As built they
+  are `pitch` apart and centred on the edge, spread over it when `max` cuts them; lengths come in 0.25 px steps.
+- Seed: `seed_of(ctx.pid) ^ entry.seed` (built: `^` the group's `seed`), then the group's name and the piece's index
+  along the edge (stable, since the part defines the edge).
+- As built, a `"down"` piece hangs from 0.25 px above its edge (`FRINGE_ROOT`: no gap shows under the garment's
+  edge), turned by its tilt about the surface normal, so it stays exactly its offset off the surface; and `offset`
+  gets 0, 0.1, 0.2, 0.05 or 0.15 px more, cycled along the edge (`FRINGE_LAYERS`), so pieces up to four apart never
+  share a plane (no z-fight, no merged tone under A).
 - Every piece goes on `fine_<bone>` through `parts._target_bone(ctx, bone, fine=True)`. The generator rejects
   `"fine": false`. That reuses the garment's `fine_` bone when it exists and otherwise adds one (`rig.nested_bone`):
   at most one new bone per edge bone (`fine_hips`, `fine_forearm_l/r`, `fine_shin_l/r`, `fine_chest`), and props add
-  at most one bone each (a pouch flap hinge). D's bone cost is at most 6.
+  at most one bone each (a pouch flap hinge). D's bone cost is at most 6. *As built: `fine_body` in place of
+  `fine_hips` (the rig has no hips bone; the hips cube is on `body`), no hinge bone (the flap is a fixed cube), and the
+  props reuse the edges' bones, so the kit at its defaults adds exactly those six; a prop worn in the hair (`at` 2)
+  adds `fine_head`.*
 
 **New parts** (new categories; not on any committed sheet; `accessories/rope_belt` and
 `accessories/prayer_beads` stay as they are):
@@ -591,6 +609,19 @@ chains. Only the new parts in `trims/` and `props/` use it, so no existing part 
 | `props/bead_string` | 5-9 beads on a short cord | `count`, `at`: wrist, neck, hair | `prop_beads` | count + 1 |
 | `props/lacing` | X lacing over a closure | `rows` 2-5, `at`: chest, forearm, shin | `prop_lacing` | 2 per row |
 
+*As built (step 3), the choices are numeric codes (part params are numbers), with these defaults and additions:*
+
+| part | params as built (default) | cubes as built |
+|---|---|---|
+| `trims/hem_fringe` | `edge` 0 front, 1 front and sides, 2 ring (1); `material` 0 cloth, 1 fur, 2 paper (0); `pitch` (1); `lift` 0-2 (1.75) and `standoff` 0-1 (0.25): the hem line's height over the hips' lower edge and its distance out from the hips | table below |
+| `trims/cuff_fringe` | `sleeve` 0.4-1 (1); `ring` 0 front half, 1 the cuff less its inner side (0; a full ring's inner side passed through the wrap top's hem on chibi, up to 1.4 px); `material`; `pitch`; offset 0.22 | table below |
+| `trims/collar_fringe` | `material`; `pitch` (1.25); `standoff` 0.15-1 (0.25); `lift` 0-1 (0) | 9-12 |
+| `trims/boot_fringe` | `boot` 0.3-1 (0.75); `standoff` 0-1 (0.6); `material`; `pitch`; the outer side and front of each shin | 8-10 per leg |
+| `props/knot_cord` | `at` 0 neck, 1 right wrist, 2 hair (0); `standoff` | 7, 6, 5 |
+| `props/pouch` | `at` 0 right hip, 1 left hip, 2 chest strap (0) | 4 (the body LOD) |
+| `props/bead_string` | `count` 5-9 (7); `at` 0 right wrist, 1 neck, 2 hair (0); `standoff` | count + 1 |
+| `props/lacing` | `rows` 2-5 (3); `at` 0 chest, 1 forearms, 2 shins (0); `standoff` | 2 per row at the chest, 4 per row on the forearms and shins (both sides) |
+
 `occupies` is a static list in the part file, so a tag cannot depend on `at`: one tag per part, and a hero wears each
 of these parts once (parts.py refuses a repeated tag unless the entry is a phase part). Every part declares its tag,
 or `lint.static_check` (and `test_partslib.test_static_lint_rules`) fails. Each part is also built alone on every
@@ -598,26 +629,34 @@ base by `test_style.test_every_part_on_every_base` (over the parts it `requires`
 pass the geometry checks there. `cuff_fringe` declares `"requires": ["outfit_top/wrap_top"]` so lint and the kit
 sheet show it on a sleeve; the others build alone on the base's own edges.
 
-Fringe pieces per edge at pitch 1.0, from the standard-build base dims:
+Fringe pieces per edge at pitch 1.0, measured on the built parts at their defaults (step 3; the first estimates,
+from the bare base dims, were 7-9, 15-18, 6-8 and 11-15: the built edges stand 0.25-0.3 px off the body):
 
-| edge | chibi_f | teen_f | adult_f | adult_m |
-|---|---|---|---|---|
-| hem, front (hips_w) | 7 | 8 | 9 | 9 |
-| hem, front and sides (hips_w + 2 hips_d) | 15 | 16 | 18 | 18 |
-| cuff, front half (arm_w + arm_d), per arm | 6 | 6 | 7 | 8 |
-| cuff, full ring, per arm | 11 | 12 | 13 | 15 |
+| edge | chibi_f | chibi_m | teen_f | teen_m | adult_f | adult_m |
+|---|---|---|---|---|---|---|
+| hem, front | 8 | 8 | 8 | 9 | 9 | 10 |
+| hem, front and sides | 17 | 17 | 17 | 18 | 19 | 20 |
+| hem, ring (`max` 24) | 24 | 24 | 24 | 24 | 24 | 24 |
+| cuff, front half, both arms | 14 | 14 | 14 | 16 | 16 | 18 |
+| cuff, ring 1, both arms | 20 | 22 | 22 | 22 | 22 | 26 |
+| collar | 9 | 9 | 9 | 10 | 10 | 12 |
+| boot, both legs | 16 | 16 | 16 | 18 | 18 | 20 |
 
 **Cost (budget).** At most 40 cubes per hero, all `fine_` except at most 2 LOD (prop bodies), and at most 6 new
 bones. Per form: adult 40, teen 36, chibi 28 (shorter edges). `fine_` cubes are hidden beyond 20 blocks and do not
 count toward the 130 LOD cap; the 300-cube and 100-bone caps apply (`assemble` enforces both; made heroes reach 95-98
-bones, which is why a new hero plans D's bones from the start).
+bones, which is why a new hero plans D's bones from the start). *As built, the rule holds 40 cubes and 2 LOD on every
+form; the per-form figures are not enforced (a chibi with the hem and the cuff at their defaults has 31).*
 
 **What the checks say.**
 
 - `validate`: budgets as today.
 - tie check: `offset` ≥ 0.05 px keeps pieces off the garment's plane; tilt makes coplanar pieces rare.
 - Leg clipping: no automatic rule exists for skirts and hems (`grips.animation_problems` covers weapon props only).
-  The D agent looks at the walk and run GIFs of a test hero with a hem fringe (open question 11).
+  The D agent looks at the walk and run GIFs of a test hero with a hem fringe (open question 11). *Done in step 3:
+  hung at the hips' lower edge the thighs pass through the front pieces (up to 1.75 px running over trousers); hung
+  from a wrap top's hem line, the default as built, 0.33 px at most walking and running, 0.46 in the combat stance;
+  no rule (question 11).*
 - `lint`: static rules on the new parts; `lint --artpass` puts each on the six bases.
 
 **Tests** (`tools/herogen/tests/test_fringes.py`):
@@ -929,9 +968,9 @@ fails; (7) `p2_` bones counted in phase 1 → test 4 fails.
 
 *Built in step 0b (2026-12-03, `6f3055c`), except what later steps add: C's thresholds, the hair NOTE (every hero
 checked with its build, made ones too), the helmet waiver and negative tests 3, 5 and 11 were built in step 2
-(2026-12-10), and negative test 2 comes with step 3. As built: `artgen.md`, "Art pass A-E", steps 0b and 2. C is
-checked per look as written below: each phase look's visible cubes (the bones it hides, as the game hides them); a
-look that shows a helmet is waived, with one NOTE.*
+(2026-12-10), and negative test 2 was built in step 3 (2026-12-10; the D rule needed no change for the real parts).
+As built: `artgen.md`, "Art pass A-E", steps 0b, 2 and 3. C is checked per look as written below: each phase look's
+visible cubes (the bones it hides, as the game hides them); a look that shows a helmet is waived, with one NOTE.*
 
 **Where**: new `tools/herogen/artpass.py`.
 
@@ -1449,6 +1488,11 @@ proposal is 0.6 (question 16).*
 - **Docs**: artgen "Step 3: D"; reference-study-2 "D: built in the tool (date, step 3); measurement owed"; the APD
   row; 2.3 marked built.
 
+*Done 2026-12-10: built as 2.3 now says (`points` edges, layered offsets, numeric codes, the hem on a wrap top's hem
+line, the cuff's ring 1 without its inner side, the kit's bones `fine_body`, `fine_chest`, `fine_forearm_r/l`,
+`fine_shin_r/l`); the measured counts, the look at the hem fringe (question 11), the posed overlaps and the kit sheet
+are in `artgen.md`, "Art pass A-E", step 3. The D rule needed no change; negative test 2 passes on the real parts.*
+
 ### Step 4: E, tapered torso (agent 4)
 
 - **Goal**: option E of 2.4.
@@ -1593,6 +1637,15 @@ README, BALANCE and the config toml stay as they are.
     (the table of 2.1).
 11. **Leg clipping by hem fringes.** No automatic rule exists for skirts and hems. Default: a visual check of the
     walk and run in step 3 and again in the review gate (step 7); write a rule only if clipping shows.
+    *Step 3 (2026-12-10): it shows when the fringe hangs low. With `trims/hem_fringe` (the ring) at the hips' lower
+    edge, the thighs pass through the front pieces at the stride's ends: walk 0.20-0.44 px and run 1.13-1.40 bare,
+    0.79 and 1.75 over trousers (adult_m). Hung from a wrap top's hem line (1.75 px higher, 0.25 px out), which is
+    the part's default as built, the pieces end at the hips' lower edge: walking and running 0.00 bare on every
+    base, at most 0.07 walking and 0.33 running over trousers, nothing visible on the 6x zoom of adult_m's run. The
+    combat stance, held all fight, is the worst: up to 0.34 bare and 0.46 over trousers (a front piece's tip in the
+    thigh). So no rule (every number under half a pixel); the part's comment says why it sits there. A long fringe
+    below the hips would need a skirt bone that swings with the legs; that is for the lead, and step 7 looks again,
+    the combat stance first.*
 12. **B's staging path** `tools/herogen/staging/overlay/`. Default: as written; the Java round moves it (3.9 task 1).
 13. **Symbol distance** 32 blocks (client config). Default: as written.
 14. **Old parts on new heroes.** New heroes may wear every existing part unchanged (they are the library); only

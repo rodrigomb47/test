@@ -15,7 +15,9 @@ to `build` and `icons` (the art-round lock, fixtures never in src/, new heroes n
 (`--artpass` adds the demo fixtures) and `frozen` (the golden of the made set, frozen.py); step 1 adds `lint --artpass`
 (the mannequins and outfits painted with option A) and `artpass-previews --a` (render/artpass_sheets.py); step 2 adds
 C: the hair NOTE of `check` (hairmass.py, through artpass.problems: mass, rot, body, lod and bangs of every hero), C's
-thresholds with the helmet waiver, and the hair_mass parts over each hair part in `lint --artpass`."""
+thresholds with the helmet waiver, and the hair_mass parts over each hair part in `lint --artpass`; step 3 adds D:
+the trims/ and props/ parts in `lint --artpass` (on the six bases, as every part) and `artpass-previews --kit`
+(their kit sheet, render/partsheet.py `kit_sheet`)."""
 import argparse
 import json
 import os
@@ -567,20 +569,21 @@ def cmd_lint(args):
 
 
 def cmd_artpass_previews(args):
-    """Art pass A-E previews (render/artpass_sheets.py) in docs/heroes-v2/previews/artpass/; step 1: `--a`."""
-    if not args.a:
-        print("ERROR artpass-previews: name a sheet (--a); the others come with their steps", file=sys.stderr)
+    """Art pass A-E previews (render/artpass_sheets.py) in docs/heroes-v2/previews/artpass/; step 1: `--a`; step 3:
+    `--kit`."""
+    if not (args.a or args.kit):
+        print("ERROR artpass-previews: name a sheet (--a, --kit); the others come with their steps", file=sys.stderr)
         return 2
     from render import artpass_sheets
     out = args.out or artpass_sheets.OUT_DIR
     if args.check:
-        problems = artpass_sheets.check(out, a=args.a)
+        problems = artpass_sheets.check(out, a=args.a, kit=args.kit)
         for p in problems:
             print("DIFF " + p)
         if not problems:
             print("OK   %s: the committed art pass previews match a fresh render" % out)
         return 1 if problems else 0
-    for k, p in sorted(artpass_sheets.write_all(out, a=args.a).items()):
+    for k, p in sorted(artpass_sheets.write_all(out, a=args.a, kit=args.kit).items()):
         print("%s: %s" % (k, p))
     return 0
 
@@ -751,13 +754,16 @@ def main(argv=None):
     li.add_argument("--no-outfits", action="store_true", help="skip the sample outfits")
     li.add_argument("--jobs", type=int, default=None, help="worker processes (default: up to 4)")
     li.add_argument("-v", "--verbose", action="store_true", help="list every build, not only the failing ones")
-    li.add_argument("--artpass", action="store_true", help="art pass A and C: the mannequins and outfits painted with "
-                                                           "option A on, and each hair_mass part over each hair part "
-                                                           "with C on (builds, checks, coplanar faces)")
+    li.add_argument("--artpass", action="store_true", help="art pass A, C and D: the mannequins (D's trims and props "
+                                                           "parts among them) and outfits painted with option A on, "
+                                                           "and each hair_mass part over each hair part with C on "
+                                                           "(builds, checks, coplanar faces)")
     li.set_defaults(fn=cmd_lint)
     apv = sub.add_parser("artpass-previews", help="art pass A-E: write the before/after sheets to "
                                                   "docs/heroes-v2/previews/artpass")
     apv.add_argument("--a", action="store_true", help="option A: a_before_after.png")
+    apv.add_argument("--kit", action="store_true", help="option D: kit.png (the trims and props parts on the six "
+                     "bases)")
     apv.add_argument("--out", default=None)
     apv.add_argument("--check", action="store_true", help="render in a temporary folder and fail if a committed "
                                                           "sheet differs (stale)")

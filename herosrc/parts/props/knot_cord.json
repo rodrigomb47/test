@@ -1,0 +1,198 @@
+{
+  "_comment": "Art pass D (docs/heroes-v2/notes/artpass-ae.md 2.3): a cord with one knot and two tails, all on fine_ bones. `at` 0 round the neck (on the chest: a ring lying on the chest top round the neck, its front along the chest's top front edge, the knot in front and the tails down the chest; 7 cubes), 1 round the right wrist (front, outer side and back, above the wrist, the knot and the tails on the outer side; 6), 2 in the hair (two turns round a lock at the right temple; 5, on the head, so fine_head; below the side strands of a short crop, 2.35-3.4 px above the chin). `standoff` px between the body (the short crop's cap in the hair) and the cord: raise it over a robe or a thick hairstyle. Each `at` is a set of cubes sized by its 0/1 switch (skip_if_empty).",
+  "id": "props/knot_cord",
+  "category": "props",
+  "slots": {"main": "accent", "alt": "trim"},
+  "params": {
+    "at": {"default": 0, "max": 2, "min": 0},
+    "standoff": {"default": 0.3, "max": 1.5, "min": 0.1}
+  },
+  "vars": {
+    "on0": "max(0, 1 - abs(round(at)))",
+    "on1": "max(0, 1 - abs(round(at) - 1))",
+    "on2": "max(0, 1 - abs(round(at) - 2))",
+    "f": "clamp((head_y - 25) / 17, 0, 1)",
+    "ct": "0.4",
+    "kn": "0.8 + 0.2 * f",
+    "tl": "1.25 + 0.5 * f",
+    "sx": "neck_w / 2 + 0.35",
+    "zc": "-chest_d / 2",
+    "zk": "-chest_d / 2 - standoff",
+    "xo": "-shoulder_x - arm_w / 2",
+    "yw": "wrist_y + 1.25 + 0.5 * f",
+    "hx": "-5.3 - standoff",
+    "yh": "head_y + 3"
+  },
+  "occupies": ["prop_cord"],
+  "cubes": [
+    {
+      "name": "neck_front",
+      "bone": "chest",
+      "origin": ["-sx - ct + 0.05", "chest_top - ct", "zk - ct"],
+      "size": ["(2 * (sx + ct) - 0.1) * on0", "ct", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    },
+    {
+      "name": "neck_side",
+      "bone": "chest",
+      "origin": ["-sx - ct", "chest_top + 0.05", "zc + 0.1"],
+      "size": ["(ct) * on0", "ct", "neck_d / 2 + 0.35 + ct - 0.05 - zc - 0.1"],
+      "skip_if_empty": true,
+      "fine": true,
+      "mirror": true,
+      "material": "cloth"
+    },
+    {
+      "name": "neck_back",
+      "bone": "chest",
+      "origin": ["-sx - ct + 0.05", "chest_top + 0.1", "neck_d / 2 + 0.35"],
+      "size": ["(2 * (sx + ct) - 0.1) * on0", "ct", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    },
+    {
+      "name": "neck_knot",
+      "bone": "chest",
+      "origin": ["-kn / 2", "chest_top - ct / 2 - kn / 2", "zk - ct - 0.6 * kn"],
+      "size": ["(kn) * on0", "kn", "0.6 * kn + ct - 0.1"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "cloth"
+    },
+    {
+      "name": "neck_tail_r",
+      "bone": "chest",
+      "origin": ["-0.2 - ct / 2", "chest_top - ct / 2 - tl", "zk - 0.2 - ct"],
+      "size": ["(ct) * on0", "tl", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "rotation": [0, 0, -14],
+      "pivot": [-0.2, "chest_top - ct / 2", "zk - 0.2"],
+      "material": "cloth"
+    },
+    {
+      "name": "neck_tail_l",
+      "bone": "chest",
+      "origin": ["0.2 - ct / 2", "chest_top - ct / 2 - tl * 0.85", "zk - 0.25 - ct"],
+      "size": ["(ct) * on0", "tl * 0.85", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "rotation": [0, 0, 10],
+      "pivot": [0.2, "chest_top - ct / 2", "zk - 0.25"],
+      "material": "cloth"
+    },
+    {
+      "name": "wrist_outer",
+      "bone": "forearm_r",
+      "origin": ["xo - standoff - ct", "yw", "-arm_d / 2 - standoff - ct + 0.05"],
+      "size": ["(ct) * on1", "ct", "arm_d + 2 * (standoff + ct) - 0.1"],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    },
+    {
+      "name": "wrist_front",
+      "bone": "forearm_r",
+      "origin": ["xo - standoff - ct + 0.05", "yw + 0.05", "-arm_d / 2 - standoff - ct"],
+      "size": ["(arm_w + standoff + ct - 0.05) * on1", "ct", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    },
+    {
+      "name": "wrist_back",
+      "bone": "forearm_r",
+      "origin": ["xo - standoff - ct + 0.05", "yw + 0.05", "arm_d / 2 + standoff"],
+      "size": ["(arm_w + standoff + ct - 0.05) * on1", "ct", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    },
+    {
+      "name": "wrist_knot",
+      "bone": "forearm_r",
+      "origin": ["xo - standoff - ct - 0.6 * kn", "yw + ct / 2 - kn / 2", "-kn / 2"],
+      "size": ["(0.6 * kn + ct - 0.1) * on1", "kn", "kn"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "cloth"
+    },
+    {
+      "name": "wrist_tail_a",
+      "bone": "forearm_r",
+      "origin": ["xo - standoff - 0.2 - ct", "yw + ct / 2 - tl", "-0.2 - ct / 2"],
+      "size": ["(ct) * on1", "tl", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "rotation": [12, 0, 0],
+      "pivot": ["xo - standoff - 0.2", "yw + ct / 2", -0.2],
+      "material": "cloth"
+    },
+    {
+      "name": "wrist_tail_b",
+      "bone": "forearm_r",
+      "origin": ["xo - standoff - 0.25 - ct", "yw + ct / 2 - tl * 0.85", "0.2 - ct / 2"],
+      "size": ["(ct) * on1", "tl * 0.85", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "rotation": [-10, 0, 0],
+      "pivot": ["xo - standoff - 0.25", "yw + ct / 2", 0.2],
+      "material": "cloth"
+    },
+    {
+      "name": "hair_a",
+      "bone": "head",
+      "origin": ["hx - ct", "yh", -1.5],
+      "size": ["(ct) * on2", "ct", 3.5],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    },
+    {
+      "name": "hair_b",
+      "bone": "head",
+      "origin": ["hx - ct - 0.05", "yh - 0.65", -1.45],
+      "size": ["(ct) * on2", "ct", 3.4],
+      "skip_if_empty": true,
+      "fine": true,
+      "material": "cloth"
+    },
+    {
+      "name": "hair_knot",
+      "bone": "head",
+      "origin": ["hx - ct - 0.6 * kn", "yh - 0.325 + ct / 2 - kn / 2", "0.25 - kn / 2"],
+      "size": ["(0.6 * kn + ct - 0.1) * on2", "kn", "kn"],
+      "skip_if_empty": true,
+      "fine": true,
+      "slot": "alt",
+      "material": "cloth"
+    },
+    {
+      "name": "hair_tail_a",
+      "bone": "head",
+      "origin": ["hx - 0.2 - ct", "yh - 0.325 - tl", "0.05 - ct / 2"],
+      "size": ["(ct) * on2", "tl", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "rotation": [10, 0, 0],
+      "pivot": ["hx - 0.2", "yh - 0.325", 0.05],
+      "material": "cloth"
+    },
+    {
+      "name": "hair_tail_b",
+      "bone": "head",
+      "origin": ["hx - 0.25 - ct", "yh - 0.325 - tl * 0.85", "0.45 - ct / 2"],
+      "size": ["(ct) * on2", "tl * 0.85", "ct"],
+      "skip_if_empty": true,
+      "fine": true,
+      "rotation": [-12, 0, 0],
+      "pivot": ["hx - 0.25", "yh - 0.325", 0.45],
+      "material": "cloth"
+    }
+  ]
+}

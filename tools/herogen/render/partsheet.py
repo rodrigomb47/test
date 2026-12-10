@@ -498,3 +498,95 @@ def check(out=OUT_DIR, only=None, workers=None):
                 if f1.read() != f2.read():
                     problems.append("%s: differs from a fresh render (run herogen parts-previews)" % name)
     return problems
+
+
+# Art pass D (docs/heroes-v2/notes/artpass-ae.md 2.3, step 3): the kit sheet, written by render/artpass_sheets.py as
+# docs/heroes-v2/previews/artpass/kit.png (`herogen artpass-previews --kit`). The trims/ and props/ parts are on no
+# sheet of this module (none of their categories is in HEAD_SHEETS, BODY_SHEETS or DETAIL_SHEET), so `write_all` and
+# the committed parts sheets do not change. One row per part at its defaults, then its other codes: (part, params,
+# what the row shows, crop) with the crop ("band", model px below, above the waist line; a negative "below" starts
+# above it) or ("head", px below the chin). The props sit on the hero's right, so the views are from the front right.
+KIT_ROWS = (
+    ("trims/hem_fringe", {}, "edge 1 (default): front and sides; cloth", ("band", 10, 6)),
+    ("trims/hem_fringe", {"edge": 0}, "edge 0: the front", ("band", 10, 6)),
+    ("trims/hem_fringe", {"edge": 2, "material": 1}, "edge 2: the ring; material 1: fur", ("band", 10, 6)),
+    ("trims/hem_fringe", {"material": 2}, "material 2: paper", ("band", 10, 6)),
+    ("trims/cuff_fringe", {}, "ring 0 (default): the front half, over\noutfit_top/wrap_top", ("band", 12, 10)),
+    ("trims/cuff_fringe", {"ring": 1}, "ring 1: the cuff less its inner side", ("band", 12, 10)),
+    ("trims/collar_fringe", {}, "defaults (hang \"out\")", ("band", -5, 15)),
+    ("trims/boot_fringe", {}, "defaults (boot 0.75)", ("band", 30, -8)),
+    ("props/knot_cord", {}, "at 0 (default): neck", ("band", -5, 15)),
+    ("props/knot_cord", {"at": 1}, "at 1: right wrist", ("band", 12, 8)),
+    ("props/knot_cord", {"at": 2}, "at 2: hair", ("head", 2)),
+    ("props/pouch", {}, "at 0 (default): right hip", ("band", 10, 6)),
+    ("props/pouch", {"at": 1}, "at 1: left hip", ("band", 10, 6)),
+    ("props/pouch", {"at": 2}, "at 2: chest strap", ("band", -2, 14)),
+    ("props/bead_string", {}, "at 0 (default): right wrist, 7 beads", ("band", 12, 8)),
+    ("props/bead_string", {"at": 1, "count": 9}, "at 1: neck, 9 beads", ("band", -5, 15)),
+    ("props/bead_string", {"at": 2, "count": 5}, "at 2: hair, 5 beads", ("head", 2)),
+    ("props/lacing", {}, "at 0 (default): chest, 3 rows", ("band", -2, 14)),
+    ("props/lacing", {"at": 1, "rows": 5}, "at 1: forearms, 5 rows", ("band", 12, 8)),
+    ("props/lacing", {"at": 2, "rows": 2}, "at 2: shins, 2 rows", ("band", 30, -8)),
+)
+KIT_COLS = [(b.replace("_", " "), b, -FRONT) for b in BASE_ORDER] + [("back (teen f)", "teen_f", 180.0),
+                                                                     ("right side (teen f)", "teen_f", 90.0)]
+KIT_SCALE = 6
+KIT_LABEL_W = 300
+
+
+def kit_hero(pid, base_id, params=None):
+    """The sheet mannequin, in a red shirt, wearing a trims/ or props/ part in the part's own default colours (its
+    entry carries no slot mapping; a part it `requires` keeps the sheet colours)."""
+    hero = lint.lint_hero(pid, base_id, params, sheet=True)
+    entry = hero["art"]["parts"][-1]
+    for k in ("color", "trim", "alt", "detail"):
+        entry.pop(k, None)
+    hero["art"]["base_layer"]["base_top"] = "primary"      # a red shirt: cream and gold fringes and props show on it
+    return hero
+
+
+def _kit_row(job):
+    pid, params, what, crop, first = job
+    head = crop[1] if crop[0] == "head" else 0
+    band = crop[1:] if crop[0] == "band" else None
+    cells = _cells(lambda b: kit_hero(pid, b, params), KIT_COLS, KIT_SCALE, head, band)
+    from parts import load_part
+    m = HeroAssets.build(kit_hero(pid, "teen_f", params)).built.model
+    mine = [c for c in m.cubes if c.part == pid]
+    lod = sum(1 for c in mine if not c.bone.startswith("fine_"))
+    lines = what.split("\n") + ["%d cubes on the teen (f), %d LOD" % (len(mine), lod)]
+    if first:
+        items = ["%s %g-%g" % (k, v["min"], v["max"]) for k, v in sorted(load_part(pid).get("params", {}).items())]
+        cur = "params:"
+        for it in items:
+            if len(cur) + len(it) + 2 > 44:
+                lines.append(cur + ",")
+                cur = "  " + it
+            else:
+                cur = cur + (" " if cur == "params:" else ", ") + it
+        lines.append(cur)
+    # the label's lines fit the row: the cells are padded at the top (the grid aligns them at the bottom)
+    need = 34 + 15 * len(lines)
+    h = max(need, max(img.height for _, img in cells))
+    padded = []
+    for lab, img in cells:
+        if img.height < h:
+            big = Image.new("RGBA", (img.width, h), (0, 0, 0, 0))
+            big.alpha_composite(img, (0, h - img.height))
+            img = big
+        padded.append((lab, img))
+    return (pid, "\n".join(lines), padded)
+
+
+def kit_sheet(path, workers=None):
+    """The art pass D kit sheet (KIT_ROWS) at `path`. Returns the path."""
+    workers = workers or min(4, os.cpu_count() or 1)
+    jobs = [row + (i == 0 or KIT_ROWS[i - 1][0] != row[0],) for i, row in enumerate(KIT_ROWS)]
+    rows = _map(_kit_row, jobs, workers)
+    n = len({r[0] for r in KIT_ROWS})
+    return _grid("Art pass D: the trims and props kit (%d parts) on the six bases, idle stance, sheet mannequin" % n,
+                 rows, path, "front right on each base (the props sit on the right); then the back and the right side "
+                 "on the teen (female); cropped to where the part is worn\na red shirt; each part in its own default "
+                 "colours; a row per part at its defaults (with its params), then its other codes (edge, ring, at, "
+                 "material)",
+                 label_w=KIT_LABEL_W)

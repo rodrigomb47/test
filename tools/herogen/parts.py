@@ -28,7 +28,8 @@ Paint op fields (paint over existing cubes, usually the base body, or the part's
   |x| <= (y - y_tip) * slope: a V neckline), slot, material, pattern, trim {slot, edge, width}, tone. Ranges are
   model pixels at rest, lower bound inclusive.
 Generators (style pass 2, gen.py): `strands` (rows of rotated strands, panels, frills), `chains` (bones along a
-  polyline with a box per segment: big tails) and `groups` (cubes sharing one rotation and pivot).
+  polyline with a box per segment: big tails) and `groups` (cubes sharing one rotation and pivot); art pass D adds
+  `fringes` (ragged rows of thin pieces along an edge, on fine_ bones; the parts of trims/ and props/).
 Weapon parts (category weapons) are authored in grip space (grip centre at 0,0,0, blade along -z, as a held item at
   rest) with cube roles hilt or blade, a scabbard cube list and a tip point; see apply_weapon. A hero's weapon entry
   may light pieces from a phase on (`phase_glow`, C1: glowing shells on pN_ bones; _phase_glow).
@@ -393,6 +394,7 @@ def _add_cubes(ctx):
 
     ctx.copies = gen.chains(ctx, lambda name, parent, pivot: _declare_one(ctx, name, parent, pivot), add)
     gen.strands(ctx, add)
+    gen.fringes(ctx, add)              # art pass D (artpass-ae.md 2.3): nothing for a part file without `fringes`
 
 
 def _paint_ops(ctx):
