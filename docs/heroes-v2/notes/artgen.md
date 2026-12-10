@@ -6156,3 +6156,134 @@ problems) and `herogen artpass-previews --a --check` 118 s.
 - Faces that only meet in a pose stay with the tie check; `lint --artpass` found none left.
 - The sheet check compares PNG bytes, like every other preview check, so a Pillow or zlib upgrade would mean a
   re-render.
+
+### Step 1r: A look check (reviewer R1, 2026-12-10)
+
+**Outcome (b): A passes with `root_light: true` as the default** (the plan's question 18). With the in-face root
+light and lower band kept, A is exactly the approved style pass 2 painting plus one seeded tone per cube on the
+nine-step ramp: the three sheet heroes with `root_light: true` and jitter 0 build textures and 1x and 4x views
+pixel-equal to A off. With jitter 1 it reads richer in the same style. With `root_light: false` short hair keeps or
+gains its lit root and dark tips, but the adult's long hair loses about 40% of that contrast at 1x and 4x and shows
+fewer hair colours than A off, which goes back toward the flat hair that art direction pass 2 fixed on purpose.
+`root_light: false` stays available per hero; the owner compares both A columns at step 7.
+
+**What I looked at**: `previews/artpass/a_before_after.png` (its 4x rows, its 1x row and the 1x row enlarged), next
+to `previews/heroes/lineup.png` (the slice heroes' hair: Ilsabet, Yugen, Benika, Natsuho) and `previews/style/`
+(`style_maren`, `style_tobin` and `style_rowan`, the fixtures the sheet heroes copy). Crops: in the session's
+scratchpad (`art/step1r-r1/`), which does not outlive its container; the numbers below are the record.
+
+**Method** (scratch scripts, not committed; they write nothing to the repository). The three sheet heroes
+(`render/artpass_sheets.sheet_hero`, chibi jitter 1, teen jitter 2, adult jitter 1) are built in memory for each
+look and rendered with the sheet's own views (front three-quarter -34 degrees and back 180, pitch 10, idle stance,
+scale 1 and 4). The renders are pixel-equal to the committed sheet (back view, 4x and 1x, each hero). Each pixel is
+mapped to the texel it shows (`raster.Frame.texels`) and so to its cube (the cubes' `uv` rectangles): "hair" is the
+pixels of hair cubes of parts. Measures, on OKLab L: **root-tip**, the mean L of the hair pixels in the top 30% of
+the hair's height on screen minus that of the lowest 40%; **crown** and **tips**, those two means; **colours**,
+distinct RGB values (hair only, and the whole figure); **isolated**, the share of hair pixels at 1x whose colour
+differs from every one of their (at least three) hair neighbours; **strand edges**, the share of neighbouring hair
+pixels on different cubes whose L differs by more than 0.005; **face partitions**, for each face of a cube A paints,
+whether the texture's colour classes inside the face are the same off and on.
+
+| sheet hero (hair, jitter) | look | root-tip 1x back | root-tip 4x back | crown / tips 1x back | hair / figure colours 1x back | isolated 1x back / front | strand edges 4x back / front |
+|---|---|---|---|---|---|---|---|
+| chibi (`hair/bob`, 1) | A off | +0.028 | +0.038 | 0.406 / 0.378 | 55 / 93 | 10.6% / 25.3% | 83.1% / 82.5% |
+| | `root_light: false` | +0.043 | +0.043 | 0.425 / 0.382 | 57 / 105 | 10.0% / 19.7% | 88.5% / 94.2% |
+| | `root_light: true` | +0.025 | +0.033 | 0.417 / 0.392 | 66 / 114 | 11.2% / 27.9% | 89.3% / 94.8% |
+| teen (`hair/messy_short`, 2) | A off | +0.167 | +0.169 | 0.514 / 0.347 | 42 / 93 | 20.2% / 26.4% | 87.5% / 86.4% |
+| | `root_light: false` | +0.216 | +0.221 | 0.531 / 0.315 | 42 / 98 | 18.6% / 31.8% | 89.4% / 96.3% |
+| | `root_light: true` | +0.201 | +0.203 | 0.515 / 0.315 | 51 / 107 | 23.0% / 29.7% | 90.9% / 93.1% |
+| adult (`hair/long_layered`, 1) | A off | +0.179 | +0.175 | 0.528 / 0.349 | 57 / 101 | 11.2% / 26.7% | 87.0% / 83.1% |
+| | `root_light: false` | +0.105 | +0.097 | 0.500 / 0.395 | 49 / 100 | 10.6% / 19.5% | 88.7% / 82.8% |
+| | `root_light: true` | +0.166 | +0.159 | 0.517 / 0.351 | 66 / 117 | 15.1% / 27.2% | 89.7% / 85.2% |
+
+Front view at 1x, root-tip (off / false / true): chibi +0.061 / +0.081 / +0.050, teen +0.222 / +0.225 / +0.243,
+adult +0.161 / +0.147 / +0.171. Mean L step between neighbouring hair pixels at 1x (back, front): off 0.057, 0.083 /
+0.080, 0.089 / 0.044, 0.071 (chibi / teen / adult); false 0.062, 0.082 / 0.075, 0.096 / 0.041, 0.073; true 0.060,
+0.079 / 0.071, 0.088 / 0.038, 0.065.
+
+**The answers**:
+
+1. *With `root_light: false`, does hair still read lit at the root and dark at the tips?* On short hair, yes, as
+   much as or more than A off (chibi back +0.043 against +0.028, teen +0.216 against +0.167). On the adult's long
+   hair only weakly: +0.105 against +0.179 at 1x (-41%), +0.097 against +0.175 at 4x; the crown is 0.028 L darker and
+   the tips 0.046 L lighter than A off. This confirms step 1's 1x observation ("a little flatter at the crown"), and
+   it is structural: a long back strand spans both the top 30% and the lowest 40% of its part, so its mass step is 0,
+   and a flat face cannot carry a gradient of its own. With `root_light: true` the contrast stays at the approved
+   level (+0.166, crown 0.517).
+2. *Are strands told apart without noise?* Yes. Neighbouring strands differ more often with A (4x back: 83-88% of
+   strand edges off, 88-91% with either value; front 93-96% on chibi and teen against 82-86% off). There is no texel
+   noise: the jitter is one value per cube and every coplanar group shares one; with `root_light: false` every hair
+   side face has at most two colours (max 2, mean 1.63-1.85, against max 4, mean 2.73-3.23 off), and with
+   `root_light: true` every hair face keeps exactly A off's colour classes at jitter 1 (chibi 508 of 508 faces, adult
+   502 of 502). At 1x the per-cube tones raise the share of isolated pixels a little with `root_light: true` (adult
+   back 11.2% to 15.1%, teen back at jitter 2 20.2% to 23.0%, chibi 10.6% to 11.2%), and mostly lower it with `false`
+   (adult front 26.7% to 19.5%; the teen's front goes up, 26.4% to 31.8%). The jitter also moves a strand's hem row:
+   on a cube with +1 the hem is half a step lighter, while -1 cannot darken a hem already at the darkest tone, so the
+   mean step between neighbouring hair pixels is a little lower than A off in five of the six 1x views with `true`.
+   Neither reads as noise on the sheet; step 7 looks at the demo for it.
+3. *Do cloth folds and fur tufts survive?* Yes at jitter 1: every face of every cloth, fur and leather cube A paints
+   keeps A off's colour classes (chibi cloth 390 of 390, fur 12 of 12; adult cloth 138 of 138, fur 78 of 78, leather
+   66 of 66), and test 8 (`test_8_material_terms_are_whole_tones`) asserts the fold one whole tone below its
+   neighbour on a tabard on `adult_m` and the tufts one tone off on the adult's mantle (passed). At jitter 2 (the
+   teen) 10 faces lose one tone class where a jitter of -2 pushes a darker term into the end of the ramp: both boot
+   shafts (4 faces each: the lower band merges with the hem row, so the boot's lower half reads as one dark block)
+   and two 1x2 side faces (the hood lining, the sash knot); cloth 142 of 144 and leather 52 of 60 keep theirs. The
+   same with either `root_light` value (cloth and leather do not use it); open item below.
+4. *At 1x, does A read richer than off, or flatter?* With `root_light: true`, richer in the same style: 9-11 more
+   hair colours and 14-21 more colours on the figure (back view), with the approved lit root and dark tips. With
+   `false`, about as rich as A off on the figure (98-105 colours against 93-101) and flatter on long hair (49 hair
+   colours against 57, and the root-tip contrast above).
+5. *Does `lint --artpass` report a tie?* Step 1: 0 problems in 792 builds and checks (with `root_light: false`, then
+   the default). With the new default it paints the `true` path, which no lint had run: rerun here, 792 builds and
+   checks, 0 problems (1879 s). `HeroAssets.tie_report` on the six A looks of the sheet heroes (six directions at 6x,
+   every stance and phase): no tie.
+
+**Change** (outcome b, as the brief lists it): `tools/herogen/artpass.py`: the parse table `_TONES` gives
+`root_light` the default true, and so does the `Tones` dataclass (with a comment), and the module docstring's
+example block says true; `tools/herogen/tests/test_artpass_rule.py`: `test_defaults_of_present_sub_blocks` expects
+`root_light=True` and now also asserts `artpass.Tones() == spec.tones`, so the dataclass and the parse table cannot
+part. Every A test hero, the sheet and the golden write `root_light` out, so nothing re-records: the art-pass tests
+(54, OK) and `artpass-previews --a --check` pass on the unchanged golden and sheet. `lint.ARTPASS_BLOCK` (`"tones":
+{}`) takes the default, so `lint --artpass` now paints with `root_light: true`. Docs: the plan's 1.1 (example block
+and table), 2.1 (the note at its top, "What", the table's header, Params) and question 18; HEROES_V2 15.10 (APA,
+APR); reference-study-2's A line.
+
+**Tests**: 670 -> 670 (one test changed, none added).
+
+**Sabotage** (a throwaway worktree at HEAD with the two changed files copied in; there the rule tests passed, 36 in
+4 s): the parse table's default back to false: `test_defaults_of_present_sub_blocks` fails; the dataclass default
+left false while the table says true: the same test fails on its new assertion; the old expectation
+(`root_light=False`) against the new code: the same test fails. Each undone after; the worktree removed.
+
+**Checks** (all passed, on the final code: the two changed files hashed when the run started matched at its end;
+`lint --artpass` first, then three streams side by side beside it on four CPUs, so the times are long): `herogen
+lint --artpass` 1879 s (792 builds and checks, 0 problems, now with `root_light: true`), `herogen frozen` 93 s,
+`build --check --all` 97 s, `check --all --style` 294 s (no error; the 18 made-hero NOTEs of step 0b and the test
+rig's lunge NOTE, as before), `render-previews --check` 243 s, `parts-previews --check` 2680 s, `anim-previews
+--core --check` 564 s, `--styles --check` 979 s, `--locomotion --check` 281 s, `hero-previews <id> --check` for the
+ten heroes 211-412 s each, `hero-previews --lineup --check` 122 s, `icons --check` 0 s, `icons sheet --check` 3 s,
+`previews --out` and `diff -r` against `previews/style` 77 s (no difference), `lint` 2948 s (2720 builds and checks,
+0 problems), `artpass-previews --a --check` 49 s (the committed sheet matches), the full suite 3311 s (670 tests,
+OK). Before them: the save check after each save (problems 0) and the art-pass tests (54, OK, 36 s).
+
+**Decisions**:
+
+- (b), not (a): the bar is "richer in the same style", and style pass 2's lit root and lower band were added on
+  purpose after art direction pass 2 found the hair "nearly flat". `root_light: false` keeps that on short hair but
+  not on long hair, and long hair is common among the made heroes.
+- (b), not (c): the long-hair loss under `false` is structural (one flat tone on a long cube), so the fix would be
+  geometry (shorter strand segments, which spend cubes: C's ground) or a hybrid painter; both are design changes
+  with their own look check, not a small fix. Neither is needed for the default.
+- No new sheet: the committed `a_before_after.png` already shows both values side by side for step 7 and the owner.
+
+**Open items**:
+
+- The owner (step 7): with `true` as the default, new heroes keep 3-4 colours per hair face, so the literal "one flat
+  tone per face, no lines inside faces" of reference-study-2's option A is opt-in (`root_light: false`). Default:
+  keep `true`; the owner compares the two A columns of `a_before_after.png`.
+- `lint --artpass` now covers the `true` path only; a hero that sets `false` is checked for ties by its own
+  `herogen check`, and the unit tests and the sheet cover the `false` path.
+- Jitter 2 on a dark cloth or leather cube can clip a fold, band or hem against the end of the ramp (the teen's
+  boots). Remedies: `tones.no_jitter` for that part (exists), or a painter change that keeps a face's tone span inside
+  the ramp; for step 7 to judge on the demo (jitter 1 by default, where nothing merged).
+- If the owner wants `false` for long hair at step 7: a design change is owed (above), with its own look check.

@@ -120,7 +120,9 @@ class ParseTest(unittest.TestCase):
 
     def test_defaults_of_present_sub_blocks(self):
         spec = artpass.parse(self.art(block(tones={}, hair={}, torso={})))
-        self.assertEqual(artpass.Tones(steps=9, jitter=1, outline=True, root_light=False, no_jitter=()), spec.tones)
+        # root_light true: step 1r's outcome (b), 2026-12-10 (artpass-ae.md question 18)
+        self.assertEqual(artpass.Tones(steps=9, jitter=1, outline=True, root_light=True, no_jitter=()), spec.tones)
+        self.assertEqual(artpass.Tones(), spec.tones)          # the dataclass and the parse table agree
         self.assertEqual(artpass.Hair(volume=1.0, bangs="heavy"), spec.hair)
         self.assertEqual(artpass.Torso(pieces=3, taper=0.5, depth_taper=0.25), spec.torso)
 

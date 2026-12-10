@@ -4,7 +4,7 @@ The owner's decision (2026-12-02): "a b c d e you can do all that but no need to
 A new hero opts into the pass with one block inside `art` (1.1):
 
     "artpass": {"version": 1,
-                "tones": {"steps": 9, "jitter": 1, "outline": true, "root_light": false, "no_jitter": []},   (A)
+                "tones": {"steps": 9, "jitter": 1, "outline": true, "root_light": true, "no_jitter": []},    (A)
                 "hair":  {"volume": 1.0, "bangs": "heavy"},                                                    (C)
                 "torso": {"pieces": 3, "taper": 0.5, "depth_taper": 0.25}}                                     (E)
 
@@ -114,7 +114,7 @@ class Tones:
     steps: int = 9
     jitter: int = 1
     outline: bool = True
-    root_light: bool = False
+    root_light: bool = True                       # step 1r (2026-12-10): the default keeps the in-face root light
     no_jitter: tuple = ()
 
 
@@ -144,7 +144,7 @@ class Spec:
 
 # key -> (kind, allowed, default); kind "int" and "num" take ranges (lo, hi) or a tuple of values, "bool" and "enum"
 _TONES = {"steps": ("int", (7, 9), 9), "jitter": ("int", range(0, 3), 1), "outline": ("bool", None, True),
-          "root_light": ("bool", None, False), "no_jitter": ("ids", None, ())}
+          "root_light": ("bool", None, True), "no_jitter": ("ids", None, ())}
 _HAIR = {"volume": ("num", (0.0, 1.5), 1.0), "bangs": ("enum", ("normal", "heavy"), "heavy")}
 _TORSO = {"pieces": ("int", (3, 4), 3), "taper": ("num", (0.25, 1.0), 0.5), "depth_taper": ("num", (0.0, 0.5), 0.25)}
 _BLOCKS = {"tones": (_TONES, Tones), "hair": (_HAIR, Hair), "torso": (_TORSO, Torso)}

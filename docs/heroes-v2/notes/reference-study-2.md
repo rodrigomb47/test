@@ -127,4 +127,6 @@ as a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
 - The cube budget still applies: C to E land with a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
 - **Status** (one dated line per option; the plan is `notes/artpass-ae.md`, the as-built notes `notes/artgen.md`,
   "Art pass A-E"):
-  - A: built in the tool (2026-12-03, step 1); look check owed (steps 1r and 7, owner).
+  - A: built in the tool (2026-12-03, step 1); step 1r look check passed (2026-12-10) with `tones.root_light: true`
+    as the default, which keeps the in-face root light and lower band and adds the per-cube tones; look check owed
+    (step 7, owner).

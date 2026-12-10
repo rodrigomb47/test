@@ -1,8 +1,9 @@
 # Art pass A-E: the build plan
 
 Designer round, 2026-12-03; revised the same day after a critic's review (section 9 lists every finding and what
-was done with it). **This file is a plan. Built so far: steps 0a, 0b and 1 (2026-12-03); a section that is built says
-so at its top.** Baseline: the art tree of commit `c4f62b1` on
+was done with it). **This file is a plan. Built so far: steps 0a, 0b and 1 (2026-12-03), and the A look check of
+step 1r (2026-12-10: outcome (b), `root_light: true` by default); a section that is built says so at its top.**
+Baseline: the art tree of commit `c4f62b1` on
 `claude/minecraft-mod-build-9amjyg`. HEAD was `5b428cd` when this was written (two Java-round commits later);
 `git diff c4f62b1 5b428cd -- herosrc tools/herogen docs/heroes-v2/previews` is empty, so both name the same art tree.
 "As at `c4f62b1`" below means that tree. If other rounds commit before step 0a, the baseline is the art tree at the
@@ -103,7 +104,7 @@ One block inside `art` of a hero source:
   "...": "...",
   "artpass": {
     "version": 1,
-    "tones": {"steps": 9, "jitter": 1, "outline": true, "root_light": false, "no_jitter": []},
+    "tones": {"steps": 9, "jitter": 1, "outline": true, "root_light": true, "no_jitter": []},
     "hair":  {"volume": 1.0, "bangs": "heavy"},
     "torso": {"pieces": 3, "taper": 0.5, "depth_taper": 0.25}
   }
@@ -120,7 +121,7 @@ and `_*`, with the shipped definition (`src/test/java/com/factionclash/logic/her
 | `tones.steps` | A | 7 or 9 | 9 | A off |
 | `tones.jitter` | A | int 0-2 (half-steps of the approved ramp) | 1 | |
 | `tones.outline` | A | bool | true | |
-| `tones.root_light` | A | bool: keep today's in-face root light and lower band on hair and fur | false (the review gates of 6 may change the default) | |
+| `tones.root_light` | A | bool: keep today's in-face root light and lower band on hair and fur | true (step 1r, 2026-12-10; false before; step 7 and the owner may change it) | |
 | `tones.no_jitter` | A | list of part ids the hero wears | `[]` | |
 | `hair.volume` | C | 0.0-1.5 px | 1.0 | C's knobs off (C's gate still applies to a new hero) |
 | `hair.bangs` | C | `"normal"` or `"heavy"` | `"heavy"` | |
@@ -301,10 +302,15 @@ built: a group with a member A does not paint takes offset 0; `steps: 7` moves a
 7 one half-step toward the middle; test 1 asserts the strict rise only where the five-tone ramp itself rises (the
 lightest colours' top tones already meet at the ramp's lightness cap); test 8's cloth case is a tabard on `adult_m`
 (no fold-eligible cloth on the sheet heroes). Measured: 63-66 colours off and 82-90 with A on the three sheet heroes
-(cost line). As built: `artgen.md`, "Art pass A-E", step 1.*
+(cost line). As built: `artgen.md`, "Art pass A-E", step 1. Step 1r (2026-12-10) made `root_light: true` the
+default (outcome (b); `artgen.md`, step 1r): with `false` the adult's long hair lost about 40% of its lit-root,
+dark-tip contrast, since a long strand is one cube with one flat tone.*
 
 **What.** Each strand, fringe piece and panel gets one flat tone from a 9-step ramp, with a small seeded jitter.
-Inside a face there is no more root light and no lower band: the gradient moves from inside faces to across cubes.
+With `root_light: false`, inside a face there is no more root light and no lower band: the gradient moves from
+inside faces to across cubes. With `root_light: true` (the default since step 1r) the faces keep today's root light
+and lower band, and each cube's tone moves by its jitter (with jitter 0 the three sheet heroes paint pixel-equal to
+A off, checked in step 1r).
 
 **Files and functions.**
 
@@ -318,7 +324,7 @@ Inside a face there is no more root light and no lower band: the gradient moves 
   where each term is today's value (`band` -1, `AO` -1, `outline` -2 or -1, `root` +1 from `ROOT_LIT`), and the
   table says which terms are kept per material. With A off nothing here runs (1.2).
 
-  | material | `tones.root_light: false` (default) | `tones.root_light: true` |
+  | material | `tones.root_light: false` | `tones.root_light: true` (default since step 1r) |
   |---|---|---|
   | hair | `band` and `root` dropped inside the face; `mass_step` and `jitter` added; the rest kept (`material_tone` is 0 for hair today) | every term kept; `jitter` added; no `mass_step` |
   | fur | as hair; the tuft noise of `material_tone` kept | every term kept; `jitter` added |
@@ -346,7 +352,7 @@ Inside a face there is no more root light and no lower band: the gradient moves 
 - `build.paint_all` passes `model.artpass` to `paint_model`.
 
 **Params**: `steps` 7 or 9 (default 9); `jitter` 0-2 (default 1); `outline` true/false (default true);
-`root_light` true/false (default false); `no_jitter` (default none).
+`root_light` true/false (default true since step 1r; false before); `no_jitter` (default none).
 
 **Cost**: 0 cubes on every form. 0 texture area: `uvpack.pack` gives every cube its own texels, so per-cube tones
 add no area. Colours on a model: today 54-66; estimate 90-150 with A. Measured in step 1 on the three sheet heroes
@@ -1347,6 +1353,9 @@ git push -u origin claude/minecraft-mod-build-9amjyg        # 7. on a network er
 
 ### Step 1r: A look check (reviewer R1)
 
+*Done 2026-12-10: outcome (b), `root_light: true` by default; the answers and the numbers are in `artgen.md`,
+"Art pass A-E", step 1r.*
+
 - **Who**: a separate agent that built no step (HEROES_V2 14.4 gate 2).
 - **Goal**: before C, D and E build on A's tones, decide whether A keeps the approved look. The bar is rig v3, style
   pass 2 and the eight slice heroes; A must make new heroes richer in the same style, not a different style.
@@ -1572,6 +1581,10 @@ README, BALANCE and the config toml stay as they are.
 18. **A's root light.** `tones.root_light` keeps today's in-face root light and lower band on hair and fur. Default:
     false (flat tones per strand, lit and dark by cube); step 1r decides on the before/after sheet, and the owner sees
     it at step 7.
+    **Settled by step 1r (2026-12-10): true.** With `false` the adult's long hair keeps only about 60% of its
+    root-to-tip contrast (OKLab L, back view at 1x: +0.105 against +0.179 with A off; `true` +0.166) and shows fewer
+    hair colours than A off at 1x (49 against 57; `true` 66), while short hair keeps or gains it. The owner compares
+    the two A columns of `previews/artpass/a_before_after.png` at step 7; `false` stays available per hero.
 19. **E's taper.** At render scale 0.56 the default 0.5 px step is 0.28 world px. Default: 0.5; the review gate
     compares on and off at 1x, and if it does not read the default becomes 1.0 (the envelope probe covers 1.0).
 20. **When the art-round lock ends.** Default: the lead sets `ART_ROUND_OPEN = False` after step 7 and the owner's
