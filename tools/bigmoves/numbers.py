@@ -1,8 +1,9 @@
-# Prints caster health, channel break times inside and outside the walls, damage, stacking and yard against base
-# (parts A-E) for big_moves.md B6, 2.1, 5.5 and 10.1. Run: python3 -I numbers.py WALKS_JSON
+# Prints caster health, channel break times inside and outside the walls, damage, stacking, yard against base and the
+# gate-post share (parts A-F) for big_moves.md B6, 2.1, 5.5 and 10.1. Run: python3 -I numbers.py WALKS_JSON
 # numbers.py extended for the revision. Part A is numbers.py unchanged (must print today's lines). Part B redoes B6's
 # table for a caster outside the walls (L2) with the walks of leave.py; Part C a raiding party struck from a gate;
-# Part D the day cooldown without the per-base lock (L4): odds, stacking, strikes a day; Part E yard against base (L7).
+# Part D the day cooldown without the per-base lock (L4): odds, stacking, strikes a day; Part E yard against base (L7);
+# Part F (the critique): a gateway caster when only some guards stand at that gate's post (GuardJob's five posts).
 import json
 import math
 import sys
@@ -64,7 +65,7 @@ print("   scenario, caster level | " + " | ".join(f"{a}A+{s}S" for a, s in cols)
 for key, w in W.items():
     gate = 0.0 if key.startswith("S2 gate axis R24") or key.startswith("S1") else GATE
     for name, c in (("E1", E1), ("E2", E2)):
-        for L in (1, 30):
+        for L in ((1, 10, 30) if key.startswith("S1") else (1, 30)):
             H = hp(*c, L)
             cells = []
             for a, s in cols:
@@ -75,14 +76,33 @@ for key, w in W.items():
                           REACT + gate + w["melee east gate post (22,0)"] / V)
                 cells.append(f"{t:4.1f} {verdict(name, t)} [{tb:4.1f} {verdict(name, tb)}]")
             print(f"   {key:<20} {name} L{L:<2} | " + " | ".join(cells))
+w = W["S1 inside, plaza"]
+ta, ts = REACT + w["arch_median"] / V, REACT + w["melee_median"] / V
+half = []
+for name, c in (("E1", E1), ("E2", E2)):
+    for a, s in ((4, 0), (2, 3)):
+        t = brk2(hp(*c, 1), 0.5, a, s, ta, ts)
+        half.append(f"{name} {a}A+{s}S {t:.1f} {verdict(name, t)}")
+print("   S1 at a 50% channel, level 1: " + ", ".join(half))
+V2 = 1.2 * 4.317                     # NpcMeleeAttackGoal.SPEED 1.2 (NpcMeleeAttackGoal.java:32) x a walk of 4.317
+for key in ("S1 inside, plaza", "S2 gate axis R24"):
+    w = W[key]
+    out = []
+    for name, c in (("E1", E1), ("E2", E2)):
+        for a, s in ((6, 0), (4, 5)):
+            t = brk2(hp(*c, 1), 0.65, a, s, REACT + w["arch_median"] / V2, REACT + w["melee_median"] / V2)
+            out.append(f"{name} {a}A+{s}S {t:.1f} {verdict(name, t)}")
+    print(f"   at the attack goal's {V2:.2f} a second, {key}, level 1, from the median cell: " + ", ".join(out))
 # the most a garrison of nine (4A+5S) has dealt by the first call, as a share of the caster's health, per scenario
-print("   share of E2's health (L1, 119) a 4A+5S garrison from the median cell has dealt by 6.5 s:")
+print("   share of E2's health (L1, 119) a 4A+5S garrison from the median cell has dealt by 6.5 s"
+      " (and of the 65% channel):")
 for key, w in W.items():
     gate = 0.0 if key.startswith("S2 gate axis R24") or key.startswith("S1") else GATE
     ta = REACT + gate + w["arch_median"] / V
     ts = REACT + gate + w["melee_median"] / V
     d = 4 * ARROW * max(0, 6.5 - ta) + 5 * SWORD * max(0, 6.5 - ts)
-    print(f"     {key:<20} archers fire from {ta:4.1f} s, swords strike from {ts:4.1f} s: {d / hp(*E2, 1):.0%}")
+    print(f"     {key:<20} archers fire from {ta:4.1f} s, swords strike from {ts:4.1f} s: {d / hp(*E2, 1):.0%}"
+          f" ({d / hp(*E2, 1) / 0.65:.0%} of the channel)")
 
 # ---------------------------------------------------------------- C. a raiding party struck by a defending hero
 print("\n== C. a raiding party in the open, the defending hero at its gate aiming R away (the party round the aim point);"
@@ -133,3 +153,35 @@ for name, per, uses in (("yard skill at the 30 s floor", 24, 4), ("E3 Winnowing 
     print(f"     {name:<32} {per} x {uses} = {per * uses}")
 print("   channel: base required 30-80% (65); yard optional 5-30%, and a yard skill's wind-up ends at a knock-back"
       " over 0.5 unless super_armor (big_moves.md 2.4, B3, B6)")
+
+# ---------------------------------------------------------------- F. the gate-post share (the critique)
+# GuardJob.choosePost picks one of five posts at random (west gate, east gate, spawn, station stand, staging;
+# GuardJob.java:722-733) and picks again after 160 + rand(200) ticks there (:552-560), so about a fifth of a garrison
+# stands at any one gate. Model (PROPOSED, the critique's): ka archers and ks swords at the east post, the rest from
+# the median yard cell; each guard at that post with odds 1/5, independently (walking between posts ignored).
+print("\n== F. a caster on the open east gate's road axis when only some guards stand at that gate's post (B6)")
+def p_at(n, k): return math.comb(n, k) * 0.2 ** k * 0.8 ** (n - k)
+for key in ("S2 gate axis R24", "S2 gate axis R32"):
+    w = W[key]
+    gate = 0.0 if key.endswith("R24") else GATE
+    tam, tsm = REACT + gate + w["arch_median"] / V, REACT + gate + w["melee_median"] / V
+    tap, tsp = REACT + gate + w["arch east gate post (22,0)"] / V, REACT + gate + w["melee east gate post (22,0)"] / V
+    for A, S in ((4, 5), (6, 0), (2, 3)):
+        for name, c in (("E1", E1), ("E2", E2)):
+            for L in (1, 30):
+                H = hp(*c, L)
+                stops = []
+                for ka in range(A + 1):
+                    for ks in range(S + 1):
+                        t = 0.0
+                        while (ka * ARROW * max(0, t - tap) + ks * SWORD * max(0, t - tsp)
+                               + (A - ka) * ARROW * max(0, t - tam) + (S - ks) * SWORD * max(0, t - tsm)) < 0.65 * H \
+                                and t < 60:
+                            t += 0.05
+                        if verdict(name, t) == "stopped":
+                            stops.append((ka, ks))
+                least = min(stops, key=lambda q: (q[0] + q[1], q[1])) if stops else None
+                odds = sum(p_at(A, ka) * p_at(S, ks) for ka in range(A + 1) for ks in range(S + 1) if (ka, ks) in stops)
+                print(f"   {key:<17} {A}A+{S}S {name} L{L:<2}: "
+                      + (f"stopped with as few as {least[0]}A+{least[1]}S at the post; odds the post holds a stopping"
+                         f" share {odds:.2f}" if stops else "no share at the post stops it"))

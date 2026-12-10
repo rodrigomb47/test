@@ -18,7 +18,7 @@ Z0, Z1 = -80, 50
 TOP = 52
 LEG = 600
 W = (X1 - X0) * S + LEG
-H = max((Z1 - Z0) * S + TOP + 36, 960)
+H = max((Z1 - Z0) * S + TOP + 36, 980)
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONTB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 fs = ImageFont.truetype(FONT, 12)
@@ -199,8 +199,9 @@ notes = [
     ("", fm),
     ("Stopping the caster (B6)", fb),
     ("kill, stun, push out of range, or 65% of its health", fm),
-    ("before the first call (6.5-7 s). In the yard: six", fm),
-    ("archers or nine soldiers do; outside: none in time.", fm),
+    ("before the first call (6.5-7 s). Inside at level 1:", fm),
+    ("a garrison of nine or six archers do; in a gateway only", fm),
+    ("guards at its post; outside: none in time.", fm),
 ]
 for t, f in notes:
     d.text((lx, y), t, font=f, fill=(25, 25, 25))

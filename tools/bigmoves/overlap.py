@@ -91,7 +91,8 @@ for rad in (1, 2):
 
 print("\n== E. The quarter rule removed (L7): what a yard circle round its caster covers of the box, by where it stands")
 spots = (("plaza (0,0)", 0, 0), ("mid-yard (12,0)", 12, 0), ("mid-yard (12,12)", 12, 12), ("gate post (22,0)", 22, 0),
-         ("in the gate (24,0)", 24, 0), ("outside (28,0)", 28, 0), ("outside (34,0)", 34, 0))
+         ("in the gate (24,0)", 24, 0), ("against the wall outside (25,0)", 25, 0), ("outside (26,0)", 26, 0),
+         ("outside (28,0)", 28, 0), ("outside (34,0)", 34, 0))
 for r in (17, 20, 24):
     print(f"   yard r={r}: " + "; ".join(f"{n} {cen(x, z, r, cells):.0%}" for n, x, z in spots))
 print("   base r=35: aimed at the centre 100% from anywhere it sees the centre within the cast range;"

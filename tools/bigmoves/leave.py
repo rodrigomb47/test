@@ -1,7 +1,8 @@
-# Prints the walks to cover and out of the gates, the defenders' walks to a caster outside and the pillar times
-# (parts A-C) for big_moves.md 2.4, B5, B6 and 5.4. Run: python3 -I leave.py OUT_DIR (writes walks.json)
+# Prints the walks to cover and out of the gates, the defenders' walks to a caster outside, the pillar times and the
+# walk out of the disc (parts A-D) for big_moves.md 2.4, B5, B6 and 5.4. Run: python3 -I leave.py OUT_DIR (walks.json)
 # leave.py extended for the revision. Part A is leave.py unchanged (must print today's two lines). Part B walks the
-# defenders out of the gates to a caster outside the walls (L2, B6 redone); Part C is the ground-origin climb (L3).
+# defenders out of the gates to a caster outside the walls (L2, B6 redone); Part C is the ground-origin climb (L3);
+# Part D (the critique) walks every open yard cell out of the disc of 35, through the gates.
 # Writes walks.json (Part B's distances) for numbers.py.
 import heapq
 import json
@@ -167,3 +168,20 @@ for r, h in ((2, 5),):
     w = max(dd[c] for c in open_cells)
     print(f"   any rise up to 5, a ladder at each of the five doors up to its roof (feet 5): worst {REACT + w / SPRINT + h / 2.35:.1f} s"
           f" (walk {w:.1f} at {SPRINT}, climb {h} at 2.35 a second, MobilityRules.java:97-98); roofs hold 459 cells")
+
+# ---------------------------------------------------------------- D. out of the disc of 35 (the critique)
+# A body is out of the disc when no part of its box is in it: its centre more than 35 + 0.3 from the aim column's
+# centre (0.5; half-width 0.3). Same grid, buildings, pen, walls and gates as part B, out to 60 from the centre.
+print("\n== D. out of the disc of 35 from every open yard cell, through the gates (sprint 5.6, reaction 1.0)")
+for label, aim in (("aimed at the centre (0,0)", (0, 0)), ("aimed at the north wall's foot (0,-25)", (0, -25)),
+                   ("aimed at the east wall's foot (25,0)", (25, 0))):
+    outside = [(x, z) for x in range(-60, 61) for z in range(-60, 61)
+               if math.hypot(x - aim[0], z - aim[1]) > 35.3 and (x, z) not in big_blocked]
+    d = dijkstra(outside)
+    ds = sorted(d[c] for c in open_cells)
+    n = len(ds)
+    worst = max(open_cells, key=lambda c: d[c])
+    late = sum(1 for q in ds if REACT + q / SPRINT > 8.0)
+    print(f"   {label}: median {ds[n // 2]:.1f}, q90 {ds[int(.9 * n)]:.1f}, worst {d[worst]:.1f} at {worst};"
+          f" at a sprint with the reaction median {REACT + ds[n // 2] / SPRINT:.1f} s, worst"
+          f" {REACT + d[worst] / SPRINT:.1f} s; not out by 8.0 s: {late} of {n} cells ({late / n:.0%})")

@@ -1,5 +1,6 @@
 # Prints what a hero sees over a starting settlement (a voxel model of BaseLayout): aims inside and outside the
-# walls, heights to see over them, sky points, for big_moves.md 2.2, B3, B6 and B9. Run: python3 -I sight.py
+# walls, heights to see over them, sky points and the standoff, for big_moves.md 2.2, B3, B6 and B9.
+# Run: python3 -I sight.py
 # Line of sight over a starting settlement (job 2, the lead's L2: the hero aims only at a block surface it sees).
 # Voxel model of BaseLayout.java at 0.5-block vertical resolution: walls y0-4 (:59-67), crenels at y5 on even i
 # (:68-73), the 2 x 2 gate openings at x = +-24, z -1..0 with doors (:74-91), the five roofed buildings (walls y0-3,
@@ -159,3 +160,17 @@ print("== yard cells that can aim at the centre (see its top, within R)")
 for R in (24, 32):
     print(f"  R {R}: {(seen & (dist <= R)).sum()} of {len(Y)} open yard cells ({(seen & (dist <= R)).mean():.0%});"
           f" within R but not seeing it {((~seen) & (dist <= R)).sum()}")
+
+# the standoff (the critique): a caster out on the open east gate's road axis, cast range 24 measured flat from its
+# feet to the aim column; its best seen aim by the share of the walls box's 2401 cell centres within 35 of the aim
+build(True)
+box = np.array([(x + .5, z + .5) for x in range(-HALF, HALF + 1) for z in range(-HALF, HALF + 1)])
+print("== a caster on the open east gate's road axis, range 24: the best aim it sees (share of the walls box)")
+for out in (0, 4, 8, 12, 16, 24):
+    cx = HALF + out
+    cands = [(x, z) for x in range(cx - 24, cx + 1) for z in range(-24, 25) if math.hypot(x - cx, z) <= 24
+             and not G[x - X0, z - Z0, int((0 - Y0) * 2)]]
+    vis = visible((cx + .5, E, 0.5), np.array([(x + .5, 0.0, z + .5) for x, z in cands]))
+    best = max(((float(np.mean(np.hypot(box[:, 0] - x - .5, box[:, 1] - z - .5) <= 35)), (x, z))
+                for (x, z), v in zip(cands, vis) if v), default=(0.0, None))
+    print(f"  {out:>2} out, at ({cx},0): best seen aim {best[1]}: {best[0]:.1%} of the walls box")
