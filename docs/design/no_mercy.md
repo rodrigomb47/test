@@ -61,6 +61,15 @@ gaps; a gap sweep searched what the sweeps had not read. The writer opened every
 vanilla 1.21.1 sources), settled each disagreement (8.1) and verified every gap-sweep finding (8.3), so no unverified
 finding is left for the lead. Nothing was run: no build, no tests, no server.
 
+### 0.5 The lead's acceptance (2026-12-10)
+
+The lead accepts NM1 to NM10 and the defaults of LC2, LC4 to LC13 and LC19 to LC28; NM-T1 to NM-T8 build them after
+the art round. Three points went to the owner on 2026-12-10, each with its default, which stands until they answer:
+LC1 (does item 24 end item 14's hard defence; default (b), item 14 stands), LC3 (may a faction raid a base no focused
+recon has seen; default (a), no) and the prudence rows LC14 to LC18 (a leader comparing its force with the defence its
+scouts saw before it raids; default keep). The owner was also told that LC2 moves their date for the undead's half
+damage forward, and that NM7 removes the lead's come-back rule (C5) unless they want it kept.
+
 ---
 
 ## 1. In short (for the owner)

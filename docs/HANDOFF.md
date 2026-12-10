@@ -438,6 +438,12 @@ commits, language and testing are in `/CLAUDE.md`.
     - The big-moves design drops its refusals that spared targets unable to dodge (lair strikes until lair monsters
       take cover, ground strikes until NPCs can climb or jump); NPC climbing and jumping are still built, as
       player-like abilities, not as gates. The code and every design doc are audited for other such rules.
+    - The audit (2026-12-10): `docs/design/no_mercy.md` (commit 7c16df3). NM1 to NM10 go, among them the first war's
+      day-and-a-half gate, the lair's first-raid wait, honour sparing a fleeing hero, the factionless player's shield
+      from heroes and the hero's 4 s come-back clock; the lead accepted the defaults of its calls (0.5 there). Asked
+      of the owner the same day, each default standing until they answer: LC1 (does this end item 14's hard defence;
+      default no), LC3 (raid a base no scout has seen; default no) and LC14 to LC18 (a leader's prudence that reads
+      the scouted defence; default keep). Tasks NM-T1 to NM-T9 wait for the art round.
 
 ## 3. Architecture map (`src/main/java/com/factionclash`)
 
