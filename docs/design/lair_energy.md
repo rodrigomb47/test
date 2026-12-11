@@ -9,7 +9,7 @@ in 9.1. The live check, T9 (7.4), comes with the combined round, beside `arrows.
 (cite them as "lair_energy T1" and so on, since `HEROES_V2.md` 15.9 has T1 to T3 of its own). It answers the
 open question about the Hollow's fixed 300-block sense of settlements (`knowledge.md` 9; `recon.md` 8, whose revision of
 2026-11-25 already points here in its answer 3) and replaces the 300-block sense: the sense is kept, but its range now
-grows with a building (section 3.4). Since 2026-12-10 (`no_mercy.md` NM2, NM13, LC2; built with NM-T3 and NM-T12) a
+grows with a building (section 3.4). Since 2026-12-10 (`no_mercy.md` NM2, NM13, LC2; to be built in NM-T3 and NM-T12) a
 lair's first raid comes at its first sensing, it buys spiders and creepers beside zombies and skeletons (the lead's
 reading of the owner's answer 1), and its undead deal full damage to NPCs.
 
@@ -603,7 +603,7 @@ measures it.
 
 * **The early Hollow is today's.** The first raid comes at the first sensing (`no_mercy.md` NM2), parties have 2 to 5
   monsters for the first three raids, and there are 7 to 9 monsters on day 3. Since 2026-12-10 spiders and creepers take
-  raids over and through walls (`no_mercy.md` NM13, the lead's reading; built with NM-T12); the live check measures
+  raids over and through walls (`no_mercy.md` NM13, the lead's reading; to be built in NM-T12); the live check measures
   it.
 * **The mid-game Hollow is a little stronger.** It holds 10 to 12 monsters on day 5 (today 10; 12 only on day 7) and
   sends parties of 5 or 6 from its fourth raid. At the live launch on lair 5 (day 3.94: 3 soldiers, party power 5.6,

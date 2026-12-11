@@ -206,6 +206,10 @@ and scores each outside cell at the foot of the wall ring on the party's side:
 
 The best cell wins; with none, no breach. The spot is shown to nobody (players learn it when the charge is placed).
 
+With a pickaxe instead of TNT (since 2026-12-10; PROPOSED in `no_mercy.md` NM-T11, part b), Breakable becomes the time
+to mine a 1-wide, 2-high hole, so obsidian is a slow candidate, not a never, and Dry becomes "no fluid beside any cell
+of the hole".
+
 ### 6.3 How: place, light, stand clear
 
 1. **The approach.** At the assault signal (today's `RAID_ASSAULT`: 70% of the party within 12 blocks of the target),

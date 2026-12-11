@@ -359,12 +359,13 @@ Four zones (the field line at 16 blocks: owner, 2026-12-03, 11, question 1; the 
 | **Field** | anywhere else: the home area beyond the main base (40 to 64 from the centre), roads to work sites, far approaches | allowed now; the only zone for TNT traps (TK7, TX3; 4.2) |
 
 Wherever it stands, a trap never sits on a work site or within `trapper.workSiteGap` (8) of one (mines, tree plots,
-farms, pens, fisheries, caves), never on a gate lane (the 5-wide strip from a gate straight out to the home area's
-edge) unless it leaves a free cell for its own people (3.3), and a lethal trap (lava, bait, the drop pit TX2) never on
-a lane at all. It uses no cell of any base's plan (`BaseState.planIndex`): repairs would refill a planned cell (1.3,
-item 5). No trap stands within `trapper.baitGap` (8) of a village, since villagers read no register (PROPOSED since
-2026-12-10: the people rule `no_mercy.md` NM11 keeps; measured Chebyshev from the trap's nearest cell to the nearest
-bed or bell of the village).
+farms, pens, fisheries, caves), never on a gate lane (the 5-wide strip from a gate straight out to the home area's edge)
+unless it leaves a free cell for its own people (3.3), and a lethal trap (lava, bait, the drop pit TX2) never on a lane
+at all. It uses no cell of any base's plan (`BaseState.planIndex`): repairs would refill a planned cell (1.3, item 5).
+No trap stands within `trapper.baitGap` (8) of a village, since villagers read no register (PROPOSED since 2026-12-10:
+the people rule `no_mercy.md` NM11 keeps; measured Chebyshev from the trap's nearest cell to the nearest bed or bell of
+the village; checked by `TrapRulesTest`, 9.1, and by `no_mercy.md` NM-T10's campaign check, where no villager dies in a
+registered trap).
 
 Why 16: the TNT rule of `breaching.md` 6.5 already draws the line between "at its own base" and "away" at 16 blocks
 from the walls box. One line for both keeps the bait (4) and the field traps simple. The home area (64,
@@ -493,10 +494,14 @@ falling blocks.
 **TX2. Drop trap: in** (since 2026-12-10; `no_mercy.md` NM15, the lead's reading of the owner's "traps with what they
 have"). TK1 dug to `trapper.dropDepth` (24, PROPOSED: fall damage is the fall minus 3, so 21 points, more than a full
 20; measured by `trapDropPitKills`). Lethal, so never on a lane, never within 8 of a work site, a path its own members
-walk daily (4.2) or a village (3.1), and written in the register from PLANNED so its own NPCs walk round it (5.4). The
-8 from a path is `trapper.baitGap` reused (PROPOSED; Chebyshev from the pit's nearest cell to the path): a member or
-a villager who strays a few steps off its way stays clear. Unlike the bait it keeps no gap from buildings, which the
-bait keeps for its blast (4.2, 1.2): a pit hurts only whoever steps into it. Every zone.
+walk daily (4.2) or a village (3.1), and written in the register from PLANNED so its own NPCs walk round it (5.4). The 8
+from a path is `trapper.baitGap` reused (PROPOSED; Chebyshev from the pit's nearest cell to the path): a member or a
+villager who strays a few steps off its way stays clear. Unlike the bait it keeps no gap from buildings, which the bait
+keeps for its blast (4.2, 1.2): a pit hurts only whoever steps into it. Every zone. On the standard layout these gaps
+leave TX2 few sites, if any, inside the walls (an estimate, not yet counted: the road's gap alone covers 19 of the 47
+rows, `structure/BaseLayout.java:104-107`, and the gaps of the pen, the farm, the houses' beds and the doors of the
+station, storage and workshop cover most of the rest, :134-186, :214-251, :305-311), so at a main base it stands mostly
+in the 16-block margin round the walls. `TrapRulesTest` counts its sites by zone (9.1).
 
 **TX3. TNT under a stone plate or a wire: in where a bait may stand** (since 2026-12-10; `no_mercy.md` NM15): the field
 band of 4.2 only, with its gaps (8 from lanes, roads, daily paths, work sites, buildings, villages and planned blocks;
@@ -984,7 +989,8 @@ for the TNT expert is a lead default, shown to the owner on 2026-12-03 and not o
 
 - `TrapRulesTest`: the zones of 3.1 (main base at 16 beyond the walls box, field beyond it, the home tower, a post's
   box) for a standard base and a test half; the bait band (41 to 64 from the centre), lanes, work sites, the 12-block
-  bait spacing; the caps.
+  bait spacing; the caps; the village gap (8 from a bed or bell, 3.1); TX2's gaps (3.3) and a count of its sites by zone
+  on the standard layout.
 - `TrapRegisterTest`: state changes (PLANNED to ARMED to FIRED to BROKEN to REMOVED), NBT round trip, the book's lines.
 - `TrapSenseTest`: blocked cells and costs (within 8 of a bait, 4 of a lava outlet) from entries and reports; nothing
   from an unknown trap.
