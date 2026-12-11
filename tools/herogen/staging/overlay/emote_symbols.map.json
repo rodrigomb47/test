@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "generator": "herogen 1",
+  "geometry": "geometry.factionclash.overlay.emote_symbols",
+  "hidden_by_default": [
+    "sym_anger",
+    "sym_gloom",
+    "sym_question",
+    "sym_exclaim",
+    "sym_sparkle",
+    "sym_sweat",
+    "sym_zzz",
+    "sym_ellipsis"
+  ],
+  "map": {
+    "angry": {"seconds": 2, "show": "entry", "symbol": "anger"},
+    "asleep": {"show": "while", "symbol": "zzz"},
+    "emote.angry": {"show": "clip", "symbol": "anger"},
+    "emote.cheer": {"show": "clip", "symbol": "sparkle"},
+    "emote.laugh": {"show": "clip", "symbol": "sparkle"},
+    "emote.sad": {"show": "clip", "symbol": "gloom"},
+    "emote.shrug": {"show": "clip", "symbol": "sweat"},
+    "emote.talk": {"show": "clip", "symbol": "ellipsis"},
+    "emote.think": {"show": "clip", "symbol": "question"},
+    "flustered": {"seconds": 2, "show": "entry", "symbol": "sweat"},
+    "happy": {"seconds": 1.5, "show": "entry", "symbol": "sparkle"},
+    "sad": {"seconds": 2, "show": "entry", "symbol": "gloom"},
+    "surprised": {"seconds": 1.5, "show": "entry", "symbol": "exclaim"}
+  },
+  "not_shown": [
+    "emote.greet",
+    "emote.bow",
+    "emote.wave",
+    "personal.1",
+    "personal.2",
+    "personal.3",
+    "founding",
+    "calm",
+    "focused",
+    "determined",
+    "hurt",
+    "tired",
+    "smug"
+  ],
+  "placement": {"above_crown_px": 2, "right_px": 5, "scale": 1.25, "size_blocks": [0.3, 0.8]},
+  "priority": ["clip", "while", "entry"],
+  "root": "symbols",
+  "source": "herosrc/overlay/emote_symbols.json",
+  "source_sha256": "eb0e9873a458310dccff66be1f55652496a01dc59532244c2b02cfd3d68ceb17",
+  "symbols": [
+    {"name": "anger", "size": [6, 6], "bone": "sym_anger", "cell": 0, "cubes": 8},
+    {"name": "gloom", "size": [7, 7], "bone": "sym_gloom", "cell": 1, "cubes": 8},
+    {"name": "question", "size": [5, 7], "bone": "sym_question", "cell": 2, "cubes": 6},
+    {"name": "exclaim", "size": [2, 7], "bone": "sym_exclaim", "cell": 3, "cubes": 2},
+    {"name": "sparkle", "size": [8, 8], "bone": "sym_sparkle", "cell": 4, "cubes": 8},
+    {"name": "sweat", "size": [5, 6], "bone": "sym_sweat", "cell": 5, "cubes": 4},
+    {"name": "zzz", "size": [8, 8], "bob": true, "bone": "sym_zzz", "cell": 6, "cubes": 8},
+    {"name": "ellipsis", "size": [7, 5], "bone": "sym_ellipsis", "cell": 7, "cubes": 8}
+  ],
+  "texture": {"cell": 8, "dark_row": 9, "height": 32, "swatch_row": 8, "width": 64}
+}

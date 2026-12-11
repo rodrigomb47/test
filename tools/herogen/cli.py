@@ -19,7 +19,9 @@ thresholds with the helmet waiver, and the hair_mass parts over each hair part i
 the trims/ and props/ parts in `lint --artpass` (on the six bases, as every part) and `artpass-previews --kit`
 (their kit sheet, render/partsheet.py `kit_sheet`); step 4 adds E: its sweep in `lint --artpass` (the tops and
 whatever sits at the waist on the teen and adult bases with the torso pieces, and the torso clipping check, lint.py)
-and E's NOTEs in `check` (through artpass.problems: chibi keeps the box; a part that hides it)."""
+and E's NOTEs in `check` (through artpass.problems: chibi keeps the box; a part that hides it); step 5 adds B:
+`overlay [--check]` (overlay.py: the emote symbols' geometry, texture and map, staged in tools/herogen/staging/overlay/
+outside src/, and their previews in docs/heroes-v2/previews/overlay/, render/overlay_sheets.py)."""
 import argparse
 import json
 import os
@@ -590,6 +592,24 @@ def cmd_artpass_previews(args):
     return 0
 
 
+def cmd_overlay(args):
+    """Art pass B (artpass-ae.md section 3): build the emote symbol overlay (overlay.py) into
+    tools/herogen/staging/overlay/ and write its previews to docs/heroes-v2/previews/overlay/; `--check` runs its
+    rules and compares the staged files with a fresh build and the previews with a fresh render."""
+    import overlay
+    if args.check:
+        problems = overlay.check(previews=not args.no_previews)
+        for p in problems:
+            print("DIFF " + p)
+        if not problems:
+            print("OK   %s: the overlay keeps its rules and the staged files%s match a fresh build" % (
+                overlay.OUT_DIR, "" if args.no_previews else " and previews"))
+        return 1 if problems else 0
+    for k, p in sorted(overlay.write_all(previews=not args.no_previews).items()):
+        print("%s: %s" % (k, p))
+    return 0
+
+
 def cmd_parts_previews(args):
     """The parts sheets (G6a/b): every head and body part and the sample outfits on the six bases."""
     from render import partsheet
@@ -772,6 +792,13 @@ def main(argv=None):
     apv.add_argument("--check", action="store_true", help="render in a temporary folder and fail if a committed "
                                                           "sheet differs (stale)")
     apv.set_defaults(fn=cmd_artpass_previews)
+    ov = sub.add_parser("overlay", help="art pass B: build the emote symbol overlay into tools/herogen/staging/overlay "
+                                        "and its previews into docs/heroes-v2/previews/overlay")
+    ov.add_argument("--check", action="store_true", help="the overlay's rules, and the staged files and previews "
+                                                         "against a fresh build and render (stale)")
+    ov.add_argument("--no-previews", action="store_true", help="leave the previews out (they build two style "
+                                                               "fixtures)")
+    ov.set_defaults(fn=cmd_overlay)
     pp = sub.add_parser("parts-previews", help="write the parts sheets (head parts, body parts, sample outfits on "
                                               "the six bases) to docs/heroes-v2/previews/parts")
     pp.add_argument("--out", default=None)

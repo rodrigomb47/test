@@ -7094,3 +7094,214 @@ the 13 files' SHA-256 the same at the start and at the end; all exit 0; times ar
   cube 1 or 2 later in `order`) and the bust's bottom row, besides the pieces and the tones; and E's 1-2 LOD cubes need
   headroom (the `kagenori` sample outfit is at the cap).
 - The in-game cost of E's cubes is the Java round's 1/16/64-hero render measurement (section 7).
+
+### Step 5: B, emote symbols on the tool side (agent 5, 2026-12-10)
+
+**What exists.** One shared overlay, built by the new `tools/herogen/overlay.py` from
+`herosrc/overlay/emote_symbols.json`, written by `herogen overlay` and compared with a fresh build by
+`herogen overlay --check` (the plan's section 3, up to 3.8; 3.9 is the Java round's). No hero file holds its bones,
+so it reaches the made heroes without changing their files: the made set builds byte for byte (`herogen frozen`), and
+nothing is written under `src/`. The outputs are staged in `tools/herogen/staging/overlay/` (`OUT_DIR`, the one place
+the Java round changes): `emote_symbols.geo.json` (27599 bytes; the root bone `symbols`, eight `sym_<name>` bones, 52
+cubes), `emote_symbols.png` (64 x 32, 523 bytes) and `emote_symbols.map.json` (2402 bytes). The previews are
+`docs/heroes-v2/previews/overlay/symbols.png` and `on_heroes.png`.
+
+**The symbols as built** (each an 8 x 8 picture in the source, `#` the colour and `o` one tone darker, and its cubes
+as [x, y, w, h] in the picture's pixels; the cubes cover exactly the drawn pixels, once each):
+
+| symbol | colour | size (px) | cubes | shown for |
+|---|---|---|---|---|
+| `anger` | `#D8433A` | 6 x 6 | 8 | clip `emote.angry`; mood `angry` on entry, 2 s |
+| `gloom` | `#6F7A8C` | 7 x 7 (plan 7 x 5) | 8 | clip `emote.sad`; mood `sad` on entry, 2 s |
+| `question` | `#F2D04B` | 5 x 7 (plan 4 x 7) | 6 | clip `emote.think` |
+| `exclaim` | `#F2D04B` | 2 x 7 | 2 | mood `surprised` on entry, 1.5 s |
+| `sparkle` | `#F6E7A1` | 8 x 8 (plan 7 x 7) | 8 | clips `emote.cheer`, `emote.laugh`; mood `happy` on entry, 1.5 s |
+| `sweat` | `#7EC8E8` | 5 x 6 (plan 3 x 5) | 4 | clip `emote.shrug`; mood `flustered` on entry, 2 s |
+| `zzz` | `#CFD8F0` | 8 x 8, two Z's of 4 x 4 and 3 x 4 (plan three in 7 x 7) | 8 | mood `asleep`, while it lasts; bobs |
+| `ellipsis` | `#FFFFFF` | 7 x 5 | 8 | clip `emote.talk` |
+
+Not shown: `emote.greet`, `emote.bow`, `emote.wave`, `personal.1-3`, `founding` and the moods `calm`, `focused`,
+`determined`, `hurt`, `tired`, `smug`. Priority: clip, then while (`asleep`), then entry. Every clip of
+`herosrc/anim/core/emotes.json` and every mood of `face.MOODS` is decided (the map or `not_shown`, never both).
+Each shape is drawn on our own 8 x 8 grid: common comic marks (an anger cross, a cloud with drops, "?", "!", a
+four-point star, a drop, Z's, a speech bubble with dots), nothing traced and nothing from the references.
+
+**Code**:
+
+- `overlay.py`: `load_source` (the shape of the file; malformed raises), `problems` (3.5 and 3.8: names known for
+  their kind, `seconds` only and always on an entry, every clip and mood decided, the priority, at most 9 cubes a
+  symbol and 64 in all, cubes inside the cell, the cubes tiling the drawn pixels, `hidden_by_default` on the built
+  geometry, the outputs not under `src/`), `build_overlay` (pure: `texture`, `geometry`, `map_json`), `outputs`,
+  `stale`, `check` (problems, stale, the previews) and `write_all` (refused while `problems` finds any; through
+  `build.write_files`, so the art round's lock holds). The crown: `phase_hidden`, `phases_of`, `artifact_bones`,
+  `head_frame`, `cube_corners`, `crown`, `crowns`, `committed_model` (reads `src/` only), `built_model` (in memory, no
+  paint, round-tripped through `dumps_json`), `made_crowns`. The placement: `size_factor`, `anchor`, `symbol_pose`.
+  At the top it imports only the standard library, numpy and `util`.
+- `render/overlay_sheets.py` (beyond the brief's list; decision 6): the two sheets and their `--check`.
+- `cli.py`: `overlay [--check] [--no-previews]`.
+- `tests/test_overlay.py`: 20 tests (below).
+
+**Layout as built**: geometry 1.12.0, texture 64 x 32. Every pivot is (0, 0, 0), and each symbol is built with its
+cubes' bottom centre at the origin (decision 2). Cubes are 1 px deep (z -0.5 to 0.5), unrotated, with per-face UV:
+the north face (file -z, what a camera in front of an unturned hero sees) shows the picture the right way round; the
+south face maps the same rectangle with a negative width, so each texel sits on the same spot of both faces and reads
+mirrored from behind; the four sides map to the darker swatch. Texture rows 0-7 hold the pictures (cell i at u = 8 i),
+row 8 each colour swatch and row 9 each darker swatch at u = 8 i, the rest empty. `hidden_by_default` is the explicit
+list of the eight bone names (decision 3). The placement is in the source and copied to the map: `scale` 1.25,
+`size_blocks` [0.3, 0.8], `above_crown_px` 2, `right_px` 5.
+
+**The crown rule as built** (`overlay.crown`; 3.4 now says it): the highest y of any cube corner over the head bone's
+subtree, in the head's own frame (the bind rotations of the bones below the head applied, the head's own and its
+ancestors' left out), each cube turned by its own rotation, inflate counted, minus the head pivot. The phase look is
+`HeroModel.plan`'s: the `visual.json` phase map (`p == 1 ? phase == 1 : phase >= p`), then each phase look's show and
+hide lists up to this phase in phase order, the later winning, then `HeroLook.phaseOf`'s naming rule for an unlisted
+`pN_` bone; a hidden bone hides its children. Left out: the bones `visual.json` lists under `bones.artifacts` and any
+`artifact_` bone. `fine_` bones count. No made id has a bind rotation on the head or above it, so the frame choice
+changes no made number; the synthetic cases of test 4 pin it.
+
+**Measured: the crown of the 18 made ids** (px above the head pivot, built in memory; the twelve `herosrc/heroes` ids
+give the same from their committed files; pinned in test 4 within ±0.01):
+
+| id | phase 1 | phase 2 | phase 3 |
+|---|---|---|---|
+| `_fallback` | 12.8229 | | |
+| `ambrose_nettlewick` | 20.9938 | 20.9938 | 20.9938 |
+| `benika_akagane` | 18.9990 | 18.9990 | 18.9990 |
+| `hinae_shirasuzu` | 12.8229 | 12.8229 | 12.8229 |
+| `ilsabet_frostmere` | 12.8229 | 14.1000 | 14.1000 |
+| `kagenori_tsurumine` | 12.8229 | 17.2993 | 17.2993 |
+| `natsuho_komezaki` | 19.1214 | 19.1214 | 19.1214 |
+| `style_garrick` | 12.8229 | | |
+| `style_maren` | 12.8229 | | |
+| `style_rowan` | 13.8371 | | |
+| `style_tansy` | 17.8685 | | |
+| `style_tobin` | 15.7770 | | |
+| `style_wren` | 16.1323 | | |
+| `test_rig` | 17.8685 | 17.8685 | |
+| `the_ender_dragon` | 14.7506 | 14.7506 | 14.7506 |
+| `the_wither` | 14.5476 | 14.5476 | 14.5476 |
+| `tobimaru_usugumo` | 12.8229 | 12.8229 | 12.8229 |
+| `yugen_kagaribi` | 20.7537 | 20.7537 | 20.7537 |
+
+Crown minus the 10 px head cube gives section 0's hair tops where only hair rises above it (2.82; Rowan 3.84; Wren's
+ahoge 6.13). Elsewhere ears, hats and horns set it, mostly rotated cubes (Natsuho's `fine_ear_l`, the Wither's hat,
+the Ender dragon's `fine_horn_l`), so unrotated boxes would give other numbers (sabotage 6). The Wither's and the Ender
+dragon's artifact bones sit on the chest, outside the head's subtree, so the artifact rule changes no made number
+(open item).
+
+**Look** (both sheets read with the image viewer before the commit): on `symbols.png` each symbol reads the right way
+round from the front and shows its 1 px depth from the three-quarter; on `on_heroes.png` every symbol sits above the
+head and to the right of centre, clear of Tobin's ears, Wren's ahoge, Natsuho's ears and the Wither's hat, at all
+three sizes. At 1x a symbol is about 6-10 screen px tall on a scale-1 hero (5-8 symbol px at 1.25 hero px each); the
+1x row, seen through its 4x repeat, keeps every shape, but the light ones (sparkle, zzz, ellipsis) and the light
+blue drop (sweat) have little contrast on the pale sky (open item). Prototype crops for
+the size choices (decision 1) were made in the scratchpad and are not kept.
+
+**Tests** (`test_overlay.py`, 20; 3.8's tests 1-6 by number in the names): 1 every map name a clip or a mood for its
+kind, every clip and mood decided, `problems` empty; 2 at most 9 cubes a symbol, inside the cell, at most 64 in all,
+the cubes tiling the drawn pixels, and the north UV of each cube inside its symbol's cell; 3 `hidden_by_default`
+covers every `sym_` bone and not the root; 4 (five tests) the pinned crowns and the committed files equal to the
+in-memory ones, a 45-degree cube's corner (12.4142, not 12) and a bind rotation below the head (12, not 11), the
+phase rule (a listed `p2_` and `p1_` bone, an unlisted `p3_` by its name, a phase look's hide list hiding a child,
+a later look hiding a phase bone again), artifacts by name and by list and bones off the head left out, the head's
+own and its ancestors' rotations ignored and inflate counted; 5 `OUT_DIR` and the three paths outside `src/`; 6 two
+builds byte-identical and the staged files equal to a fresh build. Then: a front render at 1 screen px per pixel
+shows exactly each cell's texels and the back view their mirror (`render/raster.py`); test_geckolib's port of
+GeckoLib puts each texel of a north face and of its south face on the same spot; every symbol stands on the origin;
+the texture layout and swatches; `phase_hidden` equal to `render/scene.py`'s phase rule for the twelve heroes; the
+placement (1.25, the clamp at 0.3 and 0.8 blocks, the anchor 2 px above the crown and 5 px to the camera's right at
+four yaws, the billboard facing the camera); `write_all` refusing outputs under `src/` with its sink stubbed; the
+problems' messages; a malformed source refused; `overlay --check --no-previews` exits 0. Unit tests: 736 before, 756
+after (`unittest` discovery counts at HEAD and on the step's files).
+
+**Sabotage** (the worktree at HEAD with the step's files from a tar, each change undone and checked byte for byte;
+`test_overlay.py` each time, the failing tests named):
+
+1. The map key `emote.angry` renamed `emote.angery`: test 1 fails (`emote.angery` is no emote clip), with test 6 and
+   the CLI check (the staged map differs).
+2. A 10-cube symbol (sparkle's 3 x 3 centre split in three rows, still tiling): test 2 fails, with test 1
+   (`problems`), test 6 and the CLI check.
+3. `OUT_DIR = "src/main/resources/assets/factionclash/geo/overlay"`, test 5 alone (the writer never runs): test 5
+   fails ("True is not false : src/main/resources/assets/factionclash/geo/overlay"). Nothing appeared under the
+   worktree's `src/`. (A first run named the test from the wrong folder and errored on the import; rerun from
+   `tests/`, it fails as above.)
+4. `question`'s cubes moved 2 px right, out of its cell: test 2 fails, with test 1, test 6, the CLI check, the
+   problems' messages and the front render.
+5. `hidden_by_default` built as the list `[:-1]`: test 3 fails, with test 1, test 6 and the CLI check.
+6. The crown from unrotated boxes (`cube_corners` skips the rotation): test 4's synthetic case fails (the rotated
+   corner) and so do the pinned made crowns.
+7. `p2_` bones counted in phase 1 (the phase map's `phase >= p` made true): test 4 fails (the phase rule case and the
+   pinned crowns: Ilsabet and Kagenori), with the phase rule against `render/scene.py`.
+
+With every change undone, `test_overlay.py` passes in the worktree. The worktree was removed.
+
+**Checks** (the full set, on the final files, in three detached streams on four cores, 2026-12-10 21:48 UTC to
+2026-12-11 00:09 UTC, finished and committed by the lead after the agent's time ran out; the 118 files of
+`step5/freeze.sha` had the same SHA-256 at the start and at the end; all exit 0; times are wall times under that load,
+with another round's sound scripts running beside them). The docs were edited while the checks ran; no herogen code
+reads the notes.
+
+- `python3 -m unittest discover tools/herogen/tests`: "Ran 756 tests", OK (1444 s).
+- `herogen lint`: "OK: 3022 builds and checks, 0 problems" (2995 s).
+- `herogen lint --artpass`: "OK: 1434 builds and checks, 0 problems" (4183 s).
+- `herogen frozen`: "OK, the 18 made ids, their sources, outputs and previews and the libraries match the golden"
+  (88 s).
+- `herogen build --check --all`: every id OK, "committed files match a fresh build" (89 s).
+- `herogen check --all --style`: OK, NOTEs only: the hair NOTE for all 18 made ids and the test_rig lunge NOTE (288 s).
+- `herogen overlay --check`: "the overlay keeps its rules and the staged files and previews match a fresh build"
+  (27 s).
+- `herogen render-previews --check`, `parts-previews --check`, `anim-previews --core --check`, `--styles --check`,
+  `--locomotion --check`, `artpass-previews --a --check`, `artpass-previews --kit --check`, `icons --check`,
+  `icons sheet --check`: each "the committed ... match a fresh render" (229, 2216, 520, 826, 268, 44, 126, 1, 2 s).
+- `herogen previews --out <scratch>` then `diff -r` against `docs/heroes-v2/previews/style`: no difference (69 s).
+- `herogen hero-previews <id> --check` for the ten heroes and `hero-previews --lineup --check`: each OK (117-398 s).
+- The save check after every save under `tools/herogen/`: "problems 0". The tripwire (both commands): nothing,
+  before the work, before the commit and after it.
+
+**Decisions**:
+
+1. Five symbols are larger than 3.1 planned (gloom 7 x 7, question 5 x 7, sparkle 8 x 8, sweat 5 x 6, zzz two Z's in
+   8 x 8), each after a prototype at 1x on a hero: the 3 x 5 drop was a speck, the 4 x 7 "?" too thin, the 7 x 7 star
+   read as a cross, three Z's in 7 x 7 read as "I I", and drops touching the cloud read as legs (now a gap row and
+   slanted drops). Every symbol keeps within its 8 x 8 cell and 9 cubes; 52 cubes in all.
+2. Every pivot at (0, 0, 0) and each symbol's cubes with their bottom centre at the origin, instead of each bone's
+   pivot at its symbol's bottom centre: the same point for the renderer, and one anchor and one root pose serve all
+   eight. The picture is on the north face (what a camera in front of an unturned hero sees, as a hero's face); the
+   south face mirrors it so each texel sits on the same spot of both faces.
+3. `hidden_by_default` is the explicit list of the eight bone names, not the glob `"sym_*"`: the Java layer reads names
+   without a pattern rule, and test 3 checks the list against the built geometry.
+4. The darker tone is a rim on filled shapes (anger's inner corners, the cloud, the drop, the bubble) and shading on
+   thin strokes ("?", "!", the Z's bottom bars), not a full 1 px outline: an outline would eat most of a 2 px stroke.
+   The sides of every cube take the darker swatch.
+5. The crown is measured in the head's own frame, with inflate, by `HeroModel.plan`'s phase rule in full (with the
+   phase looks and `HeroLook.phaseOf`'s naming rule) and both artifact rules (the `visual.json` list and the
+   `artifact_` prefix). 3.4 left the frame and these details open; this is the reading that matches "the symbol
+   follows the head's pivot and ignores its pitch and roll". No made id has a bind rotation on the head or above it, so
+   the choice changes no made number.
+6. The previews live in `render/overlay_sheets.py`, a file beyond the brief's list, as each earlier preview sheet has
+   its own module under `render/`; `--no-previews` lets the unit test run `overlay --check` without the renders.
+7. The previews draw the symbols unlit, in the texture's own colours: the game's lighting of the overlay is the Java
+   round's choice (3.9 task 4).
+8. The placement numbers (1.25, 0.3-0.8 blocks, 2 px, 5 px) are in the source and copied to the map, so the Java
+   layer reads them instead of holding its own copy.
+
+**Where the code and the plan differ** (section 3 now says what is built):
+
+- The sizes of five symbols, and zzz has two Z's (decision 1).
+- The pivots (decision 2), the explicit `hidden_by_default` (decision 3), the darker tone (decision 4).
+- The crown's frame, inflate, the naming rule and the listed artifacts (decision 5).
+- `render/overlay_sheets.py` and `--no-previews` (decision 6); the source also holds `not_shown`, `priority` and
+  `placement`.
+- Tests beyond 3.8's six: 20 in all (above).
+
+**Open items**:
+
+- The Java round (3.9): GeckoLib's lighting would shade a camera-facing quad of an entity cutout layer to about
+  0.50-0.74 of its colour by the vanilla diffuse light; an unlit or full-bright layer keeps the colours the previews
+  show (task 4 decides). Whether a model without an animation file draws (task 2b).
+- Step 7 (look): the light symbols (sparkle, zzz, ellipsis) and the light blue drop (sweat) have little contrast on
+  a pale sky, and how well each reads at 1x in game is for the review gate and the owner.
+- The artifact rule is not exercised by the made set: the Wither's and the Ender dragon's artifacts sit on the chest,
+  outside the head's subtree; only the synthetic case of test 4 covers it.
+- The crown table above is what the Java rule must reproduce from the baked geometry (3.9 task 4); a Java test against
+  these numbers would catch a frame or phase mismatch.

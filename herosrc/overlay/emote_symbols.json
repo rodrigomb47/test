@@ -1,0 +1,174 @@
+{
+  "_comment": [
+    "Art pass B (docs/heroes-v2/notes/artpass-ae.md section 3, step 5): the emote symbols, one shared overlay drawn",
+    "above any hero's head. Built by tools/herogen/overlay.py (`herogen overlay [--check]`) into",
+    "tools/herogen/staging/overlay/ (geometry, texture, map); the Java round moves them into src/ (3.9).",
+    "Each symbol is drawn on its own 8 x 8 cell of the texture (cell i at u = 8 i): `pixels` are the cell's rows, top",
+    "first, '#' the symbol's colour, 'o' one tone darker (palette.ramp tone -1), '.' empty (cut out). `cubes` are",
+    "[x, y, w, h] in cell pixels (x from the left, y from the top), 1 px deep; together they cover exactly the drawn",
+    "pixels, at most 9 a symbol and 64 in all. Every shape is our own, drawn on our pixel grid; nothing is traced.",
+    "`map`: emote clips (herosrc/anim/core/emotes.json) and moods (face.MOODS, HeroActions.MOODS) to a symbol;",
+    "`show` is `clip` (while the clip plays), `entry` (for `seconds` after the mood is entered) or `while` (as long as",
+    "the mood lasts). `not_shown` lists the clips and moods that show no symbol on purpose (3.1). `priority`: one",
+    "symbol at a time, a clip's first, then a `while` mood's, then a mood entry's. `placement`: the size against the",
+    "hero (`scale` times its render scale times its visual scale, the cell clamped to `size_blocks`) and the anchor",
+    "(the head's animated pivot, `above_crown_px` above the crown of 3.4 and `right_px` to the camera's right, in the",
+    "hero's model pixels)."
+  ],
+  "format": 1,
+  "placement": {"scale": 1.25, "size_blocks": [0.3, 0.8], "above_crown_px": 2, "right_px": 5},
+  "symbols": [
+    {
+      "name": "anger",
+      "_comment": "four bent bars round an empty centre, each bend one tone darker",
+      "color": "#D8433A",
+      "pixels": [
+        "........",
+        "..#..#..",
+        ".#o..o#.",
+        "........",
+        "........",
+        ".#o..o#.",
+        "..#..#..",
+        "........"
+      ],
+      "cubes": [[2, 1, 1, 2], [1, 2, 1, 1], [5, 1, 1, 2], [6, 2, 1, 1], [2, 5, 1, 2], [1, 5, 1, 1], [5, 5, 1, 2],
+                [6, 5, 1, 1]]
+    },
+    {
+      "name": "gloom",
+      "_comment": "a small rain cloud, rimmed one tone darker, with two slanted drops below it",
+      "color": "#6F7A8C",
+      "pixels": [
+        "........",
+        "...oo...",
+        "..o##oo.",
+        ".o#####o",
+        "..ooooo.",
+        "........",
+        "...#..#.",
+        "..o..o.."
+      ],
+      "cubes": [[3, 1, 2, 1], [2, 2, 5, 1], [1, 3, 7, 1], [2, 4, 5, 1], [3, 6, 1, 1], [2, 7, 1, 1], [6, 6, 1, 1],
+                [5, 7, 1, 1]]
+    },
+    {
+      "name": "question",
+      "_comment": "a question mark, its right and lower edges one tone darker",
+      "color": "#F2D04B",
+      "pixels": [
+        "...##o..",
+        "..#o.#o.",
+        ".....#o.",
+        "....#o..",
+        "...#o...",
+        "........",
+        "...#o...",
+        "........"
+      ],
+      "cubes": [[3, 0, 3, 1], [2, 1, 2, 1], [5, 1, 2, 2], [4, 3, 2, 1], [3, 4, 2, 1], [3, 6, 2, 1]]
+    },
+    {
+      "name": "exclaim",
+      "_comment": "an exclamation mark, its right side and its two bottoms one tone darker",
+      "color": "#F2D04B",
+      "pixels": [
+        "........",
+        "...#o...",
+        "...#o...",
+        "...#o...",
+        "...oo...",
+        "........",
+        "...#o...",
+        "...oo..."
+      ],
+      "cubes": [[3, 1, 2, 4], [3, 6, 2, 2]]
+    },
+    {
+      "name": "sparkle",
+      "_comment": "a four-point star with a darker core and a small star below it to the right",
+      "color": "#F6E7A1",
+      "pixels": [
+        "...#....",
+        "...#....",
+        "..###...",
+        "###o###.",
+        "..###...",
+        "...#..#.",
+        "...#.###",
+        "......#."
+      ],
+      "cubes": [[3, 0, 1, 2], [2, 2, 3, 3], [0, 3, 2, 1], [5, 3, 2, 1], [3, 5, 1, 2], [6, 5, 1, 3], [5, 6, 1, 1],
+                [7, 6, 1, 1]]
+    },
+    {
+      "name": "sweat",
+      "_comment": "one drop, rimmed one tone darker",
+      "color": "#7EC8E8",
+      "pixels": [
+        "........",
+        "...o....",
+        "..o#o...",
+        "..o#o...",
+        ".o###o..",
+        ".o###o..",
+        "..ooo...",
+        "........"
+      ],
+      "cubes": [[3, 1, 1, 1], [2, 2, 3, 2], [1, 4, 5, 2], [2, 6, 3, 1]]
+    },
+    {
+      "name": "zzz",
+      "_comment": "a large and a small Z stepped up to the right, their bottom bars one tone darker; it bobs",
+      "color": "#CFD8F0",
+      "bob": true,
+      "pixels": [
+        ".....###",
+        "......#.",
+        ".....#..",
+        ".....ooo",
+        "####....",
+        "..#.....",
+        ".#......",
+        "oooo...."
+      ],
+      "cubes": [[5, 0, 3, 1], [6, 1, 1, 1], [5, 2, 1, 1], [5, 3, 3, 1], [0, 4, 4, 1], [2, 5, 1, 1], [1, 6, 1, 1],
+                [0, 7, 4, 1]]
+    },
+    {
+      "name": "ellipsis",
+      "_comment": "a small speech bubble, rimmed one tone darker, with three dots cut through it",
+      "color": "#FFFFFF",
+      "pixels": [
+        "........",
+        "........",
+        ".ooooo..",
+        "o#####o.",
+        "o.#.#.o.",
+        ".ooooo..",
+        ".o......",
+        "........"
+      ],
+      "cubes": [[1, 2, 5, 1], [0, 3, 1, 2], [6, 3, 1, 2], [1, 3, 5, 1], [2, 4, 1, 1], [4, 4, 1, 1], [1, 5, 5, 1],
+                [1, 6, 1, 1]]
+    }
+  ],
+  "map": {
+    "emote.angry": {"symbol": "anger", "show": "clip"},
+    "angry": {"symbol": "anger", "show": "entry", "seconds": 2},
+    "emote.sad": {"symbol": "gloom", "show": "clip"},
+    "sad": {"symbol": "gloom", "show": "entry", "seconds": 2},
+    "emote.think": {"symbol": "question", "show": "clip"},
+    "surprised": {"symbol": "exclaim", "show": "entry", "seconds": 1.5},
+    "emote.cheer": {"symbol": "sparkle", "show": "clip"},
+    "emote.laugh": {"symbol": "sparkle", "show": "clip"},
+    "happy": {"symbol": "sparkle", "show": "entry", "seconds": 1.5},
+    "emote.shrug": {"symbol": "sweat", "show": "clip"},
+    "flustered": {"symbol": "sweat", "show": "entry", "seconds": 2},
+    "asleep": {"symbol": "zzz", "show": "while"},
+    "emote.talk": {"symbol": "ellipsis", "show": "clip"}
+  },
+  "not_shown": ["emote.greet", "emote.bow", "emote.wave", "personal.1", "personal.2", "personal.3", "founding",
+                "calm", "focused", "determined", "hurt", "tired", "smug"],
+  "priority": ["clip", "while", "entry"]
+}

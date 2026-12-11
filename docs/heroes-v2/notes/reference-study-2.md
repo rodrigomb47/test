@@ -142,3 +142,7 @@ as a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
     judges whether it reads (step 7, question 19). On teen and adult bases the chest and waist boxes become 3 or 4
     pieces narrowing to the waist inside the base's envelope (+1 or +2 LOD cubes, no bone); chibi keeps the box;
     the tops and robes paint the pieces, so it shows under them, and only the breastplate hides it.
+  - B: tool side built (2026-12-10, step 5); in game owed (the Java round, `notes/artpass-ae.md` 3.9). Eight symbols
+    of our own (anger, gloom, question, exclaim, sparkle, sweat, zzz, ellipsis; 52 cubes) in one shared overlay,
+    staged in `tools/herogen/staging/overlay/` outside `src/`, shown by the emote clips and moods they answer; the
+    crown rule places them above every made hero without changing its files.
