@@ -499,9 +499,9 @@ from a path is `trapper.baitGap` reused (PROPOSED; Chebyshev from the pit's near
 villager who strays a few steps off its way stays clear. Unlike the bait it keeps no gap from buildings, which the bait
 keeps for its blast (4.2, 1.2): a pit hurts only whoever steps into it. Every zone. On the standard layout these gaps
 leave TX2 few sites, if any, inside the walls (an estimate, not yet counted: the road's gap alone covers 19 of the 47
-rows, `structure/BaseLayout.java:104-107`, and the gaps of the pen, the farm, the houses' beds and the doors of the
-station, storage and workshop cover most of the rest, :134-186, :214-251, :305-311), so at a main base it stands mostly
-in the 16-block margin round the walls. `TrapRulesTest` counts its sites by zone (9.1).
+rows, `structure/BaseLayout.java:104-107`, and the gaps of the pen and the farm (work sites) and of the paths to the
+doors of the houses, the station, the storage and the workshop cover most of the rest, :134-186, :214-251, :305-311), so
+at a main base it stands mostly in the 16-block margin round the walls. `TrapRulesTest` counts its sites by zone (9.1).
 
 **TX3. TNT under a stone plate or a wire: in where a bait may stand** (since 2026-12-10; `no_mercy.md` NM15): the field
 band of 4.2 only, with its gaps (8 from lanes, roads, daily paths, work sites, buildings, villages and planned blocks;
