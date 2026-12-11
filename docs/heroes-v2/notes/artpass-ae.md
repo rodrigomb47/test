@@ -3,7 +3,8 @@
 Designer round, 2026-12-03; revised the same day after a critic's review (section 9 lists every finding and what
 was done with it). **This file is a plan. Built so far: steps 0a, 0b and 1 (2026-12-03), the A look check of
 step 1r (2026-12-10: outcome (b), `root_light: true` by default), step 2, C (2026-12-10), step 3, D (2026-12-10),
-step 4, E (2026-12-10) and step 5, B on the tool side (2026-12-10); a section that is built says so at its top.**
+step 4, E (2026-12-10), step 5, B on the tool side (2026-12-10) and step 6, the demo (2026-12-11); a section that
+is built says so at its top.**
 Baseline: the art tree of commit `c4f62b1` on
 `claude/minecraft-mod-build-9amjyg`. HEAD was `5b428cd` when this was written (two Java-round commits later);
 `git diff c4f62b1 5b428cd -- herosrc tools/herogen docs/heroes-v2/previews` is empty, so both name the same art tree.
@@ -1118,6 +1119,14 @@ adds 3 and 5, step 3 adds 2, once the parts they need exist):
 
 ## 5. The demo
 
+*Built in step 6 (2026-12-11); as built: `artgen.md`, "Art pass A-E", step 6 (the name search and its verdict, the
+difference checklist ticked, the numbers, the tests, the sabotage and the checks). The name stays Halden
+(`style_halden`): the search found two minor same-name characters of other concepts, no match (5.1). The demo uses
+E's default 3 pieces, not the 4 of 5.4's first table: with 4, `waist_lo`'s top shows 0.125 px above a wrap top's
+hem (step 4). The twin also differs in the hair part's own strands (C's volume and heavy bangs), the cubes' order
+and UV layout and the texture (5.3 now says so). 5.4 holds the measured numbers; 5.5 lists the sheets as
+built (the lineup and the before/after sheet gained a 1x row).*
+
 ### 5.1 Who
 
 **Halden**, `style_halden`: an original adult man (`adult_m`, standard build), a canal lock keeper. The name is
@@ -1160,6 +1169,11 @@ similar concept replaces the name (and the id) before any file is written; a con
 palette, signature or silhouette. Queries and verdict go into the demo's artgen.md subsection. The visual review of
 step 3 of ROSTER_PLAN 8 is the review gate (step 7).
 
+*Step 6 (2026-12-11): eight web searches (the queries are in `artgen.md`, step 6). Two same-name hits, both minor
+characters of other concepts on fan or tabletop wikis: an arena pitmaster of about 50 and a freight hauler. Neither is
+a lock keeper, an olive-coated man with a wheat-gold mane or a fists fighter. Halden is also a Norwegian town and a
+surname, a common name under ROSTER_PLAN 8 step 1. The concept search found no match. The name and the id stay.*
+
 **Against the made set**: no made hero or fixture has wheat-gold hair or an olive primary. Eye shape almond is
 used by `_fallback` and Ilsabet, mouth fang by none; the face differs from every made face in at least five
 features (the demo agent runs `distinct.py` and records the counts).
@@ -1187,6 +1201,12 @@ features (the demo agent runs `distinct.py` and records the counts).
 `artpass.off_twin(hero)` returns a deep copy with id `<id>_off`, `art.artpass` removed and every worn part of
 `hair_mass/`, `trims/` and `props/` removed. It is built in memory with `build.build_files(id, hero=twin)`.
 
+- As built (step 6), the twin differs from the demo in more than the removed parts. The torso pieces replace
+  `chest` and `waist`: two pieces keep those names with the part id `artpass/torso`, and `chest_lo` is new. The hair
+  part's own strands differ: C's volume moves 38 of them and heavy bangs adds 2. The cubes' order and UV layout and
+  the texture differ too (A's tones; E's pieces painted where the chest and waist were). Every other cube keeps its
+  geometry, and every bone of the twin is the demo's, in the same place. The demo adds `fine_body`, `fine_chest` and
+  `fine_forearm_r/l` (`tests/test_artpass_demo.py`).
 - It is not a file: it cannot drift from the demo, and a twin file would share the demo's face, which
   `StyleFixtureTest` forbids if it were ever moved up to `herosrc/style/`. (Question 4.)
 - The rule never sees it: `check` runs only on ids that have files; `artpass-previews` builds the twin without
@@ -1194,31 +1214,36 @@ features (the demo agent runs `distinct.py` and records the counts).
 
 ### 5.4 Cube counts
 
+*Measured in step 6 (2026-12-11; the "budget" rows replaced, pinned in `tests/test_artpass_demo.py`).*
+
 | | cubes | LOD | fine | source of the number |
 |---|---|---|---|---|
-| off twin (existing parts: `hair/messy_short`, `outfit_top/wrap_top`, `outfit_bottom/trousers`, `legwear/tabi_boots`, `accessories/sash_obi`) | 119 | 40 | 79 | measured (`proto_demo.py`, 2026-12-03); 48 bones |
-| + C: `volume` 1.25, `bangs: "heavy"` (+2), `side_swell` (11), `back_swell` (7), `heavy_bangs` (4) | +24 | +4 | +20 | budget |
-| + D: `cuff_fringe` front half at pitch 1.25 (2 x 6), `hem_fringe` front and sides at pitch 1.5 (12), `pouch` (4), `lacing` 2 rows (4) | +32 | +1 | +31 | budget; at most +5 bones |
-| + E: 4 pieces | +2 | +2 | 0 | budget |
-| + A | 0 | 0 | 0 | |
-| **on** | **177** | **47** | **130** | budget; caps 300 and 130; about 53 bones (cap 100) |
+| off twin (existing parts: `hair/messy_short`, `outfit_top/wrap_top`, `outfit_bottom/trousers`, `legwear/tabi_boots`, `accessories/sash_obi`) | 119 | 40 | 79 | measured (`proto_demo.py`, 2026-12-03; step 6 the same); 48 bones |
+| + C: `volume` 1.25, `bangs: "heavy"` (+2 on `hair/messy_short`), `side_swell` (12), `back_swell` (7), `heavy_bangs` (5) | +26 | +4 | +22 | measured; the rule counts 24 cubes and 4 LOD (the `hair_mass` parts; the hair part's 2 bangs strands are its own) |
+| + D: `cuff_fringe` front half at pitch 1.25 (14), `hem_fringe` front and sides at pitch 1.5 (13), `pouch` at the chest strap (4), `lacing` at the chest, 2 rows (4) | +35 | +1 | +34 | measured; 4 bones (`fine_body`, `fine_chest`, `fine_forearm_r/l`) |
+| + E: 3 pieces (the default; see the note at the top of section 5) | +1 | +1 | 0 | measured |
+| + A | 0 | 0 | 0 | 74 colours on the texture (54 off) |
+| **on** | **181** | **46** | **135** | measured; caps 300 and 130; 52 bones (cap 100) |
 
-The demo agent replaces every "budget" row with the measured number. Hair, off twin (measured with `proto_demo.py`
-and `probe_c.py`): mass 1.34, rot 1.65, body 1.38, lod 1.15. Target on: mass ≥ 1.8, body ≥ 1.6, lod ≥ 1.4 (the
-crude probe of section 0 point 7 reached 1.80, 1.71 and 1.44 with 22 cubes, 4 LOD).
+Hair (`hairmass.py`): off twin mass 1.34, rot 1.65, body 1.35, lod 1.15, bangs 0.32; on mass 1.84, rot 1.97, body
+1.87, lod 1.45, bangs 0.70 (targets mass >= 1.8, body >= 1.6, lod >= 1.4: met, mass by 0.04).
 
 ### 5.5 Previews
 
-All in `docs/heroes-v2/previews/artpass/`, written by `herogen artpass-previews` and compared by `--check`:
+All in `docs/heroes-v2/previews/artpass/`, written by `herogen artpass-previews` and compared by `--check`
+(*step 6: with no flag every sheet of the folder; `--demo` the five demo sheets; `--a` and `--kit` as before*):
 
 - `halden_turnaround.png`: eight views with A-E on, the same eight of the off twin below.
 - `halden_faces.png`: the twelve moods, and the eight B symbols over his head (the overlay drawn by the Python
   preview renderer).
 - `halden_lineup.png`: Halden on and off between `natsuho_komezaki` and `kagenori_tsurumine`, on grass at render
-  scale (the two made heroes from their committed files).
+  scale (the two made heroes from their committed files). *As built: the idle stance from the front three-quarter,
+  the combat stance from the front, and the idle row at 1x repeated 4 times (for E at in-game scale, step 7 item 6).*
 - `halden_before_after.png`: off | A | A+C | A+C+D | A+C+D+E, front three-quarter; a second row at LOD distance
-  (`fine_` hidden), where C's slabs must still show.
-- `halden_move.gif`: the fists `attack.1` with A-E on (secondary motion of hair and fringe included).
+  (`fine_` hidden), where C's slabs must still show. *As built: the four "on" columns share the demo's id, so A's
+  jitter has one seed; then the first row at 1x, and repeated 4 times.*
+- `halden_move.gif`: the fists `attack.1` with A-E on (secondary motion of hair and fringe included). *As built:
+  `gif.action_film` at 20 fps, what the animation chain moves; the fringes sit on `fine_` bones that no clip keys.*
 - `kit.png`: the D parts on the six bases (2.3).
 
 ## 6. Build order: one agent per step
@@ -1624,6 +1649,11 @@ sabotage and the checks are in `artgen.md`, "Art pass A-E", step 5. Java owes 3.
 - **Adds to the check set**: `herogen check --artpass`; `herogen artpass-previews --check`.
 - **Docs**: artgen "Step 6: the demo" (with the search queries and the verdict); reference-study-2, one line; the APX
   row; section 5 marked built.
+
+*Done 2026-12-11: built as section 5 now says. The name stays (the search and the verdict are in 5.1 and in
+`artgen.md`). E uses 3 pieces. The twin test allows the hair part's own strands, the order, the UVs and the texture
+(5.3). `artpass-previews` with no flag writes every sheet, and `--demo` the five demo sheets. The numbers,
+the ticked checklist, the tests, the sabotage and the checks are in `artgen.md`, "Art pass A-E", step 6.*
 
 ### Step 7: review gate, then the owner's look (reviewer R2)
 

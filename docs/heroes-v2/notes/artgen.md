@@ -7305,3 +7305,266 @@ reads the notes.
   outside the head's subtree; only the synthetic case of test 4 covers it.
 - The crown table above is what the Java rule must reproduce from the baked geometry (3.9 task 4); a Java test against
   these numbers would catch a frame or phase mismatch.
+
+### Step 6: the demo (agent 6, 2026-12-11)
+
+**What exists.** `herosrc/style/artpass/style_halden.hero.json` is Halden, an original adult man (`adult_m`,
+standard build, 1.82 blocks) and a canal lock keeper, with A, C, D and E on (the plan's section 5). His off twin
+(`artpass.off_twin`) is built in memory only. `herogen check --artpass` checks the demo with the made set: the
+art-pass rule gives no error, only the hair NOTE, and no tie, tail or animation problem. `herogen artpass-previews`
+with no flag writes (or, with `--check`, checks) every sheet of `docs/heroes-v2/previews/artpass/`; `--demo` does
+the five demo sheets alone, and `--a` and `--kit` work as before. The demo sheets are made by new functions in
+`render/artpass_sheets.py`. `tests/test_artpass_demo.py` holds the demo, and `tests/golden/artpass_demo.json` holds
+its two builds.
+
+**Name and concept search** (ROSTER_PLAN 8 steps 1-2, before any file existed). Eight web searches, with no
+personal details in any query:
+
+- "Halden lock keeper character"
+- "Halden anime game character"
+- "Halden manga character canal"
+- "canal lock keeper character olive coat blond swept hair brawler game"
+- "\"Halden\" video game NPC"
+- "\"Halden\" streamer OR vtuber persona"
+- "anime man wheat blond swept hair olive wrap coat frayed cuffs chest strap pouch fang grin fist fighter"
+- "\"Halden\" Andusk pitmaster arena Rocksfall"
+
+Hits on the name, two in all:
+
+- "Halden (Andusk)" on a tabletop campaign wiki: a pitmaster at an arena, a man of 50. His page could not be opened:
+  the session's network does not reach that host, and the follow-up search found nothing more.
+- "Halden Okonkwo" on a fan science-fiction wiki: a freight hauler.
+
+Neither is a lock keeper, an olive-coated man with a wheat-gold mane or a fists fighter, and neither has a
+published look. Halden is also a Norwegian town and a surname: a common name, which ROSTER_PLAN 8 step 1 accepts when
+the full name and the concept are not a match. Nothing came up on a streamer or VTuber persona, a video-game NPC, an
+anime or manga character, or a published group. The concept searches matched no character: their nearest results were
+an unnamed AI illustration of a blonde woman in an olive jacket, and Kakashi's olive jacket on a merchandise page
+(silver hair, a ninja).
+
+**Verdict: the name and the id stay.** The arena pitmaster is the nearer of the two hits (an arena next to a fists
+fighter), but the role, the age and the setting differ, and no look is known. The visual review (ROSTER_PLAN 8 step 3)
+is step 7's.
+
+**The difference checklist of 5.1, ticked:**
+
+- [x] A grown man, not a girl; no animal ears, no tail. Base `male`, form `adult`, build standard. The parts hold no
+  `ears/` or `tails/` part (the twelve parts are listed in the file).
+- [x] No fur: the fringes are frayed cloth. Every `cuff_fringe` and `hem_fringe` cube is material `cloth` (14 and 13
+  cubes), from the parts' default `material` 0. The lacing is cloth, and the pouch is leather with a wooden toggle.
+- [x] No hood, and no red or dark-hood palette. He wears no headwear part. The palette is olive `#55613A`, linen
+  `#CFC6A6`, slate `#3E4A57`, brass `#B89A4E` and leather `#4A3424`, and `palette.check_palette` gives no note
+  (`test_palette`).
+- [x] No rope belt with a front knot and a hanging pouch. He wears `accessories/sash_obi`, and the pouch is
+  `props/pouch` at `at: 2`, the chest strap from the right shoulder.
+- [x] No necklace of teeth or beads, and no beads or knotted cord anywhere: no `props/bead_string`, no
+  `props/knot_cord` and no `accessories/prayer_beads`.
+- [x] No cross-laced boots and no wrapped bracers. He wears `legwear/tabi_boots`, and `props/lacing` is at `at: 0`,
+  down the chest front (2 rows).
+- [x] Short swept hair, not long hair with low bangs round a small face: `hair/messy_short`, with the three
+  `hair_mass` parts and heavy bangs (C).
+- [x] At most three kinds of the reference's prop vocabulary, placed differently: frayed edges (cuffs and coat hem),
+  a pouch (on a chest strap) and lacing (on the coat front); no beads and no cord.
+
+**Files**:
+
+- `herosrc/style/artpass/style_halden.hero.json` (new). It has the same top-level fields as the style fixtures
+  (`format` 2, `archetype: "fixture"`, a `_comment` saying it is never shipped). The `artpass` block writes every key
+  out (`tones` 9 steps, jitter 1, outline, `root_light: true`; `hair` volume 1.25, heavy bangs; `torso` 3 pieces,
+  taper 0.5, depth_taper 0.25), so a later change of a default does not change the demo silently. Style `fists`,
+  blink `calm`. Face: almond eyes, ring iris, round pupil, inner highlights, bold brows, the `fang` mouth (one tooth:
+  the chipped tooth), eyes `#3F7F6A`.
+- `tools/herogen/render/artpass_sheets.py`:
+  - `demo_hero`, `staged_hero` (a stage of the before/after sheet), `demo_assets`
+  - `halden_turnaround`, `halden_faces`, `halden_lineup`, `halden_before_after`, `halden_move`, `write_demo`
+  - `write_all` and `check` take `demo`
+  - two layout helpers (`_bottom_row`, `_sheet`, with `_wrap`)
+- `tools/herogen/cli.py`: `artpass-previews --demo`. With no flag it now does every sheet; before, it refused with
+  "name a sheet".
+- `tools/herogen/tests/test_artpass_demo.py` (new, 10 tests).
+- `tools/herogen/tests/golden/artpass_demo.json` (new). It holds `frozen.output_sha256` of every file
+  `build.build_files` makes in memory, for the demo and for the twin: six files each (geometry, texture, glow mask,
+  `visual.json`, animation and timing; their keys are the paths a shipped hero would have, and nothing is written).
+  PNGs are hashed on their decoded RGBA pixels, the rest on their bytes. Re-record with
+  `python3 tools/herogen/tests/test_artpass_demo.py --record`.
+- `docs/heroes-v2/previews/artpass/`: `halden_turnaround.png`, `halden_faces.png`, `halden_lineup.png`,
+  `halden_before_after.png` and `halden_move.gif` (31 frames at 20 fps) (new).
+
+Nothing was written under `src/`, `HEROGEN_WRITE_SRC` was never set, and `assets.py` was not touched.
+
+**Numbers** (written into the plan's 5.4 in place of the budget rows):
+
+| | cubes | LOD | fine | bones |
+|---|---|---|---|---|
+| off twin | 119 | 40 | 79 | 48 |
+| C (volume 1.25, heavy bangs +2 strands, `side_swell` 12, `back_swell` 7, `heavy_bangs` 5) | +26 | +4 | +22 | 0 |
+| D (`cuff_fringe` ring 0 at pitch 1.25: 14; `hem_fringe` edge 1 at pitch 1.5: 13; `pouch` at 2: 4; `lacing` at 0, 2 rows: 4) | +35 | +1 | +34 | +4 |
+| E (3 pieces) | +1 | +1 | 0 | 0 |
+| **on** | **181** | **46** | **135** | **52** |
+
+- **The rule's counts** (`artpass.counts`): C 24 cubes and 4 LOD (the `hair_mass` parts only), D 35 and 1, E 1 and
+  1. Budgets: C 30 and 6, D 40 and 2 (at least 8), E 2. Caps: 300 cubes, 130 LOD, 100 bones.
+- **Hair** (`hairmass.py`):
+
+  | | mass | rot | body | lod | bangs |
+  |---|---|---|---|---|---|
+  | off | 1.34 | 1.65 | 1.35 | 1.15 | 0.32 |
+  | on | 1.84 | 1.97 | 1.87 | 1.45 | 0.70 |
+
+  The on values meet the thresholds of 1.8, 1.6 and 1.4; mass clears its threshold by 0.04. The bangs value is above
+  the proposed `BANGS_MIN` of 0.6.
+- **Colours on the texture** (distinct opaque RGB): 74 on and 54 off. Step 1's sheet heroes had 82-90 with A.
+- **Crown** (3.4, phase 1): 13.84 px above the head pivot.
+- **The twin against the demo** (5.3 as built): 117 cubes keep their names and parts; 38 of them move, all hair
+  strands of `hair/messy_short` (C's volume). Heavy bangs adds `fringe7` and `fringe8`. Two of E's pieces keep the
+  names `chest` and `waist`, with the part `artpass/torso`, and `chest_lo` is new. Every other cube keeps its bone,
+  origin, size, rotation, pivot, inflate, material, cutout and faces. The twin's 48 bones are the demo's, in the same
+  places; the demo adds `fine_body`, `fine_chest`, `fine_forearm_r` and `fine_forearm_l`.
+- **distinct.py against the 18 made ids** (front and side silhouettes at 4x, one shared frame each; the two largest
+  colour regions, best pairing; the face features compared on the resolved `face.face_spec`):
+
+  | id | IoU | delta-E pairs | face features that differ |
+  |---|---|---|---|
+  | `_fallback` | 0.77 | 31.1 / 44.1 | 6 |
+  | `ambrose_nettlewick` | 0.72 | 72.8 / 76.0 | 9 |
+  | `benika_akagane` | 0.65 | 39.5 / 58.4 | 9 |
+  | `hinae_shirasuzu` | 0.66 | 42.0 / 58.9 | 11 |
+  | `ilsabet_frostmere` | 0.75 | 45.7 / 49.6 | 9 |
+  | `kagenori_tsurumine` | 0.66 | 41.8 / 42.4 | 8 |
+  | `natsuho_komezaki` | 0.69 | 34.7 / 27.9 | 15 |
+  | `style_garrick` | 0.66 | 28.1 / 56.8 | 6 |
+  | `style_maren` | 0.70 | 48.9 / 39.1 | 12 |
+  | `style_rowan` | 0.53 | 55.5 / 32.3 | 8 |
+  | `style_tansy` | 0.42 | 71.7 / 60.1 | 15 |
+  | `style_tobin` | 0.37 | 40.3 / 36.5 | 8 |
+  | `style_wren` | 0.50 | 47.5 / 70.2 | 13 |
+  | `test_rig` | 0.72 | 50.7 / 48.8 | 11 |
+  | `the_ender_dragon` | 0.59 | 43.5 / 75.1 | 13 |
+  | `the_wither` | 0.51 | 35.7 / 66.8 | 13 |
+  | `tobimaru_usugumo` | 0.80 | 47.3 / 77.0 | 9 |
+  | `yugen_kagaribi` | 0.59 | 57.5 / 51.3 | 10 |
+
+  - No IoU reaches distinct's 0.90; the highest is Tobimaru's 0.80.
+  - No pair has both colours within delta-E 15, so neither NOTE fires.
+  - The face differs from every made face in at least 6 of the 20 features compared, and in at least 5 without the
+    iris colour. The closest are `_fallback` (iris style, highlights, brows, mouth, lashes) and `style_garrick` (eye
+    shape, pupil, mouth, eye patch, marks).
+  - The demo's largest regions are primary olive, hair wheat, accent slate and leather.
+  - The script stayed in the scratchpad; it uses `distinct.measure`, `iou` and `colour_pairing` as they are.
+- **Times on this machine:**
+
+  | what | time |
+  |---|---|
+  | one build of the demo or the twin | under a second |
+  | `herogen check style_halden` | 62 s |
+  | `artpass-previews --demo` | 43 s |
+  | `test_artpass_demo.py` | 19 s |
+
+**Tests**: 756 -> 766 (`test_artpass_demo.py`, 10):
+
+1. The rule gives no error, with the hair NOTE.
+2. The twin misses A, C, D and E.
+3. The caps, with the cubes, LOD and bones pinned.
+4. The C, D and E counts pinned, within the budgets.
+5. The hair numbers pinned (±0.006), on above the thresholds and off below.
+6. The twin differs only where the pass acts (5.3 as built).
+7. Never shipped: the demo is in `artpass_ids()` and in neither `hero_ids()` nor `style_ids()`, its path is the third
+   lookup, and `check --artpass` adds it.
+8. `herogen build style_halden` is refused: without `HEROGEN_WRITE_SRC` by the lock, and with it by "fixtures never
+   reach src/". The sinks and the builder are patched to raise, so nothing is built or written.
+9. The palette gives no note.
+10. The golden.
+
+`test_artpass_rule.test_every_source` now builds the demo too.
+
+**Sabotage** (a throwaway worktree at HEAD with the step's files from a tar; each change undone and the source
+compared byte for byte; the worktree removed):
+
+1. The `trims/` and `props/` parts removed from the demo: `test_the_rule_gives_no_error` and `test_every_source` fail
+   with "D: no worn part from trims/ or props/", and `herogen check style_halden` exits 1 with the same error.
+2. `hair.volume` 0 and no `hair_mass` part: the same two tests fail with "C: hair mass 1.34 < 1.8 (study measure);
+   body 1.35 < 1.6; lod 1.15 < 1.4", and `herogen check` exits 1.
+3. The demo file copied into `herosrc/heroes/`: `test_never_shipped` fails ("'style_halden' unexpectedly found in"
+   `hero_ids()`).
+
+With every change undone, `test_artpass_demo.py` passes (10, OK).
+
+**The look** (I read every sheet with Read before freezing; the verdict is step 7's and the owner's):
+
+- `halden_before_after.png`:
+  - A flattens the hair and cloth tones without losing the lit crown.
+  - A+C makes the hair a full, round mass: from the front the side slabs and heavy bangs read as a helmet-like cap
+    round the face.
+  - A+C+D adds the dark olive cuff fringes, the pouch on its strap and the brass lacing.
+  - E is barely visible at 4x, and at 1x not at all.
+  - The LOD row keeps C's wider hair block.
+- `halden_turnaround.png`: from the back the C hair is a broad, jagged mass. The cuff fringes show from every side,
+  and the hem fringe shows under the sash at the front and the sides.
+- `halden_faces.png`: every mood reads. The one-tooth fang shows on calm, focused and tired, and the angry and hurt
+  mouths show teeth. The eight symbols sit above the hair, right of centre, clear of it, at 4x and at 1x.
+- `halden_lineup.png`: next to Natsuho and Kagenori he reads as the same game. His hair is the widest of the four.
+- `halden_move.gif`: the jab reads at frame 0.80-0.90 s, with no limb through the coat at 2x. The fists library names
+  its vfx `claw_jab`.
+
+**Decisions**:
+
+1. The name stays Halden (the search above).
+2. E uses 3 pieces, the default, where 5.4's first table said 4. With 4 pieces `waist_lo`'s top shows 0.125 px above
+   a wrap top's hem (step 4), and the demo wears a wrap top. The cost is +1 LOD cube instead of +2.
+3. The twin test allows more than the brief's "only in the `hair_mass`, `trims` and `props` cubes, the torso pieces
+   and the tones":
+   - the hair part's own strands (C's volume and heavy bangs act on `hair/messy_short`)
+   - the cubes' order and UV layout
+   - the texture beyond the tones (E's pieces are painted where the chest and waist were; an adult male has no
+     bust, so step 4's bust row does not arise)
+   The test pins what is true and checks every other cube's geometry; 5.3 now says so.
+4. The lacing keeps its part default colour, brass trim: it reads on olive. The fringes take the coat's olive
+   (`color: primary`), as frayed oilcloth.
+5. Each preview shows something more than 5.5 listed:
+   - The lineup gives each hero its own render scale and adds the combat stance and a 1x row repeated 4 times, for
+     checklist item 6 of step 7.
+   - The before/after sheet adds a 1x row and the same repeated 4 times.
+   - The faces sheet shows the symbols at 4x and 1x, through `overlay_sheets.placed_cells` and the staged overlay
+     files.
+6. The four "on" columns of the before/after sheet share the demo's id, so A's jitter keeps one seed. Only the off
+   column is the twin (`style_halden_off`).
+7. `artpass-previews` with no flag now writes every sheet (a, kit, demo), as the brief asked. Before, it refused.
+8. The two made heroes of the lineup are read from their committed files (`HeroAssets.committed`);
+   `hero_previews.lineup`, which builds from source, is not used.
+
+**Open items**:
+
+- **Step 7, the look:**
+  - C's mass from the front reads as a cap round the face.
+  - E does not read at 1x (question 19).
+  - The hem fringe in the combat stance: step 3 measured a demo-like outfit at up to 0.46 px into a trouser thigh;
+    the demo was not re-measured.
+- **The name:** the arena-pitmaster Halden of a tabletop wiki could not be opened from this session. If the lead
+  wants it checked, that host has to be allowed in the session's network settings.
+- **The GIF:** it has no secondary motion of its own. Hair and fringes move only as the animation chain moves their
+  bones, and no clip keys the fringes' `fine_` bones.
+- **The Java round:** the in-game screenshot of the demo for A, and the 1/16/64-hero render measurement (section 7).
+
+**Checks** (the full set, on the final files, in three detached streams on four cores, 2026-12-11 00:42 to 02:16
+UTC; the first run, started at 00:25, was cut off by a container restart at about 00:40, and the lead restarted the
+same three streams and committed the step after the agent's time ran out; the 334 files of `step6/freeze.sha`,
+hashed by the agent at 00:24, had the same SHA-256 at the new start and at the end; all exit 0; times are wall times
+under that load). The docs were edited while the checks ran; no herogen code reads the notes.
+
+- `python3 -m unittest discover tools/herogen/tests`: "Ran 766 tests", OK (1402 s).
+- `herogen lint`: "OK: 3022 builds and checks, 0 problems" (2589 s).
+- `herogen lint --artpass`: "OK: 1434 builds and checks, 0 problems" (4012 s).
+- `herogen frozen`: "OK, the 18 made ids, their sources, outputs and previews and the libraries match the golden"
+  (87 s).
+- `herogen build --check --all`: every id OK, "committed files match a fresh build" (88 s).
+- `herogen check --all --style`: OK, NOTEs only: the hair NOTE for all 18 made ids (the six style fixtures among
+  them) and the test_rig lunge NOTE (274 s).
+- `herogen check --artpass`: OK, NOTEs only: the hair NOTE for the 12 made ids it checks, the test_rig lunge NOTE and
+  `style_halden`'s hair numbers (mass 1.84, rot 1.97, body 1.87, lod 1.45, bangs 0.70; 235 s).
+- `herogen overlay --check`: OK (26 s).
+- `herogen artpass-previews --check` (every sheet: a, kit and the five demo sheets): OK (298 s).
+- `render-previews --check` (209 s), `parts-previews --check` (1770 s), `anim-previews --core` (504 s), `--styles`
+  (829 s) and `--locomotion` (264 s) `--check`, `icons --check` (0 s) and `icons sheet --check` (2 s): all OK.
+- `hero-previews <id> --check` for the ten made heroes (191-385 s each) and `hero-previews --lineup --check`
+  (118 s): all OK.
+- The style previews, re-rendered into the scratch directory and compared with `diff -r`: identical (68 s).

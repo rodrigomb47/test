@@ -1,0 +1,128 @@
+{
+  "_comment": "Art pass A-E demo fixture (docs/heroes-v2/notes/artpass-ae.md section 5): an original adult man, a canal lock keeper who works the gates by hand. A short swept mane in wheat gold with heavy side bangs (C), an olive oilcloth wrap coat over an unbleached linen shirt (the wrap top paints the torso, so E shows), slate trousers, leather tabi boots, brass trim; frayed oilcloth cuffs and coat hem, a leather pouch on a chest strap and X lacing at the coat's front closure (D). Face: almond eyes with a ring iris and a round pupil, inner highlights, bold brows, a grin with one fang (a chipped tooth). Built for the previews and tests only (herogen check --artpass, herogen artpass-previews); never written to the mod's resources and not a roster hero.",
+  "format": 2,
+  "id": "style_halden",
+  "name": "Halden",
+  "title": "art pass demo: canal lock keeper",
+  "gender": "male",
+  "archetype": "fixture",
+  "art": {
+    "base": "male",
+    "form": "adult",
+    "build": "standard",
+    "palette": {
+      "skin": "#D9A982",
+      "hair": "#C7A15A",
+      "eyes": "#3F7F6A",
+      "primary": "#55613A",
+      "secondary": "#CFC6A6",
+      "accent": "#3E4A57",
+      "trim": "#B89A4E",
+      "metal": "#AEB6BE",
+      "leather": "#4A3424"
+    },
+    "base_layer": {
+      "base_top": "secondary",
+      "base_bottom": "accent",
+      "shoes": "leather"
+    },
+    "parts": [
+      {
+        "part": "hair/messy_short",
+        "color": "hair"
+      },
+      {
+        "part": "hair_mass/side_swell",
+        "color": "hair"
+      },
+      {
+        "part": "hair_mass/back_swell",
+        "color": "hair"
+      },
+      {
+        "part": "hair_mass/heavy_bangs",
+        "color": "hair"
+      },
+      {
+        "part": "outfit_top/wrap_top",
+        "color": "primary",
+        "alt": "secondary",
+        "trim": "trim"
+      },
+      {
+        "part": "outfit_bottom/trousers",
+        "color": "accent",
+        "trim": "accent"
+      },
+      {
+        "part": "accessories/sash_obi"
+      },
+      {
+        "part": "legwear/tabi_boots",
+        "color": "leather",
+        "alt": "secondary",
+        "trim": "trim"
+      },
+      {
+        "part": "trims/cuff_fringe",
+        "color": "primary",
+        "params": {
+          "ring": 0,
+          "pitch": 1.25
+        }
+      },
+      {
+        "part": "trims/hem_fringe",
+        "color": "primary",
+        "params": {
+          "edge": 1,
+          "pitch": 1.5
+        }
+      },
+      {
+        "part": "props/pouch",
+        "params": {
+          "at": 2
+        }
+      },
+      {
+        "part": "props/lacing",
+        "params": {
+          "at": 0,
+          "rows": 2
+        }
+      }
+    ],
+    "face": {
+      "eyes": "almond",
+      "iris_style": "ring",
+      "pupil": "round",
+      "highlights": "inner",
+      "brows": "bold",
+      "mouth": "fang"
+    },
+    "artpass": {
+      "version": 1,
+      "tones": {
+        "steps": 9,
+        "jitter": 1,
+        "outline": true,
+        "root_light": true,
+        "no_jitter": []
+      },
+      "hair": {
+        "volume": 1.25,
+        "bangs": "heavy"
+      },
+      "torso": {
+        "pieces": 3,
+        "taper": 0.5,
+        "depth_taper": 0.25
+      }
+    }
+  },
+  "animations": {
+    "style": "fists",
+    "blink": "calm"
+  }
+}

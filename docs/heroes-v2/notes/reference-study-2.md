@@ -146,3 +146,6 @@ as a fresh 1/16/64-hero render measurement (HEROES_V2 14.7).
     of our own (anger, gloom, question, exclaim, sparkle, sweat, zzz, ellipsis; 52 cubes) in one shared overlay,
     staged in `tools/herogen/staging/overlay/` outside `src/`, shown by the emote clips and moods they answer; the
     crown rule places them above every made hero without changing its files.
+  - The demo: built in the tool (2026-12-11, step 6); review gate (step 7) and owner's look owed. Halden
+    (`style_halden`), an original adult lock keeper with A, C, D and E on, beside his off twin. The previews are in
+    `previews/artpass/halden_*.png` and `halden_move.gif`.

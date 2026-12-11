@@ -1,0 +1,19 @@
+{
+ "_about": "Art pass A-E demo (artpass-ae.md section 5, step 6): sha256 of build.build_files for the demo and its off twin, PNGs on their decoded RGBA pixels and size, every other file on its bytes (frozen.output_sha256). Re-record only when the demo or the art pass changes on purpose: python3 tools/herogen/tests/test_artpass_demo.py --record",
+ "style_halden": {
+  "src/main/resources/assets/factionclash/animations/hero/style_halden.animation.json": "55699bfe528db2c4f36b2d117a94de79ee54f72ef9bafd57a98852678072366c",
+  "src/main/resources/assets/factionclash/geo/hero/style_halden.geo.json": "15f202d8f8d1b9fb2fbe424c40f6e8ada88cac7e2d58594a4d0b729d3190b38a",
+  "src/main/resources/assets/factionclash/heroes/style_halden.visual.json": "56db9449903ebc6b2c2ef855e966fee7caabcee02cf6c5acb94b4cff2ccd562c",
+  "src/main/resources/assets/factionclash/textures/entity/hero/style_halden.png": "17273b1ee5badf101560a6ef929a46e7fd72a50089805ea45a00eb28154b6cac",
+  "src/main/resources/assets/factionclash/textures/entity/hero/style_halden_glowmask.png": "69f9a0f3ebb23f3917237d2eb965c498a17250cff89d97ecae4adb17e112377e",
+  "src/main/resources/data/factionclash/hero_timings/style_halden.json": "cf2ee0b35c741414b042b424337f2e9ef724d2a0b961249e12b27dc78de86d16"
+ },
+ "style_halden_off": {
+  "src/main/resources/assets/factionclash/animations/hero/style_halden_off.animation.json": "55699bfe528db2c4f36b2d117a94de79ee54f72ef9bafd57a98852678072366c",
+  "src/main/resources/assets/factionclash/geo/hero/style_halden_off.geo.json": "2a2bf589a803c3f5f1dd440dbe248b178afaf0b1dbe55fee6db4b64ede09e9f2",
+  "src/main/resources/assets/factionclash/heroes/style_halden_off.visual.json": "11c460dec02d1c61c401c5afa4a5d5a250280e2a0a8dcfed4ea101f94fee062a",
+  "src/main/resources/assets/factionclash/textures/entity/hero/style_halden_off.png": "e29da31fe365b23005542c8b18d0ae4a0dad5590e94416ca892ea70ce55c3a64",
+  "src/main/resources/assets/factionclash/textures/entity/hero/style_halden_off_glowmask.png": "69f9a0f3ebb23f3917237d2eb965c498a17250cff89d97ecae4adb17e112377e",
+  "src/main/resources/data/factionclash/hero_timings/style_halden_off.json": "2573ebc1cc6dc8722603cee06bb9488d8dd739100d42151613f1e9db4f7bb36a"
+ }
+}

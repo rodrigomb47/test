@@ -21,7 +21,9 @@ the trims/ and props/ parts in `lint --artpass` (on the six bases, as every part
 whatever sits at the waist on the teen and adult bases with the torso pieces, and the torso clipping check, lint.py)
 and E's NOTEs in `check` (through artpass.problems: chibi keeps the box; a part that hides it); step 5 adds B:
 `overlay [--check]` (overlay.py: the emote symbols' geometry, texture and map, staged in tools/herogen/staging/overlay/
-outside src/, and their previews in docs/heroes-v2/previews/overlay/, render/overlay_sheets.py)."""
+outside src/, and their previews in docs/heroes-v2/previews/overlay/, render/overlay_sheets.py); step 6 adds the demo:
+`artpass-previews --demo` (its five sheets, artpass-ae.md 5.5), and `artpass-previews` with no flag writes (or checks)
+every sheet of docs/heroes-v2/previews/artpass/."""
 import argparse
 import json
 import os
@@ -574,20 +576,20 @@ def cmd_lint(args):
 
 def cmd_artpass_previews(args):
     """Art pass A-E previews (render/artpass_sheets.py) in docs/heroes-v2/previews/artpass/; step 1: `--a`; step 3:
-    `--kit`."""
-    if not (args.a or args.kit):
-        print("ERROR artpass-previews: name a sheet (--a, --kit); the others come with their steps", file=sys.stderr)
-        return 2
+    `--kit`; step 6: `--demo` (the demo's sheets, artpass-ae.md 5.5). With no flag, every sheet of the folder."""
     from render import artpass_sheets
+    a, kit, demo = args.a, args.kit, args.demo
+    if not (a or kit or demo):
+        a = kit = demo = True
     out = args.out or artpass_sheets.OUT_DIR
     if args.check:
-        problems = artpass_sheets.check(out, a=args.a, kit=args.kit)
+        problems = artpass_sheets.check(out, a=a, kit=kit, demo=demo)
         for p in problems:
             print("DIFF " + p)
         if not problems:
             print("OK   %s: the committed art pass previews match a fresh render" % out)
         return 1 if problems else 0
-    for k, p in sorted(artpass_sheets.write_all(out, a=args.a, kit=args.kit).items()):
+    for k, p in sorted(artpass_sheets.write_all(out, a=a, kit=kit, demo=demo).items()):
         print("%s: %s" % (k, p))
     return 0
 
@@ -788,6 +790,9 @@ def main(argv=None):
     apv.add_argument("--a", action="store_true", help="option A: a_before_after.png")
     apv.add_argument("--kit", action="store_true", help="option D: kit.png (the trims and props parts on the six "
                      "bases)")
+    apv.add_argument("--demo", action="store_true", help="the demo (artpass-ae.md 5.5): halden_turnaround.png, "
+                                                         "halden_faces.png, halden_lineup.png, "
+                                                         "halden_before_after.png, halden_move.gif")
     apv.add_argument("--out", default=None)
     apv.add_argument("--check", action="store_true", help="render in a temporary folder and fail if a committed "
                                                           "sheet differs (stale)")
