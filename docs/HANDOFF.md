@@ -409,6 +409,11 @@ commits, language and testing are in `/CLAUDE.md`.
       very well, and each hero that has it should have their own unique sound". What it settles: no per-second
       pulses; the warning sound is one continuous gathering sound that grows through the countdown, and every hero
       with a circle move has a sound of its own. The design is revised to match.
+    - Open for the owner (`big_moves.md` 14.1, each default standing until they answer): Q6, is a disc of radius 35
+      what "the average size of a base" meant (default yes); Q7, may a hero outside a shut wall aim at a base's middle
+      it cannot see (default no); Q8, are two heroes of one element as close as the previews' closest fire pair
+      different enough (default yes). The lead dropped the pairing of BM12 with task L4 on 2026-12-11 (item 24: no
+      wait for the other side's readiness), and decided `no_mercy.md` LC29 to LC35 the same day (its 0.6).
 23. **The Hollow's energy: lairs that gather and spend** (owner, 2026-11-25, answering the first recon design's question
     on the Hollow's 300-block sense, `docs/design/recon.md` 14; numbered here when it was built): "monster lairs can
     automatically gather energy and spend energy. Its energy can be spent on extra buildings nearby, more monsters or

@@ -1565,7 +1565,7 @@ not "the miners' gravel"), so T12 consolidated rather than pasted:
 - `docs/ROADMAP.md`: the row "Archers use arrows up; starting storehouses hold plenty (owner, 2026-11-25)" in Phase 1,
   status "built; live check with the lair energy round". `docs/design/README.md`'s entry likewise.
 - Section 10 already held the owner's answers of 2026-11-26 (recorded with T1, 54420d7) and is unchanged. The request
-  quoted at the top is now the owner's words as he wrote them, as HANDOFF and ROADMAP quote it (it was given with the
+  quoted at the top is now the owner's words as they wrote them, as HANDOFF and ROADMAP quote it (it was given with the
   spelling corrected).
 
 ## 12. Critique (2026-11-25)

@@ -59,7 +59,7 @@ and `docs/design/vanilla_coverage.md` (every vanilla element, in five waves). Th
   (`docs/design/trapper.md`); and, from the separate message (R5), defenders' lava, piston gates and obsidian walls
   are allowed, at the main base only together with a counter.
 - The answer of 2026-12-03. The lead sent the five questions of `docs/design/trapper.md` 11, each with a default. The
-  owner answered, verbatim: "All the latest questions : default". Each default is now his decision: traps more than 16
+  owner answered, verbatim: "All the latest questions : default". Each default is now their decision: traps more than 16
   blocks outside a main base's walls are built now, the TNT bait lies more than 16 blocks from the walls inside the
   home area, guards and lookouts pour lava (the trapper does not), obsidian walls cover faced gates, and no device
   warns by itself, though anyone who hears the home bell ring is alerted, whoever rang it (`trapper.md` 11;

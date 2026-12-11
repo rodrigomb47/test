@@ -128,6 +128,15 @@ What follows is the lead's reading of the answers; this revision applies it.
 The answers leave five edges unnamed; they are the lead's calls LC29 to LC33 (3.6), each with a default. The second
 critique (8.6) found two more, LC34 (posts) and LC35 (a lair creeper's blast and its own side).
 
+**Decided by the lead (2026-12-11).** LC29 (a), LC30 (a), LC32 (a), LC33 (a), LC34 (a) and LC35 (a), each its default;
+LC31 (c), not its default: in a hostile base a fighter may break a block whose fluid neighbours are water only, and lava
+stays refused, so a water moat flush with a wall or a waterlogged wall block stops NPC hands no more than a player's
+(a player-like rule); NM-T11 builds it with LC29, LC30 and LC32. NM-T11 part b's PROPOSED defaults (who breaches with a
+pickaxe, when and where) are accepted. The rows of section 7 that wait for LC30 or LC33 apply as accepted; the ones
+that read "whether answer 1 covers it is LC33" now read as allowed. The pairing of `big_moves.md` BM12 with task L4
+is dropped (`big_moves.md` B13, 10.2, 15.2): holding home heroes' big moves back until raiding heroes have them would
+be a wait on the other side's readiness, which item 24 rules out.
+
 ---
 
 ## 1. In short (for the owner)
@@ -305,14 +314,14 @@ LC14 to LC18 on 2026-12-10** (answer 3, "yes"; D6): they stay as the owner's dec
 
 ### 3.6 Calls the answers leave open (LC29 to LC35)
 
-The answers end the hard defence; these are the edges they do not name. Each default is the lead's. LC34 and LC35
-come from the second critique (8.6).
+The answers end the hard defence; these are the edges they do not name. Each default is the lead's; the lead's
+decisions of 2026-12-11 are in 0.6. LC34 and LC35 come from the second critique (8.6).
 
 | Id | What and where | Options | Default |
 |---|---|---|---|
 | LC29 | The enemy base's ground (D2's edge): `S/combat/Reach.java:74-76` refuses any unplanned block inside a base's walls box below its floor (`return false; // the base's ground: its yard floor and the rock under it`), an enemy's as its own; pinned by `S/gametest/CombatReachGameTests.java:477` and `LairGrowthGameTests.java:406-407`. Sapping (`breaching.md` 13; `vanilla_coverage.md` 3.7, wave 2B) tunnels under a wall through that ground | (a) refuse only its own side's ground, so an enemy digs in at player speed; (b) keep | (a): "any tool to invade" covers digging under a wall, as a player may; its own side keeps its floor |
 | LC30 | Block entities: `Reach.java:47` refuses every block with a block entity (`s.hasBlockEntity()`), so no fighter breaks a chest, a dispenser, a bed or a banner; pinned by `CombatReachGameTests.java:478`. A raider who spots a trap's dispenser cannot break it (`trapper.md` 1.3:222-224, 9.2:1021) | (a) breakable in a hostile base by an enemy's fighter, never by its own side, never outside every base; (b) keep | (a): a player breaks a spotted dispenser with a pickaxe |
-| LC31 | Fluid neighbours: `Reach.java:47` (a block holding a fluid) and :50-54 (`return false; // never let water or lava in`); pinned by `CombatReachGameTests.java:479` | (a) keep (F); (b) allow in a hostile base; (c) in a hostile base, allow a block whose fluid neighbours are water only, and keep lava refused | (a): it reads the block's place, not the enemy's state, and keeps a fighter from flooding or burning its own path; raiders' water buckets answer a lava moat (`trapper.md` TP7). The asymmetry to weigh (the second critique, 8.6): a player may break a block that touches water and an NPC may not, so under (a) a water moat flush with a wall, or a waterlogged wall block, stops NPC hands and the pickaxe breach on that side (NM-T11, part b) but not a player. (c) closes that gap and keeps lava out; the default is unchanged until the lead decides |
+| LC31 | Fluid neighbours: `Reach.java:47` (a block holding a fluid) and :50-54 (`return false; // never let water or lava in`); pinned by `CombatReachGameTests.java:479` | (a) keep (F); (b) allow in a hostile base; (c) in a hostile base, allow a block whose fluid neighbours are water only, and keep lava refused | (a): it reads the block's place, not the enemy's state, and keeps a fighter from flooding or burning its own path; raiders' water buckets answer a lava moat (`trapper.md` TP7). The asymmetry to weigh (the second critique, 8.6): a player may break a block that touches water and an NPC may not, so under (a) a water moat flush with a wall, or a waterlogged wall block, stops NPC hands and the pickaxe breach on that side (NM-T11, part b) but not a player. (c) closes that gap and keeps lava out. **Decided (c) by the lead, 2026-12-11 (0.6)** |
 | LC32 | A block into a planned cell: `Reach.mayPlace` refuses every planned cell of any base (`Reach.java:182-184`), so a raider cannot block or bridge a gap in an enemy wall; pinned by `CombatReachGameTests.java:488` ("a gap in a wall stays for the builders") | (a) refuse only its own side's planned cells; (b) keep | (a): a player may build in a gap of an enemy's wall; its own side's gaps stay for its builders |
 | LC33 | Defence-side items the owner never named: dogs in a garrison and cats in the yard (`vanilla_coverage.md` 2.15:479-480; `ROADMAP.md` Phase 3:106), U8's magma gateway floor (`vanilla_coverage.md` 2.10:365; `trapper.md` 3.3:520-521; `strategic_buildings.md` 2.2:253) | (a) the lead's reading that answer 1 ("they can still build the defenses  and traps with what they have") covers them: each lands in its own wave with no gate; (b) they stay the owner's pick | (a); (b) if the lead reads answer 1 as covering only what the designs already allowed. Section 7's rows read "`no_mercy.md` LC33" and fit either |
 | LC34 | A post's planned blocks (D2's edge; the second critique, 8.6): `strategic_buildings.md` 6.2 (unbuilt) has `Reach.mayBreak` read standing posts' plan index, written when no fighter broke any planned block; D2 names "the base" | (a) as at a base: an enemy's fighter breaks a post's planned block at player speed, its own side never; (b) a post keeps the refusal for everyone | (a): a strike on a post is an attack like a raid (`strategic_buildings.md` 6.9), and keeping the refusal there would hold back at a post what NM12 frees at a base (item 24). `strategic_buildings.md` 6.2 now points here |
@@ -1090,10 +1099,9 @@ its doc's dated note of 2026-12-10.
 "no mercy (item 24, whose last bullet also ends item 14's hard defence" (:103-104), and B12 opens "Item 14's hard
 defence has ended" (:951). This section was revised on 2026-12-10 by the second critique (8.6):
 
-- Left for the lead: the pairing of BM12 with L4 (B13, :967-970; 15.2, :2822-2825), under which the big moves ship
-  to heroes at home and heroes on raids in one step. It was chosen while item 14's hard defence stood, and big_moves
-  keeps it until the lead decides whether it still earns its wait. It is a build order, not a rule a strike checks,
-  so this audit does not decide it.
+- The pairing of BM12 with L4 (B13; 15.2), under which the big moves shipped to heroes at home and heroes on raids in
+  one step, was chosen while item 14's hard defence stood. The lead dropped it on 2026-12-11 (0.6): heroes at home
+  cast as soon as BM12 lands, and heroes on raids gain the move with task L4.
 - It agrees with D5: a base move "may strike a base its scouts reported" (:13), and B9 (:918-922; :913-918 at
   b513257, the cite of LC3) names "a base or a lair its scouts reported".
 - LC4's option (c), dropping the opening gap, would create a contradiction, since that file keeps the gap for its

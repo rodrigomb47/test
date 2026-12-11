@@ -1084,7 +1084,7 @@ below says more than the sent default, the rest is this document's design (PROPO
 under each say. The same message showed the owner three lead defaults, not as questions: TNT only as bait, with no
 TNT under a plate or a wire and with suffocation traps and deep drop pits left out (TX1 to TX3); the TNT expert
 keeping one extra TNT per planned bait (4.3); and NPCs never recognising a trapped chest as a trap (5.6, 5.7). They
-were shown to the owner on 2026-12-03 and not overruled; they stay lead defaults, not his decisions.
+were shown to the owner on 2026-12-03 and not overruled; they stay lead defaults, not their decisions.
 
 1. **Traps beyond 16 blocks of the walls.** Should a trap more than 16 blocks from a main base's walls count as a
    "field trap", allowed now without waiting for its counter? Recommended default: **yes**, using the same 16-block
@@ -1207,7 +1207,7 @@ TX1 to TX3 and "Kept elsewhere" in 3.3; 3.4; 3.5's faced gates and full ring; 4.
 7's trap sensor and alarm line, which now stay out; a dated line after 8's table; TP6 in 10; and 11. The lines of
 12.1 and 12.2 that say a warning with nobody there waits for the owner's word are left as written; this answer
 supersedes them. The lead defaults shown to the owner in the same message and not overruled (TX1 to TX3, the bait's
-TNT stock, the trapped chest never spotted) stay lead defaults. What he was never shown keeps its label: lead
+TNT stock, the trapped chest never spotted) stay lead defaults. What they were never shown keeps its label: lead
 defaults (how a faction gets a trapper, 2.2; the empty bait, 4.3; lava walls under the same rule, 12.2) and PROPOSED
 rules (the bait's safety in 4.5 and 4.6; raiders opening lone chests, 4.5).
 

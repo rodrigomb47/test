@@ -1229,7 +1229,7 @@ The markers do not change, except B16, which becomes (T)(D) in wave 3A as the tr
 
 **The answer of 2026-12-03.** After the second answer the lead sent the owner the five questions of `trapper.md` 11,
 each with a default. The owner answered, verbatim: "All the latest questions : default". Each of the five defaults is
-now his decision. In this document that settles traps outside the walls (question 1: "May a trap more than 16 blocks
+now their decision. In this document that settles traps outside the walls (question 1: "May a trap more than 16 blocks
 outside a main base's walls be built now, without waiting for its counter? Default: yes."; 3.7), the bait's distance
 (question 2: "more than 16 blocks from the walls, still inside the 64-block home area, away from roads and paths";
 B16, 3.7), who pours lava (question 3: "the guards and lookouts, who already count as soldiers"; X9, 3.7), faced
@@ -1364,9 +1364,9 @@ What the answer leaves open is `strategic_buildings.md` 13's one list; this plan
 2. "Together with" (closed: the plan reading): a counter landing in the same wave or already there, so the TNT breach
    of 2B meets it for a 3A item a breach can open (not a water moat, where a charge breaks nothing); each pairing is
    checked in a campaign.
-3. What "traps" covers (settled by the owner's second answer of 2026-12-02 and, for lava, piston gates and obsidian, his
-   separate message of the same day, as the lead reads them: R3 and R5, with lead defaults inside them): every trap is
-   the trapper's (`trapper.md` TK1 to TK7): covered pits, wire and plate traps that fire dispensers, powder snow
+3. What "traps" covers (settled by the owner's second answer of 2026-12-02 and, for lava, piston gates and obsidian,
+   their separate message of the same day, as the lead reads them: R3 and R5, with lead defaults inside them): every
+   trap is the trapper's (`trapper.md` TK1 to TK7): covered pits, wire and plate traps that fire dispensers, powder snow
    trenches, cobweb screens, dispenser lava and TNT bait beyond 16 blocks of the walls and inside the home area (the
    distance a lead default until the owner's answer of 2026-12-03, `trapper.md` 11, question 2; `trapper.md` 4.2), each
    written in the trap register (the owner's "base anotations"). Beyond 16 blocks of the walls box a trap is a field

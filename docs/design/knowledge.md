@@ -228,7 +228,7 @@ its limit.
   300 blocks of before, in 3D). It reads only where a settlement stands and whether it has fallen; its monsters never
   leave the lair to look, so without this sense lairs would never raid. Documented as an exception for the owner's
   decision; the owner's answer of 2026-11-25 moved it to the lair-energy design (`docs/design/lair_energy.md` 3.4 and
-  6.5), and on 2026-11-26 he accepted the sense tied to the spire over monsters walking out to look ("4 ok",
+  6.5), and on 2026-11-26 they accepted the sense tied to the spire over monsters walking out to look ("4 ok",
   `lair_energy.md` 10). Breaking the spire's column brings the range back toward 96 until it regrows
   (`LairSpireGameTests`: the range by the column, breaking and regrowing, the sense gating the raid target). The
   Hollow estimates no defence, so focused reconnaissance does not touch it.

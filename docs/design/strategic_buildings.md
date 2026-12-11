@@ -1574,7 +1574,7 @@ The pairing rule still holds for traps at a main base. Each of the three points 
 leaves room (how far "a distance" is for bait, the trap kinds left out as TX1 to TX3, faced gates, field traps, who
 pours lava, the bell relay), lead defaults fill it and the owner may overrule them (section 13; `trapper.md` 11).
 On 2026-12-03 the owner answered `trapper.md` 11 with "All the latest questions : default": the distance, faced gates,
-field traps and who pours lava are now his decisions, and so are "no device warns by itself" and the home bell heard
+field traps and who pours lava are now their decisions, and so are "no device warns by itself" and the home bell heard
 whoever rang it (section 13).
 The sent defaults for the first three, verbatim: the bait lies "more than 16 blocks from the walls, still inside the
 64-block home area, away from roads and paths"; for "obsidian walls" covering faced gates, "yes, both. At the main base,
@@ -1610,7 +1610,7 @@ guards passing the call on, who rings the bell) was not asked and stays a lead d
      `tools/warcheck.py`'s launch table, as other fight-changing batches are. The number is kept so the readings keep
      their numbers.
   3. **What "traps" covers** (settled by the owner's second answer of 2026-12-02 and, for lava, piston gates and
-     obsidian, his separate message of the same day, section 12; the lead readings R3 and R5, with lead defaults
+     obsidian, their separate message of the same day, section 12; the lead readings R3 and R5, with lead defaults
      inside them, owner may overrule). Traps are the trapper's: "there can be a trapper
      specialist npc, that can make traps". The kinds it makes are covered (`trapper.md` 3.3, TK1 to TK7): covered
      pits, wire and plate dispenser traps, powder snow trenches, cobweb screens, dispenser lava traps and the TNT

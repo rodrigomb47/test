@@ -967,10 +967,11 @@ an enemy yard, and GameTests 3 and 20 measure them.
   (HeroCombat.java:571-579) that passes the gate and runs every check of B3 and B8 (8.8).
 - **Batch smokes.** H2 14.4 gate 5 wants every move cast at least once in a batch's 3-day smoke (H2:2961-2962); until
   BM12 a tier move counts when the command fires it in the smoke, by its `[BigMove]` line (a change for the lead, 15.2).
-- **Then both sides at once.** BM12 lifts the gate for heroes at home and heroes on raids in the same step, with the
-  leaders' raids (L4 of HANDOFF's plan), so defending and raiding heroes get the move together (10.2). That is a
-  choice of build order, not a rule a strike checks. It was made while item 14's hard defence stood; with that defence
-  ended (B12), whether the pairing still earns its wait is for the lead (15.2).
+- **Each side as soon as it can.** BM12 lifts the gate for every hero that has a tier move the moment it lands: a
+  hero at home casts from then on, without waiting for heroes on raids to get the move with the leaders' raids (L4 of
+  HANDOFF's plan). A pairing of the two halves was first chosen while item 14's hard defence stood; the lead dropped it
+  on 2026-12-11 (15.2): holding home heroes back until the raiders' heroes could answer would be a wait on the other
+  side's readiness, which item 24 rules out.
 
 ### B14. Loaded ground only
 
@@ -2005,7 +2006,7 @@ BM4 is split in two, each with its own GameTests (12.1).
 
 ### 8.10 The selector and the war (BM12)
 
-- `logic/hero/MoveSelector.java`: the gate of BM1 is lifted, for heroes at home and on raids together (B13). Today a
+- `logic/hero/MoveSelector.java`: the gate of BM1 is lifted for every hero as BM12 lands (B13). Today a
   move needs a target in sight and reach (:572-577, :742-753), and a hero's moves run only in fights (H2:1514). A tier
   move needs instead only its own fixed checks: energy, the 120 s gap, the day cooldown, the stance, and an aim point
   it sees within 24 (8.5); no enemy in sight and no fight (B9, 8.8). **The aim function**: its candidates are
@@ -2158,15 +2159,13 @@ a garrison reaches it in time only from the yard or that gate's post; nearly all
 gate's road, where almost no garrison does; or two thirds of it from outside a shut wall, with no enemy in its sight,
 where none does (B6).
 
-So this design ships the two halves together (B13): BM12 lets heroes at home and heroes on raids choose tier moves in
-the same step, with the leaders' raids (task L4), and no home hero strikes on its own before raiding heroes can. That is
-this design's choice of build order, so the big moves do not tilt the war toward the defender on their own; it is not a
-rule any strike checks. It was chosen while item 14's hard defence stood ("Its fine to keep a hard defence, i believe
-as more tools and hero presence are introduced things will change"); the owner has since ended it: "1 they can still
-build the defenses  and traps with what they have, and the attackers may use any tool to invade the base" (HANDOFF
-item 24, last bullet, 2026-12-10). Keeping the two halves together is now the lead's and this design's choice for
-equal timing, not a reading of the owner's words, and whether to keep it is for the lead (15.2). Two things price it,
-and none caps it (B12):
+So BM12 lifts the gate for heroes at home as soon as it lands, and heroes on raids gain the move when the leaders'
+raids draft them (task L4); neither half waits for the other (B13). A first draft shipped the two halves together so
+the big moves would not tilt the war toward the defender on their own; it was chosen while item 14's hard defence
+stood. The owner has since ended that defence ("1 they can still build the defenses  and traps with what they have,
+and the attackers may use any tool to invade the base", HANDOFF item 24, last bullet, 2026-12-10) and ruled out any
+wait for the other side's readiness (item 24), so the lead dropped the pairing on 2026-12-11 (15.2). Two things price
+a home strike, and none caps it (B12):
 
 - **The campaign's measure** (PROPOSED): in BM12's campaign, settlement raids launched per day and won per day are
   reported beside the last campaign's (1-2 of 11-15 taken, `knowledge.md`:362-370; HANDOFF:1909-1910). The draft's gate,
@@ -2470,10 +2469,10 @@ image is a high-water mark notched on a post, and the tide is light.
 
 This design is built with the weapon rule's round (`weapons.md` 8): its Java tasks after the Java round (`weapons.md`
 8.3), its `herogen` task after the art pass A-E round, and BM0-BM11 before batch 1's first kit, so that kits may use
-tier moves from the first batch. The lair energy round, which this design also waited for, is done (0). BM12 lands both
-halves at once (heroes at home and on raids), with the leaders' raids (task L4). BM13 (tier waves, then the NPC jump
-reaction), BM14 (the NPC climb reaction) and BM15 (lair monsters take cover) are not needed for the acceptance test and
-may come any time after BM7; none is a condition for any move (L7).
+tier moves from the first batch. The lair energy round, which this design also waited for, is done (0). BM12 lifts the
+gate for heroes at home as soon as it lands; heroes on raids gain the move with the leaders' raids (task L4).
+BM13 (tier waves, then the NPC jump reaction), BM14 (the NPC climb reaction) and BM15 (lair monsters take cover)
+are not needed for the acceptance test and may come any time after BM7; none is a condition for any move (L7).
 
 One task at a time, each from the commit the one before pushed. BM8 and BM10 go on the weapon round's queue, since its
 tasks edit the same tools under the same one-at-a-time rule (`weapons.md` 8.1, :1106-1121): BM8 after T12 (which edits
@@ -2497,7 +2496,7 @@ verifyHeroAssets`), so it also waits for BM1.
 | BM9 | performance: smoke, 1/16/64, the leg's big-move pass, `sim.py`; the campaign | `tools/sim.py` | BM7 | M |
 | BM10 | the roster check: tier moves per batch, rarity, the originality list | `tools/roster` | T6; BM8 | S |
 | BM11 | docs: MW 5.1, H2, README, BALANCE, the config file, the jar, ROADMAP (15.2) | docs | BM9, BM10 | S |
-| BM12 | the selector, both halves, its aim function; the flag, the plan term | MoveSelector | BM11, task L4 | M |
+| BM12 | the selector, its aim function; the flag, the plan term (raiding heroes join with task L4) | MoveSelector | BM11 | M |
 | BM13 | BM13a tier waves (the front through the area query); BM13b the NPC jump reaction | FormGeometry | BM7 | M |
 | BM14 | the NPC climb reaction against a ground strike (new) | TakeCoverGoal, PillarClimb, Reach | BM7 | M |
 | BM15 | lair monsters take cover (new; a capability) | LairRuntime, a goal beside TakeCoverGoal | BM7 | S |
@@ -2927,10 +2926,9 @@ build.
   of the code; a new item if the owner answers questions 6 to 8.
 - **`docs/ROADMAP.md`**: rows for BM0-BM15 with their status: BM13 split into BM13a (tier waves) and BM13b (the NPC jump
   reaction), BM14 the NPC climb reaction (new), BM15 lair monsters take cover (new, split from BM0).
-- **B13 and 10.2, for the lead**: both halves ship together (BM12 with task L4), a pairing chosen while item 14's
-  hard defence stood. With that defence ended (HANDOFF item 24, last bullet), the pairing no longer keeps the big
-  moves from hardening the defence; it still gives both sides the move at once. Keep it, or let heroes at home cast
-  from BM12 without waiting for L4? This design keeps it until the lead decides.
+- **B13 and 10.2, decided by the lead (2026-12-11)**: the pairing is dropped. BM12 lifts the gate for heroes at home as
+  soon as it lands; heroes on raids gain the move with task L4. Waiting for the raiders' heroes would hold a battle
+  resource back for the other side's readiness, which item 24 rules out. B13, 10.2, 12 and BM12's row say so.
 - **A defender-side build, for the lead to weigh** (not designed here): a wall walk with stairs, or ladders to the roofs
   (a worst of 7.4 s from the yard, `leave.py` part C), would let archers see out over the walls (B3) and give NPCs
   height against a ground strike (5.4).

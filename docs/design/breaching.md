@@ -558,7 +558,7 @@ The owner answered "allow them". What that allows in this section, with the read
   tactic stays a proposal too: ender pearls thrown over a wall (the owner's yes to pearls covers the item and travel,
   not this), scaling, sapping, a TNT cannon, a raider's lava pour and the rest of the list.
 
-**Second note of 2026-12-02: what the owner's second answer and his separate message allow here.** The lead then sent
+**Second note of 2026-12-02: what the owner's second answer and their separate message allow here.** The lead then sent
 the three points the note above leaves open (`strategic_buildings.md` 12 quotes the sent text). The owner answered,
 verbatim (" / " marks a line break): "1 default / 2 someone has to be there to spot and alert the others of enemies /
 3 there can be a trapper specialist npc, that can make traps, as for tnt traps they can create and leave it at a
@@ -592,7 +592,7 @@ sapping, TNT cannons, TNT minecarts and the rest of the list.
 
 **Third note of 2026-12-03: the owner's answer to `trapper.md` 11.** After the second note the lead sent the owner the
 five questions of `trapper.md` 11, each with a default. The owner answered, verbatim:
-"All the latest questions : default". Each of the five defaults is now his decision; what the design adds around them
+"All the latest questions : default". Each of the five defaults is now their decision; what the design adds around them
 stays PROPOSED (`trapper.md` 11). For these lines:
 - traps outside a main base's walls (question 1: "May a trap more than 16 blocks outside a main base's walls be built
   now, without waiting for its counter? Default: yes. Closer traps wait for theirs."): the second note's field-trap
@@ -609,7 +609,7 @@ stays PROPOSED (`trapper.md` 11). For these lines:
 The lead also showed the owner three lead defaults that were not questions: TNT only as bait, with no TNT under a
 plate or a wire and with suffocation traps and deep drop pits left out (`trapper.md` TX1 to TX3); the TNT expert
 keeping one extra TNT per planned bait (3); and NPCs never recognising a trapped chest as a trap (`trapper.md` 5.6).
-He did not overrule them, and they stay lead defaults. The first and second notes are left as written.
+They did not overrule them, and they stay lead defaults. The first and second notes are left as written.
 
 **Fourth note of 2026-12-10: the owner's answers to `no_mercy.md`.** The owner answered `no_mercy.md`'s three questions,
 verbatim (`docs/HANDOFF.md` item 24): "1 they can still build the defenses  and traps with what they have, and the
