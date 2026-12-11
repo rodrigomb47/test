@@ -1,7 +1,8 @@
 # The magic circle's gathering sound for big_moves.md 7.4: one continuous sound per hero, drawn in from the cast's
 # start to the first hit, growing all the time, with a final surge; an interrupt collapses it. Renders the four
-# example heroes' previews, measures every target of 7.4, the distance between signatures (the lint), the Ogg cost of
-# baking the sound per hero, and with --video the circle video with each example's sound.
+# example heroes' previews and two fire heroes side by side, measures every target of 7.4, the distance between
+# signatures with its calibration, the lint and a crowded element, the Ogg cost of baking the sound per hero, and with
+# --video the circle video with each example's sound.
 # Run: python3 -I gather_sound.py OUT_DIR WORK_DIR [--old OLD_WAV] [--video]
 #   OLD_WAV: the earlier pulse sketch (warning_full.wav from git history), measured beside the new sound.
 #
@@ -28,8 +29,10 @@ SR = 22050
 N, HOP = 1024, 256            # synthesis frames of the shaped-noise layers (46 ms, hop 11.6 ms)
 CUT = 0.040                   # the gathering ends this long before the first hit (the hit's own sound lands clean)
 FADE_IN = 0.30                # the gathering appears over this long at the cast's start
+BREAK_GAP = 0.05              # one tick between the gathering's stop and the break's start (7.4)
 TARGET_LM = -14.0             # loudest 400 ms window (K-weighted), sfxgen's ultimate telegraph target (SOUND.md 8)
-LEVEL_SHORT, LEVEL_LONG, LEVEL_AMOUNT = 0.15, 2.0, 0.85   # the slow leveller (PROPOSED; see level_out)
+LEVEL_SHORT, LEVEL_LONG, LEVEL_AMOUNT = 0.15, 2.0, 0.85   # the slow leveller (PROPOSED; see level_gain)
+GRAIN_FALL = 0.0              # a grain's level goes as rate ** -GRAIN_FALL: at 0 it keeps its level as the rate rises
 FFMPEG = "/usr/bin/ffmpeg"
 FREQ = np.fft.rfftfreq(N, 1 / SR)
 FREQ[0] = 1.0
@@ -40,14 +43,14 @@ WIN = np.hanning(N + 1)[:N]
 # the envelope (dB; the high band's own rise adds 0-3 dB of K-weighted loudness by family, so darker families get
 # more, and the heard rise lands near 12 dB). PROPOSED.
 FAMILIES = {
-    "physical": dict(base=(85, 190), grain=(300, 800), kind="knock", rise=13.0),     # grinding rumble, scrape, pebbles
-    "fire": dict(base=(130, 300), grain=(1800, 4200), kind="crackle", rise=12.0),    # roar and crackling
-    "frost": dict(base=(320, 700), grain=(2600, 6000), kind="ping", rise=11.0),      # icy wind, glassy shimmer
-    "shock": dict(base=(220, 480), grain=(1300, 3200), kind="arc", rise=11.0),       # sizzle, buzzing arcs, snaps
-    "venom": dict(base=(150, 340), grain=(260, 650), kind="bubble", rise=12.5),      # gurgle, bubbles
-    "blight": dict(base=(100, 230), grain=(500, 1500), kind="rustle", rise=12.0),    # dark whisper, dry rustle
-    "arcane": dict(base=(200, 460), grain=(1600, 4400), kind="fm", rise=11.5),       # phasing swirl, sparkles
-    "radiant": dict(base=(280, 620), grain=(1500, 3800), kind="chime", rise=10.5),   # airy shine, soft chimes
+    "physical": dict(base=(85, 190), grain=(300, 800), kind="knock", rise=12.0),     # grinding rumble, scrape, pebbles
+    "fire": dict(base=(130, 300), grain=(1800, 4200), kind="crackle", rise=11.0),    # roar and crackling
+    "frost": dict(base=(320, 700), grain=(2600, 6000), kind="ping", rise=9.2),      # icy wind, glassy shimmer
+    "shock": dict(base=(220, 480), grain=(1300, 3200), kind="arc", rise=8.7),       # sizzle, buzzing arcs, snaps
+    "venom": dict(base=(150, 340), grain=(260, 650), kind="bubble", rise=12.0),      # gurgle, bubbles
+    "blight": dict(base=(100, 230), grain=(500, 1500), kind="rustle", rise=11.0),    # dark whisper, dry rustle
+    "arcane": dict(base=(200, 460), grain=(1600, 4400), kind="fm", rise=10.2),       # phasing swirl, sparkles
+    "radiant": dict(base=(280, 620), grain=(1500, 3800), kind="chime", rise=8.2),   # airy shine, soft chimes
 }
 ELEMENTS = list(FAMILIES)
 
@@ -117,14 +120,14 @@ def signature(hero_id, element, salt=0, override=None):
         glide=1.0 + 1.2 * u[4],                      # octaves the resonances rise through the countdown
         lin=0.40 + 0.25 * u[5], accel=1.6 + 1.0 * u[6],
         q0=2.5 + 2.0 * u[7], q1=7.0 + 7.0 * u[8],    # the resonances narrow as the energy focuses
-        swirl0=0.35 + 0.55 * u[9], swirl1=3.0 + 4.0 * u[10], swirl_curve=0.8 + 0.8 * u[11],
-        swirl_depth=120 + 200 * u[12], swirl_ratio=1.31 + 0.48 * u[13],
+        swirl0=0.35 + 0.55 * u[9], swirl1=4.0 + 3.0 * u[10], swirl_curve=0.8 + 0.5 * u[11],
+        swirl_depth=250 + 250 * u[12], swirl_ratio=1.31 + 0.48 * u[13],
         body_n=3 + int(2.99 * u[14]), body_oct=0.6 + 1.0 * u[15],
         body_ratios=sorted(1.0 + 2.6 * u[16:21]), body_gain=0.10 + 0.14 * u[21],
         grain0=5.0 + 7.0 * u[22], grain1=0.0, grain_curve=1.1 + 0.6 * u[24],
-        grain_lo=logr(*fam["grain"], u[25]), grain_gain=0.45 + 0.30 * u[26],
+        grain_lo=logr(*fam["grain"], u[25]), grain_gain=0.55 + 0.30 * u[26],
         texture=0.40 + 0.35 * u[27], tilt=-1.5 + 3.0 * u[28], low=0.25 + 0.30 * u[29], lowf=70 + 80 * u[30],
-        am=0.02 + 0.03 * u[31], rise_curve=0.9 + 0.25 * u[32],
+        am=0.14 + 0.10 * u[31], swirl_tilt=0.30 + 0.20 * u[37], rise_curve=0.9 + 0.25 * u[32],
         surge_len=0.6 + 0.5 * u[33], surge_shape=1.5 + 1.5 * u[34], inhale=float(u[35]), surge_db=3.0 + 2.0 * u[36],
         tex_shift=float(2 ** (0.8 * u[40] - 0.4)), tex_rate=float(0.7 + 0.7 * u[41]),
         tex_q=float(0.8 + 0.5 * u[42]), drop=1.5 + 0.7 * u[43], bright_db=8.0 + 4.0 * u[44],
@@ -142,6 +145,19 @@ def glide_shape(sig, p):
 
 def swirl_rate(sig, p, q):
     return sig["swirl0"] * (sig["swirl1"] / sig["swirl0"]) ** (p ** sig["swirl_curve"]) * (1 + 2.0 * q * q)
+
+
+def swirl_grow(p):
+    """The swirl's depth (its swing and its level motion) as a share of the signature's, growing with the progress."""
+    return 0.3 + 0.7 * np.clip(p, 0, 1)
+
+
+def swirl_tilt(sig, p, ph, f, off):
+    """The swirl turns the spectral balance: the highs swell while the lows ebb, then back, once a turn (about 1.8-3 dB
+    an octave either way at the hit, growing from nothing at the cast), so the turning is heard in the mix, not only
+    in the bed."""
+    k = sig["swirl_tilt"] * np.clip(p, 0, 1) ** 1.5 * np.sin(ph + off)
+    return 2.0 ** (k[:, None] * np.log2(f / 1000.0))
 
 
 def grain_rate(sig, p):
@@ -223,13 +239,14 @@ def bed_mag(sig, tl):
         fc0 = sig["base"] * 2 ** (sig["glide"] * glide_shape(sig, p) - dr)
         Q = (sig["q0"] + (sig["q1"] - sig["q0"]) * p) * sp
         M = np.zeros((len(tf), len(FREQ)))
-        dep = sig["swirl_depth"] / 1200
+        dep = sig["swirl_depth"] / 1200 * swirl_grow(p)
         for i in range(sig["n_res"]):
             dev = dep * np.sin(ph + 2 * math.pi * i / sig["n_res"]) + 0.4 * dep * np.sin(ph * sig["swirl_ratio"] + i)
             fc = (fc0 * sig["ratios"][i] * 2 ** dev)[:, None]
             M += (1.0, 0.7, 0.5)[i] * bandpass(f, fc, Q[:, None])
         M += 0.07 * (f / 1000.0) ** (sig["tilt"] / 6.02) * (f > 60)
         M += (sig["low"] * (0.2 + p ** 1.5))[:, None] / (1 + (f / sig["lowf"]) ** 4)
+        M *= swirl_tilt(sig, p, ph, f, 0.0)
         M[:, 0] = 0
         return M / np.sqrt((M ** 2).sum(1, keepdims=True))
     return fn
@@ -249,20 +266,23 @@ def texture_mag(sig, tl, seed):
             M = bandpass(f, 140 * sh * 2 ** (0.8 * G - drc), 0.7) + 0.5 * bandpass(
                 f, 900 * sh * 2 ** (0.9 * G + 0.25 * np.sin(1.7 * phc) - drc), 3 * tq)
         elif el == "fire":      # a roar that rises, with a little hiss
-            M = bandpass(f, 380 * sh * 2 ** (0.9 * G - drc), 0.7) + 0.25 * bandpass(f, 5000, 1.0)
+            M = (bandpass(f, 380 * sh * 2 ** (0.9 * G + 0.5 * np.sin(phc + 1.3) - drc), 1.1)
+                 + 0.25 * bandpass(f, 5000, 1.0))
         elif el == "frost":     # icy wind: two whistling resonances that wander, and a cold hiss
             w1 = 2000 * sh * 2 ** (0.7 * G + 0.30 * np.sin(0.73 * phc + 1) - drc)
             w2 = 3300 * sh * 2 ** (0.6 * G + 0.25 * np.sin(1.21 * phc + 2) - drc)
             M = bandpass(f, w1, 14 * tq) + 0.8 * bandpass(f, w2, 12 * tq) + 0.3 * bandpass(f, 6500, 1.2)
         elif el == "shock":     # a sizzling high band over a rising resonance
-            M = bandpass(f, 3600 * sh, 1.1) + 0.6 * bandpass(f, 1200 * sh * 2 ** (G - drc), 2 * tq)
+            M = (bandpass(f, 3600 * sh, 1.1)
+                 + 0.6 * bandpass(f, 1200 * sh * 2 ** (G + 0.3 * np.sin(phc + 1.3) - drc), 2 * tq))
         elif el == "venom":     # a gurgling band
-            M = bandpass(f, 450 * sh * 2 ** (0.7 * G - drc), 1.8 * tq) + 0.15 * bandpass(f, 3000, 1.0)
+            M = (bandpass(f, 450 * sh * 2 ** (0.7 * G + 0.3 * np.sin(phc + 1.3) - drc), 1.8 * tq)
+                 + 0.15 * bandpass(f, 3000, 1.0))
         elif el == "blight":    # a dark whisper: two formants that drift, and breath
             w1 = smooth_noise(sub(seed, "w1"), tf, 1.3 * sig["tex_rate"])[:, None]
             w2 = smooth_noise(sub(seed, "w2"), tf, 1.1 * sig["tex_rate"])[:, None]
-            M = (bandpass(f, 420 * sh * 2 ** (0.5 * G + 0.25 * w1 - drc), 7 * tq)
-                 + 0.8 * bandpass(f, 1300 * sh * 2 ** (0.5 * G + 0.3 * w2 - drc), 7 * tq)
+            M = (bandpass(f, 420 * sh * 2 ** (0.5 * G + 0.25 * w1 + 0.25 * np.sin(phc + 1.3) - drc), 7 * tq)
+                 + 0.8 * bandpass(f, 1300 * sh * 2 ** (0.5 * G + 0.3 * w2 + 0.25 * np.sin(phc + 2.9) - drc), 7 * tq)
                  + 0.4 * bandpass(f, 3200, 1.3))
         elif el == "arcane":    # a phasing swirl: comb teeth that move with the swirl
             tau = 1 / (300 * sh * 2 ** (1.2 * G + 0.35 * np.sin(phc) - drc))
@@ -270,6 +290,7 @@ def texture_mag(sig, tl, seed):
         else:                   # radiant: airy shine and two soft formants that rise
             M = (0.6 * bandpass(f, 6500, 1.3) + bandpass(f, 750 * sh * 2 ** (0.8 * G + 0.1 * np.sin(phc) - drc), 9 * tq)
                  + 0.8 * bandpass(f, 1900 * sh * 2 ** (0.8 * G + 0.1 * np.sin(1.3 * phc) - drc), 9 * tq))
+        M *= swirl_tilt(sig, p, ph, f, 2.0)
         M[:, 0] = 0
         return M / np.sqrt((M ** 2).sum(1, keepdims=True))
     am = {"physical": (30, 0.55), "fire": (11, 0.35), "frost": (2, 0.12), "shock": (45, 0.6), "venom": (19, 0.55),
@@ -351,6 +372,8 @@ def grains(sig, tl, n, seed):
     times = np.cumsum(-np.log(1 - uniform(sub(seed, "times"), m)) / rmax)   # grain j's time never depends on m
     times = times[times < end]
     p = tl.at(times, "p")
+    ph = tl.at(times, "phase")
+    grow = swirl_grow(p)
     rate = grain_rate(sig, p) * tl.at(times, "level")
     ok = uniform(sub(seed, "keep"), len(times)) < rate / rmax
     out = np.zeros(n + int(0.3 * SR))
@@ -358,9 +381,11 @@ def grains(sig, tl, n, seed):
         t = times[j]
         gu = uniform(sub(seed, "g"), 8, off=8 * int(j))
         dr = tl.at(t, "drop")
-        f = sig["grain_lo"] * 2 ** (1.1 * glide_shape(sig, p[j]) + 1.1 * (gu[4] - 0.5) - dr)
+        # the swirl carries the grains too: their band swings up and down with each turn
+        f = sig["grain_lo"] * 2 ** (1.1 * glide_shape(sig, p[j]) + 1.1 * (gu[4] - 0.5)
+                                    + 0.35 * grow[j] * np.sin(ph[j] + 0.8) - dr)
         x = grain(kind, f, gu, sub(seed, f"n{j}"))
-        amp = (0.7 + 0.3 * gu[5]) / (max(rate[j], 1.0) / 10.0) ** 0.35
+        amp = (0.7 + 0.3 * gu[5]) / (max(rate[j], 1.0) / 10.0) ** GRAIN_FALL
         i0 = int(t * SR)
         out[i0:i0 + len(x)] += amp * x[:len(out) - i0]
     return out[:n]
@@ -375,7 +400,7 @@ def body(sig, tl, n, seed):
     gl = glide_shape(sig, p) * sig["glide"] * 0.9
     for k, r in enumerate(sig["body_ratios"][:sig["body_n"]]):
         jit = smooth_noise(sub(seed, f"j{k}"), t, 5.0 + k) * 30 / 1200
-        fm = (0.5 * sig["swirl_depth"] / 1200) * np.sin(ph * (1 + 0.13 * k) + k)
+        fm = (0.5 * sig["swirl_depth"] / 1200) * swirl_grow(p) * np.sin(ph * (1 + 0.13 * k) + k)
         for det in (-1, 1):
             f = fb * r * 2 ** (gl + fm + jit + det * (4 + 2 * k) / 1200)
             out += np.sin(2 * math.pi * np.cumsum(f) / SR + k + det) / (1 + 0.5 * k)
@@ -392,14 +417,14 @@ def box(v, w):
     return (c[b] - c[a]) / (b - a)
 
 
-def level_out(x, short=LEVEL_SHORT, long=LEVEL_LONG, amount=LEVEL_AMOUNT):
+def level_gain(x, short=LEVEL_SHORT, long=LEVEL_LONG, amount=LEVEL_AMOUNT):
     """The slow leveller: clusters of grains and the texture's slow wobble move the short-term level by a dB or two;
     the leveller pulls the level over `short` seconds most of the way (amount) to the level over `long` seconds, so
     the designed rise is what a listener hears. Faster detail (grains, the swirl's ripple) passes untouched."""
     e = x * x
     ps = box(box(e, int(short * SR)), int(short * SR))
     pl = box(e, int(long * SR))
-    return x * ((pl + 1e-12) / (ps + 1e-12)) ** (0.5 * amount)
+    return ((pl + 1e-12) / (ps + 1e-12)) ** (0.5 * amount)
 
 
 def riser_mag(T, S):
@@ -416,10 +441,11 @@ def layers(sig, tl, n, seed, T):
     """The raw layers from the cast's start: each is counter-based, so any stretch of it renders the same."""
     t = np.arange(n) / SR
     bed = stft_layer(sub(seed, "bed"), n, bed_mag(sig, tl))
-    bed *= 1 + sig["am"] * np.sin(tl.at(t, "phase") + 0.5)        # the swirl moves the level a little too
+    ph, grow = tl.at(t, "phase"), swirl_grow(tl.at(t, "p"))
+    bed *= 1 + sig["am"] * grow * np.sin(ph + 0.5)                # the swirl moves the level too, more as it speeds up
     tfn, (amr, amd) = texture_mag(sig, tl, seed)
     tex = stft_layer(sub(seed, "tex"), n, tfn)
-    tex *= 1 + amd * smooth_noise(sub(seed, "am"), t, amr)
+    tex *= (1 + amd * smooth_noise(sub(seed, "am"), t, amr)) * (1 + sig["am"] * grow * np.sin(ph + 2.6))
     return dict(bed=bed, tex=tex, gr=grains(sig, tl, n, seed), bd=body(sig, tl, n, seed),
                 rs=stft_layer(sub(seed, "riser"), n, riser_mag(T, sig["surge_len"])),
                 inh=stft_layer(sub(seed, "inhale"), n, lambda tf: np.ones((len(tf), len(FREQ)))))
@@ -445,10 +471,11 @@ def constants(sig):
     return c
 
 
-def render(sig, T=8.0, t_int=None, tail=1.6, noise=0):
+def render(sig, T=8.0, t_int=None, tail=1.6, noise=0, grains_out=None):
     """What a listener at the circle hears: the gathering from the cast to CUT before the first hit at T, or, with
     t_int, the gathering up to an interrupt and its collapse. noise reseeds the random parts only (a test anchor).
-    Not normalised: normalise(x, constants(sig)["gain"]) gives the level the game plays."""
+    Not normalised: normalise(x, constants(sig)["gain"]) gives the level the game plays. grains_out, a list, receives
+    the grain layer as it sits in the result (the same leveller gain, brightness and envelope): the density measure."""
     key = hashlib.sha256(repr(sorted(sig.items())).encode()).hexdigest()
     tl = Timeline(sig, T, t_int, tail)
     n = int(round((T if t_int is None else t_int + tail) * SR))
@@ -465,14 +492,18 @@ def render(sig, T=8.0, t_int=None, tail=1.6, noise=0):
         lv = constants(sig)["levels"]
     mix = L["bed"] / lv["bed"] + sig["texture"] * L["tex"] / lv["tex"] + sig["grain_gain"] * L["gr"] / lv["gr"] \
         + sig["body_gain"] * L["bd"] / lv["bd"]
-    mix = level_out(mix)
+    lg = level_gain(mix)
+    mix = mix * lg
+    gr = sig["grain_gain"] * L["gr"] / lv["gr"] * lg
     p, q, lev = tl.at(t, "p"), tl.at(t, "q"), tl.at(t, "level")
     # brighter as it gathers: the part above about 1.2 kHz rises by bright_db more than the rest (zero phase here; a
     # port uses a short linear-phase filter with the same response)
     X = np.fft.rfft(mix)
     fx = np.fft.rfftfreq(n, 1 / SR)
-    hi = np.fft.irfft(X / (1 + (1200 / np.maximum(fx, 1)) ** 2), n)
-    mix = (mix - hi) + hi * 10 ** (-sig["bright_db"] * (1 - np.clip(p, 0, 1)) / 20)
+    hp = 1 / (1 + (1200 / np.maximum(fx, 1)) ** 2)
+    hi = np.fft.irfft(X * hp, n)
+    dim = 10 ** (-sig["bright_db"] * (1 - np.clip(p, 0, 1)) / 20)
+    mix = (mix - hi) + hi * dim
     R = FAMILIES[sig["element"]]["rise"]
     db = R * (np.clip(p, 0, 1) ** sig["rise_curve"]) - R + sig["surge_db"] * q ** sig["surge_shape"]
     env = 10 ** (db / 20) * np.clip(t / FADE_IN, 0, 1) ** 2 * lev
@@ -484,6 +515,14 @@ def render(sig, T=8.0, t_int=None, tail=1.6, noise=0):
     x = (mix + rs * (1 if t_int is None else lev)) * env
     if t_int is None:
         x *= np.clip((T - CUT - t) / 0.012, 0, 1)                 # ends 40 ms before the first hit
+    else:
+        # the game stops the gathering's stream at the stop's tick and plays the break the tick after, once vanilla has
+        # released the channel (big_moves.md 7.4): a quiet tick, then the collapse as it stands by then
+        x *= np.clip(np.maximum((t_int - t) / 0.005, (t - t_int - BREAK_GAP) / 0.005), 0, 1)
+    if grains_out is not None:
+        gh = np.fft.irfft(np.fft.rfft(gr) * hp, n)
+        g = ((gr - gh) + gh * dim) * env * (np.clip((T - CUT - t) / 0.012, 0, 1) if t_int is None else 1)
+        grains_out.append(g)
     # after an interrupt the same machinery runs down (Timeline): the collapse continues from where the gathering
     # was, as the game's break stream starts from the state at the interrupt while the gathering stream fades out
     return x
@@ -711,11 +750,30 @@ def features(x, T):
     return np.concatenate(spec), np.array(mod)
 
 
-def distance(fa, fb):
-    """dB: the root mean square of the two groups' RMS differences (timbre and motion weigh the same)."""
-    ds = float(np.sqrt(np.mean((fa[0] - fb[0]) ** 2)))
-    dm = float(np.sqrt(np.mean((fa[1] - fb[1]) ** 2)))
-    return math.sqrt((ds * ds + dm * dm) / 2)
+K_SEEDS = 3        # the lint renders a hero this many times, with other random numbers, and averages the features
+
+
+def hero_features(sig, T=8.0, seeds=range(K_SEEDS)):
+    """A hero's measured features (78 numbers: the 63 of S, then the 15 of M), averaged over renders with other random
+    numbers (noise seeds), so the random detail of one render (where each grain falls) does not count as identity."""
+    return np.mean([np.concatenate(features(normalise(render(sig, T, noise=k)), T)) for k in seeds], 0)
+
+
+def feature_spread(sigs, T=8.0):
+    """Each feature's spread across re-renders of one hero: the root of the mean, over the heroes given, of its variance
+    across K_SEEDS renders with other random numbers. Frozen with the reference renderer as the lint's table."""
+    v = []
+    for sig in sigs:
+        a = np.array([np.concatenate(features(normalise(render(sig, T, noise=k)), T)) for k in range(K_SEEDS)])
+        v.append(a.var(0, ddof=1))
+    return np.sqrt(np.mean(v, 0))
+
+
+def distance(fa, fb, spread):
+    """The root mean square, over the 78 features, of each feature's difference in units of its own re-render spread:
+    a noisy feature (the motion's low bands) counts for little, a steady one (the spectral shape) for much. Two
+    averages of K_SEEDS renders of one hero differ by about sqrt(2 / K_SEEDS) = 0.82 in these units."""
+    return float(np.sqrt(np.mean(((fa - fb) / spread) ** 2)))
 
 
 # ---------------------------------------------------------------- files
@@ -746,18 +804,9 @@ def ogg_bytes(x):
     return p.stdout
 
 
-def ogg_roundtrip(x):
-    o = ogg_bytes(x)
-    p = subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-nostdin", "-threads", "1", "-i", "pipe:0",
-                        "-f", "f32le", "-acodec", "pcm_f32le", "-ar", str(SR), "-ac", "1", "pipe:1"],
-                       input=o, capture_output=True, check=True)
-    y = np.frombuffer(p.stdout, "<f4").astype(np.float64)
-    return y[:len(x)] if len(y) >= len(x) else np.concatenate([y, np.zeros(len(x) - len(y))])
-
-
 # ---------------------------------------------------------------- the measured targets of 7.4 (PROPOSED)
 TARGETS = dict(ac1s=0.20, onset_ratio=3.0, rise=(10.0, 14.0), dip=1.5, gap=6.0, cent_rise=0.7, cent_rho=0.85,
-               dens_rise=3.0, stable=0.05, surge=2.0, fall=20.0, fall_cent=0.8)
+               dens_rise=3.0, share_rise=2.0, stable=0.05, surge=2.0, fall=20.0, fall_cent=0.8)
 
 
 def grain_index(g, t0, t1):
@@ -772,8 +821,28 @@ def grain_index(g, t0, t1):
     return float(s.mean() ** 2 / (s.var() + 1e-20))
 
 
-def measure_countdown(x, T, S, g=None):
-    """Every countdown target on one render (x normalised, the gathering only), from 0.5 s to the surge's start."""
+def grain_share(raw, graw, t0, t1):
+    """The grains' share of the mix: the share of 5 ms windows from t0 to t1 in which the grain layer, as it sits in the
+    mix, is louder than everything else in at least one octave band from 125 Hz to 8 kHz (a grain heard over the
+    rest). raw is the render, graw its grain layer (render's grains_out), both before normalising."""
+    n = int(0.005 * SR)
+    m = len(raw) // n * n
+    G = np.fft.rfft(graw)
+    R = np.fft.rfft(raw) - G
+    f = np.fft.rfftfreq(len(raw), 1 / SR)
+    lead = np.zeros(m // n, bool)
+    for lo in (125, 250, 500, 1000, 2000, 4000):
+        band = (f >= lo) & (f < 2 * lo)
+        pg = np.mean(np.fft.irfft(G * band, len(raw))[:m].reshape(-1, n) ** 2, 1)
+        pr = np.mean(np.fft.irfft(R * band, len(raw))[:m].reshape(-1, n) ** 2, 1)
+        lead |= pg > pr
+    tt = np.arange(len(lead)) * 0.005
+    return float(lead[(tt >= t0) & (tt + 0.005 <= t1)].mean())
+
+
+def measure_countdown(x, T, S, g=None, parts=None):
+    """Every countdown target on one render (x normalised, the gathering only), from 0.5 s to the surge's start;
+    g is the grain layer alone (the stem's density index), parts the raw render and its grain layer as mixed."""
     a, b = 0.5, T - S
     m = {}
     m["ac1s"], m["onset_ratio"] = onset_measures(x, a, b)
@@ -794,6 +863,10 @@ def measure_countdown(x, T, S, g=None):
     if g is not None:
         # in progress, as the rise and the centroid: 65-85% of the countdown against 5-25%
         m["dens_rise"] = grain_index(g, 0.65 * T, min(0.85 * T, b)) / grain_index(g, 0.05 * T, 0.25 * T)
+    if parts is not None:
+        m["share_rise"] = grain_share(*parts, 0.65 * T, min(0.85 * T, b)) / max(grain_share(*parts, 0.05 * T, 0.25 * T),
+                                                                                0.01)
+        m["share_late"] = grain_share(*parts, 0.65 * T, min(0.85 * T, b))
     _, lf = windows_db(x, 0.4, 0.4, T - CUT - 0.4, T - CUT - 0.4)
     _, lb = windows_db(x, 1.0, 1.0, b - 1.0, b - 1.0)
     m["surge"] = float(lf[0] - lb[0])
@@ -959,20 +1032,22 @@ def main():
     hit = hit_placeholder()
     full, sigs, gains = {}, {}, {}
     t_render = []
+    keys = ["ac1s", "onset_ratio", "rise", "dip", "gap", "cent_rise", "cent_rho", "dens_rise", "share_rise", "stable",
+            "surge"]
     L.append(f"1. The four examples, countdown T = {T} s (targets from 0.5 s to the surge's start):")
     for k, el in EXAMPLES:
         sig = signature(f"example_{k.lower()}", el)
         sigs[k] = sig
         t0 = time.time()
-        raw = render(sig, T)
+        go = []
+        raw = render(sig, T, grains_out=go)
         t_render.append((time.time() - t0) / T)
         gains[k] = norm_gain(raw)
         x = normalise(raw, gains[k])
         tl = Timeline(sig, T)
         g = grains(sig, tl, len(x), sig["seed"])
-        m = measure_countdown(x, T, sig["surge_len"], g)
-        L.append(f"  example {k} ({el}): " + fmt(m, ["ac1s", "onset_ratio", "rise", "dip", "gap", "cent_rise",
-                                                     "cent_rho", "dens_rise", "stable", "surge"])
+        m = measure_countdown(x, T, sig["surge_len"], g, (raw, go[0]))
+        L.append(f"  example {k} ({el}): " + fmt(m, keys)
                  + f"  peak in the last 27 ms before the hit {m['cut']:.0f} dBFS")
         prev = np.concatenate([x, np.zeros(int(1.5 * SR))])
         h = hit * 10 ** ((-11 - windows_db(hit, 0.4, 0.01)[1].max()) / 20)
@@ -981,13 +1056,13 @@ def main():
         write_wav(os.path.join(out, f"gather_{k.lower()}.wav"), full[k])
     # any length: example A at longer countdowns
     sigA = sigs["A"]
-    x11 = None
     for TT in (11.0, 13.0, 16.0, 24.0):
-        xx = normalise(render(sigA, TT))
-        x11 = xx if TT == 11.0 else x11
-        m = measure_countdown(xx, TT, sigA["surge_len"], grains(sigA, Timeline(sigA, TT), len(xx), sigA["seed"]))
-        L.append(f"  example A at T = {TT} s: " + fmt(m, ["ac1s", "onset_ratio", "rise", "dip", "gap", "cent_rise",
-                                                         "cent_rho", "dens_rise", "stable", "surge"]))
+        go = []
+        raw = render(sigA, TT, grains_out=go)
+        xx = normalise(raw)
+        m = measure_countdown(xx, TT, sigA["surge_len"], grains(sigA, Timeline(sigA, TT), len(xx), sigA["seed"]),
+                              (raw, go[0]))
+        L.append(f"  example A at T = {TT} s: " + fmt(m, keys))
     # interrupts
     L.append("  interrupts of example A (fall: dB from the 0.25 s before the interrupt to 0.75-1.0 s after; fall_cent:"
              " octaves the centroid falls in 1 s; stable: in the 1.2 s after):")
@@ -1003,20 +1078,26 @@ def main():
         if ti == 5.0:
             inter = np.clip(xi, -0.98, 0.98)
             write_wav(os.path.join(out, "gather_a_interrupted.wav"), inter)
+    for k, el in EXAMPLES[1:]:
+        xi = normalise(render(sigs[k], T, t_int=5.0), gains[k])
+        L.append(f"    example {k} ({el}) at 5.0 s: "
+                 + fmt(measure_interrupt(xi, 5.0), ["fall", "fall_cent", "stable"]))
     if old:
         xo = read_wav(old)
         m = measure_countdown(xo, 8.0, 1.0)
         L.append("  the earlier pulse sketch (warning_full.wav, git history), the same span 0.5-7.0 s: "
                  + fmt(m, ["ac1s", "onset_ratio", "rise", "dip", "gap", "cent_rise", "cent_rho", "stable"]))
     # every target on more signatures and lengths than the examples
-    keys = ["ac1s", "onset_ratio", "rise", "dip", "gap", "cent_rise", "cent_rho", "dens_rise", "stable", "surge"]
     runs, fails, worst = 0, [], {k: None for k in keys}
     for el in ELEMENTS:
         for i in range(1, 5):
             sp = signature(f"probe_{el}_{i}", el)
             for TT in (8.0, 11.0, 13.0):
-                xx = normalise(render(sp, TT))
-                m = measure_countdown(xx, TT, sp["surge_len"], grains(sp, Timeline(sp, TT), len(xx), sp["seed"]))
+                go = []
+                raw = render(sp, TT, grains_out=go)
+                xx = normalise(raw)
+                m = measure_countdown(xx, TT, sp["surge_len"], grains(sp, Timeline(sp, TT), len(xx), sp["seed"]),
+                                      (raw, go[0]))
                 runs += 1
                 for k in keys:
                     worst[k] = m[k] if worst[k] is None else worse(k, m[k], worst[k])
@@ -1033,72 +1114,149 @@ def main():
              " not the Java cost)")
     L.append("")
 
-    # the distance between signatures, its anchors and the lint
-    L.append("2. Distance between signatures (dB; features measured on the audio: 1/3-octave shape at three stages,"
-             " envelope motion 1-32 Hz in three bands):")
-    feat = {}
+    # the distance between signatures, its anchors, the threshold and the lint
+    L.append("2. Distance between signatures (features measured on the audio at T = 8 s: the 1/3-octave shape at three"
+             " stages, 63 numbers, and the envelope motion 1-32 Hz in three bands, 15; each the mean of"
+             f" {K_SEEDS} renders with other random numbers; the distance is the RMS of the differences, each in"
+             " units of that feature's re-render spread):")
+    cal = [signature(f"calib_{el}_{i}", el) for el in ELEMENTS for i in range(1, 4)]
+    spread = feature_spread(cal)
+    L.append(f"  re-render spread of each feature, from {len(cal)} calibration heroes (calib_<element>_1..3) x"
+             f" {K_SEEDS} renders: shape median {np.median(spread[:63]):.2f} dB, motion median"
+             f" {np.median(spread[63:]):.2f} dB; the frozen table, S then M, in 0.01 dB:")
+    L.append("    " + " ".join(f"{v * 100:.0f}" for v in spread))
     pop = [(f"probe_{el}_{i}", el) for el in ELEMENTS for i in range(1, 5)]
-    for hid, el in pop + [(f"example_{k.lower()}", el) for k, el in EXAMPLES]:
-        s = signature(hid, el)
-        feat[hid] = (s, features(normalise(render(s, T)), T))
-    s = sigs["A"]
-    fa = feat["example_a"][1]
-    anchors = {
-        "same signature, countdown 11 s": features(x11, 11.0),
-        "same signature, after Ogg q2": features(ogg_roundtrip(normalise(render(s, T))), T),
-        "same signature, other noise": features(normalise(render(s, T, noise=1)), T),
-    }
-    near = dict(s)
+    heroes = [(f"example_{k.lower()}", el) for k, el in EXAMPLES] + pop
+    hs = {hid: signature(hid, el) for hid, el in heroes}
+    feat = {hid: hero_features(hs[hid]) for hid, _ in heroes}
+    anc = []
+    for hid, _ in heroes:
+        again = hero_features(hs[hid], seeds=range(K_SEEDS, 2 * K_SEEDS))
+        anc.append(("other random numbers", hid, distance(feat[hid], again, spread)))
+    for k, _ in EXAMPLES:
+        hid = f"example_{k.lower()}"
+        anc.append(("countdown 11 s", hid, distance(feat[hid], hero_features(hs[hid], T=11.0), spread)))
+    av = np.array([d for _, _, d in anc])
+    worst_a = max(anc, key=lambda a: a[2])
+    L.append(f"  same-signature anchors ({len(heroes)} heroes, seeds 0-{K_SEEDS - 1} against"
+             f" {K_SEEDS}-{2 * K_SEEDS - 1};"
+             f" the 4 examples also at T = 11 s against 8 s): median {np.median(av):.2f}, 95th percentile"
+             f" {np.percentile(av, 95):.2f}, largest {av.max():.2f} ({worst_a[1]}, {worst_a[0]})")
+    nu = math.ceil(av.max() * 10) / 10
+    theta = math.ceil(1.25 * av.max() * 10) / 10
+    L.append(f"  the noise ceiling (PROPOSED): {nu}, the largest anchor rounded up: what one hero re-rendered may"
+             " measure")
+    L.append(f"  threshold (PROPOSED): {theta}, a quarter above the largest anchor, rounded up: closer than that is not"
+             " shown to be another sound, and the lint refuses it")
+    sA = hs["example_a"]
+    near = dict(sA)
     for key in ("base", "glide", "q0", "q1", "swirl0", "swirl1", "grain0", "grain1", "grain_lo", "lowf", "bright_db"):
-        near[key] = s[key] * 1.03
-    near["ratios"] = [r * 1.03 for r in s["ratios"]]
-    near["body_ratios"] = [r * 1.03 for r in s["body_ratios"]]
-    anchors["near copy (each number 3% off)"] = features(normalise(render(near, T)), T)
-    floor = []
-    for name, f in anchors.items():
-        dd = distance(fa, f)
-        L.append(f"  anchor {name}: {dd:.2f}")
-        if not name.startswith("near"):
-            floor.append(dd)
-    theta = math.ceil(1.25 * max(floor) * 10) / 10
-    L.append(f"  threshold (PROPOSED): {theta} dB, a quarter above the largest same-signature anchor"
-             f" ({max(floor):.2f}),"
-             " rounded up: closer than that is the same sound by measurement, and the lint refuses it")
-    L.append(f"  the near copy is refused: {distance(fa, anchors['near copy (each number 3% off)']) < theta}")
+        near[key] = sA[key] * 1.03
+    near["ratios"] = [r * 1.03 for r in sA["ratios"]]
+    near["body_ratios"] = [r * 1.03 for r in sA["body_ratios"]]
+    dn = distance(feat["example_a"], hero_features(near), spread)
+    L.append(f"  a near copy of example A (each number 3% off): {dn:.2f}, refused: {dn < theta}")
 
-    def pairs(fs):
+    def pairs(fs, kind):
         ids = list(fs)
-        same, cross = [], []
+        out_ = []
         for i in range(len(ids)):
             for j in range(i + 1, len(ids)):
-                dd = distance(fs[ids[i]][1], fs[ids[j]][1])
-                (same if fs[ids[i]][0]["element"] == fs[ids[j]][0]["element"] else cross).append((dd, ids[i], ids[j]))
-        return sorted(same), sorted(cross)
-    same, cross = pairs(feat)
-    L.append(f"  before the lint, {len(feat)} signatures (32 probes, 4 per element, and the 4 examples):"
-             " same element min"
-             f" {same[0][0]:.2f} ({same[0][1]} / {same[0][2]}), median {np.median([d for d, _, _ in same]):.2f};"
-             f" different elements min {cross[0][0]:.2f} ({cross[0][1]} / {cross[0][2]}),"
-             f" median {np.median([d for d, _, _ in cross]):.2f}; pairs under the threshold"
-             f" {sum(d < theta for d, _, _ in same + cross)}")
-    # the lint as herogen would run it: heroes added one by one; one too close re-rolls its salt
-    kept, rerolls = {}, []
-    order = [f"example_{k.lower()}" for k, _ in EXAMPLES] + [h for h, _ in pop]     # the examples are the heroes
-    for hid in order:
-        s0, f0 = feat[hid]
-        salt = 0
-        while kept and min(distance(f0, kept[h][1]) for h in kept) < theta and salt < 8:
-            salt += 1
-            s0 = signature(hid, s0["element"], salt=salt)
-            f0 = features(normalise(render(s0, T)), T)
-        if salt:
-            rerolls.append(f"{hid} (salt {salt})")
-        kept[hid] = (s0, f0)
-    same, cross = pairs(kept)
-    allp = sorted(same + cross)
-    L.append(f"  after the lint (re-rolled: {', '.join(rerolls) or 'none'}): smallest of all {len(allp)} pairs"
-             f" {allp[0][0]:.2f} ({allp[0][1]} / {allp[0][2]}), same element min {same[0][0]:.2f}, different elements"
-             f" min {cross[0][0]:.2f}; every pair at or over the threshold: {allp[0][0] >= theta}")
+                same_el = kind[ids[i]] == kind[ids[j]]
+                out_.append((distance(fs[ids[i]], fs[ids[j]], spread), ids[i], ids[j], same_el))
+        return sorted(out_)
+
+    sw_cache = {}
+
+    def swirl_gap(hid, el, salt, f0):
+        """The swirl stopped (no turning; its renders on other random numbers) against the hero: over the noise
+        ceiling when the swirl is heard in the mix."""
+        if (hid, salt) not in sw_cache:
+            st = dict(signature(hid, el, salt=salt))
+            st["swirl0"] = st["swirl1"] = 1e-4
+            sw_cache[(hid, salt)] = distance(f0, hero_features(st, seeds=range(K_SEEDS, 2 * K_SEEDS)), spread)
+        return sw_cache[(hid, salt)]
+
+    def lint(order, el_of, f0s, salts=8):
+        """Heroes in order; one within theta of a kept hero, or whose swirl is not heard (its swirl stopped measures
+        within the noise ceiling), takes its next salt; after `salts` it is reported, not kept silently. Returns the
+        kept features, the re-rolls with their reason, the heroes that ran out of salts and each hero's salt."""
+        kept, rer, out_of, salts_ = {}, [], [], {}
+        for hid in order:
+            f0, salt, why = f0s[hid], 0, []
+            while True:
+                near_ = min((distance(f0, kept[h], spread), h) for h in kept) if kept else (99.0, "")
+                bad = "near " + near_[1] if near_[0] < theta else (
+                    "swirl" if swirl_gap(hid, el_of[hid], salt, f0) < nu else "")
+                if not bad or salt == salts:
+                    break
+                why.append(bad)
+                salt += 1
+                f0 = hero_features(signature(hid, el_of[hid], salt=salt))
+            if salt:
+                rer.append(f"{hid} (salt {salt}: {', '.join(why)})")
+            if bad:
+                out_of.append(f"{hid} ({bad})")
+            kept[hid] = f0
+            salts_[hid] = salt
+        return kept, rer, out_of, salts_
+
+    el_of = dict(heroes)
+    pp = pairs(feat, el_of)
+    same = [d for d, _, _, s_ in pp if s_]
+    cross = [d for d, _, _, s_ in pp if not s_]
+    L.append(f"  before the lint, {len(feat)} heroes (the 4 examples and 32 probes, 4 per element): same element"
+             f" smallest {min(same):.2f}, median {np.median(same):.2f}; different elements smallest {min(cross):.2f},"
+             f" median {np.median(cross):.2f}; pairs under the threshold {sum(d < theta for d, *_ in pp)}")
+    # the swirl is heard: the swirl stopped (no turning) against the hero, on other random numbers
+    sw = sorted((swirl_gap(hid, el, 0, feat[hid]), hid) for hid, el in pop)
+    L.append(f"  the swirl stopped against the hero (32 probes, its renders on seeds {K_SEEDS}-{2 * K_SEEDS - 1}):"
+             f" smallest {sw[0][0]:.2f} ({sw[0][1]}), median {np.median([d for d, _ in sw]):.2f}; over the noise"
+             f" ceiling: {sum(d >= nu for d, _ in sw)} of {len(sw)}"
+             + "".join(f"; under it: {h} {d:.2f}" for d, h in sw if d < nu) + " (the lint re-rolls those)")
+    kept, rer, out_of, _ = lint([h for h, _ in heroes], el_of, feat)
+    pk = pairs(kept, el_of)
+    L.append(f"  after the lint (re-rolled: {'; '.join(rer) or 'none'}; out of salts: {', '.join(out_of) or 'none'}):"
+             f" smallest of all {len(pk)} pairs {pk[0][0]:.2f} ({pk[0][1]} / {pk[0][2]})")
+    # crowding: a roster's worth of one element (yard moves are open to any hero, about 25 an element of 200)
+    crowd = {}
+    for el in ("fire", "frost"):
+        ids = [f"roster_{el}_{i}" for i in range(1, 26)]
+        eo = {h: el for h in ids}
+        f0s = {h: hero_features(signature(h, el)) for h in ids}
+        p0 = pairs(f0s, eo)
+        kept, rer, out_of, salts = lint(ids, eo, f0s)
+        pk = pairs(kept, eo)
+        crowd[el] = (pk, salts)
+        L.append(f"  crowding, 25 {el} heroes (roster_{el}_1..25): before the lint smallest {p0[0][0]:.2f}, median"
+                 f" {np.median([d for d, *_ in p0]):.2f}, pairs under the threshold {sum(d < theta for d, *_ in p0)};"
+                 f" the lint re-rolls {len(rer)}, out of salts {len(out_of)}"
+                 f"{' ' + ', '.join(out_of) if out_of else ''};"
+                 f" after it smallest {pk[0][0]:.2f} ({pk[0][1]} / {pk[0][2]}), median"
+                 f" {np.median([d for d, *_ in pk]):.2f}")
+    # two heroes of one element, for the owner's ear: the closest pair the lint lets through among the 25 fire
+    # heroes (then the first again with other random numbers: what "the same sound" means to the lint), and a pair
+    # at the median distance
+    pk, salts = crowd["fire"]
+    med = pk[len(pk) // 2]
+
+    def part(hid, noise=0):
+        sg = signature(hid, "fire", salt=salts[hid])
+        x = normalise(render(sg, T, noise=noise), norm_gain(render(sg, T)))
+        h = hit[:int(0.6 * SR)] * 10 ** ((-11 - windows_db(hit, 0.4, 0.01)[1].max()) / 20)
+        h *= np.clip((0.6 - np.arange(len(h)) / SR) / 0.2, 0, 1)
+        return np.clip(np.concatenate([x, h, np.zeros(int(0.4 * SR))]), -0.98, 0.98)
+    write_wav(os.path.join(out, "gather_pair_closest.wav"),
+              np.concatenate([part(pk[0][1]), part(pk[0][2]), part(pk[0][1], noise=1)]))
+    write_wav(os.path.join(out, "gather_pair_median.wav"), np.concatenate([part(med[1]), part(med[2])]))
+    one = {h: hero_features(signature(h, "fire", salt=salts[h]), seeds=(0,)) for h in pk[0][1:3]}
+    dsame = distance(one[pk[0][1]], hero_features(signature(pk[0][1], "fire", salt=salts[pk[0][1]]), seeds=(1,)),
+                     spread)
+    dpair = distance(one[pk[0][1]], one[pk[0][2]], spread)
+    L.append(f"  previews of one element: gather_pair_closest.wav, {pk[0][1]} then {pk[0][2]} ({pk[0][0]:.2f}, the"
+             f" closest pair the lint lets through among the 25 fire heroes), then {pk[0][1]} again with other random"
+             f" numbers (one render against one, as heard: the pair {dpair:.2f}, the same hero {dsame:.2f});"
+             f" gather_pair_median.wav, {med[1]} then {med[2]} ({med[0]:.2f}, the median pair)")
     L.append("")
 
     # what each engine option costs

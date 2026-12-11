@@ -17,12 +17,13 @@
   the circle then covers about two thirds of the base (question 7 in section 14).
 - **The warning is a magic circle and a gathering sound, never text.** When the hero starts, a large magic circle of
   rings, stars and glyphs appears over the area. One ring of glyphs lights each second; the circle turns faster and
-  glows brighter; the last second flares; then the strike lands. Under it runs one continuous sound of magic being
-  drawn in, with no beat: it swells, brightens and thickens from the cast to the strike and surges into the hit. Each
-  hero has a sound of its own, built from its element and numbers drawn from its id. A small circle under the
-  caster's feet and a thread of light to the big circle show everyone who is casting; the hero itself says nothing
-  until the strike lands. If the hero is stopped, the circle shatters and the sound collapses. Sketches, a short video
-  and four example sounds: section 7 (what changed after your note on the sound: 15.4).
+  glows brighter; the last second flares; then the strike lands. Under it runs one continuous sound of magic being drawn
+  in, with no beat: it swells, brightens, thickens and swirls faster from the cast to the strike and surges into the
+  hit. Each hero has a sound of its own, built from its element and numbers drawn from its id. A small circle under the
+  caster's feet and a thread of light to the big circle show everyone who is casting; the hero itself says nothing until
+  the strike lands. If the hero is stopped, the circle shatters and the sound collapses. Sketches, a short video, four
+  example sounds and two fire heroes side by side: section 7 (what changed after your note on the sound: 15.4; how alike
+  two heroes may sound: question 8).
 - **From the sky or from the ground.** A strike from the sky falls from a circle hanging over the area: anyone under a
   roof takes nothing. A strike from the ground rises from a circle on the ground: a roof does not help, but anyone
   standing higher than the spell level, shown by a fainter ring floating 2-4 blocks over the circle (3 in E6), takes
@@ -63,7 +64,7 @@
 - **The heroes already made keep their kits.** This is for heroes designed from now on.
 - **When it is built.** After the weapons round's code and the art pass, before the first new hero is designed. Until
   heroes choose these moves themselves, only an operator command fires them.
-- **Two new questions for you** (section 14), each with the answer the build uses if you just say ok.
+- **Three new questions for you** (section 14), each with the answer the build uses if you just say ok.
 
 ## 0. Status and the owner's request
 
@@ -584,7 +585,7 @@ scripts are `tools/bigmoves/` (15.2).
 | Sound range | 96 for both tiers, from the circle's nearest point | `falloff.py`; the owner's play session |
 | Sky circle height | plane + 24 | `visibility.py`; seen inside and outside, day and night (BM5) |
 | Circle contrast | 3:1 or better on snow, sand and day sky | `magic_circle.py` readability; BM5 screenshots |
-| Gathering sound | no 1 s beat; rises 10-14 dB; heroes 1.5 dB apart (7.4) | `gather_sound.py`; the owner's listening |
+| Gathering sound | no 1 s beat; rises 10-14 dB; heroes θ apart (7.4) | `gather_sound.py`; the owner's listening |
 | Thunder cracks a volley | 6 | the cue scheduler's unit test; F3's sound count (9.2); the owner's listening |
 | Gate-post share (a model) | each guard at a given gate's post with odds 1/5 | `numbers.py` F; GameTest 5 on posts |
 | Late arrival of the payload | within 2 s | GameTest 12 |
@@ -743,8 +744,10 @@ saved today, so a strike cut by a save and reload is lost; its day cooldown stay
   `client/Options.java:353-362`) after its last refresh (`client/gui/components/SubtitleOverlay.java:61-66`). One long
   stream would lose its caption after 1.5-3 s, so the client refreshes it at the start and with each ring, once a
   second: a silent captioned sound that sets `canStartSilent` (7.4), merged into the same caption
-  (SubtitleOverlay.java:120-133). So the caption stays through the countdown with the Hostile or Master slider or
-  `heroes.soundVolume` at 0, and when no streaming channel is free.
+  (SubtitleOverlay.java:120-133), with the streams' range of 96 (the critique, 15.4: a caption keeps the range of
+  the play that created it). The streams themselves carry no caption. So the caption stays through the countdown
+  with the Hostile or Master slider or `heroes.soundVolume` at 0, and when no streaming channel is free; a stop plays
+  the break's caption the same way.
 - **At night.** The circle is drawn full-bright and additive over a dark underlay, so it reads on a night sky and on
   bright snow by day (7.3: contrast 3.6-12.7 in the sketch); the marks are full-bright, as today's decals are (H2:1018;
   `HeroDecalRenderer`).
@@ -1462,87 +1465,133 @@ in the south yard, 20 blocks from the aim at the centre.
 The second half of the warning. The owner asked for a sound "that gete intenser by the second" (answer 4) and, after
 hearing the first sketch's pulses, for "a constsnt  magic gathering sound" instead of "a music note playing each
 second", with "their own unique sound" for each hero (15.4). So the warning sound is one continuous sound of energy
-being drawn in, from the cast to the first hit, with no beat; each hero's is built from its element's family and
-numbers drawn from its id; an interrupt makes it collapse. The circle still lights one ring a second (7.3); the sound
-swells with the gathering, not with the rings, and never ticks. Sketch: `tools/bigmoves/gather_sound.py` (numpy only,
-deterministic, run 2026-12-10): `docs/heroes-v2/previews/big_moves/gather_a.wav` to `gather_d.wav` (example A shock,
-B fire, C frost, D venom: an 8 s countdown, then a placeholder hit), `gather_a_interrupted.wav` (A stopped at 5 s),
-`gather_spectrogram.png` (the four side by side, log frequency, with their loudness), `circle_preview.mp4` (7.3) and
-the measures, `gather_measure.txt`. Each is a "sketch, not the in-game sound". The pulse sketch (`warning_sound.py` and
-its four files) is removed; git history keeps it (commit 85971cf).
+being drawn in, from the cast to the first hit, with no beat; each hero's is built from its element's family and numbers
+drawn from its id; an interrupt makes it collapse. The circle still lights one ring a second (7.3); the sound swells
+with the gathering, not with the rings, and never ticks. Sketch: `tools/bigmoves/gather_sound.py` (numpy only,
+deterministic, run again 2026-12-11): `docs/heroes-v2/previews/big_moves/gather_a.wav` to `gather_d.wav` (example A
+shock, B fire, C frost, D venom: an 8 s countdown, then a placeholder hit), `gather_a_interrupted.wav` (A stopped at
+5 s), `gather_spectrogram.png` (the four side by side, log frequency, with their loudness), two fire heroes side by side
+(`gather_pair_closest.wav`, the closest pair the lint lets through, and `gather_pair_median.wav`, a median pair; below),
+`circle_preview.mp4` (7.3) and the measures, `gather_measure.txt`. Each is a "sketch, not the in-game sound". The pulse
+sketch (`warning_sound.py` and its four files) is removed; git history keeps it (commit 85971cf).
 
 - **What it is made of** (PROPOSED; every range is in the script's `signature`):
   - *the bed*: noise through 2-3 inharmonic resonances (kept off the simple ratios a listener hears as a chord) that
     start at the family's base, 85-700 Hz, glide up 1.0-2.2 octaves and narrow (Q 2.5-4.5 to 7-14) as the energy
-    focuses, swinging 120-320 cents round a swirl that speeds up from 0.35-0.9 to 3-7 turns a second;
+    focuses, swinging round a swirl that speeds up from 0.35-0.9 to 4-7 turns a second (tripled in the surge); the
+    swing grows with the gathering, from 30% of the hero's 250-500 cents at the cast to all of it at the hit;
   - *the family's texture*: physical, a grinding low band and a scrape; fire, a roar with a little hiss; frost, icy
     wind with two wandering whistles; shock, a sizzle over a rising resonance; venom, a gurgling band; blight, a dark
     whisper of two drifting formants; arcane, a phasing comb that turns with the swirl; radiant, airy shine and two
     rising formants;
   - *grains* of the family's kind (knocks, crackles, glassy pings, buzzing arcs and snaps, bubbles, dry rustles, FM
     sparkles, soft chimes), a random stream whose rate rises from 5-12 a second to 16-24 times that, their band
-    rising with the gathering;
-  - *a faint body* of 3-5 inharmonic partials that glide with the resonances and jitter, so nothing holds a pitch.
+    rising with the gathering; a grain keeps its level as the rate rises, so the grains take a growing share of
+    the sound (the "thickens" rows below);
+  - *a faint body* of 3-5 inharmonic partials that glide with the resonances and jitter, so nothing holds a pitch;
+  - *the swirl heard in the mix* (added after the critique, 15.4, which found it inaudible): with each turn the level of
+    the bed and the texture swells and ebbs by 14-24% at the hit (up 1.1-1.9 dB, down 1.3-2.4 dB; 30% of that at the
+    cast), the spectral balance turns (the highs swell while the lows ebb, then back: 1.8-3.0 dB an octave either way at
+    the hit, growing from nothing at the cast), the texture's main band swings with it (fire's roar half an octave;
+    shock's resonance and venom's band 0.3 octave; blight's formants a quarter; physical's scrape, frost's whistles,
+    arcane's comb and radiant's formants already turned with it), and the grains' band swings up to 0.35 octave. So the
+    swirl is slow and faint at the cast and fast and wide at the hit: one more way the sound grows, never a beat.
 
   Over it all the band above 1.2 kHz rises 8-12 dB more than the rest (it brightens), and the level rises by the
-  family's 10.5-13 dB (more for the darker families, so the heard rise lands near 12 dB). A slow leveller (0.15 s
+  family's 8.2-12 dB (more for the darker families, whose grains and brightening add less, so the heard rise lands
+  near 12-13 dB). A slow leveller (0.15 s
   against 2 s) keeps clusters of grains from denting that rise. **The surge**: over the last 0.6-1.1 s the level
   climbs 3-5 dB more, a riser sweeps up from 900 Hz into the hit and, for about two heroes in three, an inhale
-  follows; the sound ends 40 ms before the first hit, so the hit lands clean. **The collapse**: from an interrupt the
-  same machinery runs down: the gathering's progress falls back (0.22 s), the resonances spread and drop 1.5-2.2
-  octaves, the swirl slows and the level dies away (0.26 s). No note plays.
+  follows; the reference render ends 40 ms before the first hit, so the hit lands clean (in the game the stream
+  stops at the hit's tick instead, below). **The collapse**: from an interrupt the same machinery runs down: the
+  gathering's progress falls back (0.22 s), the resonances spread and drop 1.5-2.2 octaves, the swirl slows and the
+  level dies away (0.26 s). No note plays. It follows the stop after a quiet tick (50 ms), as the game plays it
+  (below).
 - **The targets** (PROPOSED), measured by the script on renders set to sfxgen's ultimate telegraph loudness (-14,
   SOUND.md 8), from 0.5 s to the surge's start: the four examples at T = 8 s and example A also at 11, 13, 16 and 24
   s (a long wind-up, or Slowness at playback 0.5, 2.4); 32 probe heroes, four per element, at 8, 11 and 13 s; and the
-  pulse sketch over the same span. All 96 probe renders pass every target.
+  pulse sketch over the same span. All 96 probe renders pass every target (run 2026-12-11, `gather_measure.txt`).
 
 | Target | Measured as | Limit | Examples | Probes' worst | Pulses |
 |---|---|---|---|---|---|
-| No 1 s beat | the onset envelope's autocorrelation at 1 s | at most 0.20 | 0.015-0.072 | 0.13 | 0.81 |
-| No onset stands out | the largest onset over the median | at most 3.0 | 1.18-1.36 | 1.54 | 15.5 |
-| It rises | loudness, 75-85% of T against 5-15% | 10-14 dB | 10.5-12.6 | 10.59 | 9.55 |
-| It never dips | a window's fall under the loudest before it | at most 1.5 dB | 0.00-0.95 | 0.83 | 5.79 |
-| No gap | a 50 ms window under its second's median | at most 6 dB | 1.38-2.28 | 3.60 | 3.54 |
-| It brightens | the centroid, 75-85% of T against 5-15% | at least 0.7 octave | 1.08-1.52 | 0.78 | 1.49 |
-| ... all along | the centroid's rank correlation with time | at least 0.85 | 0.959-0.990 | 0.93 | 0.31 |
-| It thickens | the grains' density index, 65-85% of T over 5-25% | at least 3 | 4.4-11.0 | 3.44 | - |
-| No held pitch | share of peaks held within 25 cents for 150 ms | at most 0.05 | 0.000 | 0.00 | 0.60 |
-| It surges | the last 0.4 s against the 1 s before the surge | at least 2 dB | 3.9-7.5 | 3.16 | - |
-| It collapses | loudness 0.25 s before a stop against 0.75-1.0 s after | at least 20 dB | 29.2-43.6 | - | - |
-| ... falling | the centroid's fall in that second | at least 0.8 octave | 1.09-2.39 | - | - |
+| No 1 s beat | the onset envelope's autocorrelation at 1 s | at most 0.20 | -0.010-0.063 | 0.14 | 0.81 |
+| No onset stands out | the largest onset over the median | at most 3.0 | 1.28-1.57 | 1.86 | 15.5 |
+| It rises | loudness, 75-85% of T against 5-15% | 10-14 dB | 11.5-13.3 | 13.52 | 9.55 |
+| It never dips | a window's fall under the loudest before it | at most 1.5 dB | 0.00-0.82 | 1.13 | 5.79 |
+| No gap | a 50 ms window under its second's median | at most 6 dB | 1.44-2.95 | 4.47 | 3.54 |
+| It brightens | the centroid, 75-85% of T against 5-15% | at least 0.7 octave | 1.09-1.81 | 0.71 | 1.49 |
+| ... all along | the centroid's rank correlation with time | at least 0.85 | 0.965-0.992 | 0.86 | 0.31 |
+| It thickens | the grain stem's density index, 65-85% of T over 5-25% | at least 3 | 4.4-11.0 | 3.19 | - |
+| ... and is heard | the grains' share of the mix, 65-85% of T over 5-25% | at least 2 | 2.7-8.2 | 2.36 | - |
+| The swirl is heard | the hero against itself with the swirl stopped | over ν (1.3) | - | 1.34 | - |
+| No held pitch | share of peaks held within 25 cents for 150 ms | at most 0.05 | 0.000 | 0.02 | 0.60 |
+| It surges | the last 0.4 s against the 1 s before the surge | at least 2 dB | 4.0-7.4 | 3.14 | - |
+| It collapses | loudness 0.25 s before a stop against 0.75-1.0 s after | at least 20 dB | 28.6-43.0 | - | - |
+| ... falling | the centroid's fall in that second | at least 0.8 octave | 1.06-2.72 | - | - |
 | ... not a note | held-pitch share in the 1.2 s after the stop | at most 0.05 | 0.000 | - | - |
 
   The onset envelope is the spectral flux (hop 11.6 ms), its slow trend removed, and an onset is its 46 ms mean;
   loudness is K-weighted over 0.25 s windows, as is the centroid; the cut is 40 ms before the hit. The collapse rows
-  are example A stopped at 2, 5 and 7.5 s. The density index (mean squared over variance of the grain layer's 2 ms
-  power envelope, its slow level removed) is read on the grains alone, since in the mix overlapping grains hide each
-  other. The swirl's speed is designed, not measured: read off the mix it erred by up to 7 turns a second. The pulse
+  are example A stopped at 2, 5 and 7.5 s and examples B, C and D stopped at 5 s. The density index (mean squared
+  over variance of the grain layer's 2 ms power envelope, its slow level removed) is read on the grain stem alone:
+  it says the grains come faster, not that the mix shows it, since overlapping grains hide each other. What the mix
+  shows is the share row (added after the critique, 15.4): the share of 5 ms windows in which the grain layer, as
+  mixed, is louder than everything else in at least one octave band from 125 Hz to 8 kHz. The swirl row is the
+  distance below, between the hero and its own render with both swirl speeds near zero (seeds 3-5), on the 32
+  probes; ν is the noise ceiling, what a hero re-rendered may measure, so a swirl under it is not shown to be heard.
+  The swirl's speed itself is designed, not measured: read off the mix it erred by up to 7 turns a second. The pulse
   sketch fails six of the eight targets it can be measured on.
 - **Any length, any moment.** T is fixed when the move starts (its plan is built once, HeroCombat.java:441-463, :495),
   so the gathering is rendered for that T from its first sample, its progress the elapsed time over T. Every layer is
   counted from the cast (counter-based SplitMix64 numbers for the noise frames and the grains), and each layer's level
   is a constant of the signature, taken once from its reference countdown at T = 8 s. Any stretch therefore renders the
-  same whenever it starts: renders stopped at 2, 5 and 7.5 s differ from the unstopped one by -178 dB or less (rounding
+  same whenever it starts: renders stopped at 2, 5 and 7.5 s differ from the unstopped one by -168 dB or less (rounding
   only) up to 1.2 s before the stop (the leveller looks 1 s ahead). A tier move under 8 s (a harmless yard move, 2.4)
   renders the same way but is not measured.
-- **Its own for each hero.** A hero's signature is its family (its `element`, or the override's) and 41 numbers drawn
+- **Its own for each hero.** A hero's signature is its family (its `element`, or the override's) and 43 numbers drawn
   from SHA-256 of `gather/v1/<hero id>/<salt>` in the ranges above. An author may set some of them (the `gather` key,
-  15.2); the rest stay drawn. One signature a hero, for all its tier moves.
-  - **The distance** between two signatures is measured on their renders at T = 8 s. S is the spectral shape in 21
-    third-octave bands from 99 Hz to 10 kHz at three stages (10-30%, 40-60% and 62-82% of T), each less its mean. M is
-    the motion: for three bands (60-500 Hz, 0.5-2.5 kHz and 2.5-10 kHz), the fluctuation spectrum of the band's
-    envelope over 20-82% of T (1 s pieces, detrended) in five octave bands from 1 to 32 Hz. The distance is the root
-    mean square of the two groups' RMS differences, in dB.
-  - **The threshold** θ is 1.5 dB (PROPOSED): 1.25 times the largest distance between renders of one signature
-    (another countdown, T = 11 s, 0.59; through Ogg q 2, 0.71; other random numbers, 1.20), rounded up. Closer than θ
-    is the same sound by this measure. A near copy, every number 3% off, measures 0.82 and is refused.
-  - **36 signatures** (four per element and the examples): before the lint, the same element's pairs are 1.48 dB apart
-    at least and 2.85 at the median, different elements' 1.81 and 5.40; one pair is under θ.
+  15.2); the rest stay drawn. One signature a hero, for all its tier moves. The measures below were rebuilt after the
+  critique (15.4), which found the first threshold inside the noise of a single render.
+  - **The features** of a signature are measured on its renders at T = 8 s. S is the spectral shape in 21
+    third-octave bands from 99 Hz to 10 kHz at three stages (10-30%, 40-60% and 62-82% of T), each less its mean: 63
+    numbers. M is the motion: for three bands (60-500 Hz, 0.5-2.5 kHz and 2.5-10 kHz), the fluctuation spectrum of the
+    band's envelope over 20-82% of T (1 s pieces, detrended) in five octave bands from 1 to 32 Hz: 15 numbers. All are
+    in dB, and each is the mean of three renders with other random numbers (seeds 0-2), since one render's motion is
+    mostly its own noise.
+  - **The distance** is the root mean square of the 78 differences, each divided by that feature's re-render spread:
+    the standard deviation of one render about its hero's mean, pooled over 24 calibration heroes
+    (`calib_<element>_1..3`) rendered three times each. The spread's median is 0.38 dB for the shape and 0.98 dB for
+    the motion; the table of all 78 is frozen with the reference (`gather_measure.txt` part 2), and a change to the
+    synthesis measures it again. A distance is so in units of one render's spread, with no unit of its own.
+  - **The noise ceiling and the threshold** (PROPOSED). One signature against itself, its seeds 0-2 against 3-5 (36
+    heroes), and the four examples also at T = 11 s against 8 s: median 0.89, 95th percentile 1.20, largest 1.28
+    (`probe_radiant_2`, other random numbers). The noise ceiling ν = 1.3 is that largest, rounded up: what one hero
+    re-rendered may measure. The threshold θ = 1.6 is a quarter above it, rounded up: closer than θ is not shown to be
+    another sound. A near copy of example A, every number 3% off, measures 1.47 and is refused. No codec anchor: under
+    (c) below the sound is never encoded.
+  - **36 signatures** (the four examples and 32 probes, four per element): before the lint the same element's pairs
+    are 1.79 apart at least and 5.44 at the median, different elements' 3.74 and 12.36; no pair is under θ. Each
+    probe against its own swirl stopped measures at least 1.34 (`probe_fire_4`), median 2.69: over ν for all 32.
   - **The lint** (PROPOSED, `sfxgen check`, SOUND.md 9): heroes in order, the made ones first, each rendered by the
-    reference at T = 8 s; a hero within θ of an earlier one is refused with both ids and the distance, and the fix is
-    its next salt or an override. Run so over the 36: one re-rolled (`probe_shock_4`, salt 1), and the smallest of all
-    630 pairs is then 1.66 dB. A hero in a server's own folder is never linted, so its sound may sit near another's.
-- **The engine**: three ways to play it, compared on 2026-12-10 (`gather_measure.txt` part 3).
+    reference at T = 8 s, three times. A hero within θ of an earlier one, or whose swirl stopped measures under ν (its
+    swirl not shown to be heard), is refused with the ids and the distance, and takes its next salt. A hero still
+    refused at salt 8 is reported, not kept: its author sets an override. Run so over the 36: none re-rolled, and the
+    smallest of all 630 pairs is 1.79. A hero in a server's own folder is never linted, so its sound may sit near
+    another's.
+  - **A crowded element** (yard moves are open to any hero, about 25 an element in a roster of 200): 25 fire heroes
+    (`roster_fire_1..25`) are 1.76 apart at least and 4.27 at the median before the lint, none under θ; the lint
+    re-rolls 4 of them, every one for its swirl (one needed four salts; a separate check of the same loop), and none
+    runs out of salts; after it the smallest pair is 1.69 and the median 4.31. 25 frost heroes: 2.36 at least, 7.39
+    at the median, none re-rolled. Fire's swirl measured the faintest (the smallest of the 32 probes, and 4 re-rolls
+    in 25 against none for frost), so fire heroes take the most salts.
+  - **What the lint promises**: that no two linted heroes are re-renders of one sound by this measure, not that a
+    listener tells every pair apart. The closest fire pair it lets through, 1.69, sits just above one hero against
+    itself (up to 1.28); one render against one, as a player hears them, the pair measures 1.67 and the first hero
+    against its own re-render 1.53. `gather_pair_closest.wav` plays that pair, then the first hero again with other
+    random numbers; `gather_pair_median.wav` plays a median fire pair (4.32). Whether those differ enough is the
+    owner's call (14.1, question 8).
+- **The engine**: three ways to play it, compared on 2026-12-10 and measured again on 2026-12-11 (`gather_measure.txt`
+  part 3).
 
 | | (a) a file baked per hero | (b) loops steered each tick | (c) synthesis on the client |
 |---|---|---|---|
@@ -1555,8 +1604,8 @@ its four files) is removed; git history keeps it (commit 85971cf).
 | A server's own heroes | nothing to play | their family's loops | yes |
 | What it costs | a new sfxgen kind | 3-4 static channels a circle | a streaming channel a circle; CPU |
 
-  (a) A hero's files are the 8 s climb, a 2 s loop for a longer wind-up and the collapse: 58.6-63.0 KB for the four
-  examples, so 0.58 MB for 10 heroes, 2.9 MB for 50 and 11.6 MB for 200 (SOUND.md 11 plans about 24 KB of a batch
+  (a) A hero's files are the 8 s climb, a 2 s loop for a longer wind-up and the collapse: 58.6-62.7 KB for the four
+  examples, so 0.58 MB for 10 heroes, 2.9 MB for 50 and 11.5 MB for 200 (SOUND.md 11 plans about 24 KB of a batch
   hero's own files). sfxgen's kinds stop at 4 s (`tools/sfxgen/recipe.py`:32-48, telegraph 2.0 s), and a static
   buffer always plays from its start (MC SoundEngine.java:398-405), so a late joiner needs a stream that decodes and
   drops. (b) A 2 s loop of example A repeated at one pitch has an onset autocorrelation of 0.64 at its period, against
@@ -1564,19 +1613,32 @@ its four files) is removed; git history keeps it (commit 85971cf).
   (SoundEngine.java:437-439), two octaves in all. (c) One placeholder serves every hero, and a hero's inputs come with
   the payload (7.1).
 
-  **Chosen: (c).** It is the only one that gives every hero, a server's own included, its own sound at no jar cost;
-  any length and any interrupt are exact, and a late joiner hears the right moment. Its costs (PROPOSED, checked in
-  BM5): the Java port (`GatherSynth`, 8.4) held to the script by a golden test (13.1); one streaming channel a circle
-  from a pool of 5-8 that every other streamed sound shares (9.2); and the synthesis, which the numpy sketch does in
-  33-35 ms a second of sound (runs vary), with a Java budget of 20 ms a second of sound a circle on a background
+  **Chosen: (c).** It is the only one that gives every hero, a server's own included, its own sound at no jar cost; any
+  length and any interrupt are exact, and a late joiner hears the right moment. Its costs (PROPOSED, checked in BM5):
+  the Java port (`GatherSynth`, 8.4) held to the script by a golden test (13.1); one streaming channel a circle from a
+  pool of 5-8 that every other streamed sound shares (9.2); and the synthesis, which the numpy sketch does in 36 ms a
+  second of sound (the last run; runs vary), with a Java budget of 20 ms a second of sound a circle on a background
   thread.
 - **How the game plays it** (BM5, PROPOSED):
   - **The events.** `hero.bigmove.gather` and `hero.bigmove.break` name one silent placeholder Ogg with `"stream":
     true` (a sound's file must exist, MC `client/sounds/SoundManager.java:141-144`; the stream flag sends a play
-    through `getStream`, SoundEngine.java:371-373, :406-413). `GatherSound`, an `AbstractTickableSoundInstance`,
-    overrides NeoForge's `getStream` (MC `client/resources/sounds/SoundInstance.java:59-62`) to return an
-    `AudioStream` of 16-bit mono at 22050 Hz (mono, so OpenAL places it) over `GatherSynth`, prepared off the sound
-    thread as vanilla prepares its streams (`Util.nonCriticalIoPool`, `client/sounds/SoundBufferLibrary.java:47-56`).
+    through `getStream`, SoundEngine.java:371-373, :406-413). They carry no subtitle; the captions have events of
+    their own (below). `GatherSound`, an `AbstractTickableSoundInstance`, overrides NeoForge's `getStream` (MC
+    `client/resources/sounds/SoundInstance.java:59-62`) to return an `AudioStream` of 16-bit mono at 22050 Hz (mono,
+    so OpenAL places it).
+  - **Rendered ahead; `read` only copies** (the critique, 15.4). Vanilla opens a stream off the sound thread
+    (`Util.nonCriticalIoPool`, `client/sounds/SoundBufferLibrary.java:47-56`), but every `read` runs on the sound
+    engine's own thread ("Sound engine", `client/sounds/SoundEngineExecutor.java:17-23`): attaching a stream reads
+    four buffers at once (`com/mojang/blaze3d/audio/Channel.java`:128-133, :139-154), each tick's refill runs on that
+    thread (`client/sounds/ChannelAccess.java`:47-59), and `play` on the client thread waits on it for a channel
+    (`createHandle(...).join()`, SoundEngine.java:372-374). Synthesis inside `read` would hold that thread (2 s of
+    sound at attach, about 40 ms at the budget below) and every sound started meanwhile, so it could drop frames. So
+    a client worker thread runs `GatherSynth` for each playing circle into a ring buffer 3 s long; `getStream`'s
+    future completes once the first 2 s are rendered; `read` copies 0.5 s out and never renders. It never returns
+    null before the end: a null queues nothing (Channel.java:144-147), the source drains and stops, and the next tick
+    releases its channel (ChannelAccess.java:54-56), which would silence the warning until the retry. On an underrun
+    it returns its last 0.5 s again, crossfaded over 20 ms at the seam, and counts the underrun for the client's
+    debug line.
   - **The signature** comes with the payload (7.1: id, family, salt, override). The client draws it and takes its
     level constants once a hero (one 8 s reference render, off-thread) and keeps them for the session.
   - **Where it sounds**: moved each tick to the circle's nearest point to the listener, overhead for sky, at the
@@ -1586,23 +1648,42 @@ its four files) is removed; git history keeps it (commit 85971cf).
     `sounds.json` for both tiers (default 16, MC `client/resources/sounds/SoundEventRegistrationSerializer.java:62`;
     at 64 a sky circle would fall silent before the payload's edge, 2.4); the range is max(volume, 1) x that
     (SoundEngine.java:348-349), falling linearly to zero. No client past the payload's edge plays it.
-  - **In step with the circle.** A stream runs on the audio clock with four buffers queued
-    (`com/mojang/blaze3d/audio/Channel.java`:19-20, :128-133), but the hit lands on game time. So `read` returns
-    0.5 s buffers (the channel queues what `read` returns, :139-154, so 2 s wait at most), takes its start from the
-    circle's clock at the first `read`, not at `play`, and renders each buffer for the stretch of game time the
-    circle's clock projects for it at the client's measured tick rate: a server at 15 ticks a second stretches the
-    gathering as it stretches the circle, within 2 s. If the first hit comes late, the last 0.2 s before the cut
-    hold, at most 1 s; if it comes early, it stops the stream. A paused game pauses both.
-  - **The caption** "Spell circle gathers": the instance sets `canStartSilent` (default false,
-    SoundInstance.java:41), and `hero.bigmove.caption`, a silent static sound with the same caption, plays at the
-    start and once a second, so the caption holds with every slider at 0 (B4). The break's caption is "Spell circle
-    breaks".
-  - **At most 2 gathering streams a listener**, the nearest circles'; a farther circle keeps its caption and its
-    rings. If no streaming channel is free, the play is dropped without a word (9.2); a tick later the client sees the
-    instance is not playing and tries again once a second from the elapsed time.
-  - **The collapse**: on a stop before the first hit the gathering fades out over 0.1 s while the break stream
-    renders the collapse from the state at the stop, 1.6 s long. A stop after the first hit, when the circle shatters
-    after the last called hit (7.1), plays the same collapse from the full state.
+  - **In step with the circle.** A stream runs on the audio clock with four buffers queued (Channel.java:19-20,
+    :128-133), so up to 2 s of sound are committed before they play, but the hit lands on game time. So the worker
+    takes the stream's start from the circle's clock at the first `read`, not at `play`, and renders each stretch for
+    the game time the circle's clock projects for it at the client's measured tick rate: a server at 15 ticks a
+    second stretches the gathering as it stretches the circle. The stream never holds the cut (the critique, 15.4):
+    past the projected hit it renders the surge's top held (the progress kept at 1, the noise and grains running on,
+    nothing looped) for as long as the hit has not come. The tick the first hit lands, early or late, the instance
+    reports itself stopped and vanilla stops its source that tick (SoundEngine.java:241-243), and the hit's own
+    sound covers the cut. So in the game the gathering ends within the hit's tick; the 40 ms cut before
+    the hit is the reference render's (the sketches and the golden test of 13.1), not the stream's. A late server
+    therefore never leaves a gap in the last second. A paused game pauses both.
+  - **The captions** (the critique, 15.4). Two silent static events carry them: `hero.bigmove.caption.gather`
+    ("Spell circle gathers"), played at the start and once a second, and `hero.bigmove.caption.break` ("Spell circle
+    breaks"), played at a stop. Each plays with `canStartSilent` (default false, SoundInstance.java:41), so vanilla
+    tells the subtitle listeners even with a slider at 0 (SoundEngine.java:355-365), and each has
+    `attenuation_distance` 96 in `sounds.json` as the streams do: a subtitle keeps the range of the play that
+    created it, and later plays only refresh it by its text (`client/gui/components/SubtitleOverlay.java`:120-133,
+    :172-179), so a caption event at the default 16 would show the caption only within 16 blocks of where it played.
+    The streams do not set `canStartSilent`: with the Hostile slider or `heroes.soundVolume` at 0 vanilla skips them
+    before taking a channel (SoundEngine.java:355-356), and with Master at 0 after telling the subtitles (:367-368);
+    a stream that did start at a category volume of 0 would be stopped at the next tick (:265-268) after rendering
+    2 s for nothing. The client also prepares no stream while any of the three is 0; the retry below picks up a
+    raised slider. The captions then carry the warning's sound half (B4).
+  - **At most 2 streams a listener, of either kind** (gathering or break; the critique, 15.4), the nearest
+    circles'; a break pre-empts the farther stream, so a near circle's collapse is never lost to a far circle's
+    gathering. A farther circle keeps its caption and its rings. If no streaming channel is free (the pool is
+    shared with music and every other streamed sound, 9.2), the play is dropped without a word
+    (SoundEngine.java:374-378); the client sees a tick later that the instance is not playing and tries again once a
+    second from the elapsed time.
+  - **The collapse**: on a stop before the first hit the client stops the gathering's instance at the stop's tick
+    and plays the break on the next tick, once vanilla has released the gathering's channel at the end of its tick
+    (ChannelAccess.java:47-59, run from SoundEngine.java:228); so a circle never holds two streams, and the collapse
+    follows the cut by about a tick, as the circle shatters. The break renders the collapse, 1.6 s long, as it stands
+    by then (counted from the stop). The sketch's interrupted render has the same quiet tick (`BREAK_GAP`, 50 ms). A
+    stop after the first hit, when the circle shatters after the last called hit (7.1), plays the same collapse from
+    the full state: the only stream a circle plays after its first hit.
 - **Thunder and the hits are unchanged** (4.4): one roll and at most 6 cracks a volley, in the Weather category; an
   expanse, one gust (sky) or rumble (ground) from the centre and at most 6 thuds near the listener.
 - **Original**: shaped noise, gliding partials and grains made by the mod's own code; no samples, nothing taken from
@@ -1844,8 +1925,9 @@ BM4 is split in two, each with its own GameTests (12.1).
 - **The sound** (7.4): new `hero/client/GatherSound.java`, the tickable gathering instance whose `getStream` returns
   an `AudioStream` over `GatherSynth`, the collapse stream and the silent caption refresh, run from the payload on the
   circle's clock (`ClientTickEvent.Post`); `hero/HeroSounds.java`, `assets/factionclash/sounds/hero_sfx.json`,
-  `sounds.json` and the lang file: the events `hero.bigmove.gather` (`"stream": true`) and `hero.bigmove.caption` on
-  one silent placeholder Ogg, their captions, the thunder, gust and rumble sounds.
+  `sounds.json` and the lang file: the events `hero.bigmove.gather` and `hero.bigmove.break` (`"stream": true`) and
+  `hero.bigmove.caption.gather` and `hero.bigmove.caption.break` on one silent placeholder Ogg, the captions, the
+  thunder, gust and rumble sounds. The stream's samples come from a ring a client worker thread fills (7.4).
 - `config/FCConfig.java`: `heroes.bigMoves` (7.6). **New `config/FCClientConfig.java`**: `bigMoveDetail`, registered
   beside the COMMON config in `FactionClash.java:32`.
 - `client/hero/HeroRenderer.java`: the effect line of `heroRenderStats` (7.7).
@@ -1969,19 +2051,22 @@ The budgets of 2.6 (server, the move's own time: 0.5 ms a yard move's busiest ti
 ### 9.2 Sounds and particles on the client
 
 - A volley plays one roll and at most 6 cracks a listener (4.4). The client mixes a fixed number of sounds at once:
-  `com/mojang/blaze3d/audio/Library.java` (NeoForge 21.1.209 sources, not under `net/minecraft`) takes the device's
-  mono sources (30 when the device does not say), makes the streaming pool their square root clamped to 2-8 and the
-  static pool the rest clamped to 8-255 (:92-96, read in source this round): 8 streaming and 247 static at OpenAL
-  Soft's 255 sources, 5 and 25 at the fallback of 30. A full pool drops a new sound without a word outside the IDE
-  (`CountingChannelPool.acquire`, :286-293; SoundEngine.java:374-378). Six cracks and a roll fit either static pool.
-  A GameTest cannot count them: a headless server has no sound engine, and each client
-  schedules its cues from the payload. So the count is held by a unit test of the cue schedule in `BigMoveRules` (8.4:
-  from a payload and a listener's position, one roll and at most the 6 nearest cracks a volley, one gathering stream
-  a circle and at most 2 a listener)
-  and measured by the F3 count of sounds playing on the Xvfb client in the 1/16/64 extension (7.7, 9.3).
-- The countdown adds one gathering stream a circle on the streaming pool, at most 2 a listener (the nearest
-  circles), and a silent caption refresh a second on the static pool (7.4); the gathering ends 40 ms before the first
-  hit, so it never competes with a volley's cracks.
+  `com/mojang/blaze3d/audio/Library.java` (NeoForge 21.1.209 sources, not under `net/minecraft`) takes the device's mono
+  sources (30 when the device does not say), makes the streaming pool their square root clamped to 2-8 and the static
+  pool the rest clamped to 8-255 (:92-96, read in source this round): 8 streaming and 247 static at OpenAL Soft's 255
+  sources, 5 and 25 at the fallback of 30. A full pool drops a new sound without a word outside the IDE
+  (`CountingChannelPool.acquire`, :286-293; SoundEngine.java:374-378). Six cracks and a roll fit either static pool. A
+  GameTest cannot count them: a headless server has no sound engine, and each client schedules its cues from the
+  payload. So the count is held by a unit test of the cue schedule in `BigMoveRules` (8.4: from a payload and a
+  listener's position, one roll and at most the 6 nearest cracks a volley, one stream a circle and at most 2 streams a
+  listener of either kind, gathering or break) and measured by the F3 count of sounds playing on the Xvfb client in the
+  1/16/64 extension (7.7, 9.3).
+- The countdown adds one stream a circle on the streaming pool and at most 2 a listener, gathering and break counted
+  together (the nearest circles; a break pre-empts the farther stream), and a silent caption refresh a second on the
+  static pool (7.4). A circle never holds two streams: its break asks for a channel only a tick after its gathering
+  was stopped, once vanilla has released it. The gathering stops at the first hit's tick, and the cracks are static
+  sounds, so they never compete with it for a channel. With the Hostile or Master slider or `heroes.soundVolume` at 0
+  no stream is prepared at all (7.4).
 - Warnings are quads, not particles (7.1), so a full particle buffer never hides one.
 
 ### 9.3 Instruments
@@ -2474,14 +2559,22 @@ verifyHeroAssets`), so it also waits for BM1.
 - **The day cooldown**: 24000 ticks of game time, not the calendar day; kept when nothing landed; nothing per base (two
   heroes strike one base the same day).
 - **The circle and the sound**: ring count and lighting times for T = 8.0 (8 rings, the last at 7.0 s), 6.5 and 10;
-  the gathering's clock for each (its progress, surge and cut 40 ms before the first hit, also projected at 15 ticks a
-  second) and its collapse from a stop at any time; the cues a listener plays (one roll and at most the 6 nearest
-  cracks a volley, one gathering stream a circle and at most 2 a listener, none after the first hit; 9.2).
+  the gathering's clock for each (its progress and surge, also projected at 15 ticks a second; the surge's top held
+  past a late hit; the stop at the hit's tick, early or late) and its collapse from a stop at any time; the cues a
+  listener plays (one roll and at most the 6 nearest cracks a volley; one stream a circle and at most 2 streams a
+  listener, gathering and break together, a break pre-empting the farther stream; a circle's break asked for only a
+  tick after its gathering stopped; no gathering after the first hit, and a break after it only when the circle
+  shatters; no stream prepared while the Hostile or Master slider or `heroes.soundVolume` is 0; 9.2).
+- **The stream's reader** (7.4): `read` only copies from the ring and returns the length asked; it never returns null
+  before the end; on an underrun it returns its last 0.5 s again with the 20 ms crossfade and counts it; `getStream`'s
+  future completes only once 2 s are rendered; and `GatherSynth` is never entered from the thread that calls `read`
+  (the test calls `read` from a thread of its own and checks).
 - **The gathering's port** (`GatherSynth`, 7.4): the signature drawn from an id matches the script's, number for
-  number; Java renders of examples A-D at T = 8 s and of A stopped at 5 s are within θ / 4 (0.37 dB) of the script's
-  by 7.4's distance and pass every target of 7.4; a render started at 3.0 s matches one from the cast; two renders are
-  the same. The lint's own test (a refusal names both ids and the distance; a salt moves a hero out) runs with
-  sfxgen's tests in `tools/sfxgen`.
+  number; Java renders of examples A-D at T = 8 s and of A stopped at 5 s, on the same random numbers, are within
+  θ / 4 (0.4 in 7.4's units) of the script's by 7.4's distance and pass every target of 7.4; a render started at 3.0 s
+  matches one from the cast; two renders are the same. The lint's own test (a refusal names both ids and the distance;
+  a hero whose swirl stopped measures under ν is refused; a salt moves a hero out; a hero refused at its last salt is
+  reported, not kept) runs with sfxgen's tests in `tools/sfxgen`.
 - **The aim function** (BM12): a seen enemy beyond 24 gives the seen top face within 24 nearest it; a known base behind
   a shut wall, with no enemy seen, gives its wall's foot; a candidate is always a seen top face within 24; nothing is
   scored by cover, health or readiness.
@@ -2649,7 +2742,7 @@ yard moves are open to any hero?** *(Default sent: yes.)*
 **No mercy** (HANDOFF item 24, 2026-12-10, quoted in 0.1). **L7 (the lead's reading)**: no rule holds back, delays,
 softens or refuses a big move because of its targets' state. 15.3 lists what this removed and what it kept.
 
-### 14.1 Two new questions
+### 14.1 Three new questions
 
 Each has the default the build uses if the owner just says ok.
 
@@ -2663,6 +2756,14 @@ Each has the default the build uses if the owner just says ok.
    the walls or in an open gateway, or nearly all of it (97%) from 8 blocks out on the gate's road; there only guards
    who happen to stand at that gate's post reach it in time. Should a hero outside be able to aim at the middle of a
    base it cannot see into (for instance at a point in the air over it)? *Default: no, it aims only at what it sees.*
+8. **How different two heroes of one element sound.** Each hero's gathering is its own, and a check refuses a hero that
+   measures too close to another: closer than one hero measures against itself rendered again, plus a quarter (7.4).
+   That rules out copies, not near neighbours. Of 25 fire heroes, the two closest the check lets through are in
+   `gather_pair_closest.wav` (the pair, then the first again with other random numbers, which is still the same hero); a
+   typical pair is in `gather_pair_median.wav`. Is the closest pair different enough for you, or should two heroes of
+   one element always be told apart at once? *Default: yes, enough; the check stays as it is. If not, its limit is
+   raised to the pair you call different, and each family gains a few distinct kinds (other textures and grains) that
+   its heroes are spread over.*
 
 ## 15. Critique
 
@@ -2781,7 +2882,7 @@ build.
 | `gather.salt` | no | `0` | a new draw of every number not given; the lint names the next free salt |
 | `gather.base` | no | drawn | Hz, the lowest resonance at the cast, within the family's range (85-700 in all) |
 | `gather.glide` | no | drawn, 1.0-2.2 | octaves the resonances rise through the countdown |
-| `gather.swirl` | no | drawn | `[start, end]`, turns a second: 0.35-0.9 at the cast, 3-7 at the hit |
+| `gather.swirl` | no | drawn | `[start, end]`, turns a second: 0.35-0.9 at the cast, 4-7 at the hit |
 | `gather.grains` | no | drawn | `[start, times]`: 5-12 grains a second at the cast, 16-24 times that at the hit |
 | `gather.texture` | no | drawn, 0.40-0.75 | the texture's level against the bed |
 | `gather.bright` | no | drawn, 8-12 | dB the band above 1.2 kHz rises more than the rest |
@@ -2798,12 +2899,15 @@ build.
 - **`BOSS_HEROES.md`**:1740 "4.6 s of warning, the longest of any ultimate" is not true once base moves exist (8.0 s);
   its perch rule (:1969-1972) is the stance rule B3 uses.
 - **`SOUND.md`** 3, 7, 9, 11 and 13: no baked big-move set (the first design's pulses, drone, swell and break, 64,163
-  bytes, are dropped). Instead the events `hero.bigmove.gather` and `hero.bigmove.break` (`"stream": true`) and
-  `hero.bigmove.caption` (static) name one silent placeholder Ogg of 3,443 bytes, in a small set of their own (budget
+  bytes, are dropped). Instead the events `hero.bigmove.gather` and `hero.bigmove.break` (`"stream": true`, no
+  subtitle) and `hero.bigmove.caption.gather` and `hero.bigmove.caption.break` (static, with the subtitles), all four
+  with `attenuation_distance` 96, name one silent placeholder Ogg of 3,443 bytes, in a small set of their own (budget
   8 KB), since the cue set is at 318 of its 320 KB (:497-515); 7: the client plays the gathering from the payload,
-  never the server; 9: `sfxgen check` gains 7.4's lint (θ = 1.5 dB at T = 8 s), with the reference renderer moved
-  from `tools/bigmoves/gather_sound.py` into `tools/sfxgen`; 13: the captions "Spell circle gathers" and "Spell circle
-  breaks". (BM5)
+  never the server, renders it on a worker thread, never inside `read`, and prepares no stream while the Hostile or
+  Master slider or `heroes.soundVolume` is 0; 9: `sfxgen check` gains 7.4's lint (renders at T = 8 s, three a hero;
+  θ = 1.6 and ν = 1.3 in units of the re-render spread, whose table of 78 is frozen with the reference renderer; the
+  swirl check; a hero out of salts reported), with the reference renderer moved from `tools/bigmoves/gather_sound.py`
+  into `tools/sfxgen`; 13: the captions "Spell circle gathers" and "Spell circle breaks". (BM5)
 - **`docs/design/recon.md`** 5.5 (:798, :857-880): the plan term added after the backbone, each flagged hero counted,
   and `Sightings.Known`'s new field; :1257-1261 a perceived strike records `struckBy`; 5.8: a hero aims only at a
   surface it sees, and a base's known position is not sight of its centre, but a base or lair its scouts reported is a
@@ -2816,7 +2920,7 @@ build.
 - **`docs/HANDOFF.md`**: :1729-1730, the scaling leg's big-move pass moves into BM9 after BM6; item 22's "area queries
   capped at radius 12" is the H2 prose, not code; item 24's audit: the big-move part is 15.3; the opening gap of a fight
   (H2 6.3), `Reach.mayPlace`'s ban on pillaring at home and `Pursuit.pillarUp`'s teleport are for its audit of the rest
-  of the code; a new item if the owner answers questions 6 and 7.
+  of the code; a new item if the owner answers questions 6 to 8.
 - **`docs/ROADMAP.md`**: rows for BM0-BM15 with their status: BM13 split into BM13a (tier waves) and BM13b (the NPC jump
   reaction), BM14 the NPC climb reaction (new), BM15 lair monsters take cover (new, split from BM0).
 - **B13 and 10.2, for the lead**: both halves ship together (BM12 with task L4), a pairing chosen while item 14's
@@ -2856,10 +2960,12 @@ build.
     atlas and glyph check (7.3); the glyph rejection reads the game's two alternate-font images from FONT_REF_DIR, kept
     out of the repository, so the committed `circle_atlas.png` and `glyph_check.txt` are the frozen set.
   - `gather_sound.py OUT_DIR WORK_DIR [--old OLD_WAV] [--video]`: the gathering sound's reference renderer and its
-    measures (7.4): `gather_a.wav` to `gather_d.wav`, `gather_a_interrupted.wav`, `gather_spectrogram.png`,
-    `gather_measure.txt` (every target, the probes, the distance with its anchors and the lint, the engine options'
-    costs) and, with `--video`, `circle_preview.mp4`, its frames drawn by `magic_circle.py`'s renderer from the
-    committed atlas; OLD_WAV is the pulse sketch from git history (85971cf), measured beside it. About 2.5 minutes.
+    measures (7.4): `gather_a.wav` to `gather_d.wav`, `gather_a_interrupted.wav`, `gather_pair_closest.wav`,
+    `gather_pair_median.wav`, `gather_spectrogram.png`, `gather_measure.txt` (every target, the probes, the distance
+    with its spread table, anchors, noise ceiling and threshold, the swirl check, the lint and a crowded element, the
+    engine options' costs) and, with `--video`, `circle_preview.mp4`, its frames drawn by `magic_circle.py`'s renderer
+    from the committed atlas; OLD_WAV is the pulse sketch from git history (85971cf), measured beside it. About 6.5
+    minutes on the 4-CPU build machine (2026-12-11).
   - `visibility.py` (the sky circle's height, 7.3), `cost.py` (the client cost, 7.7), `falloff.py` (the sound's reach,
     2.4, 7.4).
 
@@ -3003,17 +3109,74 @@ What changed:
   in, with no beat, that grows all the way (louder, brighter, denser), never dips, holds no pitch and surges into the
   hit; a stop collapses it instead of playing a note.
 - The lead's reading of "their own unique sound": a hero's sound is its element's family and numbers drawn from its
-  id; an author may set some of them (`gather`, 15.2); and a lint keeps any two made heroes at least 1.5 dB apart by a
-  distance measured on the audio. A server's own heroes get their sound the same way but are not linted.
-- Measured (`gather_measure.txt`; every target PROPOSED): no 1 s beat (autocorrelation at 1 s 0.015-0.072, limit
-  0.20; the pulse sketch 0.81); no onset over 1.36 times the median (the pulses 15.5); a rise of 10.5-12.6 dB with no
-  dip over 0.95 dB (the pulses 9.55 and 5.79); the centroid up 1.08-1.52 octaves; the grains 4.4-11 times denser; no
-  held pitch (the pulses 0.60); a surge of 3.9-7.5 dB; a collapse of 29-44 dB within a second. The four examples,
-  example A at 8 to 24 s and 32 probe heroes at 8, 11 and 13 s pass every target. After the lint, the smallest
-  distance among 36 heroes is 1.66 dB.
-- Nobody has heard it yet: the four example WAVs and `circle_preview.mp4` are for the owner's ear, and BM5 adds a
-  listening in game (12.2).
+  id; an author may set some of them (`gather`, 15.2); and a lint refuses a made hero that measures within θ of
+  another by a distance on the audio, or whose swirl is not shown to be heard (7.4). What it promises is "not a
+  re-render of another hero", not "a sound you will always tell apart": the closest pair it lets through is for the
+  owner's ear (14.1, question 8). A server's own heroes get their sound the same way but are not linted.
+- Measured (`gather_measure.txt`, the run of 2026-12-11; every target PROPOSED): no 1 s beat (autocorrelation at
+  1 s -0.010 to 0.063, limit 0.20; the pulse sketch 0.81); no onset over 1.57 times the median (the pulses 15.5); a
+  rise of 11.5-13.3 dB with no dip over 0.82 dB (the pulses 9.55 and 5.79); the centroid up 1.09-1.81 octaves; the
+  grains' share of the mix up 2.7-8.2 times (their own stem's density index up 4.4-11 times); the swirl heard on
+  every probe; no held pitch (the pulses 0.60); a surge of 4.0-7.4 dB; a collapse of 28.6-43.0 dB within a second.
+  The four examples, example A at 8 to 24 s, the four examples stopped at 5 s (and A at 2 and 7.5 s) and 32 probe
+  heroes at 8, 11 and 13 s pass every target. After the lint the smallest distance among 36 heroes is 1.79, and
+  among 25 fire heroes 1.69 (θ 1.6).
+- Nobody has heard it yet: the four example WAVs, the two fire pairs and `circle_preview.mp4` are for the owner's
+  ear, and BM5 adds a listening in game (12.2).
 - In the same pass this file follows HANDOFF item 24's last bullet: item 14's hard defence has ended (0.1, 0.4, 1,
   B12, B13, 10.2; the pairing's question is in 15.2).
-- Touched for the sound: In short, 2.4, 2.7, B4, 5.2, 7.1, 7.3, 7.4, 8.4, 8.7, 9.1, 9.2, 12.2, 13.1, 14 (L5), 15.2,
-  and 15.3, whose rows on the sound are marked as superseded.
+- Touched for the sound: In short, 2.4, 2.7, B4, 5.2, 7.1, 7.3, 7.4, 8.4, 8.7, 9.1, 9.2, 12.2, 13.1, 14 (L5), 14.1
+  (question 8), 15.2, and 15.3, whose rows on the sound are marked as superseded.
+
+**The critique of the gathering sound (2026-12-11).** One critic reran the script (it gave every WAV and the
+spectrogram again byte for byte), measured the sound with features of its own and read the vanilla sources. It
+accepted the sound's shape and engine option (c) and raised seven findings. Each was checked against the files and
+measured again before it was applied; all seven held. The script was then run again and every preview it makes was
+remade (`gather_measure.txt`, 2026-12-11).
+
+| Finding | Verdict | What changed |
+|---|---|---|
+| 1. θ = 1.5 sat inside the distance's own noise (major) | real | 3-render features in spread units; ν 1.3, θ 1.6 |
+| 2. no two heroes of one element to hear; no question (major) | real | two fire pairs; 14.1 question 8 |
+| 3. "denser" and "faster swirl" not shown in the mix | real | the swirl moves level, tilt and bands; two targets |
+| 4. the stream's threading unspecified | real | a worker fills a 3 s ring; `read` only copies |
+| 5. the cut queued up to 2 s before a late hit | real | no cut in the stream; its top held; stop at the hit |
+| 6. the break stream not counted | real | at most 2 streams a listener, of either kind |
+| 7. captions at range 16; streams at a slider of 0 | real | caption events at 96; no stream at 0 |
+
+1. **θ inside the noise.** Checked: `probe_fire_1` against its own render with other random numbers measured 2.00 by
+   the old distance (its shape 0.75, its motion 2.72), over the old θ. A scratch check (4 elements x 6 heroes x 3
+   renders, not kept) found each shape number's variance between heroes a median 34 times its variance between
+   renders of one hero, but the motion numbers' only 1.5-11 times, mostly 2-4: the old distance's motion half was
+   mostly noise. The old lint kept a hero still too close after salt 8 without a word. Changed (7.4): each feature is
+   the mean of three renders, divided by its re-render spread (a frozen table from 24 calibration heroes); the anchors
+   cover all 36 heroes (largest 1.28, so ν = 1.3 and θ = 1.6); 25 fire and 25 frost heroes fit, with 4 fire heroes
+   re-rolled and none out of salts; a hero out of salts is reported; 7.4 and this section say what the lint promises,
+   "not a re-render", not "a sound always told apart". Not done: the critic's other remedy, a few distinct kinds in
+   each family; it is question 8's fallback.
+2. **No pair of one element.** Checked: the four examples are shock, fire, frost and venom. Changed:
+   `gather_pair_closest.wav` (the closest of 25 fire heroes after the lint, 1.69, then the first again with other
+   random numbers) and `gather_pair_median.wav` (a median pair, 4.32); question 8 (14.1). The critic's short ABX
+   listening at a few distances is the owner's ear (question 8) and BM5's listening (12.2).
+3. **Denser and faster, in the mix.** Checked: with the old synthesis and the new distance, the swirl stopped measured
+   about what a re-render does for example B (0.88 against 0.75), example D (1.07 against 0.71) and a blight probe
+   (1.10 against 1.09); the density index is read on the grain stem. Changed (7.4): the swirl now swings the level of
+   the bed and the texture, the spectral tilt, the texture's main band and the grains' band, more as the gathering
+   grows; a grain keeps its level as the rate rises; the family rises were lowered to 8.2-12 dB so the heard rise
+   stays within 14. Two targets measure it on the mix: the swirl stopped measures over ν on every probe (at least
+   1.34, and the lint checks it per hero), and the grains' share of the mix grows at least 2 times (2.7-8.2 on the
+   examples, 2.36 at worst on the probes). The density row now says it is read on the stem.
+4. **Threading.** Checked in the 1.21.1 sources 7.4 cites (`SoundEngineExecutor`, `SoundBufferLibrary`, `Channel`,
+   `ChannelAccess`, `SoundEngine.play`). Changed: 7.4 "Rendered ahead; `read` only copies" and 13.1 "The stream's
+   reader".
+5. **The queued cut.** Checked: four 1 s buffers are queued (Channel.java:19-20, :128-133). Changed (7.4, 13.1): the
+   stream never renders the cut; past the projected hit it holds the surge's top; the instance stops at the hit's
+   tick (SoundEngine.java:241-243); the 40 ms cut belongs to the reference render only.
+6. **The break stream.** Checked: the streaming pool (Library.java:92-97, :286-293) and the silent drop
+   (SoundEngine.java:374-378). Changed (7.4, 9.2, 13.1): the cap counts both kinds and a break pre-empts the farther
+   stream; the gathering stops at its tick and the break asks for its channel a tick later, so a circle never holds
+   two streams; the sketch's interrupt has the same 50 ms gap (`BREAK_GAP`).
+7. **Captions and sliders.** Checked: SubtitleOverlay.java:120-133, :172-179; SoundEventRegistrationSerializer.java:62;
+   SoundEngine.java:265-268, :355-368. Changed (B4, 7.4, 9.2, 15.2): two silent static caption events with
+   `canStartSilent` and `attenuation_distance` 96; no stream prepared while the Hostile or Master slider or
+   `heroes.soundVolume` is 0.
