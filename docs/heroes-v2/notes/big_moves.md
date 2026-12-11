@@ -1539,6 +1539,7 @@ sketch (`warning_sound.py` and its four files) is removed; git history keeps it 
   mixed, is louder than everything else in at least one octave band from 125 Hz to 8 kHz. The swirl row is the
   distance below, between the hero and its own render with both swirl speeds near zero (seeds 3-5), on the 32
   probes; ν is the noise ceiling, what a hero re-rendered may measure, so a swirl under it is not shown to be heard.
+  Over ν is not proof either where it is close: fire's swirl measures at the ceiling (below).
   The swirl's speed itself is designed, not measured: read off the mix it erred by up to 7 turns a second. The pulse
   sketch fails six of the eight targets it can be measured on.
 - **Any length, any moment.** T is fixed when the move starts (its plan is built once, HeroCombat.java:441-463, :495),
@@ -1574,16 +1575,19 @@ sketch (`warning_sound.py` and its four files) is removed; git history keeps it 
     probe against its own swirl stopped measures at least 1.34 (`probe_fire_4`), median 2.69: over ν for all 32.
   - **The lint** (PROPOSED, `sfxgen check`, SOUND.md 9): heroes in order, the made ones first, each rendered by the
     reference at T = 8 s, three times. A hero within θ of an earlier one, or whose swirl stopped measures under ν (its
-    swirl not shown to be heard), is refused with the ids and the distance, and takes its next salt. A hero still
-    refused at salt 8 is reported, not kept: its author sets an override. Run so over the 36: none re-rolled, and the
-    smallest of all 630 pairs is 1.79. A hero in a server's own folder is never linted, so its sound may sit near
-    another's.
+    swirl not shown to be heard), is refused with the ids and the distance, and the check names the next salt that
+    passes, which the author writes as `gather.salt` (15.2). A hero refused up to salt 8 is reported with no salt named:
+    its author sets an override. Run so over the 36: none re-rolled, and the smallest of all 630 pairs is 1.79. A hero
+    in a server's own folder is never linted, so its sound may sit near another's.
   - **A crowded element** (yard moves are open to any hero, about 25 an element in a roster of 200): 25 fire heroes
     (`roster_fire_1..25`) are 1.76 apart at least and 4.27 at the median before the lint, none under θ; the lint
     re-rolls 4 of them, every one for its swirl (one needed four salts; a separate check of the same loop), and none
-    runs out of salts; after it the smallest pair is 1.69 and the median 4.31. 25 frost heroes: 2.36 at least, 7.39
-    at the median, none re-rolled. Fire's swirl measured the faintest (the smallest of the 32 probes, and 4 re-rolls
-    in 25 against none for frost), so fire heroes take the most salts.
+    runs out of salts; after it the smallest pair is 1.69 and the median 4.31. 25 frost heroes: 2.36 at least, 7.39 at
+    the median, none re-rolled. Fire's swirl measures at the noise ceiling: the eight fire draws the check refused for
+    it measured 1.04 to just under 1.3, inside the anchors (up to 1.28), and the smallest probe, `probe_fire_4`, clears
+    ν by 0.04. So for fire a passing draw is one whose reading cleared ν, not one shown to be clearly heard, and a salt
+    picked there may be picked on noise. Open (for BM5, before the port's golden renders are frozen): a stronger swirl
+    for fire, likely on its roar, measured again. Over all 32 probes the median is 2.69, well clear.
   - **What the lint promises**: that no two linted heroes are re-renders of one sound by this measure, not that a
     listener tells every pair apart. The closest fire pair it lets through, 1.69, sits just above one hero against
     itself (up to 1.28); one render against one, as a player hears them, the pair measures 1.67 and the first hero
@@ -3113,14 +3117,14 @@ What changed:
   another by a distance on the audio, or whose swirl is not shown to be heard (7.4). What it promises is "not a
   re-render of another hero", not "a sound you will always tell apart": the closest pair it lets through is for the
   owner's ear (14.1, question 8). A server's own heroes get their sound the same way but are not linted.
-- Measured (`gather_measure.txt`, the run of 2026-12-11; every target PROPOSED): no 1 s beat (autocorrelation at
-  1 s -0.010 to 0.063, limit 0.20; the pulse sketch 0.81); no onset over 1.57 times the median (the pulses 15.5); a
-  rise of 11.5-13.3 dB with no dip over 0.82 dB (the pulses 9.55 and 5.79); the centroid up 1.09-1.81 octaves; the
-  grains' share of the mix up 2.7-8.2 times (their own stem's density index up 4.4-11 times); the swirl heard on
-  every probe; no held pitch (the pulses 0.60); a surge of 4.0-7.4 dB; a collapse of 28.6-43.0 dB within a second.
-  The four examples, example A at 8 to 24 s, the four examples stopped at 5 s (and A at 2 and 7.5 s) and 32 probe
-  heroes at 8, 11 and 13 s pass every target. After the lint the smallest distance among 36 heroes is 1.79, and
-  among 25 fire heroes 1.69 (θ 1.6).
+- Measured (`gather_measure.txt`, the run of 2026-12-11; every target PROPOSED): no 1 s beat (autocorrelation at 1 s
+  -0.010 to 0.063, limit 0.20; the pulse sketch 0.81); no onset over 1.57 times the median (the pulses 15.5); a rise of
+  11.5-13.3 dB with no dip over 0.82 dB (the pulses 9.55 and 5.79); the centroid up 1.09-1.81 octaves; the grains' share
+  of the mix up 2.7-8.2 times (their own stem's density index up 4.4-11 times); the swirl over the noise ceiling on
+  every probe, though fire's only just (7.4, an open item); no held pitch (the pulses 0.60); a surge of 4.0-7.4 dB; a
+  collapse of 28.6-43.0 dB within a second. The four examples, example A at 8 to 24 s, the four examples stopped at 5 s
+  (and A at 2 and 7.5 s) and 32 probe heroes at 8, 11 and 13 s pass every target. After the lint the smallest distance
+  among 36 heroes is 1.79, and among 25 fire heroes 1.69 (θ 1.6).
 - Nobody has heard it yet: the four example WAVs, the two fire pairs and `circle_preview.mp4` are for the owner's
   ear, and BM5 adds a listening in game (12.2).
 - In the same pass this file follows HANDOFF item 24's last bullet: item 14's hard defence has ended (0.1, 0.4, 1,
@@ -3144,28 +3148,29 @@ remade (`gather_measure.txt`, 2026-12-11).
 | 6. the break stream not counted | real | at most 2 streams a listener, of either kind |
 | 7. captions at range 16; streams at a slider of 0 | real | caption events at 96; no stream at 0 |
 
-1. **θ inside the noise.** Checked: `probe_fire_1` against its own render with other random numbers measured 2.00 by
-   the old distance (its shape 0.75, its motion 2.72), over the old θ. A scratch check (4 elements x 6 heroes x 3
-   renders, not kept) found each shape number's variance between heroes a median 34 times its variance between
-   renders of one hero, but the motion numbers' only 1.5-11 times, mostly 2-4: the old distance's motion half was
-   mostly noise. The old lint kept a hero still too close after salt 8 without a word. Changed (7.4): each feature is
-   the mean of three renders, divided by its re-render spread (a frozen table from 24 calibration heroes); the anchors
-   cover all 36 heroes (largest 1.28, so ν = 1.3 and θ = 1.6); 25 fire and 25 frost heroes fit, with 4 fire heroes
-   re-rolled and none out of salts; a hero out of salts is reported; 7.4 and this section say what the lint promises,
-   "not a re-render", not "a sound always told apart". Not done: the critic's other remedy, a few distinct kinds in
-   each family; it is question 8's fallback.
+1. **θ inside the noise.** Checked: `probe_fire_1` against its own render with other random numbers measured 2.00 by the
+   old distance (its shape 0.75, its motion 2.72), over the old θ. A scratch check (4 elements x 6 heroes x 3 renders,
+   not kept) found each shape number's variance between heroes a median 34 times its variance between renders of one
+   hero, but the motion numbers' only 1.5-11 times, mostly 2-4: the old distance's motion half was mostly noise. The old
+   lint kept a hero still too close after salt 8 without a word. Changed (7.4): each feature is the mean of three
+   renders, divided by its re-render spread (a frozen table from 24 calibration heroes); the anchors cover all 36 heroes
+   (largest 1.28, so ν = 1.3 and θ = 1.6); 25 fire and 25 frost heroes fit, with 4 fire heroes re-rolled and none out of
+   salts; a hero out of salts is reported; 7.4 and this section say what the lint promises, "not a re-render", not "a
+   sound always told apart". Not done: the critic's other remedy, a few distinct kinds in each family; it is question
+   8's fallback.
 2. **No pair of one element.** Checked: the four examples are shock, fire, frost and venom. Changed:
    `gather_pair_closest.wav` (the closest of 25 fire heroes after the lint, 1.69, then the first again with other
    random numbers) and `gather_pair_median.wav` (a median pair, 4.32); question 8 (14.1). The critic's short ABX
    listening at a few distances is the owner's ear (question 8) and BM5's listening (12.2).
 3. **Denser and faster, in the mix.** Checked: with the old synthesis and the new distance, the swirl stopped measured
-   about what a re-render does for example B (0.88 against 0.75), example D (1.07 against 0.71) and a blight probe
-   (1.10 against 1.09); the density index is read on the grain stem. Changed (7.4): the swirl now swings the level of
-   the bed and the texture, the spectral tilt, the texture's main band and the grains' band, more as the gathering
-   grows; a grain keeps its level as the rate rises; the family rises were lowered to 8.2-12 dB so the heard rise
-   stays within 14. Two targets measure it on the mix: the swirl stopped measures over ν on every probe (at least
-   1.34, and the lint checks it per hero), and the grains' share of the mix grows at least 2 times (2.7-8.2 on the
-   examples, 2.36 at worst on the probes). The density row now says it is read on the stem.
+   about what a re-render does for example B (0.88 against 0.75), example D (1.07 against 0.71) and a blight probe (1.10
+   against 1.09); the density index is read on the grain stem. Changed (7.4): the swirl now swings the level of the bed
+   and the texture, the spectral tilt, the texture's main band and the grains' band, more as the gathering grows; a
+   grain keeps its level as the rate rises; the family rises were lowered to 8.2-12 dB so the heard rise stays within
+   14 dB. Two targets measure it on the mix: the swirl stopped measures over ν on every probe (at least 1.34, and the
+   lint checks it per hero; fire's only just clears ν, an open item in 7.4), and the grains' share of the mix grows at
+   least 2 times (2.7-8.2 on the examples, 2.36 at worst on the probes). The density row now says it is read on the
+   stem.
 4. **Threading.** Checked in the 1.21.1 sources 7.4 cites (`SoundEngineExecutor`, `SoundBufferLibrary`, `Channel`,
    `ChannelAccess`, `SoundEngine.play`). Changed: 7.4 "Rendered ahead; `read` only copies" and 13.1 "The stream's
    reader".
